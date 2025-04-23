@@ -352,7 +352,7 @@ extern PFN_vkGetPhysicalDeviceMemoryProperties2
 #endif
 
 #ifndef VMA_STATS_STRING_ENABLED
-#define VMA_STATS_STRING_ENABLED 1
+#define VMA_STATS_STRING_ENABLED 0
 #endif
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -10405,7 +10405,7 @@ public:
 
   VmaCurrentBudgetData m_Budget;
   VMA_ATOMIC_UINT32
-      m_DeviceMemoryCount; // Total number of VkDeviceMemory objects.
+  m_DeviceMemoryCount; // Total number of VkDeviceMemory objects.
 
   explicit VmaAllocator_T(const VmaAllocatorCreateInfo *pCreateInfo);
   VkResult Init(const VmaAllocatorCreateInfo *pCreateInfo);
@@ -10568,7 +10568,7 @@ private:
   VkPhysicalDevice m_PhysicalDevice;
   VMA_ATOMIC_UINT32 m_CurrentFrameIndex;
   VMA_ATOMIC_UINT32
-      m_GpuDefragmentationMemoryTypeBits; // UINT32_MAX means uninitialized.
+  m_GpuDefragmentationMemoryTypeBits; // UINT32_MAX means uninitialized.
 #if VMA_EXTERNAL_MEMORY
   VkExternalMemoryHandleTypeFlagsKHR
       m_TypeExternalMemoryHandleTypes[VK_MAX_MEMORY_TYPES];
