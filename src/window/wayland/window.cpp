@@ -98,7 +98,6 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
 
 #ifdef IOILIB_DEBUG
 #if IOILIB_DEBUG
-  builder = builder.request_validation_layers(true);
 #endif
 #endif
   auto inst_ret = builder.use_default_debug_messenger()

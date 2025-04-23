@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdlib>
 #include <cstring>
-#include <memory>
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
@@ -21,7 +20,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       // codeSize has to be in bytes, so multply the ints in the buffer by size
       // of int to know the real size of the buffer
       .codeSize = vertSize,
-      .pCode = (const uint32_t *)malloc(vertSize),
+      .pCode = vertBuffer.data(),
   };
   VkShaderModuleCreateInfo fragCreateInfo = {
       .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
@@ -30,11 +29,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       // codeSize has to be in bytes, so multply the ints in the buffer by size
       // of int to know the real size of the buffer
       .codeSize = fragSize,
-      .pCode = (const uint32_t *)malloc(fragSize),
+      .pCode = fragBuffer.data(),
   };
-
-  memcpy((void *)vertCreateInfo.pCode, vertBuffer.data(), vertSize);
-  memcpy((void *)fragCreateInfo.pCode, fragBuffer.data(), fragSize);
 
   // try to create the shader.
   VkShaderModule vertShaderModule;
@@ -54,6 +50,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
 void VulkanRenderer::begin_shader_mode(Shader *shader) {
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
+  auto cmd = cur_frame().mCommandBuffer;
 
   // update the descriptor sets
   VkDescriptorImageInfo imgInfo = (VkDescriptorImageInfo){
@@ -72,6 +69,57 @@ void VulkanRenderer::begin_shader_mode(Shader *shader) {
   };
 
   vkUpdateDescriptorSets(mDevice, 1, &framebufferWrite, 0, nullptr);
+
+  VkRenderingAttachmentInfo colorAttachment = (VkRenderingAttachmentInfo){
+      .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
+      .pNext = nullptr,
+
+      .imageView = mFrameBuffer->mImageView,
+      .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+      .loadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
+      .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
+  };
+
+  VkRenderingInfo renderInfo{
+      .sType = VK_STRUCTURE_TYPE_RENDERING_INFO,
+      .pNext = nullptr,
+      .renderArea = VkRect2D{VkOffset2D{0, 0}, mDrawExtent},
+      .layerCount = 1,
+      .colorAttachmentCount = 1,
+      .pColorAttachments = &colorAttachment,
+      .pDepthAttachment = nullptr,
+      .pStencilAttachment = nullptr,
+  };
+  vkCmdBeginRendering(cmd, &renderInfo);
+
+  // bind the graphics pipeline
+  vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipeline);
+
+  VkViewport viewport = {
+      .x = 0,
+      .y = 0,
+      .width = (float)mDrawExtent.width,
+      .height = (float)mDrawExtent.height,
+      .minDepth = 0.f,
+      .maxDepth = 1.f,
+  };
+
+  vkCmdSetViewport(cmd, 0, 1, &viewport);
+
+  VkRect2D scissor = {
+      .offset =
+          {
+              .x = 0,
+              .y = 0,
+          },
+      .extent =
+          {
+              .width = mDrawExtent.width,
+              .height = mDrawExtent.height,
+          },
+  };
+
+  vkCmdSetScissor(cmd, 0, 1, &scissor);
 
   this->mShader = shader;
 };
@@ -112,10 +160,16 @@ VulkanShader::VulkanShader(VkDevice device, VkShaderModule vertexModule,
                 ->primitiveRestartEnable(false);
           })
           ->rasterizer([&](PipelineRasterizationBuilder *inputRasterizer) {
-            inputRasterizer->polygonMode(VK_POLYGON_MODE_FILL)
+            inputRasterizer->depthClampEnable(false)
+                ->rasterizerDiscardEnable(false)
+                ->polygonMode(VK_POLYGON_MODE_FILL)
                 ->lineWidth(1.0f)
                 ->cullMode(VK_CULL_MODE_NONE)
-                ->frontFace(VK_FRONT_FACE_CLOCKWISE);
+                ->frontFace(VK_FRONT_FACE_CLOCKWISE)
+                ->depthBiasEnable(false)
+                ->depthBiasConstantFactor(false)
+                ->depthBiasClamp(1.0f)
+                ->depthBiasSlopeFactor(1.0f);
           })
           ->multisampling([&](PipelineMultisampleBuilder *inputMultiSampling) {
             inputMultiSampling
@@ -174,11 +228,10 @@ void VulkanRenderer::end_shader_mode() {
   auto cmd = cur_frame().mCommandBuffer;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
-  // bind the gradient drawing compute pipeline
-  vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipeline);
+  vkCmdDraw(cmd, 3, 1, 0, 0);
 
-  // bind the descriptor set containing the draw image for the compute
-  // pipeline
+  vkCmdEndRendering(cmd);
+
   vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
                           vshader->mPipelineLayout, 0, 1,
                           &vshader->mFrameBufferDescriptors, 0, nullptr);
