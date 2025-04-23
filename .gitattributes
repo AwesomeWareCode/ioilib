@@ -1,0 +1,2 @@
+src/window/wayland/protocol/** linguist-vendored
+src/VkBootstrap/** linguist-vendored
