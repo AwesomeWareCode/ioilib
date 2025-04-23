@@ -88,7 +88,6 @@ void VulkanRenderer::end_rendering() {
                 (float)mSwapchainExtent.width, (float)mSwapchainExtent.height),
       (Vec2){0, 0}, 0.0, Color::from_rgb(0, 0, 0, 255));
 
-  // set swapchain image layout to Present so we can show it on the screen
   vk_image_transition(cmd, mSwapchainImages.at(mSwapchainImageIndex),
                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                       VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);

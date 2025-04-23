@@ -2,30 +2,54 @@
 #include "../renderer/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <cstddef>
+#include <cstdlib>
+#include <cstring>
 #include <memory>
+#include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
-Shader *VulkanRenderer::load_shader(std::vector<uint32_t> buffer) {
-  // create a new shader module, using the buffer we loaded
-  VkShaderModuleCreateInfo createInfo = {};
-  createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-  createInfo.pNext = nullptr;
+Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
+                                    std::vector<uint32_t> fragBuffer) {
+  size_t vertSize = vertBuffer.size() * sizeof(uint32_t);
+  size_t fragSize = fragBuffer.size() * sizeof(uint32_t);
 
-  // codeSize has to be in bytes, so multply the ints in the buffer by size of
-  // int to know the real size of the buffer
-  createInfo.codeSize = buffer.size() * sizeof(uint32_t);
-  createInfo.pCode = (const uint32_t *)buffer.data();
+  // create new shader module, using the buffers given
+  VkShaderModuleCreateInfo vertCreateInfo = {
+      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+      .pNext = nullptr,
+
+      // codeSize has to be in bytes, so multply the ints in the buffer by size
+      // of int to know the real size of the buffer
+      .codeSize = vertSize,
+      .pCode = (const uint32_t *)malloc(vertSize),
+  };
+  VkShaderModuleCreateInfo fragCreateInfo = {
+      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+      .pNext = nullptr,
+
+      // codeSize has to be in bytes, so multply the ints in the buffer by size
+      // of int to know the real size of the buffer
+      .codeSize = fragSize,
+      .pCode = (const uint32_t *)malloc(fragSize),
+  };
+
+  memcpy((void *)vertCreateInfo.pCode, vertBuffer.data(), vertSize);
+  memcpy((void *)fragCreateInfo.pCode, fragBuffer.data(), fragSize);
 
   // try to create the shader.
-  VkShaderModule shaderModule;
-  if (vkCreateShaderModule(mDevice, &createInfo, nullptr, &shaderModule) !=
-      VK_SUCCESS) {
-    // failures are silent, we just return something that doesn't work.
-    printf("failure creating shader module!\n");
-    return new VulkanShader(mDevice, {});
+  VkShaderModule vertShaderModule;
+  VkShaderModule fragShaderModule;
+  if (vkCreateShaderModule(mDevice, &fragCreateInfo, nullptr,
+                           &fragShaderModule) != VK_SUCCESS) {
+    throw std::runtime_error("failure creating fragment shader module!\n");
+  }
+  if (vkCreateShaderModule(mDevice, &vertCreateInfo, nullptr,
+                           &vertShaderModule) != VK_SUCCESS) {
+    throw std::runtime_error("failure creating vertex shader module!\n");
   }
 
-  return new VulkanShader(mDevice, shaderModule);
+  return new VulkanShader(mDevice, vertShaderModule, fragShaderModule,
+                          mFrameBuffer);
 }
 
 void VulkanRenderer::begin_shader_mode(Shader *shader) {
@@ -52,61 +76,90 @@ void VulkanRenderer::begin_shader_mode(Shader *shader) {
   this->mShader = shader;
 };
 
-VulkanShader::VulkanShader(VkDevice device, std::optional<VkShaderModule> mod)
-    : mDevice(device), mod(mod) {
+VulkanShader::VulkanShader(VkDevice device, VkShaderModule vertexModule,
+                           VkShaderModule fragModule, Texture *fb)
+    : mDevice(device), mVertexModule(vertexModule), mFragModule(fragModule) {
 
   // Initialize the descriptor pool.
   mSizes = {
       (DescAllocator::PoolSizeRatio){VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1},
   };
 
-  mDescAllocator.init_pool(mDevice, 10, mSizes);
+  mDescAllocator.init_pool(device, 10, mSizes);
 
   mFrameBufferLayout = DescLayoutBuilder()
                            .bind(0, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE)
-                           .build(mDevice, VK_SHADER_STAGE_COMPUTE_BIT);
+                           ->build(device, VK_SHADER_STAGE_COMPUTE_BIT);
 
-  mFrameBufferDescriptors =
-      mDescAllocator.allocate(mDevice, mFrameBufferLayout);
+  mFrameBufferDescriptors = mDescAllocator.allocate(device, mFrameBufferLayout);
 
-  // create a new pipeline layout
-  VkPipelineLayoutCreateInfo computeLayout{
+  VkPipelineLayoutCreateInfo pipelineLayout{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
       .pNext = nullptr,
       .setLayoutCount = 1,
       .pSetLayouts = &mFrameBufferLayout,
   };
 
-  vkCreatePipelineLayout(mDevice, &computeLayout, nullptr,
+  vkCreatePipelineLayout(mDevice, &pipelineLayout, nullptr,
                          &this->mPipelineLayout);
 
-  if (!this->mod.has_value()) {
-    printf("VulkanShader module has no value!\n");
-  }
+  this->mPipelineBuilder.clear();
 
-  // create the shader stage pipeline
-  VkComputePipelineCreateInfo computePipelineCreateInfo{
-      .sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO,
-      .pNext = nullptr,
-      .stage =
-          (VkPipelineShaderStageCreateInfo){
-              .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-              .pNext = nullptr,
-              .stage = VK_SHADER_STAGE_COMPUTE_BIT,
-              .module = this->mod.value(),
-              .pName = "main",
-          },
-      .layout = this->mPipelineLayout,
-  };
+  mPipeline =
+      this->mPipelineBuilder.shader(this)
+          ->inputAssembly([&](PipelineInputAssemblyBuilder *inputAssembly) {
+            inputAssembly->topology(VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST)
+                ->primitiveRestartEnable(false);
+          })
+          ->rasterizer([&](PipelineRasterizationBuilder *inputRasterizer) {
+            inputRasterizer->polygonMode(VK_POLYGON_MODE_FILL)
+                ->lineWidth(1.0f)
+                ->cullMode(VK_CULL_MODE_NONE)
+                ->frontFace(VK_FRONT_FACE_CLOCKWISE);
+          })
+          ->multisampling([&](PipelineMultisampleBuilder *inputMultiSampling) {
+            inputMultiSampling
+                ->sampleShadingEnable(false)
+                // multisampling defaulted to no multisampling (1 sample per
+                // pixel)
+                ->rasterizationSamples(VK_SAMPLE_COUNT_1_BIT)
+                ->minSampleShading(1.0f)
+                ->sampleMask(nullptr)
+                // no alpha to coverage either
+                ->alphaToCoverageEnable(false)
+                ->alphaToOneEnable(false);
+          })
+          ->colorBlendAttachment(
+              [&](PipelineColorBlendAttachmentBuilder *inputBlend) {
+                inputBlend
+                    ->colorWriteMask(
+                        VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+                        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT)
+                    // no blending
+                    ->blendEnable(false);
+              })
 
-  vkCreateComputePipelines(mDevice, VK_NULL_HANDLE, 1,
-                           &computePipelineCreateInfo, nullptr,
-                           &this->mGradientPipeline);
+          ->depthStencil([&](PipelineDepthStencilBuilder *inputDepth) {
+            inputDepth->depthTestEnable(false)
+                ->depthWriteEnable(false)
+                ->depthCompareOp(VK_COMPARE_OP_NEVER)
+                ->depthBoundsTestEnable(false)
+                ->stencilTestEnable(false)
+                ->front({})
+                ->back({})
+                ->minDepthBounds(0.0f)
+                ->maxDepthBounds(1.0f);
+          })
+          ->format((VkFormat)fb->format())
+          ->build(device, this->mPipelineLayout);
 };
 VulkanShader::~VulkanShader() {
 
+  vkDestroyShaderModule(mDevice, this->mVertexModule, nullptr);
+  vkDestroyShaderModule(mDevice, this->mFragModule, nullptr);
+
   vkDestroyPipelineLayout(mDevice, this->mPipelineLayout, nullptr);
-  vkDestroyPipeline(mDevice, this->mGradientPipeline, nullptr);
+  vkDestroyPipeline(mDevice, this->mPipeline, nullptr);
 
   mDescAllocator.destroy_pool(mDevice);
 
@@ -122,17 +175,11 @@ void VulkanRenderer::end_shader_mode() {
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
   // bind the gradient drawing compute pipeline
-  vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_COMPUTE,
-                    vshader->mGradientPipeline);
+  vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipeline);
 
   // bind the descriptor set containing the draw image for the compute
   // pipeline
-  vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_COMPUTE,
+  vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS,
                           vshader->mPipelineLayout, 0, 1,
                           &vshader->mFrameBufferDescriptors, 0, nullptr);
-
-  // execute the compute pipeline dispatch. We are using 16x16 workgroup size
-  // so we need to divide by it
-  vkCmdDispatch(cmd, std::ceil(mWindow->width() / 16.0),
-                std::ceil(mWindow->height() / 16.0), 1);
 }

@@ -5,14 +5,14 @@
 #include <vulkan/vulkan_core.h>
 
 DescLayoutBuilder::DescLayoutBuilder() {}
-DescLayoutBuilder &DescLayoutBuilder::bind(uint32_t binding,
+DescLayoutBuilder *DescLayoutBuilder::bind(uint32_t binding,
                                            VkDescriptorType type) {
   bindings.push_back((VkDescriptorSetLayoutBinding){
       .binding = binding,
       .descriptorType = type,
       .descriptorCount = 1,
   });
-  return *this;
+  return this;
 }
 
 VkDescriptorSetLayout

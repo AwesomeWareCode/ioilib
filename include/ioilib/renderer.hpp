@@ -44,11 +44,12 @@ public:
   /// Measure the width of the given text given our font and the font size.
   virtual int measure_text(std::string text, int fontSize) = 0;
 
-  /// Load a shader from the given data buffer.
-  /// The file format is always expected to be SPIR-V and it is your
-  /// responsibility to use the appropriate tools to convert it based on your
-  /// operating system, architecture, etc.
-  virtual Shader *load_shader(std::vector<uint32_t> buffer) = 0;
+  /// Load a shader from the given data buffers. First argument must be a vertex
+  /// buffer, second must be a fragment buffer. The file format is always
+  /// expected to be SPIR-V and it is your responsibility to use the appropriate
+  /// tools to convert it based on your operating system, architecture, etc.
+  virtual Shader *load_shader(std::vector<uint32_t> vertBuffer,
+                              std::vector<uint32_t> fragBuffer) = 0;
 };
 
 #endif

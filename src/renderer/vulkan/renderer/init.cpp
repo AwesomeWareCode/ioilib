@@ -46,10 +46,24 @@ VulkanRenderer::~VulkanRenderer() {
 }
 
 void VulkanRenderer::vk_init() {
+  // vulkan 1.3 features
+  VkPhysicalDeviceVulkan13Features features{
+      .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES};
+  features.dynamicRendering = true;
+  features.synchronization2 = true;
+
+  // vulkan 1.2 features
+  VkPhysicalDeviceVulkan12Features features12{
+      .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES};
+  features12.bufferDeviceAddress = true;
+  features12.descriptorIndexing = true;
+
   // Use VkBootstrap to select a GPU.
   vkb::PhysicalDeviceSelector selector{mWindow->vkb()};
 
-  vkb::PhysicalDevice physicalDevice = selector.set_minimum_version(1, 0)
+  vkb::PhysicalDevice physicalDevice = selector.set_minimum_version(1, 3)
+                                           .set_required_features_13(features)
+                                           .set_required_features_12(features12)
                                            .set_surface(mWindow->vk_surface())
                                            .select()
                                            .value();
@@ -65,6 +79,7 @@ void VulkanRenderer::vk_init() {
 
   VmaAllocatorCreateInfo allocInfo = (VmaAllocatorCreateInfo){
       .flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT,
+      // .flags = 0,
       .physicalDevice = mChosenGPU,
       .device = mDevice,
       .instance = mWindow->vk_instance(),

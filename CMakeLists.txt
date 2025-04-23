@@ -25,21 +25,43 @@ target_link_libraries(${PROJECT_NAME} wayland-client vk-bootstrap vulkan)
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
 
+if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
+endif()
+
 function(shader_compile shader_folder)
-    set(glsl_folder ${CMAKE_CURRENT_SOURCE_DIR}/${shader_folder})
-    FILE(GLOB_RECURSE glsl_sources ${glsl_folder}/*.comp)
-    foreach(scm_source ${glsl_sources})
-        get_filename_component(comp ${scm_source} NAME_WE)
-        set(spv "${comp}.spv")
+    set(shader_folder ${CMAKE_CURRENT_SOURCE_DIR}/${shader_folder})
+    FILE(GLOB_RECURSE compute_sources ${shader_folder}/*.comp)
+    FILE(GLOB_RECURSE fragment_sources ${shader_folder}/*.frag)
+    FILE(GLOB_RECURSE vertex_sources ${shader_folder}/*.vert)
+
+    # COMPUTE
+    foreach(compute_source ${compute_sources})
+        get_filename_component(comp ${compute_source} NAME_WE)
+        set(spv "${comp}.comp.spv")
         set(comp "${comp}.comp")
-        message(STATUS ${comp})
-        execute_process(COMMAND glslc ${glsl_folder}/${comp} -o ${glsl_folder}/${spv})
-        add_custom_command(
-                OUTPUT ${spv}
-                COMMAND glslc ${glsl_folder}/${comp} ${glsl_folder}/${spv}
-                DEPENDS ${scm_source}
-                VERBATIM
-        )
-        list(APPEND scm_c_files ${file_c})
+        message(STATUS "Compiling compute shader: "${shader_folder}/${comp}" -> "${shader_folder}/${spv})
+        execute_process(COMMAND glslc ${shader_folder}/${comp} -o ${shader_folder}/${spv})
+      
     endforeach()    
+    # FRAGMENT
+    foreach(fragment_source ${fragment_sources})
+        get_filename_component(frag ${fragment_source} NAME_WE)
+        set(spv "${frag}.frag.spv")
+        set(frag "${frag}.frag")
+        message(STATUS "Compiling fragment shader: "${shader_folder}/${frag}" -> "${shader_folder}/${spv})
+        execute_process(COMMAND glslc ${shader_folder}/${frag} -o ${shader_folder}/${spv})
+
+    endforeach()    
+    # VERTEX
+    foreach(vertex_source ${vertex_sources})
+        get_filename_component(vert ${vertex_source} NAME_WE)
+        set(spv "${vert}.vert.spv")
+        set(vert "${vert}.vert")
+        message(STATUS "Compiling vertex shader: "${shader_folder}/${vert}" -> "${shader_folder}/${spv})
+        execute_process(COMMAND glslc ${shader_folder}/${vert} -o ${shader_folder}/${spv})
+
+    endforeach()    
+
+
 endfunction(shader_compile)

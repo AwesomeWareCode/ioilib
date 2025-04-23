@@ -94,9 +94,14 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
   vkb::InstanceBuilder builder;
 
   // make the vulkan instance, with basic debug features
-  auto inst_ret = builder.set_app_name("wintraced")
-                      .request_validation_layers(true)
-                      .use_default_debug_messenger()
+  builder = builder.set_app_name("wintraced");
+
+#ifdef IOILIB_DEBUG
+#if IOILIB_DEBUG
+  builder = builder.request_validation_layers(true);
+#endif
+#endif
+  auto inst_ret = builder.use_default_debug_messenger()
                       .require_api_version(1, 3, 0)
                       .build();
 

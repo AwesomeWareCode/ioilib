@@ -11,19 +11,24 @@
 
 class VulkanShader : public Shader {
   VkDevice mDevice;
-  VkPipeline mGradientPipeline;
+  VkPipeline mPipeline;
   VkPipelineLayout mPipelineLayout;
   VkDescriptorSetLayout mFrameBufferLayout;
+  PipelineBuilder mPipelineBuilder;
 
   DescAllocator mDescAllocator;
   std::vector<DescAllocator::PoolSizeRatio> mSizes;
   VkDescriptorSet mFrameBufferDescriptors;
 
-  VulkanShader(VkDevice mDevice, std::optional<VkShaderModule> mod);
+  VulkanShader(VkDevice mDevice, VkShaderModule vertexModule,
+               VkShaderModule fragModule, Texture *fb);
 
   friend class VulkanRenderer;
 
-  std::optional<VkShaderModule> mod;
+  friend class PipelineBuilder;
+
+  VkShaderModule mVertexModule;
+  VkShaderModule mFragModule;
 
 public:
   ~VulkanShader();
