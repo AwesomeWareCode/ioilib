@@ -10,13 +10,27 @@
 
 class VSetup {
 public:
-  VSetup(VulkanRenderer *renderer);
+  class SwapchainSupport {
+    VkSurfaceCapabilitiesKHR mCapabilities;
+    std::vector<VkSurfaceFormatKHR> mFormats;
+    std::vector<VkPresentModeKHR> mPresentModes;
 
+  public:
+    SwapchainSupport(VkPhysicalDevice device, WindowWithVulkan *win);
+
+    const VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
+    const std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
+    const std::vector<VkPresentModeKHR> *present_modes() {
+      return &mPresentModes;
+    }
+  };
+
+private:
   VulkanRenderer *mRenderer;
 
   std::vector<VkPhysicalDevice>
       mPhysicalDevices; // Devices (GPUs) that are avaliable to us.
-  size_t mPhysicalDeviceIndex;
+  size_t mPhysicalDeviceIndex = 0;
 
   // The family indices of a device.
   struct QueueFamilies {
@@ -32,6 +46,9 @@ public:
     VkQueue graphicsQueue;
     VkQueue presentQueue;
   } mQueues;
+
+public:
+  VSetup(VulkanRenderer *renderer);
 
   // Choose a physical device (GPU) based on how good it is.
   void choose_physical_device();

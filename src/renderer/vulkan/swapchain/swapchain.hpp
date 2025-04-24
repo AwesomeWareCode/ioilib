@@ -1,3 +1,5 @@
+#include "../setup/vsetup.hpp"
+#include "../vulkan.hpp"
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -5,17 +7,10 @@
 #define VSWAPCHAIN_HPP
 
 class VSwapchain {
+public:
+  VulkanRenderer *mRenderer;
 
-  class SwapchainSupport {
-    VkSurfaceCapabilitiesKHR mCapabilities;
-    std::vector<VkSurfaceFormatKHR> mFormats;
-    std::vector<VkPresentModeKHR> mPresentModes;
-
-  public:
-    SwapchainSupport(VkPhysicalDevice device);
-  };
-
-  VSwapchain();
+  VSwapchain(VulkanRenderer *renderer);
 };
 
 #endif

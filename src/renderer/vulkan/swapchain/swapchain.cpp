@@ -1,3 +1,3 @@
 #include "swapchain.hpp"
 
-VSwapchain::VSwapchain() {}
+VSwapchain::VSwapchain(VulkanRenderer *renderer) { this->mRenderer = renderer; }

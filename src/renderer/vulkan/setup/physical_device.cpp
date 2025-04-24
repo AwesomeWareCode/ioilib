@@ -7,7 +7,9 @@
 #include <vulkan/vulkan_core.h>
 
 void VSetup::choose_physical_device() {
-  auto inst = mRenderer->mWindow->vk_instance();
+  assert(this != NULL);
+
+  auto inst = mRenderer->window()->vk_instance();
 
   uint32_t deviceCount = 0;
   vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
@@ -45,6 +47,8 @@ void VSetup::choose_physical_device() {
 }
 
 VkPhysicalDevice VSetup::physical_device() {
+  assert(this != NULL);
+
   while (mPhysicalDeviceIndex > 0) {
     if (mPhysicalDevices.size() >= mPhysicalDeviceIndex) {
       return mPhysicalDevices.at(mPhysicalDeviceIndex);
@@ -58,6 +62,7 @@ VkPhysicalDevice VSetup::physical_device() {
 }
 
 size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
+
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -67,6 +72,8 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
   vkGetPhysicalDeviceFeatures(device, &features);
 
   auto families = get_queue_families(device);
+
+  auto swapchain_support = SwapchainSupport(device, mRenderer->window());
 
   // Check for mandatory features. Anything not here should just not be
   // considered suitable.
@@ -78,6 +85,8 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
       {"have a present family", families.presentFamily.has_value()},
       {"support the required extensions",
        physical_device_extension_support(device)},
+      {"any supported formats", !swapchain_support.formats()->empty()},
+      {"any present modes", !swapchain_support.present_modes()->empty()},
   };
   for (auto prereq : prereqs) {
     if (!std::get<1>(prereq)) {

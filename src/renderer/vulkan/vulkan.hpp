@@ -2,12 +2,13 @@
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/window.hpp"
-#include "swapchain/swapchain.hpp"
 #include <optional>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
+// forward declarations of the vulkan renderer's subclasses.
 class VSetup;
+class VSwapchain;
 
 #ifndef VULKAN_HPP
 #define VULKAN_HPP
@@ -15,19 +16,20 @@ class VSetup;
 class VulkanRenderer : public Renderer {
   WindowWithVulkan *mWindow;
 
-  VSetup *setup;
-  VSwapchain *swapchain;
+  VSetup *mSetup;
+  VSwapchain *mSwapchain;
 
   void init_swapchain();
 
   struct swapchainSupportDetails {};
 
-  friend class VSetup;
-  friend class VSwapchain;
-
 public:
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
+
+  WindowWithVulkan *window() { return mWindow; }
+  VSetup *setup() { return mSetup; }
+  VSwapchain *swapchain() { return mSwapchain; }
 
   void begin_rendering() override;
   void end_rendering() override;

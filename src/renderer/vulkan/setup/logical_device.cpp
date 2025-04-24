@@ -71,7 +71,7 @@ VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
     }
 
     vkGetPhysicalDeviceSurfaceSupportKHR(
-        device, i, mRenderer->mWindow->vk_surface(), &indices.presentSupport);
+        device, i, mRenderer->window()->vk_surface(), &indices.presentSupport);
     if (indices.presentSupport) {
       indices.presentFamily = i;
     }
