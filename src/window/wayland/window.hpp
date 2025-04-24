@@ -4,25 +4,18 @@
 #ifdef __linux__
 #ifndef __WAYLAND_WINDOW_HPP
 #define __WAYLAND_WINDOW_HPP
-
-#include <ioilib/window.hpp>
-
-#include <linux/input-event-codes.h>
-
+#include "../internal.hpp"
 #include "protocol/xdg-shell-client-protocol.h"
+#include <ioilib/window.hpp>
+#include <linux/input-event-codes.h>
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
 #include <wayland-egl.h>
-
-#include "../internal.hpp"
-
 class WaylandWindow : public WindowWithVulkan {
   WindowFlags mFlags;
   int mWidth = 640;
   int mHeight = 480;
-
   struct xdg_surface *mXDGSurface;
-  //   struct wl_buffer *mBuffer;
   struct wl_registry *mRegistry;
   struct wl_display *mDisplay;
   struct xdg_toplevel *mXDGTopLevel = NULL;
@@ -32,110 +25,75 @@ class WaylandWindow : public WindowWithVulkan {
   struct xdg_wm_base *mXDGWMBase = NULL;
   struct wl_surface *mSurface = NULL;
   struct wl_shell_surface *mShellSurface = NULL;
-
   struct wl_pointer *mPointer = NULL;
   struct wl_keyboard *mKeyboard = NULL;
-
   vkb::Instance mVKBInst;
-  //   VkInstance mVKInstance;
-  //   VkDebugUtilsMessengerEXT mVKMessanger;
-
   VkSurfaceKHR mVKSurface;
-
   struct xdg_surface_listener mXDGSurfaceListener = {
-      .configure = xdg_surface_handle_configure,
-  };
-  struct wl_pointer_listener mPointerListener = {
-      .enter = pointer_enter,
-      .leave = pointer_leave,
-      .motion = pointer_motion,
-      .button = pointer_button,
-      .axis = pointer_axis,
-  };
+      .configure = xdg_surface_handle_configure};
+  struct wl_pointer_listener mPointerListener = {.enter = pointer_enter,
+                                                 .leave = pointer_leave,
+                                                 .motion = pointer_motion,
+                                                 .button = pointer_button,
+                                                 .axis = pointer_axis};
   struct xdg_toplevel_listener mXDGToplevelListener = {
-      .configure = xdg_toplevel_configure,
-      .close = xdg_toplevel_handle_close,
-  };
+      .configure = xdg_toplevel_configure, .close = xdg_toplevel_handle_close};
   struct xdg_wm_base_listener mXDGWMBaseListener = {
-
-      .ping = xdg_wm_base_handle_ping,
-  };
-
+      .ping = xdg_wm_base_handle_ping};
   struct wl_seat_listener mSeatListener = (wl_seat_listener){
-      .capabilities = seat_handle_capabilities,
-      .name = seat_name,
-  };
+      .capabilities = seat_handle_capabilities, .name = seat_name};
   struct wl_registry_listener mRegistryListener = {
-      .global = handle_global,
-      .global_remove = handle_global_remove,
-  };
+      .global = handle_global, .global_remove = handle_global_remove};
   struct wl_keyboard_listener mKeyboardListener = {
       .keymap = keyboard_handle_keymap,
       .enter = keyboard_handle_enter,
       .leave = keyboard_handle_leave,
       .key = keyboard_handle_key,
       .modifiers = keyboard_handle_modifiers,
-      .repeat_info = keyboard_handle_repeat_info,
-  };
+      .repeat_info = keyboard_handle_repeat_info};
   struct wl_shell_surface_listener mShellSurfaceListener = {
       .ping = shell_surface_ping,
       .configure = shell_surface_configure,
-      .popup_done = shell_surface_popup_done,
-  };
-
+      .popup_done = shell_surface_popup_done};
   static void handle_global(void *data, struct wl_registry *registry,
                             uint32_t name, const char *interface,
                             uint32_t version);
-
   static void handle_global_remove(void *data, struct wl_registry *registry,
                                    uint32_t name);
-
   static void xdg_surface_handle_configure(void *data,
                                            struct xdg_surface *xdg_surface,
                                            uint32_t serial);
   static void pointer_button(void *data, struct wl_pointer *pointer,
                              uint32_t serial, uint32_t time, uint32_t button,
                              uint32_t state);
-
   static void pointer_enter(void *, struct wl_pointer *, uint32_t,
                             struct wl_surface *, wl_fixed_t, wl_fixed_t);
-
   static void pointer_leave(void *, struct wl_pointer *, uint32_t,
                             struct wl_surface *);
-
   static void pointer_motion(void *, struct wl_pointer *, uint32_t, wl_fixed_t,
                              wl_fixed_t);
-
   static void pointer_axis(void *, struct wl_pointer *, uint32_t, uint32_t,
                            wl_fixed_t);
-
   static void xdg_toplevel_handle_close(void *data,
                                         struct xdg_toplevel *xdg_toplevel);
   static void xdg_toplevel_configure(void *data,
                                      struct xdg_toplevel *xdg_toplevel,
                                      int32_t width, int32_t height,
                                      struct wl_array *states);
-
   static void xdg_wm_base_handle_ping(void *data,
                                       struct xdg_wm_base *xdg_wm_base,
                                       uint32_t serial);
-
   static void seat_handle_capabilities(void *data, struct wl_seat *seat,
                                        uint32_t capabilities);
-
   static void seat_name(void *data, struct wl_seat *seat, const char *name);
-
   static void keyboard_handle_keymap(void *data, struct wl_keyboard *keyboard,
                                      uint32_t format, int fd, uint32_t size) {}
-
   static void keyboard_handle_enter(void *data, struct wl_keyboard *keyboard,
                                     uint32_t serial, struct wl_surface *surface,
                                     struct wl_array *keys);
-
   static void keyboard_handle_leave(void *data, struct wl_keyboard *keyboard,
                                     uint32_t serial,
                                     struct wl_surface *surface);
-
   static void keyboard_handle_key(void *data, struct wl_keyboard *keyboard,
                                   uint32_t serial, uint32_t time, uint32_t key,
                                   uint32_t state);
@@ -148,7 +106,6 @@ class WaylandWindow : public WindowWithVulkan {
   static void keyboard_handle_repeat_info(void *data,
                                           struct wl_keyboard *keyboard,
                                           int rate, int delay);
-
   static void shell_surface_ping(void *data,
                                  struct wl_shell_surface *shell_surface,
                                  uint32_t serial);
@@ -156,17 +113,13 @@ class WaylandWindow : public WindowWithVulkan {
                                       struct wl_shell_surface *shell_surface,
                                       uint32_t edges, int32_t width,
                                       int32_t height);
-
   static void shell_surface_popup_done(void *data,
                                        struct wl_shell_surface *shell_surface);
-
   void decoration_configure(
       void *data, struct zxdg_decoration_manager_v1 *zxdg_decoration_manager_v1,
       uint32_t mode);
-
   bool configured = false;
   bool running = true;
-
   void *shm_data = NULL;
 
 public:
@@ -174,17 +127,12 @@ public:
   ~WaylandWindow();
   WaylandWindow(const WaylandWindow &) = delete;
   WaylandWindow &operator=(const WaylandWindow &) = delete;
-
   Renderer *get_renderer() override;
-
   void commit() override;
-
   int width() override;
   int height() override;
-
   WindowFlags flags() override { return this->mFlags; };
   void set_flags(WindowFlags flags) override { this->mFlags = flags; };
-
   bool should_close() override;
   bool is_fullscreen() override;
   bool is_hidden() override;
@@ -230,14 +178,11 @@ public:
   Vec2 get_touch_position(int index) override;
   int get_touch_point_id(int index) override;
   int get_touch_point_count() override;
-
   vkb::Instance vkb() override;
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
-
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 };
-
 #endif
 #endif

@@ -1,5 +1,5 @@
 #include "window.hpp"
-#include "../../renderer/vulkan/renderer/renderer.hpp"
+#include "../../renderer/vulkan/vulkan.hpp"
 #include "VkBootstrap.h"
 #include "ioilib/renderer.hpp"
 #include "protocol/xdg-shell-client-protocol.h"
@@ -19,7 +19,6 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
   WaylandWindow *self = (WaylandWindow *)data;
 
   std::string inter = std::string(interface);
-  // printf("%s\n", inter.c_str());
 
   if (inter == wl_shm_interface.name) {
     self->mShm =
@@ -88,31 +87,29 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
   // Perform the initial commit and wait for the first configure event
   wl_surface_commit(mSurface);
   while (wl_display_dispatch(mDisplay) != -1 && !configured) {
-    // This space intentionally left blank
   }
 
-  vkb::InstanceBuilder builder;
-
-  // make the vulkan instance, with basic debug features
-  builder = builder.set_app_name("wintraced");
-
+  // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
-#if IOILIB_DEBUG
+#define ENABLE_VALIDATION true
+#else
+#define ENABLE_VALIDATION false
 #endif
-#endif
-  auto inst_ret = builder.use_default_debug_messenger()
-                      .require_api_version(1, 3, 0)
-                      .build();
-
-  mVKBInst = inst_ret.value();
+  // make the vulkan instance, with basic debug features
+  mVKBInst = vkb::InstanceBuilder()
+                 .set_app_name(title.c_str())
+                 .request_validation_layers(ENABLE_VALIDATION)
+                 .use_default_debug_messenger()
+                 .require_api_version(1, 0, 0)
+                 .build()
+                 .value();
 
   VkWaylandSurfaceCreateInfoKHR createInfo = (VkWaylandSurfaceCreateInfoKHR){
       .sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
       .pNext = NULL,
       .flags = 0,
       .display = mDisplay,
-      .surface = mSurface,
-  };
+      .surface = mSurface};
 
   vkCreateWaylandSurfaceKHR(mVKBInst.instance, &createInfo, NULL, &mVKSurface);
 
