@@ -5,7 +5,6 @@
 #include <vulkan/vulkan_core.h>
 
 void VSetup::setup_logical_device() {
-
   float queuePriority = 1.0f;
 
   // We wanna create a queue for each queue family.
@@ -44,41 +43,4 @@ void VSetup::setup_logical_device() {
                    &mQueues.graphicsQueue);
   vkGetDeviceQueue(mLogicalDevice, families.presentFamily.value(), 1,
                    &mQueues.presentQueue);
-}
-
-VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
-  QueueFamilies indices;
-
-  uint32_t queueFamilyCount = 0;
-
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
-
-  VkQueueFamilyProperties *familiesRaw = (VkQueueFamilyProperties *)malloc(
-      sizeof(VkQueueFamilyProperties) * queueFamilyCount);
-
-  std::vector<VkQueueFamilyProperties> families =
-      std::vector<VkQueueFamilyProperties>();
-  families.reserve(queueFamilyCount);
-
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
-                                           familiesRaw);
-
-  for (int i = 0; i <= queueFamilyCount; i++) {
-    auto family = familiesRaw[i];
-
-    if (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
-      indices.graphicsFamily = i;
-    }
-
-    vkGetPhysicalDeviceSurfaceSupportKHR(
-        device, i, mRenderer->window()->vk_surface(), &indices.presentSupport);
-    if (indices.presentSupport) {
-      indices.presentFamily = i;
-    }
-
-    families.push_back(family);
-    break;
-  }
-
-  return indices;
 }

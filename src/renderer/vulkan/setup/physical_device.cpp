@@ -7,8 +7,6 @@
 #include <vulkan/vulkan_core.h>
 
 void VSetup::choose_physical_device() {
-  assert(this != NULL);
-
   auto inst = mRenderer->window()->vk_instance();
 
   uint32_t deviceCount = 0;
@@ -47,8 +45,6 @@ void VSetup::choose_physical_device() {
 }
 
 VkPhysicalDevice VSetup::physical_device() {
-  assert(this != NULL);
-
   while (mPhysicalDeviceIndex > 0) {
     if (mPhysicalDevices.size() >= mPhysicalDeviceIndex) {
       return mPhysicalDevices.at(mPhysicalDeviceIndex);
@@ -73,7 +69,8 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
 
   auto families = get_queue_families(device);
 
-  auto swapchain_support = SwapchainSupport(device, mRenderer->window());
+  auto swapchain_support =
+      get_swapchain_capabilites(device, mRenderer->window());
 
   // Check for mandatory features. Anything not here should just not be
   // considered suitable.
@@ -127,4 +124,89 @@ std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
   vkGetPhysicalDeviceProperties(device, &props);
 
   return std::string(props.deviceName, props.deviceName + 255);
+}
+
+VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
+  QueueFamilies indices;
+
+  uint32_t queueFamilyCount = 0;
+
+  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
+
+  VkQueueFamilyProperties *familiesRaw = (VkQueueFamilyProperties *)malloc(
+      sizeof(VkQueueFamilyProperties) * queueFamilyCount);
+
+  std::vector<VkQueueFamilyProperties> families =
+      std::vector<VkQueueFamilyProperties>();
+  families.reserve(queueFamilyCount);
+
+  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
+                                           familiesRaw);
+
+  for (int i = 0; i <= queueFamilyCount; i++) {
+    auto family = familiesRaw[i];
+
+    if (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+      indices.graphicsFamily = i;
+    }
+
+    vkGetPhysicalDeviceSurfaceSupportKHR(
+        device, i, mRenderer->window()->vk_surface(), &indices.presentSupport);
+    if (indices.presentSupport) {
+      indices.presentFamily = i;
+    }
+
+    families.push_back(family);
+    break;
+  }
+
+  return indices;
+}
+
+VSetup::SwapchainCapabilities
+VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
+                                  WindowWithVulkan *win) {
+  SwapchainCapabilities swap;
+
+  // Get the capabilities of the swapchain.
+  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, win->vk_surface(),
+                                            &swap.mCapabilities);
+
+  // Get the formats of the swapchain
+  uint32_t formatCount;
+  vkGetPhysicalDeviceSurfaceFormatsKHR(device, win->vk_surface(), &formatCount,
+                                       nullptr);
+
+  if (formatCount != 0) {
+    auto formats =
+        (VkSurfaceFormatKHR *)malloc(formatCount * sizeof(VkSurfaceFormatKHR));
+    vkGetPhysicalDeviceSurfaceFormatsKHR(device, win->vk_surface(),
+                                         &formatCount, formats);
+
+    for (int i = 0; i < formatCount; i++) {
+      swap.mFormats.push_back(formats[i]);
+    }
+
+    free(formats);
+  }
+
+  // Get the supported presentation modes.
+  uint32_t presentModeCount;
+  vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
+                                            &presentModeCount, nullptr);
+
+  if (presentModeCount != 0) {
+    auto modes =
+        (VkPresentModeKHR *)malloc(formatCount * sizeof(VkPresentModeKHR));
+    vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
+                                              &presentModeCount, modes);
+
+    for (int i = 0; i < presentModeCount; i++) {
+      swap.mPresentModes.push_back(modes[i]);
+    }
+
+    free(modes);
+  }
+
+  return swap;
 }

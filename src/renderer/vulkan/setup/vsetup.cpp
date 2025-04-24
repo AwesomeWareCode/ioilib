@@ -3,7 +3,6 @@
 #include <vulkan/vulkan_core.h>
 
 VSetup::VSetup(VulkanRenderer *renderer) {
-  assert(this != NULL);
   this->mRenderer = renderer;
   this->mPhysicalDevices = std::vector<VkPhysicalDevice>();
 

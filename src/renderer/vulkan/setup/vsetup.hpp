@@ -10,19 +10,25 @@
 
 class VSetup {
 public:
-  class SwapchainSupport {
+  class SwapchainCapabilities {
     VkSurfaceCapabilitiesKHR mCapabilities;
     std::vector<VkSurfaceFormatKHR> mFormats;
     std::vector<VkPresentModeKHR> mPresentModes;
 
-  public:
-    SwapchainSupport(VkPhysicalDevice device, WindowWithVulkan *win);
+    friend class VSetup;
 
+  public:
     const VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
     const std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
     const std::vector<VkPresentModeKHR> *present_modes() {
       return &mPresentModes;
     }
+  };
+
+  struct QueueFamilies {
+    std::optional<uint32_t> graphicsFamily;
+    std::optional<uint32_t> presentFamily;
+    VkBool32 presentSupport;
   };
 
 private:
@@ -33,11 +39,6 @@ private:
   size_t mPhysicalDeviceIndex = 0;
 
   // The family indices of a device.
-  struct QueueFamilies {
-    std::optional<uint32_t> graphicsFamily;
-    std::optional<uint32_t> presentFamily;
-    VkBool32 presentSupport;
-  };
 
   // The logical device that's bound to our GPU.
   VkDevice mLogicalDevice;
@@ -67,6 +68,10 @@ public:
 
   // Get the queue families for a PhysicalDevice
   VSetup::QueueFamilies get_queue_families(VkPhysicalDevice device);
+
+  // Get the capabilities of a swapchain
+  SwapchainCapabilities get_swapchain_capabilites(VkPhysicalDevice device,
+                                                  WindowWithVulkan *win);
 
   // Setup the logical device that points to our graphics card.
   void setup_logical_device();

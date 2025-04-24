@@ -21,7 +21,7 @@ class VulkanRenderer : public Renderer {
 
   void init_swapchain();
 
-  struct swapchainSupportDetails {};
+  struct SwapchainCapabilitiesDetails {};
 
 public:
   VulkanRenderer(WindowWithVulkan *win);

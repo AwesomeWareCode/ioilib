@@ -7,9 +7,10 @@
 #define VSWAPCHAIN_HPP
 
 class VSwapchain {
-public:
   VulkanRenderer *mRenderer;
+  VkSurfaceFormatKHR mFormat;
 
+public:
   VSwapchain(VulkanRenderer *renderer);
 };
 
