@@ -1,10 +1,10 @@
-#include "../../vulkan.hpp"
+#include "vsetup.hpp"
 #include <cstdint>
 #include <set>
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
-void VulkanRenderer::setup_logical_device() {
+void VSetup::setup_logical_device() {
 
   float queuePriority = 1.0f;
 
@@ -46,8 +46,7 @@ void VulkanRenderer::setup_logical_device() {
                    &mQueues.presentQueue);
 }
 
-VulkanRenderer::QueueFamilies
-VulkanRenderer::get_queue_families(VkPhysicalDevice device) {
+VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
   QueueFamilies indices;
 
   uint32_t queueFamilyCount = 0;
@@ -71,8 +70,8 @@ VulkanRenderer::get_queue_families(VkPhysicalDevice device) {
       indices.graphicsFamily = i;
     }
 
-    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, mWindow->vk_surface(),
-                                         &indices.presentSupport);
+    vkGetPhysicalDeviceSurfaceSupportKHR(
+        device, i, mRenderer->mWindow->vk_surface(), &indices.presentSupport);
     if (indices.presentSupport) {
       indices.presentFamily = i;
     }

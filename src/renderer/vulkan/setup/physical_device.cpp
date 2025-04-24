@@ -1,4 +1,4 @@
-#include "../../vulkan.hpp"
+#include "vsetup.hpp"
 #include <cstdint>
 #include <cstdlib>
 #include <functional>
@@ -6,8 +6,8 @@
 #include <tuple>
 #include <vulkan/vulkan_core.h>
 
-void VulkanRenderer::choose_physical_device() {
-  auto inst = mWindow->vk_instance();
+void VSetup::choose_physical_device() {
+  auto inst = mRenderer->mWindow->vk_instance();
 
   uint32_t deviceCount = 0;
   vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
@@ -44,7 +44,7 @@ void VulkanRenderer::choose_physical_device() {
   }
 }
 
-VkPhysicalDevice VulkanRenderer::physical_device() {
+VkPhysicalDevice VSetup::physical_device() {
   while (mPhysicalDeviceIndex > 0) {
     if (mPhysicalDevices.size() >= mPhysicalDeviceIndex) {
       return mPhysicalDevices.at(mPhysicalDeviceIndex);
@@ -57,7 +57,7 @@ VkPhysicalDevice VulkanRenderer::physical_device() {
   throw std::runtime_error("No valid Vulkan devices were found");
 }
 
-size_t VulkanRenderer::physical_device_suitability(VkPhysicalDevice device) {
+size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -93,8 +93,7 @@ size_t VulkanRenderer::physical_device_suitability(VkPhysicalDevice device) {
   return score;
 }
 
-bool VulkanRenderer::physical_device_extension_support(
-    VkPhysicalDevice device) {
+bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   uint32_t extensionCount;
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
                                        nullptr);
@@ -113,7 +112,7 @@ bool VulkanRenderer::physical_device_extension_support(
   return requiredExtensions.empty();
 }
 
-std::string VulkanRenderer::get_physical_device_name(VkPhysicalDevice device) {
+std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
 
   VkPhysicalDeviceProperties props;
   vkGetPhysicalDeviceProperties(device, &props);
