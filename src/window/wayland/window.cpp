@@ -1,6 +1,5 @@
 #include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
-#include "VkBootstrap.h"
 #include "ioilib/renderer.hpp"
 #include "protocol/xdg-shell-client-protocol.h"
 #include <cstddef>

@@ -1,15 +1,21 @@
 #include "swapchain.hpp"
 #include "../setup/vsetup.hpp"
+#include <cstdint>
+#include <vulkan/vulkan_core.h>
 
-VSwapchain::VSwapchain(VulkanRenderer *renderer) {
+Swapchain::Swapchain(VulkanRenderer *renderer) {
   this->mRenderer = renderer;
 
+  auto setup = renderer->setup();
+  auto device = setup->physical_device();
+
+  auto support = setup->get_swapchain_capabilites(device, renderer->window());
+  auto families = setup->get_queue_families(device);
+
+  auto capabilities = support.capabilities();
+
   // Go through the available formats and select the one that's SRGB.
-  auto support = renderer->setup()->get_swapchain_capabilites(
-      renderer->setup()->physical_device(), renderer->window());
-
   this->mFormat = support.formats()->at(0);
-
   for (auto format : *support.formats()) {
     if (format.format == VK_FORMAT_B8G8R8A8_SRGB &&
         format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
@@ -17,4 +23,61 @@ VSwapchain::VSwapchain(VulkanRenderer *renderer) {
       break;
     }
   };
+
+  // We want the present mode to be Mailbox KHR. But we might have to use FIFO
+  // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
+  // NVIDIA. Fuck you too.
+  this->mMode = VK_PRESENT_MODE_FIFO_KHR;
+  for (auto mode : *support.present_modes()) {
+    if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
+      this->mMode = mode;
+      break;
+    }
+  };
+
+  mSwapExtent = (VkExtent2D){
+      .width = (uint32_t)mRenderer->window()->width(),
+      .height = (uint32_t)mRenderer->window()->height(),
+  };
+
+  VkSwapchainCreateInfoKHR createInfo{
+      .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
+      .surface = mRenderer->window()->vk_surface(),
+      .minImageCount = capabilities->minImageCount,
+      .imageFormat = mFormat.format,
+      .imageColorSpace = mFormat.colorSpace,
+      .imageExtent = mSwapExtent,
+      .imageArrayLayers = 1,
+      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+      // this is how we specify no transformation.
+      .preTransform = capabilities->currentTransform,
+      .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+      .presentMode = mMode,
+      .clipped =
+          true, // we don't care about the color of pixels that are obscured.
+  };
+
+  // The graphics queue family can be the same, or different from, the
+  // presentation queue. We wanna setup the swapchain appropriately.
+  if (families.graphicsFamily != families.presentFamily) {
+    createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+    createInfo.queueFamilyIndexCount = 2;
+    uint32_t indices[] = {families.graphicsFamily.value(),
+                          families.presentFamily.value()};
+    createInfo.pQueueFamilyIndices = indices;
+  } else {
+    createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+    createInfo.queueFamilyIndexCount = 0;
+    createInfo.pQueueFamilyIndices = nullptr;
+  }
+
+  if (vkCreateSwapchainKHR(mRenderer->setup()->logical_device(), &createInfo,
+                           nullptr, &mSwapchain) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create swap chain!");
+  }
+}
+
+Swapchain::~Swapchain() {
+  vkDestroySwapchainKHR(mRenderer->setup()->logical_device(), mSwapchain,
+                        nullptr);
 }

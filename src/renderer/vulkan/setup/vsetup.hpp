@@ -76,6 +76,9 @@ public:
   // Setup the logical device that points to our graphics card.
   void setup_logical_device();
 
+  // Get the logical device
+  VkDevice logical_device() { return this->mLogicalDevice; }
+
   ~VSetup();
 };
 

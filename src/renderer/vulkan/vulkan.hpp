@@ -8,7 +8,7 @@
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
-class VSwapchain;
+class Swapchain;
 
 #ifndef VULKAN_HPP
 #define VULKAN_HPP
@@ -17,9 +17,7 @@ class VulkanRenderer : public Renderer {
   WindowWithVulkan *mWindow;
 
   VSetup *mSetup;
-  VSwapchain *mSwapchain;
-
-  void init_swapchain();
+  Swapchain *mSwapchain;
 
   struct SwapchainCapabilitiesDetails {};
 
@@ -29,7 +27,7 @@ public:
 
   WindowWithVulkan *window() { return mWindow; }
   VSetup *setup() { return mSetup; }
-  VSwapchain *swapchain() { return mSwapchain; }
+  Swapchain *swapchain() { return mSwapchain; }
 
   void begin_rendering() override;
   void end_rendering() override;

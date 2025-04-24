@@ -3,15 +3,25 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#ifndef VSWAPCHAIN_HPP
-#define VSWAPCHAIN_HPP
+#ifndef Swapchain_HPP
+#define Swapchain_HPP
 
-class VSwapchain {
+class Swapchain {
   VulkanRenderer *mRenderer;
   VkSurfaceFormatKHR mFormat;
+  VkPresentModeKHR mMode;
+  VkExtent2D mSwapExtent;
+  VkSwapchainKHR mSwapchain;
 
 public:
-  VSwapchain(VulkanRenderer *renderer);
+  Swapchain(VulkanRenderer *renderer);
+  ~Swapchain();
+
+  VkFormat format() { return mFormat.format; };
+  VkColorSpaceKHR color_space() { return mFormat.colorSpace; }
+  VkPresentModeKHR mode() { return mMode; }
+  VkExtent2D extent() { return mSwapExtent; }
+  VkSwapchainKHR swapchain() { return mSwapchain; }
 };
 
 #endif
