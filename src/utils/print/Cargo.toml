@@ -4,8 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-parking_lot = "0.12.3"
-regex-lite = "0.1.6"
+regex = { version = "1.11.1", default-features = false }
+spin = "0.10.0"
+syscalls = "0.6.18"
 
 [lib]
 crate-type = ["staticlib"]

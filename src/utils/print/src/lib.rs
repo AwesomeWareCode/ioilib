@@ -1,18 +1,27 @@
+#![no_std]
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(static_mut_refs)] // haha weeee :3
 #![feature(formatting_options)]
 
-use core::fmt::{Arguments, Display};
-use core::slice;
-use parking_lot::Mutex;
-use regex_lite::Regex;
-use std::fmt::{Debug, Write};
-use std::{
-    ffi::{CStr, CString, c_char},
-    fmt::{Formatter, FormattingOptions, format},
-    mem::zeroed,
-    sync::LazyLock,
+extern crate alloc;
+
+use alloc::{
+    ffi::CString,
+    format,
+    string::{String, ToString},
+    vec::{self, Vec},
 };
+use core::{
+    arch::asm,
+    cell::LazyCell,
+    ffi::{CStr, c_char},
+    fmt::{Debug, Display, Formatter, FormattingOptions},
+    ptr::write,
+    slice,
+};
+use regex::Regex;
+use spin::Mutex;
+use syscalls::syscall;
 
 #[repr(C)]
 #[derive(Debug)]
@@ -54,7 +63,7 @@ struct PrintArg {
     val: PrintVal,
 }
 
-static mut VALUES: LazyLock<Mutex<Vec<PrintArg>>> = LazyLock::new(|| Mutex::new(vec![]));
+static mut VALUES: LazyCell<Mutex<Vec<PrintArg>>> = LazyCell::new(|| Mutex::new(alloc::vec![]));
 
 #[unsafe(no_mangle)]
 extern "C" fn __printer_clear() {
@@ -80,6 +89,7 @@ extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
     let mut arr_pos = 0;
     let mut args = String::new();
     let chars = fmt.chars().map(|f| f as u8).collect::<Vec<_>>();
+
     re.find_iter(&fmt).for_each(|f| {
         let start = f.start();
         let sec = str::from_utf8(&chars[last_end..start]).unwrap();
@@ -140,5 +150,12 @@ extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
 
     args += str::from_utf8(&chars[last_end..]).unwrap();
 
-    print!("{}", args);
+    let fin = format!("{}", args);
+    let fin = fin.as_str();
+
+    // Since we're choosing not to link against Rust's standard library, we have to print manually.
+    #[cfg(target_os = "linux")]
+    unsafe {
+        syscall!(syscalls::Sysno::write, 1, fin.as_ptr(), fin.len()).unwrap();
+    }
 }
