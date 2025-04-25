@@ -37,6 +37,8 @@ void VSetup::choose_physical_device() {
     }
   }
 
+  free(devices);
+
   if (mPhysicalDevices.size() == 0) {
     throw std::runtime_error("Failed to find a suitable GPU to render to");
   } else {
@@ -105,16 +107,19 @@ bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
                                        nullptr);
 
-  std::vector<VkExtensionProperties> availableExtensions(extensionCount);
-  vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
-                                       availableExtensions.data());
+  VkExtensionProperties *exts = (VkExtensionProperties *)malloc(
+      extensionCount * sizeof(VkExtensionProperties));
+
+  vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, exts);
 
   std::set<std::string> requiredExtensions(deviceExtensions.begin(),
                                            deviceExtensions.end());
 
-  for (const auto &extension : availableExtensions) {
-    requiredExtensions.erase(extension.extensionName);
+  for (int i = 0; i < extensionCount; i++) {
+    requiredExtensions.erase(exts[i].extensionName);
   }
+
+  free(exts);
 
   return requiredExtensions.empty();
 }
@@ -161,6 +166,7 @@ VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
     break;
   }
 
+  free(familiesRaw);
   return indices;
 }
 

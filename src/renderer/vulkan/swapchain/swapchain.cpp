@@ -1,6 +1,7 @@
 #include "swapchain.hpp"
 #include "../setup/vsetup.hpp"
 #include <cstdint>
+#include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
 Swapchain::Swapchain(VulkanRenderer *renderer) {
@@ -15,6 +16,9 @@ Swapchain::Swapchain(VulkanRenderer *renderer) {
   auto capabilities = support.capabilities();
 
   // Go through the available formats and select the one that's SRGB.
+  if (support.formats()->size() < 0) {
+    throw std::runtime_error("No supported formats");
+  }
   this->mFormat = support.formats()->at(0);
   for (auto format : *support.formats()) {
     if (format.format == VK_FORMAT_B8G8R8A8_SRGB &&

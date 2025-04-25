@@ -2,6 +2,7 @@
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/window.hpp"
+#include <cassert>
 #include <optional>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -25,9 +26,18 @@ public:
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
 
-  WindowWithVulkan *window() { return mWindow; }
-  VSetup *setup() { return mSetup; }
-  Swapchain *swapchain() { return mSwapchain; }
+  WindowWithVulkan *window() {
+    assert(mWindow != nullptr);
+    return mWindow;
+  }
+  VSetup *setup() {
+    assert(mSetup != nullptr);
+    return mSetup;
+  }
+  Swapchain *swapchain() {
+    assert(mSwapchain != nullptr);
+    return mSwapchain;
+  }
 
   void begin_rendering() override;
   void end_rendering() override;
