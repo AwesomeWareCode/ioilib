@@ -1,4 +1,3 @@
-#include "VkBootstrap.h"
 #include <memory>
 #include <string>
 #ifdef __linux__

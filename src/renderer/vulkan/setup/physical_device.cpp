@@ -1,3 +1,4 @@
+#include "ioilib/utils/print.hpp"
 #include "vsetup.hpp"
 #include <cstdint>
 #include <cstdlib>
@@ -16,7 +17,7 @@ void VSetup::choose_physical_device() {
     throw new std::runtime_error("No Vulkan devices found\n");
   }
 
-  printf("Found %d Vulkan devices\n", deviceCount);
+  println("Found {} Vulkan devices", deviceCount);
 
   auto devices =
       (VkPhysicalDevice *)malloc(sizeof(VkPhysicalDevice) * deviceCount);
@@ -39,8 +40,8 @@ void VSetup::choose_physical_device() {
   if (mPhysicalDevices.size() == 0) {
     throw std::runtime_error("Failed to find a suitable GPU to render to");
   } else {
-    printf("Chosen GPU: %s\n",
-           get_physical_device_name(this->physical_device()).c_str());
+    auto physdevice = get_physical_device_name(this->physical_device());
+    println("Chosen GPU: {}", physdevice.c_str());
   }
 }
 
@@ -49,8 +50,8 @@ VkPhysicalDevice VSetup::physical_device() {
     if (mPhysicalDevices.size() >= mPhysicalDeviceIndex) {
       return mPhysicalDevices.at(mPhysicalDeviceIndex);
     } else {
-      printf("[WARNING] Device %ld not valid. Trying one below.\n",
-             mPhysicalDeviceIndex);
+      println("[WARNING] Device {} not valid. Trying one below.",
+              mPhysicalDeviceIndex);
       mPhysicalDeviceIndex -= 1;
     }
   }
@@ -87,8 +88,8 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
   };
   for (auto prereq : prereqs) {
     if (!std::get<1>(prereq)) {
-      printf("[WARNING] %s doesn't %s, will not be selectable\n",
-             props.deviceName, std::get<0>(prereq).c_str());
+      println("[WARNING] %s doesn't %s, will not be selectable\n",
+              props.deviceName, std::get<0>(prereq).c_str());
       score = -1;
       return score;
     }

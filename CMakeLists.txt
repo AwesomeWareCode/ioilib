@@ -7,19 +7,17 @@ FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)
 
 include(FetchContent)
 FetchContent_Declare(
-    VkBootstrap
-    GIT_REPOSITORY https://github.com/charles-lunarg/vk-bootstrap.git
-    GIT_TAG v1.4.311
+    Corrosion
+    GIT_REPOSITORY https://github.com/corrosion-rs/corrosion.git
+    GIT_TAG v0.5 # Optionally specify a commit hash, version tag or branch here
 )
+FetchContent_MakeAvailable(Corrosion)
 
-FetchContent_MakeAvailable(VkBootstrap)
-
-FetchContent_GetProperties(VkBootstrap SOURCE_DIR VkBootstrap_SOURCE_DIR)
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
 
 add_library(${PROJECT_NAME} ${SOURCES})
 
-target_link_directories(${PROJECT_NAME} PRIVATE ${VkBootstrap_SOURCE_DIR}/build)
-target_link_libraries(${PROJECT_NAME} wayland-client vk-bootstrap vulkan)
+target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print)
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
 

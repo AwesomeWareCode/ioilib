@@ -39,7 +39,7 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     wl_shell_surface_add_listener(self->mShellSurface,
                                   &self->mShellSurfaceListener, self);
   } else {
-    // printf("unhandled interface: %s\n", inter.c_str());
+    // println("unhandled interface: {}\n", inter.c_str());
   }
 }
 

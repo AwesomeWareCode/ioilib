@@ -33,6 +33,7 @@
 #include <vulkan/vulkan_core.h>
 
 #include "VkBootstrapDispatch.h"
+#include "ioilib/utils/print.hpp"
 
 #ifdef VK_MAKE_API_VERSION
 #define VKB_MAKE_VK_VERSION(variant, major, minor, patch)                      \
@@ -331,10 +332,10 @@ inline VKAPI_ATTR VkBool32 VKAPI_CALL default_debug_callback(
   auto ms = to_string_message_severity(messageSeverity);
   auto mt = to_string_message_type(messageType);
   if (messageType & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT) {
-    printf("[%s: %s] - %s\n%s\n", ms, mt, pCallbackData->pMessageIdName,
-           pCallbackData->pMessage);
+    println("[{}: {}] - {}\n{}\n", ms, mt, pCallbackData->pMessageIdName,
+            pCallbackData->pMessage);
   } else {
-    printf("[%s: %s]\n%s\n", ms, mt, pCallbackData->pMessage);
+    println("[{}: {}]\n{}\n", ms, mt, pCallbackData->pMessage);
   }
 
   return VK_FALSE; // Applications must return false here (Except Validation, if

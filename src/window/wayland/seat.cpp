@@ -1,3 +1,4 @@
+#include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cstdio>
 #include <wayland-client-protocol.h>
@@ -12,7 +13,7 @@ void WaylandWindow::seat_handle_capabilities(void *data, struct wl_seat *seat,
     self->mPointer = wl_seat_get_pointer(seat);
     if (wl_pointer_add_listener(self->mPointer, &self->mPointerListener,
                                 self) != 0) {
-      printf("pointer error\n");
+      println("pointer error");
     };
   } else if (!(capabilities & WL_SEAT_CAPABILITY_POINTER) && self->mPointer) {
     wl_pointer_destroy(self->mPointer);

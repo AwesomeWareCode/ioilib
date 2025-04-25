@@ -6,7 +6,7 @@ Definitions for virtual classes that are only needed internally.
 #ifndef __WINDOW_INTERNAL_HPP
 #define __WINDOW_INTERNAL_HPP
 
-#include "VkBootstrap.h"
+#include "../VkBootstrap/VkBootstrap.h"
 #include <ioilib/window.hpp>
 
 class WindowWithVulkan : public Window {
