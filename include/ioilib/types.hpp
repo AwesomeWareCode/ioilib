@@ -453,9 +453,9 @@ public:
 };
 
 // RenderTexture, fbo for texture rendering
-class RenderTexture : public Texture {
-  Texture *depth;
-};
+// class RenderTexture : public Texture {
+//   Texture *depth;
+// };
 
 // Shader
 class Shader {};
