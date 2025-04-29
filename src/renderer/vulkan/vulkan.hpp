@@ -12,7 +12,6 @@
 class VSetup;
 class Swapchain;
 class ImageView;
-class GraphicsPipeline;
 
 #ifndef VULKAN_HPP
 #define VULKAN_HPP
@@ -24,7 +23,6 @@ class VulkanRenderer : public Renderer,
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
   std::vector<ImageView *> mImageViews;
-  GraphicsPipeline *mGraphicsPipeline = nullptr;
 
   struct SwapchainCapabilitiesDetails {};
 

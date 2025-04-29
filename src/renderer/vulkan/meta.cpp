@@ -1,4 +1,3 @@
-#include "graphics_pipeline/graphics_pipeline.hpp"
 #include "imageview/imageview.hpp"
 #include "setup/vsetup.hpp"
 #include "swapchain/swapchain.hpp"
@@ -24,7 +23,7 @@ void VulkanRenderer::init() {
     th->mImageViews.push_back(img);
   }
 
-  th->mGraphicsPipeline = GraphicsPipeline::create(th);
+  // th->mGraphicsPipeline = GraphicsPipeline::create(th);
 }
 
 VulkanRenderer::~VulkanRenderer() { panic("renderer dropped!"); }

@@ -1,1 +1,198 @@
 #include "shader.hpp"
+#include "../setup/vsetup.hpp"
+#include "../swapchain/swapchain.hpp"
+#include "ioilib/types.hpp"
+#include <cstdint>
+#include <memory>
+#include <vulkan/vulkan_core.h>
+
+Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
+                                    std::vector<uint32_t> fragBuffer) {
+
+  auto vshader = new VulkanShader();
+
+  vshader->set_renderer(std::shared_ptr<VulkanRenderer>(this));
+
+  auto device = vshader->renderer()->setup()->logical_device();
+
+  VkShaderModuleCreateInfo vertCreateInfo{
+      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+      .codeSize = vertBuffer.size(),
+      .pCode = reinterpret_cast<const uint32_t *>(vertBuffer.data()),
+  };
+
+  VkShaderModuleCreateInfo fragCreateInfo{
+      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
+      .codeSize = fragBuffer.size(),
+      .pCode = reinterpret_cast<const uint32_t *>(fragBuffer.data()),
+  };
+
+  VkShaderModule vertShaderModule;
+  VkShaderModule fragShaderModule;
+
+  if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
+                           &vertShaderModule) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create shader module!");
+  }
+
+  if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
+                           &fragShaderModule) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create shader module!");
+  }
+
+  vshader->vertShaderModule = vertShaderModule;
+  vshader->fragShaderModule = fragShaderModule;
+
+  VkPipelineShaderStageCreateInfo vertShaderStageInfo{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+      .stage = VK_SHADER_STAGE_VERTEX_BIT,
+      .module = vertShaderModule,
+      .pName = "main",
+  };
+
+  VkPipelineShaderStageCreateInfo fragShaderStageInfo{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
+      .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
+      .module = fragShaderModule,
+      .pName = "main",
+  };
+
+  vshader->mShaderStages[0] = vertShaderStageInfo;
+  vshader->mShaderStages[1] = fragShaderStageInfo;
+
+  VkPipelineVertexInputStateCreateInfo vertexInputInfo{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+      .vertexBindingDescriptionCount = 0,
+      .pVertexBindingDescriptions = nullptr,
+      .vertexAttributeDescriptionCount = 0,
+      .pVertexAttributeDescriptions = nullptr,
+  };
+
+  VkPipelineInputAssemblyStateCreateInfo inputAssembly{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO,
+      // triangle from every 3 vertices without reuse
+      .topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,
+      // load vertices in sequential order
+      .primitiveRestartEnable = VK_FALSE,
+  };
+
+  auto extent = vshader->renderer()->swapchain()->extent();
+
+  VkViewport viewport{
+      .x = 0.0f,
+      .y = 0.0f,
+      .width = (float)extent.width,
+      .height = (float)extent.height,
+      .minDepth = 0.0f,
+      .maxDepth = 1.0f,
+  };
+
+  // we want to draw the entire region
+  VkRect2D scissor{.offset = {0, 0}, .extent = extent};
+
+  VkPipelineViewportStateCreateInfo viewportState{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
+      .viewportCount = 1,
+      .pViewports = &viewport,
+      .scissorCount = 1,
+      .pScissors = &scissor,
+  };
+
+  VkPipelineRasterizationStateCreateInfo rasterizer{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
+      .depthClampEnable = VK_FALSE,
+      .depthBiasEnable = false,
+      .rasterizerDiscardEnable = VK_FALSE,
+      .polygonMode = VK_POLYGON_MODE_FILL,
+      .cullMode = VK_CULL_MODE_BACK_BIT,
+      .frontFace = VK_FRONT_FACE_CLOCKWISE,
+      .lineWidth = 1.0f,
+
+  };
+
+  // no multisampling
+  VkPipelineMultisampleStateCreateInfo multisampling{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
+      .rasterizationSamples = VK_SAMPLE_COUNT_1_BIT,
+      .sampleShadingEnable = VK_FALSE,
+      .minSampleShading = 1.0f,
+      .pSampleMask = nullptr,
+      .alphaToCoverageEnable = VK_FALSE,
+      .alphaToOneEnable = VK_FALSE,
+  };
+
+  VkPipelineColorBlendAttachmentState colorBlendAttachment{
+      .colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+                        VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT,
+      .blendEnable = VK_FALSE,
+      .srcColorBlendFactor = VK_BLEND_FACTOR_ONE,
+      .dstColorBlendFactor = VK_BLEND_FACTOR_ZERO,
+      .colorBlendOp = VK_BLEND_OP_ADD,
+      .srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE,
+      .dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO,
+      .alphaBlendOp = VK_BLEND_OP_ADD,
+  };
+
+  VkPipelineColorBlendStateCreateInfo colorBlending{
+      .sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
+      .logicOpEnable = VK_FALSE,
+      .logicOp = VK_LOGIC_OP_COPY,
+      .attachmentCount = 1,
+      .pAttachments = &colorBlendAttachment,
+      .blendConstants = {
+          0.0f,
+          0.0f,
+          0.0f,
+          0.0f,
+      }};
+
+  VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
+  pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
+  pipelineLayoutInfo.setLayoutCount = 0;
+  pipelineLayoutInfo.pSetLayouts = nullptr;
+  pipelineLayoutInfo.pushConstantRangeCount = 0;
+  pipelineLayoutInfo.pPushConstantRanges = nullptr;
+
+  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
+                             &vshader->mPipelineLayout) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create pipeline layout!");
+  }
+
+  vshader->mRenderPass = RenderPass::create(vshader->renderer());
+
+  VkGraphicsPipelineCreateInfo pipelineInfo{
+      .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+      .stageCount = 2,
+      .pStages = vshader->mShaderStages,
+      .pVertexInputState = &vertexInputInfo,
+      .pInputAssemblyState = &inputAssembly,
+      .pViewportState = &viewportState,
+      .pRasterizationState = &rasterizer,
+      .pMultisampleState = &multisampling,
+      .pDepthStencilState = nullptr,
+      .pColorBlendState = &colorBlending,
+      .pDynamicState = nullptr,
+      .layout = vshader->mPipelineLayout,
+      .renderPass = vshader->mRenderPass->inner(),
+      .subpass = 0,
+      .basePipelineHandle = VK_NULL_HANDLE,
+      .basePipelineIndex = -1,
+  };
+
+  if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
+                                nullptr, &vshader->mPipeline) != VK_SUCCESS) {
+    throw std::runtime_error("failed to create graphics pipeline!");
+  }
+
+  return vshader;
+}
+
+VulkanShader::~VulkanShader() {
+  auto device = this->renderer()->setup()->logical_device();
+
+  vkDestroyPipeline(device, mPipeline, nullptr);
+  vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
+
+  vkDestroyShaderModule(device, fragShaderModule, nullptr);
+  vkDestroyShaderModule(device, vertShaderModule, nullptr);
+}
