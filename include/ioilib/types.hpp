@@ -457,12 +457,6 @@ class RenderTexture : public Texture {
   Texture *depth;
 };
 
-// Shader Type
-enum class ShaderType {
-  Vertex,
-  Fragment,
-};
-
 // Shader
 class Shader {};
 

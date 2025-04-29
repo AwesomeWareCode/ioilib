@@ -8,7 +8,7 @@
 #ifndef VSETUP_HPP
 #define VSETUP_HPP
 
-class VSetup {
+class VSetup : public HasVulkanRenderer {
 public:
   class SwapchainCapabilities {
     VkSurfaceCapabilitiesKHR mCapabilities;
@@ -32,8 +32,6 @@ public:
   };
 
 private:
-  VulkanRenderer *mRenderer;
-
   std::vector<VkPhysicalDevice>
       mPhysicalDevices; // Devices (GPUs) that are avaliable to us.
   size_t mPhysicalDeviceIndex = 0;
@@ -48,8 +46,11 @@ private:
     VkQueue presentQueue;
   } mQueues;
 
+protected:
+  VSetup() {};
+
 public:
-  VSetup(VulkanRenderer *renderer);
+  static VSetup *create(std::shared_ptr<VulkanRenderer>);
 
   // Choose a physical device (GPU) based on how good it is.
   void choose_physical_device();

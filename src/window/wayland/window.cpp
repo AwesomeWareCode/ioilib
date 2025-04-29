@@ -10,7 +10,11 @@
 #include <vulkan/vulkan_wayland.h>
 #include <wayland-client-protocol.h>
 
-Renderer *WaylandWindow::get_renderer() { return new VulkanRenderer(this); };
+Renderer *WaylandWindow::get_renderer() {
+  auto r = new VulkanRenderer(this);
+  r->init();
+  return r;
+};
 
 void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
                                   uint32_t name, const char *interface,
@@ -55,21 +59,20 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
   // Connect to the Wayland compositor
   mDisplay = wl_display_connect(NULL);
   if (mDisplay == NULL) {
-    throw std::runtime_error("failed to create display\n");
+    panic("failed to create display\n");
   }
 
   // Obtain the wl_registry and fetch the list of globals
   mRegistry = wl_display_get_registry(mDisplay);
   wl_registry_add_listener(mRegistry, &mRegistryListener, this);
   if (wl_display_roundtrip(mDisplay) == -1) {
-    throw std::runtime_error("roundtrip failed");
+    panic("roundtrip failed");
   }
 
   // Check that all globals we require are available
   if (mShm == NULL || mCompositor == NULL || mXDGWMBase == NULL ||
       mSeat == NULL) {
-    throw std::runtime_error(
-        "no wl_shm, wl_compositor, wl_seat, or xdg_wm_base support\n");
+    panic("no wl_shm, wl_compositor, wl_seat, or xdg_wm_base support\n");
   }
 
   // Create a wl_surface, a xdg_surface and a xdg_toplevel

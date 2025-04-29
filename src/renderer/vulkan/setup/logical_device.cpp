@@ -35,7 +35,7 @@ void VSetup::setup_logical_device() {
 
   if (vkCreateDevice(physical_device(), &createInfo, nullptr,
                      &mLogicalDevice) != VK_SUCCESS) {
-    throw std::runtime_error("Failed to create logical device\n");
+    panic("Failed to create logical device\n");
   }
 
   // Get the queues.

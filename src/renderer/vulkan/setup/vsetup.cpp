@@ -2,12 +2,17 @@
 #include <cstdlib>
 #include <vulkan/vulkan_core.h>
 
-VSetup::VSetup(VulkanRenderer *renderer) {
-  this->mRenderer = renderer;
-  this->mPhysicalDevices = std::vector<VkPhysicalDevice>();
+VSetup *VSetup::create(std::shared_ptr<VulkanRenderer> renderer) {
+  VSetup *th = new VSetup();
 
-  this->choose_physical_device();
-  this->setup_logical_device();
+  th->set_renderer(renderer);
+
+  th->mPhysicalDevices = std::vector<VkPhysicalDevice>();
+
+  th->choose_physical_device();
+  th->setup_logical_device();
+
+  return th;
 }
 
 VSetup::~VSetup() { vkDestroyDevice(mLogicalDevice, nullptr); }

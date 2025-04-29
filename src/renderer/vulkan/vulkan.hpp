@@ -3,6 +3,7 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/window.hpp"
 #include <cassert>
+#include <memory>
 #include <optional>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -10,21 +11,27 @@
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
 class Swapchain;
+class ImageView;
+class GraphicsPipeline;
 
 #ifndef VULKAN_HPP
 #define VULKAN_HPP
 
-class VulkanRenderer : public Renderer {
+class VulkanRenderer : public Renderer,
+                       public std::enable_shared_from_this<VulkanRenderer> {
   WindowWithVulkan *mWindow;
 
-  VSetup *mSetup;
-  Swapchain *mSwapchain;
+  VSetup *mSetup = nullptr;
+  Swapchain *mSwapchain = nullptr;
+  std::vector<ImageView *> mImageViews;
+  GraphicsPipeline *mGraphicsPipeline = nullptr;
 
   struct SwapchainCapabilitiesDetails {};
 
 public:
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
+  void init();
 
   WindowWithVulkan *window() {
     assert(mWindow != nullptr);
@@ -59,6 +66,17 @@ public:
   int measure_text(std::string text, int fontSize) override;
   Shader *load_shader(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer) override;
+};
+
+class HasVulkanRenderer {
+  std::shared_ptr<VulkanRenderer> mRenderer;
+
+public:
+  std::shared_ptr<VulkanRenderer> renderer() {
+    assert(mRenderer != nullptr);
+    return mRenderer;
+  }
+  void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
 };
 
 #endif

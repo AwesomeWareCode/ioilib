@@ -2,6 +2,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(static_mut_refs)] // haha weeee :3
 #![feature(formatting_options)]
+#![feature(inherent_str_constructors)]
 
 extern crate alloc;
 
@@ -14,7 +15,7 @@ use alloc::{
 use core::{
     arch::asm,
     cell::LazyCell,
-    ffi::{CStr, c_char},
+    ffi::{c_char, CStr},
     fmt::{Debug, Display, Formatter, FormattingOptions},
     ptr::write,
     slice,

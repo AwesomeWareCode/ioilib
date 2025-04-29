@@ -1,14 +1,17 @@
 #include "swapchain.hpp"
 #include "../setup/vsetup.hpp"
 #include <cstdint>
-#include <stdexcept>
+#include <cstdlib>
 #include <vulkan/vulkan_core.h>
 
-Swapchain::Swapchain(VulkanRenderer *renderer) {
-  this->mRenderer = renderer;
+Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
+  Swapchain *th = new Swapchain();
 
-  auto setup = renderer->setup();
+  th->set_renderer(renderer);
+
+  auto setup = th->renderer()->setup();
   auto device = setup->physical_device();
+  auto logical_device = th->renderer()->setup()->logical_device();
 
   auto support = setup->get_swapchain_capabilites(device, renderer->window());
   auto families = setup->get_queue_families(device);
@@ -17,13 +20,13 @@ Swapchain::Swapchain(VulkanRenderer *renderer) {
 
   // Go through the available formats and select the one that's SRGB.
   if (support.formats()->size() < 0) {
-    throw std::runtime_error("No supported formats");
+    panic("No supported formats");
   }
-  this->mFormat = support.formats()->at(0);
+  th->mFormat = support.formats()->at(0);
   for (auto format : *support.formats()) {
     if (format.format == VK_FORMAT_B8G8R8A8_SRGB &&
         format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
-      this->mFormat = format;
+      th->mFormat = format;
       break;
     }
   };
@@ -31,32 +34,32 @@ Swapchain::Swapchain(VulkanRenderer *renderer) {
   // We want the present mode to be Mailbox KHR. But we might have to use FIFO
   // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
   // NVIDIA. Fuck you too.
-  this->mMode = VK_PRESENT_MODE_FIFO_KHR;
+  th->mMode = VK_PRESENT_MODE_FIFO_KHR;
   for (auto mode : *support.present_modes()) {
     if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
-      this->mMode = mode;
+      th->mMode = mode;
       break;
     }
   };
 
-  mSwapExtent = (VkExtent2D){
-      .width = (uint32_t)mRenderer->window()->width(),
-      .height = (uint32_t)mRenderer->window()->height(),
+  th->mSwapExtent = (VkExtent2D){
+      .width = (uint32_t)th->renderer()->window()->width(),
+      .height = (uint32_t)th->renderer()->window()->height(),
   };
 
   VkSwapchainCreateInfoKHR createInfo{
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-      .surface = mRenderer->window()->vk_surface(),
+      .surface = th->renderer()->window()->vk_surface(),
       .minImageCount = capabilities->minImageCount,
-      .imageFormat = mFormat.format,
-      .imageColorSpace = mFormat.colorSpace,
-      .imageExtent = mSwapExtent,
+      .imageFormat = th->mFormat.format,
+      .imageColorSpace = th->mFormat.colorSpace,
+      .imageExtent = th->mSwapExtent,
       .imageArrayLayers = 1,
       .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
-      // this is how we specify no transformation.
+      // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
-      .presentMode = mMode,
+      .presentMode = th->mMode,
       .clipped =
           true, // we don't care about the color of pixels that are obscured.
   };
@@ -75,13 +78,27 @@ Swapchain::Swapchain(VulkanRenderer *renderer) {
     createInfo.pQueueFamilyIndices = nullptr;
   }
 
-  if (vkCreateSwapchainKHR(mRenderer->setup()->logical_device(), &createInfo,
-                           nullptr, &mSwapchain) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create swap chain!");
+  if (vkCreateSwapchainKHR(logical_device, &createInfo, nullptr,
+                           &th->mSwapchain) != VK_SUCCESS) {
+    panic("failed to create swap chain!");
   }
+
+  uint32_t imageCount;
+  vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount, nullptr);
+
+  VkImage *tempImages = (VkImage *)malloc(imageCount * sizeof(VkImage));
+  vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
+                          tempImages);
+
+  for (int i = 0; i < imageCount; i++) {
+    th->mImages.push_back(tempImages[i]);
+  }
+
+  return th;
 }
 
 Swapchain::~Swapchain() {
-  vkDestroySwapchainKHR(mRenderer->setup()->logical_device(), mSwapchain,
-                        nullptr);
+  auto logical_device = renderer()->setup()->logical_device();
+
+  vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 }

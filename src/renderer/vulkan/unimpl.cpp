@@ -21,13 +21,13 @@ int64_t VulkanRenderer::fps() {
 };
 void VulkanRenderer::set_target_fps(int64_t fps) { println("set_target_fps"); };
 Texture &VulkanRenderer::load_texture(std::string fileName) {
-  throw std::runtime_error("load_texture\n");
+  panic("load_texture\n");
 };
 Texture &VulkanRenderer::load_texture_from_image(Image image) {
-  throw std::runtime_error("load_texture_from_image\n");
+  panic("load_texture_from_image\n");
 };
 RenderTexture &VulkanRenderer::create_render_texture(int width, int height) {
-  throw std::runtime_error("create_render_texture\n");
+  panic("create_render_texture\n");
 };
 void VulkanRenderer::update_texture(Texture *texture, std::vector<uint8_t>) {
   println("update_texture");

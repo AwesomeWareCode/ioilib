@@ -1,6 +1,8 @@
 #include <cstdint>
+#include <iterator>
 #include <string>
 #include <type_traits>
+#include <utility>
 
 #ifndef __IOILIB_UTILS_PRINT_HPP
 #define __IOILIB_UTILS_PRINT_HPP
@@ -115,4 +117,17 @@ template <typename... Args> void println(const std::string fmt) {
   print("{}\n", fmt.c_str());
 };
 
+#if defined(_MSC_VER) && !defined(__clang__)
+/// Custom panic function that uses Rust's println instead.
+#define panic(args...)                                                         \
+  println(args);                                                               \
+  exit(0);                                                                     \
+  __assume(false);
+#else
+/// Custom panic function that uses Rust's println instead.
+#define panic(args...)                                                         \
+  println(args);                                                               \
+  exit(0);                                                                     \
+  __builtin_unreachable();
+#endif
 #endif

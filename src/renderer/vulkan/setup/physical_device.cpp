@@ -8,7 +8,7 @@
 #include <vulkan/vulkan_core.h>
 
 void VSetup::choose_physical_device() {
-  auto inst = mRenderer->window()->vk_instance();
+  auto inst = renderer()->window()->vk_instance();
 
   uint32_t deviceCount = 0;
   vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
@@ -16,7 +16,6 @@ void VSetup::choose_physical_device() {
   if (deviceCount == 0) {
     throw new std::runtime_error("No Vulkan devices found\n");
   }
-
   println("Found {} Vulkan devices", deviceCount);
 
   auto devices =
@@ -40,7 +39,7 @@ void VSetup::choose_physical_device() {
   free(devices);
 
   if (mPhysicalDevices.size() == 0) {
-    throw std::runtime_error("Failed to find a suitable GPU to render to");
+    panic("Failed to find a suitable GPU to render to");
   } else {
     auto physdevice = get_physical_device_name(this->physical_device());
     println("Chosen GPU: {}", physdevice.c_str());
@@ -57,7 +56,7 @@ VkPhysicalDevice VSetup::physical_device() {
       mPhysicalDeviceIndex -= 1;
     }
   }
-  throw std::runtime_error("No valid Vulkan devices were found");
+  panic("No valid Vulkan devices were found");
 }
 
 size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
@@ -73,7 +72,7 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
   auto families = get_queue_families(device);
 
   auto swapchain_support =
-      get_swapchain_capabilites(device, mRenderer->window());
+      get_swapchain_capabilites(device, renderer()->window());
 
   // Check for mandatory features. Anything not here should just not be
   // considered suitable.
@@ -157,7 +156,7 @@ VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
     }
 
     vkGetPhysicalDeviceSurfaceSupportKHR(
-        device, i, mRenderer->window()->vk_surface(), &indices.presentSupport);
+        device, i, renderer()->window()->vk_surface(), &indices.presentSupport);
     if (indices.presentSupport) {
       indices.presentFamily = i;
     }
