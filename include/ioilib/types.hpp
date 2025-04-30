@@ -452,11 +452,6 @@ public:
   virtual void set_wrap(TextureWrap wrap) = 0;
 };
 
-// RenderTexture, fbo for texture rendering
-// class RenderTexture : public Texture {
-//   Texture *depth;
-// };
-
 // Shader
 class Shader {};
 

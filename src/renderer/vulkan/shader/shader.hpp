@@ -21,7 +21,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   friend class VulkanRenderer;
 
 protected:
-  VulkanShader();
+  VulkanShader() {};
 
 public:
   ~VulkanShader();

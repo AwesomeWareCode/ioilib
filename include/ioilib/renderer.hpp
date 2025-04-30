@@ -14,7 +14,7 @@ public:
   /// End the process of rendering to the window.
   virtual void end_rendering() = 0;
   /// Begin the process of rendering to an off-screen texture.
-  virtual void begin_texture_render(RenderTexture &target) = 0;
+  virtual void begin_texture_render(Texture &target) = 0;
   /// End the process of rendering to an off-screen texture.
   virtual void end_texture_render() = 0;
   /// Render the rest of the code with the given shader.
@@ -31,8 +31,6 @@ public:
   virtual Texture &load_texture(std::string fileName) = 0;
   /// Load a texture from this image.
   virtual Texture &load_texture_from_image(Image image) = 0;
-  /// Create an offscreen texture.
-  virtual RenderTexture &create_render_texture(int width, int height) = 0;
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
   /// Draw the given texture to the screen.

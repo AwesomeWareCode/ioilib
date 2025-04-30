@@ -3,6 +3,7 @@
 #include "../swapchain/swapchain.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
+#include <iostream>
 #include <memory>
 #include <vulkan/vulkan_core.h>
 
@@ -15,16 +16,24 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   auto device = vshader->renderer()->setup()->logical_device();
 
+  std::vector<VkDynamicState> dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT,
+                                               VK_DYNAMIC_STATE_SCISSOR};
+
+  VkPipelineDynamicStateCreateInfo dynamicState{};
+  dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
+  dynamicState.dynamicStateCount = static_cast<uint32_t>(dynamicStates.size());
+  dynamicState.pDynamicStates = dynamicStates.data();
+
   VkShaderModuleCreateInfo vertCreateInfo{
       .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-      .codeSize = vertBuffer.size(),
-      .pCode = reinterpret_cast<const uint32_t *>(vertBuffer.data()),
+      .codeSize = vertBuffer.size() * sizeof(uint32_t),
+      .pCode = vertBuffer.data(),
   };
 
   VkShaderModuleCreateInfo fragCreateInfo{
       .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-      .codeSize = fragBuffer.size(),
-      .pCode = reinterpret_cast<const uint32_t *>(fragBuffer.data()),
+      .codeSize = fragBuffer.size() * sizeof(uint32_t),
+      .pCode = fragBuffer.data(),
   };
 
   VkShaderModule vertShaderModule;
@@ -32,12 +41,12 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
                            &vertShaderModule) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create shader module!");
+    throw std::runtime_error("failed to create vertex shader module!");
   }
 
   if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
                            &fragShaderModule) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create shader module!");
+    throw std::runtime_error("failed to create fragment shader module!");
   }
 
   vshader->vertShaderModule = vertShaderModule;
@@ -171,7 +180,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .pMultisampleState = &multisampling,
       .pDepthStencilState = nullptr,
       .pColorBlendState = &colorBlending,
-      .pDynamicState = nullptr,
+      .pDynamicState = &dynamicState,
       .layout = vshader->mPipelineLayout,
       .renderPass = vshader->mRenderPass->inner(),
       .subpass = 0,

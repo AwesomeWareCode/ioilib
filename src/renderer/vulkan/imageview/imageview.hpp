@@ -15,6 +15,8 @@ public:
   static ImageView *create(std::shared_ptr<VulkanRenderer> r, VkImage *,
                            VkFormat);
   ~ImageView();
+
+  VkImageView operator*() { return this->mView; }
 };
 
 #endif

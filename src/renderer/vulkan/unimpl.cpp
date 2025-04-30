@@ -1,10 +1,11 @@
+#include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "vulkan.hpp"
 #include <stdexcept>
 
 void VulkanRenderer::begin_rendering() { println("begin_rendering"); };
 void VulkanRenderer::end_rendering() { println("end_rendering"); };
-void VulkanRenderer::begin_texture_render(RenderTexture &target) {
+void VulkanRenderer::begin_texture_render(Texture &target) {
   println("begin_texture_render");
 };
 void VulkanRenderer::end_texture_render() { println("end_texture_render"); };
@@ -26,9 +27,6 @@ Texture &VulkanRenderer::load_texture(std::string fileName) {
 Texture &VulkanRenderer::load_texture_from_image(Image image) {
   panic("load_texture_from_image\n");
 };
-RenderTexture &VulkanRenderer::create_render_texture(int width, int height) {
-  panic("create_render_texture\n");
-};
 void VulkanRenderer::update_texture(Texture *texture, std::vector<uint8_t>) {
   println("update_texture");
 };
@@ -44,9 +42,4 @@ void VulkanRenderer::draw_text(std::string text, int posX, int posY,
 int VulkanRenderer::measure_text(std::string text, int fontSize) {
   println("measure_text");
   return 0;
-};
-Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
-                                    std::vector<uint32_t> fragBuffer) {
-  println("load_shader");
-  return NULL;
 };

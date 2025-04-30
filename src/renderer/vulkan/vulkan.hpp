@@ -1,10 +1,10 @@
 
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
+#include "ioilib/types.hpp"
 #include "ioilib/window.hpp"
 #include <cassert>
 #include <memory>
-#include <optional>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -22,7 +22,10 @@ class VulkanRenderer : public Renderer,
 
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
+
+  Shader *mShader = nullptr;
   std::vector<ImageView *> mImageViews;
+  std::vector<VkFramebuffer> mFramebuffers;
 
   struct SwapchainCapabilitiesDetails {};
 
@@ -46,16 +49,18 @@ public:
 
   void begin_rendering() override;
   void end_rendering() override;
-  void begin_texture_render(RenderTexture &target) override;
   void end_texture_render() override;
   void begin_shader_mode(Shader *shader) override;
   void end_shader_mode() override;
+
+  void begin_texture_render(Texture &target) override;
+  void end_texture_mode();
+
   void clear_background(Color color) override;
   int64_t fps() override;
   void set_target_fps(int64_t fps) override;
   Texture &load_texture(std::string fileName) override;
   Texture &load_texture_from_image(Image image) override;
-  RenderTexture &create_render_texture(int width, int height) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                     Vec2 origin, float rotation, Color tint) override;
