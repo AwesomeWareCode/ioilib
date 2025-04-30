@@ -10,7 +10,6 @@ Defines | ALL_CAPS | `#define PLATFORM_DESKTOP`
 Macros | ALL_CAPS | `#define MIN(a,b) (((a)<(b))?(a):(b))`
 Variables | lowerCase | `int screenWidth = 0;`, `float targetFrameTime = 0.016f;`
 Local variables | lowerCase | `VkAttachmentReference colorAttachmentRef;`
-float values | always x.xf | `float gravity = 10.0f`
 Enum Class | TitleCase | `enum class TextureFormat`
 Enum members | TitleCase| `UncompressedR8B8G8`
 Class/struct | TitleCase | `class Texture2D`, `struct Material`
