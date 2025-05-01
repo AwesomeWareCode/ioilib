@@ -21,6 +21,8 @@ typedef union __print_val {
   int64_t j;
   uint64_t k;
   const char *l;
+  float m;
+  double n;
 } __print_val;
 
 // Class that represents a valid argument to print.
@@ -40,6 +42,8 @@ private:
     Int64,
     Uint64,
     ConstCharArray,
+    Float,
+    Double,
   } type;
   __print_val val;
 
@@ -81,6 +85,13 @@ public:
   static __print_arg from(const char *v) {
     return __print_arg(type::CharArray, {.l = (char *)v});
   }
+
+  static __print_arg from(float v) {
+    return __print_arg(type::Float, {.m = v});
+  };
+  static __print_arg from(double v) {
+    return __print_arg(type::Double, {.n = v});
+  };
 };
 
 extern "C" void __printer_clear();

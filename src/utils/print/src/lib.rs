@@ -39,6 +39,8 @@ enum PrintType {
     Int64,
     Uint64,
     ConstCharArray,
+    Float,
+    Double,
 }
 
 #[repr(C)]
@@ -56,6 +58,8 @@ union PrintVal {
     j: i64,
     k: u64,
     l: *mut c_char,
+    m: f32,
+    n: f64,
 }
 
 #[repr(C)]
@@ -143,6 +147,12 @@ extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
                 let st_raw = unsafe { CString::from_raw(val.l) };
                 let h = st_raw.to_str().unwrap().to_string();
                 <String as Display>::fmt(&h, f).unwrap();
+            }
+            PrintType::Float => {
+                <f32 as Display>::fmt(unsafe { &val.m }, f).unwrap();
+            }
+            PrintType::Double => {
+                <f64 as Display>::fmt(unsafe { &val.n }, f).unwrap();
             }
         }
 

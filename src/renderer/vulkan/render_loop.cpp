@@ -1,8 +1,10 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include "shader/shader.hpp"
 #include "swapchain/swapchain.hpp"
 #include "vulkan.hpp"
+#include <cmath>
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 
@@ -115,7 +117,8 @@ void VulkanRenderer::end_rendering() {
 
   auto now = std::chrono::high_resolution_clock::now();
   const std::chrono::duration<double> diff = now - mFrameTimer;
-  this->mFPS = floor((1.0 / diff.count()) / 10) * 10;
+  this->mFPS = roundf((1.0 / diff.count()) * 10.0) / 10.0;
+
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 };
 
