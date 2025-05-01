@@ -1,5 +1,4 @@
-#ifndef VULKAN_SHADER
-#define VULKAN_SHADER
+#pragma once
 
 #include "../render_pass/render_pass.hpp"
 #include "../vulkan.hpp"
@@ -26,5 +25,3 @@ protected:
 public:
   ~VulkanShader();
 };
-
-#endif

@@ -31,10 +31,6 @@ WindowBuilder &WindowBuilder::hidden() {
 WindowBuilder &WindowBuilder::minimized() {
   this->mFlags.windowMinimized = 1;
   return *this;
-#ifndef __WINDOW_INTERNAL_HPP
-#define __WINDOW_INTERNAL_HPP
-
-#endif
 };
 WindowBuilder &WindowBuilder::unfocused() {
   this->mFlags.windowUnfocused = 1;

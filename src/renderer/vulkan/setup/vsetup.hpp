@@ -5,8 +5,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#ifndef VSETUP_HPP
-#define VSETUP_HPP
+#pragma once
 
 class VSetup : public HasVulkanRenderer {
 public:
@@ -87,5 +86,3 @@ public:
 const std::array<const char *, 1> deviceExtensions = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 };
-
-#endif

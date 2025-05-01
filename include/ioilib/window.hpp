@@ -17,8 +17,7 @@
 #include <wayland-egl.h>
 #endif
 
-#ifndef __WINDOW_HPP
-#define __WINDOW_HPP
+#pragma once
 
 int get_monitor_count();
 int get_current_monitor();
@@ -203,5 +202,3 @@ public:
                                       // video format (for V3D)
   Window *build(std::string title);
 };
-
-#endif

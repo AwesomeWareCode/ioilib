@@ -3,8 +3,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#ifndef Swapchain_HPP
-#define Swapchain_HPP
+#pragma once
 
 class Swapchain : public HasVulkanRenderer {
   VkSurfaceFormatKHR mFormat;
@@ -29,5 +28,3 @@ public:
   const std::vector<VkImage> *images() { return &mImages; }
   std::vector<VkImage> *images_mut() { return &mImages; }
 };
-
-#endif

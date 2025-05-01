@@ -3,8 +3,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#ifndef RENDER_PASS_HPP
-#define RENDER_PASS_HPP
+#pragma once
 
 class RenderPass : public HasVulkanRenderer {
   VkRenderPass mRenderPass;
@@ -19,5 +18,3 @@ public:
 
   ~RenderPass();
 };
-
-#endif

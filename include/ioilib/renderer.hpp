@@ -1,5 +1,4 @@
-#ifndef __VULKAN_HPP
-#define __VULKAN_HPP
+#pragma once
 
 #include "types.hpp"
 #include <cstdint>
@@ -49,5 +48,3 @@ public:
   virtual Shader *load_shader(std::vector<uint32_t> vertBuffer,
                               std::vector<uint32_t> fragBuffer) = 0;
 };
-
-#endif

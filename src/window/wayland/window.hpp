@@ -1,8 +1,8 @@
-#include <memory>
 #include <string>
+
+#pragma once
+
 #ifdef __linux__
-#ifndef __WAYLAND_WINDOW_HPP
-#define __WAYLAND_WINDOW_HPP
 #include "../internal.hpp"
 #include "protocol/xdg-shell-client-protocol.h"
 #include <ioilib/window.hpp>
@@ -10,6 +10,7 @@
 #include <wayland-client-protocol.h>
 #include <wayland-client.h>
 #include <wayland-egl.h>
+
 class WaylandWindow : public WindowWithVulkan {
   WindowFlags mFlags;
   int mWidth = 640;
@@ -183,5 +184,4 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 };
-#endif
 #endif

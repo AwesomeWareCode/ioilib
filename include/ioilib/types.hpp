@@ -1,5 +1,4 @@
-#ifndef __TYPES_HPP
-#define __TYPES_HPP
+#pragma once
 
 // Vector2, 2 components
 #include <cstdint>
@@ -908,5 +907,3 @@ enum class BlendMode {
 //   void update_model_animation_bones(Model model, ModelAnimation anim,
 //                                     int frame);
 // };
-
-#endif

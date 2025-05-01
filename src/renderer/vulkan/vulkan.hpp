@@ -13,8 +13,7 @@ class VSetup;
 class Swapchain;
 class ImageView;
 
-#ifndef VULKAN_HPP
-#define VULKAN_HPP
+#pragma once
 
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
@@ -81,5 +80,3 @@ public:
   }
   void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
 };
-
-#endif

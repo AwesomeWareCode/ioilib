@@ -2,8 +2,7 @@
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
 
-#ifndef IMAGEVIEW_HPP
-#define IMAGEVIEW_HPP
+#pragma once
 
 class ImageView : public HasVulkanRenderer {
   VkImageView mView = nullptr;
@@ -18,5 +17,3 @@ public:
 
   VkImageView operator*() { return this->mView; }
 };
-
-#endif

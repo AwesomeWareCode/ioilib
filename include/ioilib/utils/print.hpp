@@ -4,8 +4,7 @@
 #include <type_traits>
 #include <utility>
 
-#ifndef __IOILIB_UTILS_PRINT_HPP
-#define __IOILIB_UTILS_PRINT_HPP
+#pragma once
 
 // Union that represents a valid argument to print.
 // This is internal, do not use it.
@@ -129,5 +128,4 @@ template <typename... Args> void println(const std::string fmt) {
   println(args);                                                               \
   exit(0);                                                                     \
   __builtin_unreachable();
-#endif
 #endif
