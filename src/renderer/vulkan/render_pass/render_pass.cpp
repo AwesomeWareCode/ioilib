@@ -36,17 +36,27 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
       .pColorAttachments = &colorAttachmentRef,
   };
 
+  VkSubpassDependency dependency{};
+  dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+  dependency.dstSubpass = 0;
+  dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  dependency.srcAccessMask = 0;
+  dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
   VkRenderPassCreateInfo renderPassInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
       .attachmentCount = 1,
       .pAttachments = &colorAttachment,
       .subpassCount = 1,
       .pSubpasses = &subpass,
+      .dependencyCount = 1,
+      .pDependencies = &dependency,
   };
 
   if (vkCreateRenderPass(device, &renderPassInfo, nullptr,
                          &pass->mRenderPass) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create render pass!");
+    panic("failed to create render pass!");
   }
 
   return pass;

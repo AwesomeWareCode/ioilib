@@ -3,19 +3,11 @@
 #include "vulkan.hpp"
 #include <stdexcept>
 
-void VulkanRenderer::begin_rendering() { println("begin_rendering"); };
-void VulkanRenderer::end_rendering() { println("end_rendering"); };
 void VulkanRenderer::begin_texture_render(Texture &target) {
   println("begin_texture_render");
 };
 void VulkanRenderer::end_texture_render() { println("end_texture_render"); };
-void VulkanRenderer::begin_shader_mode(Shader *shader) {
-  println("begin_shader_mode");
-};
-void VulkanRenderer::end_shader_mode() { println("end_shader_mode"); };
-void VulkanRenderer::clear_background(Color color) {
-  println("clear_background");
-};
+
 int64_t VulkanRenderer::fps() {
   println("fps");
   return 0;

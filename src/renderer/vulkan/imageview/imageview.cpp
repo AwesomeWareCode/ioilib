@@ -31,7 +31,7 @@ ImageView *ImageView::create(std::shared_ptr<VulkanRenderer> r, VkImage *img,
 
   if (vkCreateImageView(th->renderer()->setup()->logical_device(), &createInfo,
                         nullptr, &th->mView) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create image views!");
+    panic("failed to create image views!");
   }
 
   return th;

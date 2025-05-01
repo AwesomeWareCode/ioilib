@@ -64,6 +64,8 @@ void VulkanRenderer::init() {
 
   this->mFramebuffers.resize(swapImages->size());
 
+  auto device = this->setup()->logical_device();
+
   // Create the framebuffers
   for (size_t i = 0; i < this->mImageViews.size(); i++) {
     if (this->mImageViews.at(i) == nullptr) {
@@ -81,13 +83,38 @@ void VulkanRenderer::init() {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(this->setup()->logical_device(), &framebufferInfo,
-                            nullptr, &mFramebuffers[i]) != VK_SUCCESS) {
-      throw std::runtime_error("failed to create framebuffer!");
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                            &mFramebuffers[i]) != VK_SUCCESS) {
+      panic("failed to create framebuffer!");
     }
   }
 
   this->mCommandPool = CommandPool::create(th);
+
+  VkSemaphoreCreateInfo semaphoreInfo{
+      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+  };
+
+  VkFenceCreateInfo fenceInfo{
+      .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+      .flags = VK_FENCE_CREATE_SIGNALED_BIT,
+  };
+
+  if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                        &mImageAvaliableSemaphore) != VK_SUCCESS ||
+      vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                        &mRenderFinishedSemaphore) != VK_SUCCESS ||
+      vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFence) !=
+          VK_SUCCESS) {
+    panic("failed to create semaphores!");
+  }
 }
 
-VulkanRenderer::~VulkanRenderer() { panic("renderer dropped!"); }
+VulkanRenderer::~VulkanRenderer() {
+
+  auto device = this->setup()->logical_device();
+
+  vkDestroySemaphore(device, mImageAvaliableSemaphore, nullptr);
+  vkDestroySemaphore(device, mRenderFinishedSemaphore, nullptr);
+  vkDestroyFence(device, mInFlightFence, nullptr);
+}

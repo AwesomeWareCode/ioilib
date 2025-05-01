@@ -23,7 +23,7 @@ public:
   VkColorSpaceKHR color_space() { return mFormat.colorSpace; }
   VkPresentModeKHR mode() { return mMode; }
   VkExtent2D extent() { return mSwapExtent; }
-  const VkSwapchainKHR *swapchain() { return &mSwapchain; }
+  VkSwapchainKHR swapchain() { return mSwapchain; }
 
   const std::vector<VkImage> *images() { return &mImages; }
   std::vector<VkImage> *images_mut() { return &mImages; }

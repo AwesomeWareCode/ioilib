@@ -41,6 +41,6 @@ void VSetup::setup_logical_device() {
   // Get the queues.
   vkGetDeviceQueue(mLogicalDevice, families.graphicsFamily.value(), 0,
                    &mQueues.graphicsQueue);
-  vkGetDeviceQueue(mLogicalDevice, families.presentFamily.value(), 1,
+  vkGetDeviceQueue(mLogicalDevice, families.presentFamily.value(), 0,
                    &mQueues.presentQueue);
 }

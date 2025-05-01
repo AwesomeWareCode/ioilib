@@ -3,6 +3,7 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <cassert>
+#include <cstdint>
 #include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -23,6 +24,12 @@ class VulkanRenderer : public Renderer,
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
   CommandPool *mCommandPool = nullptr;
+
+  VkSemaphore mImageAvaliableSemaphore;
+  VkSemaphore mRenderFinishedSemaphore;
+  VkFence mInFlightFence;
+
+  uint32_t mImageIndex;
 
   std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;

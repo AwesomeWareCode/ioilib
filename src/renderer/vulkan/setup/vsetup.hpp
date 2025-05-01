@@ -79,6 +79,8 @@ public:
   // Get the logical device
   VkDevice logical_device() { return this->mLogicalDevice; }
 
+  VkQueue graphics_queue() { return this->mQueues.graphicsQueue; }
+  VkQueue present_queue() { return this->mQueues.presentQueue; }
   ~VSetup();
 };
 

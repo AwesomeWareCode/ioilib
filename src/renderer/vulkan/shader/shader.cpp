@@ -41,12 +41,12 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
                            &vertShaderModule) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create vertex shader module!");
+    panic("failed to create vertex shader module!");
   }
 
   if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
                            &fragShaderModule) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create fragment shader module!");
+    panic("failed to create fragment shader module!");
   }
 
   vshader->vertShaderModule = vertShaderModule;
@@ -164,7 +164,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
                              &vshader->mPipelineLayout) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create pipeline layout!");
+    panic("failed to create pipeline layout!");
   }
 
   vshader->mRenderPass = RenderPass::create(vshader->renderer());
@@ -190,7 +190,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                 nullptr, &vshader->mPipeline) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create graphics pipeline!");
+    panic("failed to create graphics pipeline!");
   }
 
   return vshader;
