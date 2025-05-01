@@ -1,3 +1,4 @@
+#include "command_pool/command_pool.hpp"
 #include "imageview/imageview.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
@@ -85,6 +86,8 @@ void VulkanRenderer::init() {
       throw std::runtime_error("failed to create framebuffer!");
     }
   }
+
+  this->mCommandPool = CommandPool::create(th);
 }
 
 VulkanRenderer::~VulkanRenderer() { panic("renderer dropped!"); }

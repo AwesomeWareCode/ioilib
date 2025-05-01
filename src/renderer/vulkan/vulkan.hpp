@@ -2,7 +2,6 @@
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/window.hpp"
 #include <cassert>
 #include <memory>
 #include <vector>
@@ -12,6 +11,7 @@
 class VSetup;
 class Swapchain;
 class ImageView;
+class CommandPool;
 
 #pragma once
 
@@ -21,8 +21,9 @@ class VulkanRenderer : public Renderer,
 
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
-
   Shader *mShader = nullptr;
+  CommandPool *mCommandPool = nullptr;
+
   std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;
 
