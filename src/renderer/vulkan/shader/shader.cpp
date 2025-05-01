@@ -116,7 +116,6 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .cullMode = VK_CULL_MODE_BACK_BIT,
       .frontFace = VK_FRONT_FACE_CLOCKWISE,
       .lineWidth = 1.0f,
-
   };
 
   // no multisampling

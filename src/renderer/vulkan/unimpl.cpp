@@ -8,10 +8,7 @@ void VulkanRenderer::begin_texture_render(Texture &target) {
 };
 void VulkanRenderer::end_texture_render() { println("end_texture_render"); };
 
-int64_t VulkanRenderer::fps() {
-  println("fps");
-  return 0;
-};
+int64_t VulkanRenderer::fps() { return mFPS; };
 void VulkanRenderer::set_target_fps(int64_t fps) { println("set_target_fps"); };
 Texture &VulkanRenderer::load_texture(std::string fileName) {
   panic("load_texture\n");

@@ -3,6 +3,7 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <cassert>
+#include <chrono>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -29,6 +30,9 @@ class VulkanRenderer : public Renderer,
   VkSemaphore mRenderFinishedSemaphore;
   VkFence mInFlightFence;
 
+  std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
+  uint32_t mFPS;
+  uint32_t mFrameNumber;
   uint32_t mImageIndex;
 
   std::vector<ImageView *> mImageViews;

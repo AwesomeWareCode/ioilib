@@ -11,6 +11,9 @@ void VulkanRenderer::begin_rendering() {
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
 
+  swapExtent.width = mWindow->width();
+  swapExtent.height = mWindow->height();
+
   vkWaitForFences(device, 1, &mInFlightFence, VK_TRUE, UINT64_MAX);
 
   vkResetFences(device, 1, &mInFlightFence);
@@ -109,8 +112,30 @@ void VulkanRenderer::end_rendering() {
   presentInfo.pResults = nullptr; // Optional
 
   vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
+
+  auto now = std::chrono::high_resolution_clock::now();
+  const std::chrono::duration<double> diff = now - mFrameTimer;
+  this->mFPS = floor((1.0 / diff.count()) / 10) * 10;
+  this->mFrameTimer = std::chrono::high_resolution_clock::now();
 };
 
 void VulkanRenderer::clear_background(Color color) {
-  println("clear_background");
+  VkClearColorValue clearValue = {
+      (float)color.r / 255.0f,
+      (float)color.g / 255.0f,
+      (float)color.b / 255.0f,
+      (float)color.a / 255.0f,
+  };
+
+  VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
+      .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+      .baseMipLevel = 0,
+      .levelCount = VK_REMAINING_MIP_LEVELS,
+      .baseArrayLayer = 0,
+      .layerCount = VK_REMAINING_ARRAY_LAYERS,
+  };
+
+  this->mCommandPool->clear_color_image(
+      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
+      &clearValue, 1, &clearRange);
 };
