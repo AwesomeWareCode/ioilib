@@ -48,37 +48,69 @@ void VulkanRenderer::begin_rendering() {
       .extent = swapExtent,
   };
   mCommandPool->set_scissor(0, 1, &scissor);
+
+  if (mShader != nullptr) {
+    auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+
+    VkRenderPassBeginInfo renderInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .framebuffer = mFramebuffers[mImageIndex],
+        .renderArea =
+            {
+                .offset = {0, 0},
+                .extent = swapExtent,
+            },
+    };
+    mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+
+    mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                vshader->mPipeline);
+  }
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
   this->mShader = shader;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  VkExtent2D extent = this->mSwapchain->extent();
 
-  auto swapExtent = mSwapchain->extent();
+  // Recreate the framebuffers.
+  auto device = mSetup->logical_device();
+  for (int i = 0; i < mFramebuffers.size(); i++) {
+    auto framebuffer = mFramebuffers.at(i);
 
-  VkRenderPassBeginInfo renderInfo{
-      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-      .renderPass = vshader->mRenderPass->inner(),
-      .framebuffer = mFramebuffers[mImageIndex],
-      .renderArea =
-          {
-              .offset = {0, 0},
-              .extent = swapExtent,
-          },
-  };
-  mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+    vkDestroyFramebuffer(device, framebuffer, nullptr);
 
-  mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                              vshader->mPipeline);
+    if (this->mImageViews.at(i) == nullptr) {
+      continue;
+    }
+    VkImageView attachments[] = {**this->mImageViews.at(i)};
+
+    VkFramebufferCreateInfo framebufferInfo{
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .attachmentCount = 1,
+        .pAttachments = attachments,
+        .width = extent.width,
+        .height = extent.height,
+        .layers = 1,
+    };
+
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                            &mFramebuffers[i]) != VK_SUCCESS) {
+      panic("failed to create framebuffer!");
+    }
+  }
 }
 
-void VulkanRenderer::reset_shader() {
-  mCommandPool->draw(3, 1, 0, 0);
-  mCommandPool->draw(3, 1, 3, 0);
-  mCommandPool->end_render_pass();
-}
+void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
+  if (mShader != nullptr) {
+    mCommandPool->draw(3, 1, 0, 0);
+    mCommandPool->draw(3, 1, 3, 0);
+    mCommandPool->end_render_pass();
+  }
   mCommandPool->end_command_buffer();
 
   auto commandBuffer = mCommandPool->buffer();
