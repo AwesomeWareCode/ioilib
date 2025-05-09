@@ -2,6 +2,7 @@
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "vertex/vertex.hpp"
 #include <cassert>
 #include <chrono>
 #include <cstdint>
@@ -14,8 +15,6 @@ class VSetup;
 class Swapchain;
 class ImageView;
 class CommandPool;
-class Vertex;
-class VertexBuffer;
 
 #pragma once
 
@@ -40,7 +39,7 @@ class VulkanRenderer : public Renderer,
   std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;
 
-  std::vector<Vertex *> mVertices;
+  std::vector<Vertex> mVertices;
   VertexBuffer *mVertexBuffer;
 
   struct SwapchainCapabilitiesDetails {};
@@ -65,12 +64,15 @@ public:
 
   void begin_rendering() override;
   void end_rendering() override;
-  void end_texture_render() override;
-  void set_shader(Shader *shader) override;
-  void reset_shader() override;
 
   void begin_texture_render(Texture &target) override;
-  void end_texture_mode();
+  void end_texture_render() override;
+
+  void begin_shader_mode() override;
+  void end_shader_mode() override;
+
+  void set_shader(Shader *shader) override;
+  void reset_shader() override;
 
   void clear_background(Color color) override;
   int64_t fps() override;

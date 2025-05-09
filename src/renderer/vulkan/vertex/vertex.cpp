@@ -10,7 +10,8 @@ uint32_t findMemType(uint32_t typeFilter, VkMemoryPropertyFlags properties,
   VkPhysicalDeviceMemoryProperties memProperties;
   vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
   for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-    if (typeFilter & (1 << i)) {
+    if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags &
+                                    properties) == properties) {
       return i;
     }
   }
@@ -44,19 +45,19 @@ std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
 }
 
 VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
-                           std::vector<Vertex *> vertices)
+                           std::vector<Vertex> vertices)
     : mRenderer(mRenderer), mVertices(vertices) {
+  auto device = mRenderer->setup()->logical_device();
+  auto physDevice = mRenderer->setup()->physical_device();
 
   // create the actual vertex buffer
   mBufferInfo = {
       .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-      .size = sizeof(*vertices[0]) * vertices.size(),
+      .flags = 0,
+      .size = sizeof(vertices[0]) * vertices.size(),
       .usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
-
-  auto device = mRenderer->setup()->logical_device();
-  auto physDevice = mRenderer->setup()->physical_device();
 
   if (vkCreateBuffer(device, &mBufferInfo, nullptr, &mBuffer) != VK_SUCCESS) {
     panic("failed to create vertex buffer");
@@ -95,22 +96,13 @@ VertexBuffer::~VertexBuffer() {
 void VertexBuffer::update() {
   auto device = mRenderer->setup()->logical_device();
 
-  std::vector<Vertex> derefd;
-
-  for (int i = 0; i < mVertices.size(); i++) {
-    derefd.push_back(*mVertices[i]);
-  }
-
-  auto data = derefd.data();
-
-  if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, (void **)&data) !=
+  void *data;
+  if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, &data) !=
       VK_SUCCESS) {
     panic("failed to map memory");
   };
 
-  memcpy(data, mMemory, sizeof(Vertex));
-
-  // vkFlushMappedMemoryRanges(device, mBufferInfo.size, 0);
+  memcpy(data, mVertices.data(), sizeof(Vertex));
 
   vkUnmapMemory(device, mMemory);
 }

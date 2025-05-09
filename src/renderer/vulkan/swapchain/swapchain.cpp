@@ -55,7 +55,8 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
       .imageColorSpace = th->mFormat.colorSpace,
       .imageExtent = th->mSwapExtent,
       .imageArrayLayers = 1,
-      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+      .imageUsage =
+          VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
