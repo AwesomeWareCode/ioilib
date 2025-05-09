@@ -4,6 +4,7 @@
 #include "ioilib/utils/print.hpp"
 #include "shader/shader.hpp"
 #include "swapchain/swapchain.hpp"
+#include "vertex/vertex.hpp"
 #include "vulkan.hpp"
 #include <cmath>
 #include <cstdint>
@@ -66,6 +67,10 @@ void VulkanRenderer::begin_rendering() {
 
     mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                 vshader->mPipeline);
+
+    VkBuffer vertexBuffers[] = {**mVertexBuffer};
+    VkDeviceSize offsets[] = {0};
+    mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   }
 };
 
@@ -107,8 +112,7 @@ void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
   if (mShader != nullptr) {
-    mCommandPool->draw(3, 1, 0, 0);
-    mCommandPool->draw(3, 1, 3, 0);
+    mCommandPool->draw(mVertices.size(), 1, 0, 0);
     mCommandPool->end_render_pass();
   }
   mCommandPool->end_command_buffer();

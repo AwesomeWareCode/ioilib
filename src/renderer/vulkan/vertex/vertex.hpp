@@ -29,23 +29,33 @@ class VertexBuffer {
   VkDeviceMemory mMemory;
   VkBufferCreateInfo mBufferInfo;
 
-  std::vector<Vertex> mVertices;
+  std::vector<Vertex *> mVertices;
 
 public:
   VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
-               std::vector<Vertex> vertices);
+               std::vector<Vertex *> vertices);
   ~VertexBuffer();
 
-  template <class T> void update(std::vector<T> data) {
+  void update() {
     auto device = mRenderer->setup()->logical_device();
 
-    if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, &data.data()) !=
+    std::vector<Vertex> derefd;
+
+    for (int i = 0; i < mVertices.size(); i++) {
+      derefd.push_back(*mVertices[i]);
+    }
+
+    auto data = derefd.data();
+
+    if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, (void **)&data) !=
         VK_SUCCESS) {
       panic("failed to map memory");
     };
 
-    memcpy(data.data(), mMemory, sizeof(T));
+    memcpy(data, mMemory, sizeof(Vertex));
 
     vkUnmapMemory(device, mMemory);
   }
+
+  VkBuffer operator*() { return this->mBuffer; }
 };

@@ -44,13 +44,13 @@ std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
 }
 
 VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
-                           std::vector<Vertex> vertices)
+                           std::vector<Vertex *> vertices)
     : mRenderer(mRenderer), mVertices(vertices) {
 
   // create the actual vertex buffer
   mBufferInfo = {
       .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
-      .size = sizeof(vertices[0]) * vertices.size(),
+      .size = sizeof(*vertices[0]) * vertices.size(),
       .usage = VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
