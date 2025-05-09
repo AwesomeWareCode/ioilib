@@ -74,15 +74,11 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   VkPipelineVertexInputStateCreateInfo vertexInputInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
-      //   .vertexBindingDescriptionCount = 1,
-      //   .pVertexBindingDescriptions = &bindingDesc,
-      //   .vertexAttributeDescriptionCount =
-      //   static_cast<uint32_t>(attrDesc.size()), .pVertexAttributeDescriptions
-      //   = attrDesc.data(),
-      .vertexBindingDescriptionCount = 0,
-      .pVertexBindingDescriptions = nullptr,
-      .vertexAttributeDescriptionCount = 0,
-      .pVertexAttributeDescriptions = nullptr,
+      .vertexBindingDescriptionCount = 1,
+      .pVertexBindingDescriptions = &bindingDesc,
+      .vertexAttributeDescriptionCount = static_cast<uint32_t>(attrDesc.size()),
+      .pVertexAttributeDescriptions = attrDesc.data(),
+
   };
 
   VkPipelineInputAssemblyStateCreateInfo inputAssembly{

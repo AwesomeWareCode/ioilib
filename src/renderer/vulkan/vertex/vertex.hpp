@@ -36,26 +36,7 @@ public:
                std::vector<Vertex *> vertices);
   ~VertexBuffer();
 
-  void update() {
-    auto device = mRenderer->setup()->logical_device();
-
-    std::vector<Vertex> derefd;
-
-    for (int i = 0; i < mVertices.size(); i++) {
-      derefd.push_back(*mVertices[i]);
-    }
-
-    auto data = derefd.data();
-
-    if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, (void **)&data) !=
-        VK_SUCCESS) {
-      panic("failed to map memory");
-    };
-
-    memcpy(data, mMemory, sizeof(Vertex));
-
-    vkUnmapMemory(device, mMemory);
-  }
+  void update();
 
   VkBuffer operator*() { return this->mBuffer; }
 };

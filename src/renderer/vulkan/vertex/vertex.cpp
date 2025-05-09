@@ -91,3 +91,26 @@ VertexBuffer::~VertexBuffer() {
   vkFreeMemory(device, mMemory, nullptr);
   vkDestroyBuffer(device, mBuffer, nullptr);
 }
+
+void VertexBuffer::update() {
+  auto device = mRenderer->setup()->logical_device();
+
+  std::vector<Vertex> derefd;
+
+  for (int i = 0; i < mVertices.size(); i++) {
+    derefd.push_back(*mVertices[i]);
+  }
+
+  auto data = derefd.data();
+
+  if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, (void **)&data) !=
+      VK_SUCCESS) {
+    panic("failed to map memory");
+  };
+
+  memcpy(data, mMemory, sizeof(Vertex));
+
+  // vkFlushMappedMemoryRanges(device, mBufferInfo.size, 0);
+
+  vkUnmapMemory(device, mMemory);
+}

@@ -88,6 +88,8 @@ void VulkanRenderer::init() {
       new Vertex(Vec2(-0.5f, 0.5f), Vec3(0.0f, 0.0f, 1.0f)),
   };
   mVertexBuffer = new VertexBuffer(th, mVertices);
+
+  mVertexBuffer->update();
 }
 
 VulkanRenderer::~VulkanRenderer() {
