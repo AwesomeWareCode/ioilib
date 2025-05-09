@@ -1,9 +1,9 @@
 #include "shader.hpp"
 #include "../setup/vsetup.hpp"
 #include "../swapchain/swapchain.hpp"
+#include "../vertex/vertex.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
-#include <iostream>
 #include <memory>
 #include <vulkan/vulkan_core.h>
 
@@ -69,8 +69,16 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
   vshader->mShaderStages[0] = vertShaderStageInfo;
   vshader->mShaderStages[1] = fragShaderStageInfo;
 
+  auto bindingDesc = Vertex::binding_desc();
+  auto attrDesc = Vertex::attr_desc();
+
   VkPipelineVertexInputStateCreateInfo vertexInputInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+      //   .vertexBindingDescriptionCount = 1,
+      //   .pVertexBindingDescriptions = &bindingDesc,
+      //   .vertexAttributeDescriptionCount =
+      //   static_cast<uint32_t>(attrDesc.size()), .pVertexAttributeDescriptions
+      //   = attrDesc.data(),
       .vertexBindingDescriptionCount = 0,
       .pVertexBindingDescriptions = nullptr,
       .vertexAttributeDescriptionCount = 0,
@@ -114,7 +122,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .rasterizerDiscardEnable = VK_FALSE,
       .polygonMode = VK_POLYGON_MODE_FILL,
       .cullMode = VK_CULL_MODE_BACK_BIT,
-      .frontFace = VK_FRONT_FACE_CLOCKWISE,
+      .frontFace = VK_FRONT_FACE_COUNTER_CLOCKWISE,
       .lineWidth = 1.0f,
   };
 

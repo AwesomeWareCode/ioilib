@@ -16,10 +16,10 @@ public:
   virtual void begin_texture_render(Texture &target) = 0;
   /// End the process of rendering to an off-screen texture.
   virtual void end_texture_render() = 0;
-  /// Render the rest of the code with the given shader.
-  virtual void begin_shader_mode(Shader *shader) = 0;
-  /// End rendering in shader mode.
-  virtual void end_shader_mode() = 0;
+  /// Set the shader to be used for the rest of the rendering code.
+  virtual void set_shader(Shader *shader) = 0;
+  /// Reset the shader being used for the rest of the rendering code.
+  virtual void reset_shader() = 0;
   /// Clear the background.
   virtual void clear_background(Color color) = 0;
   /// Get the FPS of the game.

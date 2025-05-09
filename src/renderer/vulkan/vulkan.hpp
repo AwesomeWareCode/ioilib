@@ -14,6 +14,7 @@ class VSetup;
 class Swapchain;
 class ImageView;
 class CommandPool;
+class VertexBuffer;
 
 #pragma once
 
@@ -61,8 +62,8 @@ public:
   void begin_rendering() override;
   void end_rendering() override;
   void end_texture_render() override;
-  void begin_shader_mode(Shader *shader) override;
-  void end_shader_mode() override;
+  void set_shader(Shader *shader) override;
+  void reset_shader() override;
 
   void begin_texture_render(Texture &target) override;
   void end_texture_mode();

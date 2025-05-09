@@ -1,4 +1,5 @@
 #include "command_pool/command_pool.hpp"
+#include "imageview/imageview.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "shader/shader.hpp"
@@ -49,8 +50,10 @@ void VulkanRenderer::begin_rendering() {
   mCommandPool->set_scissor(0, 1, &scissor);
 };
 
-void VulkanRenderer::begin_shader_mode(Shader *shader) {
+void VulkanRenderer::set_shader(Shader *shader) {
+  this->mShader = shader;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+
   auto swapExtent = mSwapchain->extent();
 
   VkRenderPassBeginInfo renderInfo{
@@ -69,8 +72,9 @@ void VulkanRenderer::begin_shader_mode(Shader *shader) {
                               vshader->mPipeline);
 }
 
-void VulkanRenderer::end_shader_mode() {
+void VulkanRenderer::reset_shader() {
   mCommandPool->draw(3, 1, 0, 0);
+  mCommandPool->draw(3, 1, 3, 0);
   mCommandPool->end_render_pass();
 }
 
