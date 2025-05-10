@@ -64,16 +64,16 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
   }
 
   // assign memory to said buffer.
-
-  vkGetBufferMemoryRequirements(device, mBuffer, &mMemoryRequirements);
-  uint32_t memTypeIndex = findMemType(mMemoryRequirements.memoryTypeBits,
+  VkMemoryRequirements memRequirements;
+  vkGetBufferMemoryRequirements(device, mBuffer, &memRequirements);
+  uint32_t memTypeIndex = findMemType(memRequirements.memoryTypeBits,
                                       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
                                           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
                                       physDevice);
 
   VkMemoryAllocateInfo allocInfo{
       .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
-      .allocationSize = mMemoryRequirements.size,
+      .allocationSize = memRequirements.size,
       .memoryTypeIndex = memTypeIndex,
   };
 
@@ -84,17 +84,6 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
   if (vkBindBufferMemory(device, mBuffer, mMemory, 0) != VK_SUCCESS) {
     panic("failed to bind vertex buffer memory");
   }
-}
-
-VertexBuffer::~VertexBuffer() {
-  auto device = mRenderer->setup()->logical_device();
-
-  vkFreeMemory(device, mMemory, nullptr);
-  vkDestroyBuffer(device, mBuffer, nullptr);
-}
-
-void VertexBuffer::update() {
-  auto device = mRenderer->setup()->logical_device();
 
   void *data;
   if (vkMapMemory(device, mMemory, 0, mBufferInfo.size, 0, &data) !=
@@ -102,7 +91,14 @@ void VertexBuffer::update() {
     panic("failed to map memory");
   };
 
-  memcpy(data, mVertices.data(), sizeof(Vertex));
+  memcpy(data, mVertices.data(), (size_t)mBufferInfo.size);
 
   vkUnmapMemory(device, mMemory);
+}
+
+VertexBuffer::~VertexBuffer() {
+  auto device = mRenderer->setup()->logical_device();
+
+  vkFreeMemory(device, mMemory, nullptr);
+  vkDestroyBuffer(device, mBuffer, nullptr);
 }

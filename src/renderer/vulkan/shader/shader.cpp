@@ -78,7 +78,6 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .pVertexBindingDescriptions = &bindingDesc,
       .vertexAttributeDescriptionCount = static_cast<uint32_t>(attrDesc.size()),
       .pVertexAttributeDescriptions = attrDesc.data(),
-
   };
 
   VkPipelineInputAssemblyStateCreateInfo inputAssembly{

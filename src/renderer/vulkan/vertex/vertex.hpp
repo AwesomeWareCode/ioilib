@@ -27,7 +27,6 @@ public:
 
 class VertexBuffer {
   std::shared_ptr<VulkanRenderer> mRenderer;
-  VkMemoryRequirements mMemoryRequirements;
 
   VkBuffer mBuffer;
   VkDeviceMemory mMemory;
@@ -39,8 +38,6 @@ public:
   VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
                std::vector<Vertex> vertices);
   ~VertexBuffer();
-
-  void update();
 
   VkBuffer operator*() { return this->mBuffer; }
 };
