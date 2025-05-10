@@ -58,37 +58,7 @@ void VulkanRenderer::init() {
     this->mImageViews.push_back(img);
   }
 
-  this->mShader = this->load_shader(load_file("../shaders/triangle.vert.spv"),
-                                    load_file("../shaders/triangle.frag.spv"));
-  VulkanShader *vshader = reinterpret_cast<VulkanShader *>(this->mShader);
-  VkExtent2D extent = this->mSwapchain->extent();
-
   this->mFramebuffers.resize(swapImages->size());
-
-  auto device = this->setup()->logical_device();
-
-  // Create the framebuffers
-  for (size_t i = 0; i < this->mImageViews.size(); i++) {
-    if (this->mImageViews.at(i) == nullptr) {
-      continue;
-    }
-    VkImageView attachments[] = {**this->mImageViews.at(i)};
-
-    VkFramebufferCreateInfo framebufferInfo{
-        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
-        .attachmentCount = 1,
-        .pAttachments = attachments,
-        .width = extent.width,
-        .height = extent.height,
-        .layers = 1,
-    };
-
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                            &mFramebuffers[i]) != VK_SUCCESS) {
-      panic("failed to create framebuffer!");
-    }
-  }
 
   this->mCommandPool = CommandPool::create(th);
 
@@ -100,6 +70,8 @@ void VulkanRenderer::init() {
       .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
       .flags = VK_FENCE_CREATE_SIGNALED_BIT,
   };
+
+  auto device = mSetup->logical_device();
 
   if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
                         &mImageAvaliableSemaphore) != VK_SUCCESS ||

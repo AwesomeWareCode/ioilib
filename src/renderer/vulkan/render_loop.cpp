@@ -51,7 +51,39 @@ void VulkanRenderer::begin_rendering() {
   mCommandPool->set_scissor(0, 1, &scissor);
 };
 
-void VulkanRenderer::set_shader(Shader *shader) {}
+void VulkanRenderer::set_shader(Shader *shader) {
+  this->mShader = shader;
+  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  VkExtent2D extent = this->mSwapchain->extent();
+
+  // Recreate the framebuffers.
+  auto device = mSetup->logical_device();
+  for (int i = 0; i < mFramebuffers.size(); i++) {
+    auto framebuffer = mFramebuffers.at(i);
+
+    vkDestroyFramebuffer(device, framebuffer, nullptr);
+
+    if (this->mImageViews.at(i) == nullptr) {
+      continue;
+    }
+    VkImageView attachments[] = {**this->mImageViews.at(i)};
+
+    VkFramebufferCreateInfo framebufferInfo{
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .attachmentCount = 1,
+        .pAttachments = attachments,
+        .width = extent.width,
+        .height = extent.height,
+        .layers = 1,
+    };
+
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                            &mFramebuffers[i]) != VK_SUCCESS) {
+      panic("failed to create framebuffer!");
+    }
+  }
+}
 
 void VulkanRenderer::begin_shader_mode() {
   auto swapExtent = mSwapchain->extent();
