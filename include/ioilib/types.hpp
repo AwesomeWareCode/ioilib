@@ -2,7 +2,9 @@
 
 // Vector2, 2 components
 #include <cstdint>
+#include <optional>
 #include <string>
+#include <tuple>
 #include <vector>
 
 class Vec2 {
@@ -420,6 +422,7 @@ enum class ImageFormat {
   Avif,
   Qoi,
   Pcx,
+  Unsupported,
 };
 
 // Image, pixel data stored in CPU memory (RAM)
@@ -427,13 +430,101 @@ class Image {
   struct ir_image *inner;
   Image() {};
 
+  // All of these are functions that are re-handled below, based on what the
+  // template value is
+  void *_as_slice(size_t *);
+  void *_image_slice(size_t *);
+  void get_sample_u8(uint8_t channel, uint32_t x, uint32_t y, uint8_t *res);
+  void get_sample_u16(uint8_t channel, uint32_t x, uint32_t y, uint16_t *res);
+  void get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
+
 public:
-  int width();
-  int height();
+  struct Extents {
+    size_t a;
+    size_t b;
+    size_t c;
+  };
+
+  struct Bounds {
+    uint8_t a;
+    uint32_t b;
+    uint32_t c;
+  };
+
+  struct Strides {
+    size_t a;
+    size_t b;
+    size_t c;
+  };
+
+  /// The width of the represented image.
+  uint32_t width();
+
+  /// The height of the represented image.
+  uint32_t height();
+
+  /// The number of channels in the color representation of the image.
+  uint8_t samples();
+
+  /// Add this to an index to get to the sample in the next channel.
+  size_t channel_stride();
+
+  /// Add this to an index to get to the next sample in x-direction.
+  size_t width_stride();
+
+  /// Add this to an index to get to the next sample in y-direction.
+  size_t height_stride();
+
+  /// The PixelFormat of the image
   PixelFormat format();
 
+  /// Makes an educated guess about the image format based on the Magic Bytes at
+  /// the beginning. TGA is not supported by this function. This is not to be
+  /// trusted on the validity of the whole memory block
+  static ImageFormat guess_format(std::vector<uint8_t> data);
+
+  /// Open the image located at the path specified. The image’s format is
+  /// determined from the path’s file extension.
   static Image from_file(std::string file);
+
+  /// Create a new image from the given byte array.
   static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
+
+  Bounds bounds();
+  Extents extents();
+  bool fits(size_t);
+  bool has_aliased_samples();
+  bool in_bounds(uint8_t, uint32_t, uint32_t);
+  size_t index(uint8_t, uint32_t, uint32_t);
+  size_t min_length();
+  void shrink_to(uint8_t, uint32_t, uint32_t);
+  Strides strides_cwh();
+
+  template <typename T> std::vector<T> as_slice() {
+    size_t out;
+    auto arr = this->_as_slice(&out);
+    return std::vector<T>((T *)arr, (T *)arr + out);
+  };
+  template <typename T> std::vector<T> image_slice() {
+    size_t out;
+    auto arr = this->_image_slice(&out);
+    return std::vector<T>((T *)arr, (T *)arr + out);
+  };
+
+  template <uint8_t>
+  std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
+    uint8_t *out = nullptr;
+  };
+
+  template <uint16_t>
+  std::optional<uint16_t> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
+    uint16_t *out = nullptr;
+  };
+
+  template <float>
+  std::optional<float> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
+    float *out = nullptr;
+  };
 };
 
 // Texture parameters: filter mode

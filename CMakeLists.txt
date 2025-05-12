@@ -5,7 +5,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)
 
-
 set(Rust_TOOLCHAIN nightly)
 include(FetchContent)
 FetchContent_Declare(

@@ -1,16 +1,16 @@
 #![allow(non_camel_case_types)]
 #![allow(non_snake_case)]
 
-use std::ffi::CStr;
-use std::ptr::null_mut;
+mod image_impl;
+mod utils;
 
-use image::ExtendedColorType;
-use image::{ColorType, DynamicImage, FlatSamples, flat::SampleLayout as ir_layout};
-use image::{
-    ImageError,
-    ImageFormat::{self, *},
-};
+use image::flat::SampleLayout as ir_layout;
+use image::{FlatSamples, ImageFormat::*};
 use parking_lot::Mutex;
+use std::ffi::CStr;
+use utils::{
+    ext_col_type_ffi_to_real, image_format_ffi_to_real, image_to_ffi, ir_color_type_to_real,
+};
 
 static ERR_STR: Mutex<String> = Mutex::new(String::new());
 
@@ -36,6 +36,7 @@ pub enum ir_image_format {
 }
 
 #[repr(C)]
+#[derive(Clone, Copy)]
 pub enum ir_color_type {
     IR_COLOR_TYPE_NONE = 0,
     IR_COLOR_TYPE_L8,
@@ -91,155 +92,41 @@ pub union ir_samples {
 #[repr(C)]
 pub struct ir_image {
     samples: ir_samples,
+    samples_len: usize,
     layout: ir_layout,
     ty: ir_color_type,
 }
 
-fn color_type_to_ffi(col_type: Option<ColorType>) -> ir_color_type {
-    match col_type {
-        Some(a) => match a {
-            image::ColorType::L8 => ir_color_type::IR_COLOR_TYPE_L8,
-            image::ColorType::La8 => ir_color_type::IR_COLOR_TYPE_LA8,
-            image::ColorType::Rgb8 => ir_color_type::IR_COLOR_TYPE_RGB8,
-            image::ColorType::Rgba8 => ir_color_type::IR_COLOR_TYPE_RGBA8,
-            image::ColorType::L16 => ir_color_type::IR_COLOR_TYPE_L16,
-            image::ColorType::La16 => ir_color_type::IR_COLOR_TYPE_LA16,
-            image::ColorType::Rgb16 => ir_color_type::IR_COLOR_TYPE_RGB16,
-            image::ColorType::Rgba16 => ir_color_type::IR_COLOR_TYPE_RGBA16,
-            image::ColorType::Rgb32F => ir_color_type::IR_COLOR_TYPE_RGB32F,
-            image::ColorType::Rgba32F => ir_color_type::IR_COLOR_TYPE_RGBA32F,
-            _ => ir_color_type::IR_COLOR_TYPE_NONE,
-        },
-        None => ir_color_type::IR_COLOR_TYPE_NONE,
-    }
-}
+impl ir_image {
+    fn to_real_u8(&mut self) -> FlatSamples<&mut [u8]> {
+        let samples: &mut [u8] =
+            unsafe { std::slice::from_raw_parts_mut(self.samples.a, self.samples_len) };
 
-fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>) -> ir_image {
-    ir_image {
-        samples: ir_samples {
-            a: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut u8,
-        },
-        layout: img.layout,
-        ty: color_type_to_ffi(img.color_hint),
-    }
-}
-
-fn flat_samples_to_image_u16(img: FlatSamples<&[u16]>) -> ir_image {
-    ir_image {
-        samples: ir_samples {
-            b: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut u16,
-        },
-        layout: img.layout,
-        ty: color_type_to_ffi(img.color_hint),
-    }
-}
-
-fn flat_samples_to_image_f32(img: FlatSamples<&[f32]>) -> ir_image {
-    ir_image {
-        samples: ir_samples {
-            c: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut f32,
-        },
-        layout: img.layout,
-        ty: color_type_to_ffi(img.color_hint),
-    }
-}
-
-fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
-    match img {
-        Ok(a) => match a {
-            DynamicImage::ImageLuma8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLumaA8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLuma16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLumaA16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb32F(a) => {
-                Box::leak(Box::new(flat_samples_to_image_f32(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba32F(a) => {
-                Box::leak(Box::new(flat_samples_to_image_f32(a.as_flat_samples())))
-            }
-            _ => {
-                *ERR_STR.lock() = String::from("Returned DynamicImage has unknown format");
-                null_mut()
-            }
-        },
-        Err(err) => {
-            *ERR_STR.lock() = err.to_string();
-            null_mut()
+        FlatSamples {
+            samples: samples,
+            layout: self.layout,
+            color_hint: ir_color_type_to_real(self.ty),
         }
     }
-}
+    fn to_real_u16(&mut self) -> FlatSamples<&mut [u16]> {
+        let samples: &mut [u16] =
+            unsafe { std::slice::from_raw_parts_mut(self.samples.b, self.samples_len) };
 
-fn ext_col_type_ffi_to_real(color_type: ir_extended_color_type) -> ExtendedColorType {
-    match color_type {
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_NONE => ExtendedColorType::Unknown(0),
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_A8 => ExtendedColorType::A8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L1 => ExtendedColorType::L1,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA1 => ExtendedColorType::La1,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB1 => ExtendedColorType::Rgb1,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA1 => ExtendedColorType::Rgba1,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L2 => ExtendedColorType::L2,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA2 => ExtendedColorType::La2,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB2 => ExtendedColorType::Rgb2,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA2 => ExtendedColorType::Rgba2,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L4 => ExtendedColorType::L4,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA4 => ExtendedColorType::La4,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB4 => ExtendedColorType::Rgb4,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA4 => ExtendedColorType::Rgba4,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L8 => ExtendedColorType::L8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA8 => ExtendedColorType::La8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB8 => ExtendedColorType::Rgb8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA8 => ExtendedColorType::Rgba8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L16 => ExtendedColorType::L16,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA16 => ExtendedColorType::La16,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB16 => ExtendedColorType::Rgb16,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA16 => ExtendedColorType::Rgba16,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_BGR8 => ExtendedColorType::Bgr8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_BGRA8 => ExtendedColorType::Bgra8,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGB32F => ExtendedColorType::Rgb32F,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_RGBA32F => ExtendedColorType::Rgba32F,
-        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_CMYK8 => ExtendedColorType::Cmyk8,
+        FlatSamples {
+            samples: samples,
+            layout: self.layout,
+            color_hint: ir_color_type_to_real(self.ty),
+        }
     }
-}
+    fn to_real_f32(&mut self) -> FlatSamples<&mut [f32]> {
+        let samples: &mut [f32] =
+            unsafe { std::slice::from_raw_parts_mut(self.samples.c, self.samples_len) };
 
-fn image_format_ffi_to_real(fmt: ir_image_format) -> ImageFormat {
-    match fmt {
-        ir_image_format::IR_IMAGE_FORMAT_PNG => ImageFormat::Png,
-        ir_image_format::IR_IMAGE_FORMAT_JPEG => ImageFormat::Jpeg,
-        ir_image_format::IR_IMAGE_FORMAT_GIF => ImageFormat::Gif,
-        ir_image_format::IR_IMAGE_FORMAT_WEBP => ImageFormat::WebP,
-        ir_image_format::IR_IMAGE_FORMAT_PNM => ImageFormat::Pnm,
-        ir_image_format::IR_IMAGE_FORMAT_TIFF => ImageFormat::Tiff,
-        ir_image_format::IR_IMAGE_FORMAT_TGA => ImageFormat::Tga,
-        ir_image_format::IR_IMAGE_FORMAT_DDS => ImageFormat::Dds,
-        ir_image_format::IR_IMAGE_FORMAT_BMP => ImageFormat::Bmp,
-        ir_image_format::IR_IMAGE_FORMAT_ICO => ImageFormat::Ico,
-        ir_image_format::IR_IMAGE_FORMAT_HDR => ImageFormat::Hdr,
-        ir_image_format::IR_IMAGE_FORMAT_OPEN_EXR => ImageFormat::OpenExr,
-        ir_image_format::IR_IMAGE_FORMAT_FARBFELD => ImageFormat::Farbfeld,
-        ir_image_format::IR_IMAGE_FORMAT_AVIF => ImageFormat::Avif,
-        ir_image_format::IR_IMAGE_FORMAT_QOI => ImageFormat::Qoi,
-        ir_image_format::IR_IMAGE_FORMAT_PCX => ImageFormat::Pcx,
-        ir_image_format::IR_IMAGE_FORMAT_UNSUPPORTED => unimplemented!(),
+        FlatSamples {
+            samples: samples,
+            layout: self.layout,
+            color_hint: ir_color_type_to_real(self.ty),
+        }
     }
 }
 

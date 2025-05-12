@@ -16,7 +16,7 @@ static_assert(sizeof(float) == 4,
               "Platforms where floats aren't 32-bit aren't supported");
 
 /// A ffi compatible description of a sample buffer.
-struct ir_layout {
+typedef struct ir_layout {
   /// The number of channels in the color representation of the image.
   uint8_t samples;
   /// Add this to an index to get to the sample in the next channel.
@@ -29,7 +29,25 @@ struct ir_layout {
   uint32_t height;
   /// Add this to an index to get to the next sample in y-direction.
   size_t height_stride;
-};
+} ir_layout;
+
+typedef struct ir_image_extents {
+  size_t a;
+  size_t b;
+  size_t c;
+} ir_image_extents;
+
+typedef struct ir_image_bounds {
+  uint8_t a;
+  uint32_t b;
+  uint32_t c;
+} ir_image_bounds;
+
+typedef struct ir_image_strides {
+  size_t a;
+  size_t b;
+  size_t c;
+} ir_image_strides;
 
 typedef enum ir_image_format {
   IR_IMAGE_FORMAT_PNG = 0,
@@ -103,9 +121,12 @@ typedef union ir_samples {
 
 typedef struct ir_image {
   ir_samples samples;
+  size_t samples_len;
   ir_layout layout;
   ir_color_type ty;
 } ir_image;
+
+// CREATION FUNCTIONS
 
 ir_image_format ir_guess_format(unsigned char *buf, size_t buf_size);
 
@@ -125,6 +146,25 @@ void ir_save_buffer_with_format(const char *path, unsigned char *buf,
                                 ir_image_format fmt);
 
 const char *ir_get_error();
+
+// IMAGE METHODS
+
+ir_image_bounds ir_image_get_bounds(ir_image *);
+ir_image_extents ir_image_get_extents(ir_image *);
+bool ir_image_fits(ir_image *, size_t);
+bool ir_image_has_aliased_samples(ir_image *);
+bool ir_image_in_bounds(ir_image *, uint8_t, uint32_t, uint32_t);
+size_t ir_image_index(ir_image *, uint8_t, uint32_t, uint32_t);
+size_t ir_image_min_length(ir_image *);
+void ir_image_shrink_to(ir_image *, uint8_t, uint32_t, uint32_t);
+ir_image_strides ir_image_strides_cwh(ir_image *);
+void *ir_image_as_slice(ir_image *, size_t *);
+void *ir_image_image_slice(ir_image *, size_t *);
+
+void ir_image_get_sample_u8(ir_image *, uint8_t, uint32_t, uint32_t, uint8_t *);
+void ir_image_get_sample_u16(ir_image *, uint8_t, uint32_t, uint32_t,
+                             uint16_t *);
+void ir_image_get_sample_f32(ir_image *, uint8_t, uint32_t, uint32_t, float *);
 
 #ifdef __cplusplus
 }
