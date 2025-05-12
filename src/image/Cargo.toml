@@ -6,3 +6,6 @@ edition = "2024"
 [dependencies]
 image = "0.25.6"
 parking_lot = "0.12.3"
+
+[lib]
+crate-type = ["staticlib"]

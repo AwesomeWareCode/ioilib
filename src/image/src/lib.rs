@@ -52,7 +52,7 @@ pub enum ir_color_type {
 
 #[repr(C)]
 pub enum ir_extended_color_type {
-    IR_COLOR_TYPE_NONE = 0,
+    IR_EXTENDED_COLOR_TYPE_NONE = 0,
     IR_EXTENDED_COLOR_TYPE_A8,
     IR_EXTENDED_COLOR_TYPE_L1,
     IR_EXTENDED_COLOR_TYPE_LA1,
@@ -191,7 +191,7 @@ fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
 
 fn ext_col_type_ffi_to_real(color_type: ir_extended_color_type) -> ExtendedColorType {
     match color_type {
-        ir_extended_color_type::IR_COLOR_TYPE_NONE => ExtendedColorType::Unknown(0),
+        ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_NONE => ExtendedColorType::Unknown(0),
         ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_A8 => ExtendedColorType::A8,
         ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_L1 => ExtendedColorType::L1,
         ir_extended_color_type::IR_EXTENDED_COLOR_TYPE_LA1 => ExtendedColorType::La1,

@@ -402,21 +402,38 @@ enum class PixelFormat {
 
 };
 
+// The format of an image being loaded.
+enum class ImageFormat {
+  Png = 0,
+  Jpeg,
+  Gif,
+  WebP,
+  Pnm,
+  Tiff,
+  Tga,
+  Dds,
+  Bmp,
+  Ico,
+  Hdr,
+  OpenExr,
+  Farbfeld,
+  Avif,
+  Qoi,
+  Pcx,
+};
+
 // Image, pixel data stored in CPU memory (RAM)
 class Image {
-  std::vector<uint8_t> data; // Image raw data
-  int mWidth;                // Image base width
-  int mHeight;               // Image base height
-  int mMipmaps;              // Mipmap levels, 1 by default
-  PixelFormat mFormat;       // Data format (PixelFormat type)
+  struct ir_image *inner;
+  Image() {};
+
 public:
-  int width() { return mWidth; }
-  int height() { return mHeight; }
-  int mipmaps() { return mMipmaps; }
-  PixelFormat format() { return mFormat; }
+  int width();
+  int height();
+  PixelFormat format();
 
   static Image from_file(std::string file);
-  static Image from_mem(std::vector<uint8_t> data);
+  static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
 };
 
 // Texture parameters: filter mode
