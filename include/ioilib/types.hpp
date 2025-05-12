@@ -434,23 +434,40 @@ class Image {
   // template value is
   void *_as_slice(size_t *);
   void *_image_slice(size_t *);
-  void get_sample_u8(uint8_t channel, uint32_t x, uint32_t y, uint8_t *res);
-  void get_sample_u16(uint8_t channel, uint32_t x, uint32_t y, uint16_t *res);
-  void get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
+  bool get_sample_u8(uint8_t channel, uint32_t x, uint32_t y, uint8_t *res);
+  bool get_sample_u16(uint8_t channel, uint32_t x, uint32_t y, uint16_t *res);
+  bool get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
+
+  // Generic versions of some template functions that are further constrained in
+  // their public implementations.
+
+  template <typename T> std::vector<T> gen_as_slice() {
+    size_t out;
+    auto arr = this->_as_slice(&out);
+    return std::vector<T>((T *)arr, (T *)arr + out);
+  };
+  template <typename T> std::vector<T> gen_image_slice() {
+    size_t out;
+    auto arr = this->_image_slice(&out);
+    return std::vector<T>((T *)arr, (T *)arr + out);
+  };
 
 public:
+  // Extents, as returned by Image::extents
   struct Extents {
     size_t a;
     size_t b;
     size_t c;
   };
 
+  // Bounds, as returned by Image::bounds
   struct Bounds {
     uint8_t a;
     uint32_t b;
     uint32_t c;
   };
 
+  // Strides, as returned by Image::strides_cwh
   struct Strides {
     size_t a;
     size_t b;
@@ -490,40 +507,155 @@ public:
   /// Create a new image from the given byte array.
   static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
 
+  // Get bounds in the order of coordinate inputs.
+  // This function should be used whenever working with image coordinates
+  // opposed to buffer coordinates .The only difference compared to extents is
+  // the output type.
   Bounds bounds();
+
+  // Get the dimensions (channels, width, height).
+  // The interface is optimized for use with strides_cwh instead. The channel
+  // extent will be before width and height.
   Extents extents();
-  bool fits(size_t);
+
+  // Check if a buffer of length len is large enough.
+  bool fits(size_t len);
+
+  // If there are any samples aliasing each other.
+  // If this is not the case, it would always be safe to allow mutable access to
+  // two different samples at the same time. Otherwise, this operation would
+  // need additional checks. When one dimension overflows usize with its stride
+  // we also consider this aliasing.
   bool has_aliased_samples();
-  bool in_bounds(uint8_t, uint32_t, uint32_t);
-  size_t index(uint8_t, uint32_t, uint32_t);
+
+  // Check that the pixel and the channel index are in bounds.
+  // An in-bound coordinate does not yet guarantee that the corresponding
+  // calculation of a buffer index does not overflow. However, if such a buffer
+  // large enough to hold all samples actually exists in memory, this property
+  // of course follows.
+  bool in_bounds(uint8_t channels, uint32_t width, uint32_t height);
+
+  // Resolve the index of a particular sample.
+  // returns SIZE_MAX if the index is outside the bounds or does not fit into a
+  // usize.
+  size_t index(uint8_t channels, uint32_t width, uint32_t height);
+
+  // Get the minimum length of a buffer such that all in-bounds samples have
+  // valid indices.
+  //
+  // This method will allow zero strides, allowing compact representations of
+  // monochrome images. To check that no aliasing occurs, try
+  // check_alias_invariants. For compact images (no aliasing and no unindexed
+  // samples) this is width*height*channels. But for both of the other cases,
+  // the reasoning is slightly more involved.
   size_t min_length();
-  void shrink_to(uint8_t, uint32_t, uint32_t);
+
+  // Shrink the image to the minimum of current and given extents.
+  void shrink_to(uint8_t channels, uint32_t width, uint32_t height);
+
+  // Get the strides for indexing matrix-like [(c, w, h)].
+  //
+  // For a row-major layout with grouped samples, the result is strictly
+  // increasing.
   Strides strides_cwh();
 
-  template <typename T> std::vector<T> as_slice() {
-    size_t out;
-    auto arr = this->_as_slice(&out);
-    return std::vector<T>((T *)arr, (T *)arr + out);
-  };
-  template <typename T> std::vector<T> image_slice() {
-    size_t out;
-    auto arr = this->_image_slice(&out);
-    return std::vector<T>((T *)arr, (T *)arr + out);
+  // View the samples as a slice.
+  //
+  // The generic given to this function must match the image's pixel format; due
+  // to the limitations of pixel formats returned, it will only ever be a
+  // uint8_t, a uint16_t, and a float
+  //
+  // The slice is not limited to the region of the image and not all sample
+  // indices are valid indices into this buffer. See image_mut_slice as an
+  // alternative.
+  template <uint8_t> std::vector<uint8_t> as_slice() {
+    this->gen_as_slice<uint8_t>();
+  }
+
+  // View the samples as a slice.
+  //
+  // The generic given to this function must match the image's pixel format; due
+  // to the limitations of pixel formats returned, it will only ever be a
+  // uint8_t, a uint16_t, and a float
+  //
+  // The slice is not limited to the region of the image and not all sample
+  // indices are valid indices into this buffer. See image_mut_slice as an
+  // alternative.
+  template <uint16_t> std::vector<uint16_t> as_slice() {
+    this->gen_as_slice<uint16_t>();
+  }
+
+  // View the samples as a slice.
+  //
+  // The generic given to this function must match the image's pixel format; due
+  // to the limitations of pixel formats returned, it will only ever be a
+  // uint8_t, a uint16_t, and a float
+  //
+  // The slice is not limited to the region of the image and not all sample
+  // indices are valid indices into this buffer. See image_mut_slice as an
+  // alternative.
+  template <float> std::vector<float> as_slice() {
+    this->gen_as_slice<float>();
+  }
+
+  // Return the portion of the buffer that holds sample values.
+  // This may fail when the coordinates in this image are either out-of-bounds
+  // of the underlying buffer or can not be represented. Note that the slice may
+  // have holes that do not correspond to any sample in the image represented by
+  // it.
+  template <uint8_t> std::vector<uint8_t> image_slice() {
+    this->gen_image_slice<uint8_t>();
+  }
+
+  // Return the portion of the buffer that holds sample values.
+  // This may fail when the coordinates in this image are either out-of-bounds
+  // of the underlying buffer or can not be represented. Note that the slice may
+  // have holes that do not correspond to any sample in the image represented by
+  // it.
+  template <uint16_t> std::vector<uint16_t> image_slice() {
+    this->gen_image_slice<uint16_t>();
+  }
+
+  // Return the portion of the buffer that holds sample values.
+  // This may fail when the coordinates in this image are either out-of-bounds
+  // of the underlying buffer or can not be represented. Note that the slice may
+  // have holes that do not correspond to any sample in the image represented by
+  // it.
+  template <float> std::vector<float> image_slice() {
+    this->gen_image_slice<float>();
+  }
+
+  /// Get a reference to a single sample.
+  template <typename T>
+  std::optional<T> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
+    uint8_t *out;
+    if (this->get_sample_u8(channel, x, y, out)) {
+      return *out;
+    } else {
+      return {};
+    }
   };
 
-  template <uint8_t>
-  std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    uint8_t *out = nullptr;
-  };
-
+  /// Get a reference to a single sample.
   template <uint16_t>
   std::optional<uint16_t> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    uint16_t *out = nullptr;
+    uint16_t *out;
+    if (this->get_sample_u16(channel, x, y, out)) {
+      return *out;
+    } else {
+      return {};
+    }
   };
 
+  /// Get a reference to a single sample.
   template <float>
   std::optional<float> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    float *out = nullptr;
+    float *out;
+    if (this->get_sample_f32(channel, x, y, out)) {
+      return *out;
+    } else {
+      return {};
+    }
   };
 };
 

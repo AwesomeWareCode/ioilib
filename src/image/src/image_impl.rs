@@ -282,7 +282,7 @@ pub extern "C" fn ir_image_as_slice(ir: *mut ir_image, slice_len: *mut usize) ->
         | ir_color_type::IR_COLOR_TYPE_RGBA8 => {
             let mut h = r.to_real_u8();
             let a = h.as_mut_slice();
-            unsafe { slice_len.replace(a.len()) };
+            unsafe { slice_len.write(a.len()) };
             Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
         }
         ir_color_type::IR_COLOR_TYPE_L16
@@ -291,13 +291,13 @@ pub extern "C" fn ir_image_as_slice(ir: *mut ir_image, slice_len: *mut usize) ->
         | ir_color_type::IR_COLOR_TYPE_RGBA16 => {
             let mut h = r.to_real_u16();
             let a = h.as_mut_slice();
-            unsafe { slice_len.replace(a.len()) };
+            unsafe { slice_len.write(a.len()) };
             Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
         }
         ir_color_type::IR_COLOR_TYPE_RGB32F | ir_color_type::IR_COLOR_TYPE_RGBA32F => {
             let mut h = r.to_real_f32();
             let a = h.as_mut_slice();
-            unsafe { slice_len.replace(a.len()) };
+            unsafe { slice_len.write(a.len()) };
             Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
         }
     }
@@ -313,7 +313,7 @@ pub extern "C" fn ir_image_image_slice(ir: *mut ir_image, slice_len: *mut usize)
         | ir_color_type::IR_COLOR_TYPE_RGB8
         | ir_color_type::IR_COLOR_TYPE_RGBA8 => match r.to_real_u8().image_mut_slice() {
             Some(a) => {
-                unsafe { slice_len.replace(a.len()) };
+                unsafe { slice_len.write(a.len()) };
                 Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
             }
             None => null_mut(),
@@ -323,7 +323,7 @@ pub extern "C" fn ir_image_image_slice(ir: *mut ir_image, slice_len: *mut usize)
         | ir_color_type::IR_COLOR_TYPE_RGB16
         | ir_color_type::IR_COLOR_TYPE_RGBA16 => match r.to_real_u16().image_mut_slice() {
             Some(a) => {
-                unsafe { slice_len.replace(a.len()) };
+                unsafe { slice_len.write(a.len()) };
                 Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
             }
             None => null_mut(),
@@ -331,7 +331,7 @@ pub extern "C" fn ir_image_image_slice(ir: *mut ir_image, slice_len: *mut usize)
         ir_color_type::IR_COLOR_TYPE_RGB32F | ir_color_type::IR_COLOR_TYPE_RGBA32F => {
             match r.to_real_f32().image_mut_slice() {
                 Some(a) => {
-                    unsafe { slice_len.replace(a.len()) };
+                    unsafe { slice_len.write(a.len()) };
                     Box::leak(Box::new(a)).as_mut_ptr() as *mut c_void
                 }
                 None => null_mut(),
@@ -347,10 +347,13 @@ pub extern "C" fn ir_image_get_sample_u8(
     x: u32,
     y: u32,
     res: *mut u8,
-) {
+) -> bool {
     let r = unsafe { ir.as_mut().unwrap() };
     if let Some(a) = r.to_real_u8().get_sample(channel, x, y) {
-        unsafe { res.replace(*a) };
+        unsafe { res.write(*a) };
+        return true;
+    } else {
+        return false;
     }
 }
 #[unsafe(no_mangle)]
@@ -360,10 +363,13 @@ pub extern "C" fn ir_image_get_sample_u16(
     x: u32,
     y: u32,
     res: *mut u16,
-) {
+) -> bool {
     let r = unsafe { ir.as_mut().unwrap() };
     if let Some(a) = r.to_real_u16().get_sample(channel, x, y) {
-        unsafe { res.replace(*a) };
+        unsafe { res.write(*a) };
+        return true;
+    } else {
+        return false;
     }
 }
 
@@ -374,9 +380,12 @@ pub extern "C" fn ir_image_get_sample_f32(
     x: u32,
     y: u32,
     res: *mut f32,
-) {
+) -> bool {
     let r = unsafe { ir.as_mut().unwrap() };
     if let Some(a) = r.to_real_f32().get_sample(channel, x, y) {
-        unsafe { res.replace(*a) };
+        unsafe { res.write(*a) };
+        return true;
+    } else {
+        return false;
     }
 }

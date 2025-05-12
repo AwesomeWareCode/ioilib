@@ -179,15 +179,15 @@ void *Image::_image_slice(size_t *len) {
   return ir_image_image_slice(this->inner, len);
 };
 
-void Image::get_sample_u8(uint8_t channel, uint32_t x, uint32_t y,
+bool Image::get_sample_u8(uint8_t channel, uint32_t x, uint32_t y,
                           uint8_t *res) {
   return ir_image_get_sample_u8(this->inner, channel, x, y, res);
 };
-void Image::get_sample_u16(uint8_t channel, uint32_t x, uint32_t y,
+bool Image::get_sample_u16(uint8_t channel, uint32_t x, uint32_t y,
                            uint16_t *res) {
   return ir_image_get_sample_u16(this->inner, channel, x, y, res);
 };
-void Image::get_sample_f32(uint8_t channel, uint32_t x, uint32_t y,
+bool Image::get_sample_f32(uint8_t channel, uint32_t x, uint32_t y,
                            float *res) {
   return ir_image_get_sample_f32(this->inner, channel, x, y, res);
 };

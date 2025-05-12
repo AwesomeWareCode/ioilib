@@ -161,10 +161,10 @@ ir_image_strides ir_image_strides_cwh(ir_image *);
 void *ir_image_as_slice(ir_image *, size_t *);
 void *ir_image_image_slice(ir_image *, size_t *);
 
-void ir_image_get_sample_u8(ir_image *, uint8_t, uint32_t, uint32_t, uint8_t *);
-void ir_image_get_sample_u16(ir_image *, uint8_t, uint32_t, uint32_t,
+bool ir_image_get_sample_u8(ir_image *, uint8_t, uint32_t, uint32_t, uint8_t *);
+bool ir_image_get_sample_u16(ir_image *, uint8_t, uint32_t, uint32_t,
                              uint16_t *);
-void ir_image_get_sample_f32(ir_image *, uint8_t, uint32_t, uint32_t, float *);
+bool ir_image_get_sample_f32(ir_image *, uint8_t, uint32_t, uint32_t, float *);
 
 #ifdef __cplusplus
 }
