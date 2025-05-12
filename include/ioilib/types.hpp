@@ -442,12 +442,12 @@ class Image {
   // their public implementations.
 
   template <typename T> std::vector<T> gen_as_slice() {
-    size_t out;
+    size_t out = 0;
     auto arr = this->_as_slice(&out);
     return std::vector<T>((T *)arr, (T *)arr + out);
   };
   template <typename T> std::vector<T> gen_image_slice() {
-    size_t out;
+    size_t out = 0;
     auto arr = this->_image_slice(&out);
     return std::vector<T>((T *)arr, (T *)arr + out);
   };
