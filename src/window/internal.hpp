@@ -6,7 +6,7 @@ Definitions for virtual classes that are only needed internally.
 
 #pragma once
 
-#include "../VkBootstrap/VkBootstrap.h"
+#include "../utils/VkBootstrap/VkBootstrap.h"
 #include <ioilib/window.hpp>
 
 class WindowWithVulkan : public Window {

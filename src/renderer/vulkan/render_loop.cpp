@@ -1,9 +1,8 @@
 #include "command_pool/command_pool.hpp"
-#include "imageview/imageview.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "shader/shader.hpp"
-#include "swapchain/swapchain.hpp"
+#include "texture/texture.hpp"
 #include "vertex/vertex.hpp"
 #include "vulkan.hpp"
 #include <cmath>

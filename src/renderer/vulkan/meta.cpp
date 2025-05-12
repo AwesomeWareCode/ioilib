@@ -1,9 +1,8 @@
 #include "command_pool/command_pool.hpp"
-#include "imageview/imageview.hpp"
 #include "ioilib/types.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
-#include "swapchain/swapchain.hpp"
+#include "texture/texture.hpp"
 #include "vertex/vertex.hpp"
 #include "vulkan.hpp"
 #include <cassert>
@@ -83,9 +82,12 @@ void VulkanRenderer::init() {
   }
 
   mVertices = {
-      Vertex(Vec2(0.0f, -0.5f), Vec3(1.0f, 0.0f, 0.0f)),
-      Vertex(Vec2(0.5f, 0.5f), Vec3(0.0f, 1.0f, 0.0f)),
-      Vertex(Vec2(-0.5f, 0.5f), Vec3(0.0f, 0.0f, 1.0f)),
+      Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f)),
+      Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
+      Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+      Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
+      Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+      Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
   };
   mVertexBuffer = new VertexBuffer(th, mVertices);
 }

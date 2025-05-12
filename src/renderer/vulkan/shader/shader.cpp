@@ -1,6 +1,6 @@
 #include "shader.hpp"
 #include "../setup/vsetup.hpp"
-#include "../swapchain/swapchain.hpp"
+#include "../texture/texture.hpp"
 #include "../vertex/vertex.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
