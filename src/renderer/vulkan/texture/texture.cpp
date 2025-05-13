@@ -129,10 +129,11 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
   blitRegion.dstSubresource.layerCount = 1;
   blitRegion.dstSubresource.mipLevel = 0;
 
-  mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+  mCommandPools[mFrameNumber]->transition_image(
+      vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
-  mCommandPool->blit_image(
+  mCommandPools[mFrameNumber]->blit_image(
       vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destImage,
       VK_IMAGE_LAYOUT_GENERAL, 1, &blitRegion, (VkFilter)vtexture->mFilter);
 };

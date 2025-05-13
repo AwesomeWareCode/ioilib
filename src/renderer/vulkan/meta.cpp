@@ -43,6 +43,7 @@ std::vector<uint32_t> load_file(std::string filename) {
 VulkanRenderer::VulkanRenderer(WindowWithVulkan *win) { this->mWindow = win; }
 
 void VulkanRenderer::init() {
+
   std::shared_ptr<VulkanRenderer> th = std::shared_ptr<VulkanRenderer>(this);
 
   this->mSetup = VSetup::create(th);
@@ -59,7 +60,8 @@ void VulkanRenderer::init() {
 
   this->mFramebuffers.resize(swapImages->size());
 
-  this->mCommandPool = CommandPool::create(th);
+  // now we create multiple command pools, semaphores, and fences, based on how
+  // many frames are in flight.
 
   VkSemaphoreCreateInfo semaphoreInfo{
       .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
@@ -70,15 +72,23 @@ void VulkanRenderer::init() {
       .flags = VK_FENCE_CREATE_SIGNALED_BIT,
   };
 
+  this->mCommandPools.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
+
   auto device = mSetup->logical_device();
 
-  if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
-                        &mImageAvaliableSemaphore) != VK_SUCCESS ||
-      vkCreateSemaphore(device, &semaphoreInfo, nullptr,
-                        &mRenderFinishedSemaphore) != VK_SUCCESS ||
-      vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFence) !=
-          VK_SUCCESS) {
-    panic("failed to create semaphores!");
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    this->mCommandPools[i] = CommandPool::create(th);
+    if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                          &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
+        vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                          &mRenderFinishedSemaphores[i]) != VK_SUCCESS ||
+        vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]) !=
+            VK_SUCCESS) {
+      panic("failed to create semaphores!");
+    }
   }
 
   mVertices = {
@@ -96,9 +106,12 @@ VulkanRenderer::~VulkanRenderer() {
 
   auto device = this->setup()->logical_device();
 
-  vkDestroySemaphore(device, mImageAvaliableSemaphore, nullptr);
-  vkDestroySemaphore(device, mRenderFinishedSemaphore, nullptr);
-  vkDestroyFence(device, mInFlightFence, nullptr);
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+
+    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], nullptr);
+    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], nullptr);
+    vkDestroyFence(device, mInFlightFences[i], nullptr);
+  }
 }
 
 uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,

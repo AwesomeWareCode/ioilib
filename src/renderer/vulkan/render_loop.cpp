@@ -9,6 +9,10 @@
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 
+VkCommandBufferBeginInfo beginInfo{
+    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+};
+
 void VulkanRenderer::begin_rendering() {
 
   auto device = mSetup->logical_device();
@@ -17,20 +21,17 @@ void VulkanRenderer::begin_rendering() {
   swapExtent.width = mWindow->width();
   swapExtent.height = mWindow->height();
 
-  vkWaitForFences(device, 1, &mInFlightFence, VK_TRUE, UINT64_MAX);
+  vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
+                  UINT64_MAX);
 
-  vkResetFences(device, 1, &mInFlightFence);
+  vkResetFences(device, 1, &mInFlightFences[mFrameNumber]);
 
   vkAcquireNextImageKHR(device, mSwapchain->swapchain(), UINT64_MAX,
-                        mImageAvaliableSemaphore, VK_NULL_HANDLE, &mImageIndex);
+                        mImageAvaliableSemaphores[mFrameNumber], VK_NULL_HANDLE,
+                        &mImageIndex);
 
-  mCommandPool->reset_command_buffer();
-
-  VkCommandBufferBeginInfo beginInfo{
-      .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-  };
-
-  mCommandPool->begin_command_buffer(&beginInfo, mImageIndex);
+  mCommandPools[mFrameNumber]->reset_command_buffer();
+  mCommandPools[mFrameNumber]->begin_command_buffer(&beginInfo, mImageIndex);
 
   VkViewport viewport{
       .x = 0.0f,
@@ -41,17 +42,18 @@ void VulkanRenderer::begin_rendering() {
       .maxDepth = 1.0f,
   };
 
-  mCommandPool->set_viewport(0, 1, &viewport);
+  mCommandPools[mFrameNumber]->set_viewport(0, 1, &viewport);
 
   VkRect2D scissor{
       .offset = {0, 0},
       .extent = swapExtent,
   };
-  mCommandPool->set_scissor(0, 1, &scissor);
 
-  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-                                 VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_GENERAL);
+  mCommandPools[mFrameNumber]->set_scissor(0, 1, &scissor);
+
+  mCommandPools[mFrameNumber]->transition_image(
+      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_UNDEFINED,
+      VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -102,36 +104,38 @@ void VulkanRenderer::begin_shader_mode() {
               .extent = swapExtent,
           },
   };
-  mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+  mCommandPools[mFrameNumber]->begin_render_pass(&renderInfo,
+                                                 VK_SUBPASS_CONTENTS_INLINE);
 
-  mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                              vshader->mPipeline);
+  mCommandPools[mFrameNumber]->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                             vshader->mPipeline);
 
   VkBuffer vertexBuffers[] = {**mVertexBuffer};
   VkDeviceSize offsets[] = {0};
-  mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+  mCommandPools[mFrameNumber]->bind_vertex_buffers(0, 1, vertexBuffers,
+                                                   offsets);
 }
 
 void VulkanRenderer::end_shader_mode() {
-  mCommandPool->draw(mVertices.size(), 1, 0, 0);
-  mCommandPool->end_render_pass();
+  mCommandPools[mFrameNumber]->draw(mVertices.size(), 1, 0, 0);
+  mCommandPools[mFrameNumber]->end_render_pass();
 }
 
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
-  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-                                 VK_IMAGE_LAYOUT_GENERAL,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  mCommandPools[mFrameNumber]->transition_image(
+      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
+      VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
-  mCommandPool->end_command_buffer();
+  mCommandPools[mFrameNumber]->end_command_buffer();
 
-  auto commandBuffer = mCommandPool->buffer();
+  auto commandBuffer = mCommandPools[mFrameNumber]->buffer();
 
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkSemaphore waitSemaphores[] = {mImageAvaliableSemaphore};
+  VkSemaphore waitSemaphores[] = {mImageAvaliableSemaphores[mFrameNumber]};
   VkPipelineStageFlags waitStages[] = {
       VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
   submitInfo.waitSemaphoreCount = 1;
@@ -140,12 +144,12 @@ void VulkanRenderer::end_rendering() {
   submitInfo.commandBufferCount = 1;
   submitInfo.pCommandBuffers = &commandBuffer;
 
-  VkSemaphore signalSemaphores[] = {mRenderFinishedSemaphore};
+  VkSemaphore signalSemaphores[] = {mRenderFinishedSemaphores[mFrameNumber]};
   submitInfo.signalSemaphoreCount = 1;
   submitInfo.pSignalSemaphores = signalSemaphores;
 
-  if (vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo, mInFlightFence) !=
-      VK_SUCCESS) {
+  if (vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
+                    mInFlightFences[mFrameNumber]) != VK_SUCCESS) {
     panic("failed to submit draw command buffer!");
   }
 
@@ -169,6 +173,11 @@ void VulkanRenderer::end_rendering() {
   this->mFPS = roundf((1.0 / diff.count()) * 10.0) / 10.0;
 
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
+
+  mFrameNumber += 1;
+  if (mFrameNumber >= 10) {
+    mFrameNumber = 0;
+  }
 };
 
 void VulkanRenderer::clear_background(Color color) {
@@ -187,7 +196,7 @@ void VulkanRenderer::clear_background(Color color) {
       .layerCount = VK_REMAINING_ARRAY_LAYERS,
   };
 
-  this->mCommandPool->clear_color_image(
+  this->mCommandPools[mFrameNumber]->clear_color_image(
       mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
       &clearValue, 1, &clearRange);
 };

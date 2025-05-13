@@ -25,15 +25,15 @@ class VulkanRenderer : public Renderer,
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
-  CommandPool *mCommandPool = nullptr;
 
-  VkSemaphore mImageAvaliableSemaphore;
-  VkSemaphore mRenderFinishedSemaphore;
-  VkFence mInFlightFence;
+  std::vector<CommandPool *> mCommandPools;
+  std::vector<VkSemaphore> mImageAvaliableSemaphores;
+  std::vector<VkSemaphore> mRenderFinishedSemaphores;
+  std::vector<VkFence> mInFlightFences;
 
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
-  uint32_t mFrameNumber;
+  uint32_t mFrameNumber = 0;
   uint32_t mImageIndex;
 
   std::vector<ImageView *> mImageViews;
@@ -104,3 +104,6 @@ public:
   }
   void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
 };
+
+#define MAX_FRAMES_IN_FLIGHT 1000
+// #define MAX_FRAMES_IN_FLIGHT 10
