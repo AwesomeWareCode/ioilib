@@ -1,3 +1,4 @@
+#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "texture.hpp"
 #include <memory>
@@ -31,7 +32,7 @@ ImageView *ImageView::create(std::shared_ptr<VulkanRenderer> r, VkImage *img,
                                    }};
 
   if (vkCreateImageView(th->renderer()->setup()->logical_device(), &createInfo,
-                        nullptr, &th->mView) != VK_SUCCESS) {
+                        &gAllocator, &th->mView) != VK_SUCCESS) {
     panic("failed to create image views!");
   }
 
@@ -39,5 +40,5 @@ ImageView *ImageView::create(std::shared_ptr<VulkanRenderer> r, VkImage *img,
 }
 
 ImageView::~ImageView() {
-  vkDestroyImageView(renderer()->setup()->logical_device(), mView, nullptr);
+  vkDestroyImageView(renderer()->setup()->logical_device(), mView, &gAllocator);
 }

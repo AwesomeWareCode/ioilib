@@ -1,4 +1,5 @@
 #include "render_pass.hpp"
+#include "../memory/memory.hpp"
 #include "../texture/texture.hpp"
 #include <vulkan/vulkan_core.h>
 
@@ -54,7 +55,7 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
       .pDependencies = &dependency,
   };
 
-  if (vkCreateRenderPass(device, &renderPassInfo, nullptr,
+  if (vkCreateRenderPass(device, &renderPassInfo, &gAllocator,
                          &pass->mRenderPass) != VK_SUCCESS) {
     panic("failed to create render pass!");
   }
@@ -64,5 +65,5 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
 
 RenderPass::~RenderPass() {
   auto device = this->renderer()->setup()->logical_device();
-  vkDestroyRenderPass(device, mRenderPass, nullptr);
+  vkDestroyRenderPass(device, mRenderPass, &gAllocator);
 }

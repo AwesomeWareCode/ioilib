@@ -1,4 +1,5 @@
 #include "vertex.hpp"
+#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstring>
@@ -46,7 +47,8 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
 
-  if (vkCreateBuffer(device, &mBufferInfo, nullptr, &mBuffer) != VK_SUCCESS) {
+  if (vkCreateBuffer(device, &mBufferInfo, &gAllocator, &mBuffer) !=
+      VK_SUCCESS) {
     panic("failed to create vertex buffer");
   }
 
@@ -63,7 +65,8 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
       .memoryTypeIndex = memTypeIndex,
   };
 
-  if (vkAllocateMemory(device, &allocInfo, nullptr, &mMemory) != VK_SUCCESS) {
+  if (vkAllocateMemory(device, &allocInfo, &gAllocator, &mMemory) !=
+      VK_SUCCESS) {
     panic("failed to allocate vertex buffer memory");
   }
 
@@ -85,6 +88,6 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
 VertexBuffer::~VertexBuffer() {
   auto device = mRenderer->setup()->logical_device();
 
-  vkFreeMemory(device, mMemory, nullptr);
-  vkDestroyBuffer(device, mBuffer, nullptr);
+  vkFreeMemory(device, mMemory, &gAllocator);
+  vkDestroyBuffer(device, mBuffer, &gAllocator);
 }

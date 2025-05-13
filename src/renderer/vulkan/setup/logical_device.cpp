@@ -1,3 +1,4 @@
+#include "../memory/memory.hpp"
 #include "vsetup.hpp"
 #include <cstdint>
 #include <set>
@@ -33,7 +34,7 @@ void VSetup::setup_logical_device() {
       .pEnabledFeatures = &features,
   };
 
-  if (vkCreateDevice(physical_device(), &createInfo, nullptr,
+  if (vkCreateDevice(physical_device(), &createInfo, &gAllocator,
                      &mLogicalDevice) != VK_SUCCESS) {
     panic("Failed to create logical device\n");
   }

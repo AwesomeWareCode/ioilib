@@ -1,4 +1,5 @@
 #include "shader.hpp"
+#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
 #include "../vertex/vertex.hpp"
@@ -39,12 +40,12 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
   VkShaderModule vertShaderModule;
   VkShaderModule fragShaderModule;
 
-  if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
+  if (vkCreateShaderModule(device, &vertCreateInfo, &gAllocator,
                            &vertShaderModule) != VK_SUCCESS) {
     panic("failed to create vertex shader module!");
   }
 
-  if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
+  if (vkCreateShaderModule(device, &fragCreateInfo, &gAllocator,
                            &fragShaderModule) != VK_SUCCESS) {
     panic("failed to create fragment shader module!");
   }
@@ -164,7 +165,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
-  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
+  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, &gAllocator,
                              &vshader->mPipelineLayout) != VK_SUCCESS) {
     panic("failed to create pipeline layout!");
   }
@@ -191,7 +192,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
   };
 
   if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
-                                nullptr, &vshader->mPipeline) != VK_SUCCESS) {
+                                &gAllocator,
+                                &vshader->mPipeline) != VK_SUCCESS) {
     panic("failed to create graphics pipeline!");
   }
 
@@ -201,9 +203,9 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 VulkanShader::~VulkanShader() {
   auto device = this->renderer()->setup()->logical_device();
 
-  vkDestroyPipeline(device, mPipeline, nullptr);
-  vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
+  vkDestroyPipeline(device, mPipeline, &gAllocator);
+  vkDestroyPipelineLayout(device, mPipelineLayout, &gAllocator);
 
-  vkDestroyShaderModule(device, fragShaderModule, nullptr);
-  vkDestroyShaderModule(device, vertShaderModule, nullptr);
+  vkDestroyShaderModule(device, fragShaderModule, &gAllocator);
+  vkDestroyShaderModule(device, vertShaderModule, &gAllocator);
 }

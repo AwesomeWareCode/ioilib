@@ -1,5 +1,6 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
+#include "memory/memory.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
@@ -81,11 +82,11 @@ void VulkanRenderer::init() {
   auto device = mSetup->logical_device();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
-    if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+    if (vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
-        vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+        vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
                           &mRenderFinishedSemaphores[i]) != VK_SUCCESS ||
-        vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]) !=
+        vkCreateFence(device, &fenceInfo, &gAllocator, &mInFlightFences[i]) !=
             VK_SUCCESS) {
       panic("failed to create semaphores!");
     }
@@ -108,9 +109,9 @@ VulkanRenderer::~VulkanRenderer() {
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
 
-    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], nullptr);
-    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], nullptr);
-    vkDestroyFence(device, mInFlightFences[i], nullptr);
+    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], &gAllocator);
+    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], &gAllocator);
+    vkDestroyFence(device, mInFlightFences[i], &gAllocator);
   }
 }
 
@@ -140,7 +141,7 @@ void VulkanRenderer::create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
   bufferInfo.usage = usage;
   bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 
-  if (vkCreateBuffer(device, &bufferInfo, nullptr, &buffer) != VK_SUCCESS) {
+  if (vkCreateBuffer(device, &bufferInfo, &gAllocator, &buffer) != VK_SUCCESS) {
     throw std::runtime_error("failed to create buffer!");
   }
 
@@ -153,7 +154,7 @@ void VulkanRenderer::create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
   allocInfo.memoryTypeIndex =
       find_mem_type(memRequirements.memoryTypeBits, properties);
 
-  if (vkAllocateMemory(device, &allocInfo, nullptr, &bufferMemory) !=
+  if (vkAllocateMemory(device, &allocInfo, &gAllocator, &bufferMemory) !=
       VK_SUCCESS) {
     throw std::runtime_error("failed to allocate buffer memory!");
   }

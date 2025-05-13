@@ -1,5 +1,6 @@
 #include "texture.hpp"
 #include "../command_pool/command_pool.hpp"
+#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
@@ -61,7 +62,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
   };
 
-  if (vkCreateImage(device, &imgInfo, nullptr, &tex->mImage) != VK_SUCCESS) {
+  if (vkCreateImage(device, &imgInfo, &gAllocator, &tex->mImage) !=
+      VK_SUCCESS) {
     panic("image creation failed\n");
   }
 
@@ -77,7 +79,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .memoryTypeIndex = memTypeIndex,
   };
 
-  if (vkAllocateMemory(device, &allocInfo, nullptr, &tex->mMemory) !=
+  if (vkAllocateMemory(device, &allocInfo, &gAllocator, &tex->mMemory) !=
       VK_SUCCESS) {
     panic("failed to allocate vertex buffer memory");
   }
@@ -148,5 +150,5 @@ void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
 VulkanTexture::~VulkanTexture() {
-  vkFreeMemory(mRenderer->setup()->logical_device(), mMemory, nullptr);
+  vkFreeMemory(mRenderer->setup()->logical_device(), mMemory, &gAllocator);
 }

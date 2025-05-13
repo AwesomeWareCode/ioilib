@@ -17,9 +17,11 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 
+find_package(mimalloc 2.1 REQUIRED)
+
 add_library(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print image_rs)
+target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print image_rs mimalloc)
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
 

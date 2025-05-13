@@ -1,4 +1,5 @@
 #include "command_pool.hpp"
+#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
@@ -24,7 +25,7 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
       .queueFamilyIndex = families.graphicsFamily.value(),
   };
 
-  if (vkCreateCommandPool(logicalDevice, &poolInfo, nullptr, &th->mPool)) {
+  if (vkCreateCommandPool(logicalDevice, &poolInfo, &gAllocator, &th->mPool)) {
     panic("failed to create command pool!");
   }
 
@@ -55,7 +56,7 @@ CommandPool::~CommandPool() {
 
   auto device = setup->logical_device();
 
-  vkDestroyCommandPool(device, mPool, nullptr);
+  vkDestroyCommandPool(device, mPool, &gAllocator);
 }
 
 void CommandPool::begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,

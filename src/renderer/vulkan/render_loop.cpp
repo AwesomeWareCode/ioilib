@@ -1,6 +1,7 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include "memory/memory.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
 #include "vertex/vertex.hpp"
@@ -67,7 +68,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
   for (int i = 0; i < mFramebuffers.size(); i++) {
     auto framebuffer = mFramebuffers.at(i);
 
-    vkDestroyFramebuffer(device, framebuffer, nullptr);
+    vkDestroyFramebuffer(device, framebuffer, &gAllocator);
 
     if (this->mImageViews.at(i) == nullptr) {
       continue;
@@ -84,7 +85,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+    if (vkCreateFramebuffer(device, &framebufferInfo, &gAllocator,
                             &mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
