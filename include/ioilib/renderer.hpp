@@ -33,9 +33,9 @@ public:
   /// Set the FPS we should be reaching.
   virtual void set_target_fps(int64_t fps) = 0;
   /// Load a texture from this file name.
-  virtual Texture &load_texture(std::string fileName) = 0;
+  virtual Texture *load_texture(std::string fileName) = 0;
   /// Load a texture from this image.
-  virtual Texture &load_texture_from_image(Image image) = 0;
+  virtual Texture *load_texture_from_image(Image image) = 0;
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
   /// Draw the given texture to the screen.

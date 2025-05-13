@@ -5,19 +5,6 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-uint32_t findMemType(uint32_t typeFilter, VkMemoryPropertyFlags properties,
-                     VkPhysicalDevice physicalDevice) {
-  VkPhysicalDeviceMemoryProperties memProperties;
-  vkGetPhysicalDeviceMemoryProperties(physicalDevice, &memProperties);
-  for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-    if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags &
-                                    properties) == properties) {
-      return i;
-    }
-  }
-  panic("failed to find suitable memory type");
-}
-
 VkVertexInputBindingDescription Vertex::binding_desc() {
   VkVertexInputBindingDescription desc{
       .binding = 0,
@@ -66,10 +53,9 @@ VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
   // assign memory to said buffer.
   VkMemoryRequirements memRequirements;
   vkGetBufferMemoryRequirements(device, mBuffer, &memRequirements);
-  uint32_t memTypeIndex = findMemType(memRequirements.memoryTypeBits,
-                                      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-                                          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-                                      physDevice);
+  uint32_t memTypeIndex = mRenderer->find_mem_type(
+      memRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                                          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
   VkMemoryAllocateInfo allocInfo{
       .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,

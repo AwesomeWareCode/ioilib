@@ -24,8 +24,7 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   }
   th->mFormat = support.formats()->at(0);
   for (auto format : *support.formats()) {
-    if (format.format == VK_FORMAT_B8G8R8A8_SRGB &&
-        format.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+    if (format.format == VK_FORMAT_B8G8R8A8_UINT) {
       th->mFormat = format;
       break;
     }
@@ -55,13 +54,15 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
       .imageColorSpace = th->mFormat.colorSpace,
       .imageExtent = th->mSwapExtent,
       .imageArrayLayers = 1,
-      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+      .imageUsage =
+          VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
       .presentMode = th->mMode,
       .clipped =
           true, // we don't care about the color of pixels that are obscured.
+
   };
 
   // The graphics queue family can be the same, or different from, the

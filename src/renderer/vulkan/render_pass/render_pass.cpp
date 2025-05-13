@@ -22,7 +22,7 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
       .stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE,
 
       .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-      .finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+      .finalLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
   // We only want to do one subpass, post-processing shit is done by the shader.

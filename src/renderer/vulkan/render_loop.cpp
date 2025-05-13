@@ -48,6 +48,10 @@ void VulkanRenderer::begin_rendering() {
       .extent = swapExtent,
   };
   mCommandPool->set_scissor(0, 1, &scissor);
+
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -116,6 +120,10 @@ void VulkanRenderer::end_shader_mode() {
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_GENERAL,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+
   mCommandPool->end_command_buffer();
 
   auto commandBuffer = mCommandPool->buffer();

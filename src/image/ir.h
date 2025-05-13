@@ -18,7 +18,7 @@ static_assert(sizeof(float) == 4,
 /// A ffi compatible description of a sample buffer.
 typedef struct ir_layout {
   /// The number of channels in the color representation of the image.
-  uint8_t samples;
+  uint8_t channels;
   /// Add this to an index to get to the sample in the next channel.
   size_t channel_stride;
   /// The width of the represented image.

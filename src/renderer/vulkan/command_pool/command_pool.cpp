@@ -65,6 +65,34 @@ void CommandPool::end_command_buffer() {
 
 void CommandPool::reset_command_buffer() { vkResetCommandBuffer(mBuffer, 0); }
 
+void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,
+                                   VkImageLayout newLayout) {
+  VkImageMemoryBarrier barrier{
+      .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
+      .pNext = nullptr,
+      .srcAccessMask = 0,
+      .dstAccessMask = 0,
+      .oldLayout = currentLayout,
+      .newLayout = newLayout,
+      .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+      .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
+      .image = image,
+      .subresourceRange =
+          {
+              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+              .baseMipLevel = 0,
+              .levelCount = 1,
+              .baseArrayLayer = 0,
+              .layerCount = 1,
+          },
+
+  };
+
+  vkCmdPipelineBarrier(mBuffer, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT,
+                       VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, 0, 0, nullptr, 0,
+                       nullptr, 1, &barrier);
+}
+
 void CommandPool::begin_query(VkQueryPool queryPool, uint32_t query,
                               VkQueryControlFlags flags) {
   vkCmdBeginQuery(mBuffer, queryPool, query, flags);

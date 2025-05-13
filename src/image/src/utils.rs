@@ -19,9 +19,15 @@ pub fn color_type_to_ffi(col_type: Option<ColorType>) -> ir_color_type {
             ColorType::Rgba16 => ir_color_type::IR_COLOR_TYPE_RGBA16,
             ColorType::Rgb32F => ir_color_type::IR_COLOR_TYPE_RGB32F,
             ColorType::Rgba32F => ir_color_type::IR_COLOR_TYPE_RGBA32F,
-            _ => ir_color_type::IR_COLOR_TYPE_NONE,
+            _ => {
+                println!("WARNING: col_type was an undefined value.");
+                ir_color_type::IR_COLOR_TYPE_NONE
+            }
         },
-        None => ir_color_type::IR_COLOR_TYPE_NONE,
+        None => {
+            println!("WARNING: col_type was none.");
+            ir_color_type::IR_COLOR_TYPE_RGBA8
+        }
     }
 }
 
@@ -52,66 +58,11 @@ pub fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>) -> ir_image {
     }
 }
 
-pub fn flat_samples_to_image_u16(img: FlatSamples<&[u16]>) -> ir_image {
-    ir_image {
-        samples: ir_samples {
-            b: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut u16,
-        },
-        samples_len: img.samples.len(),
-        layout: img.layout,
-        ty: color_type_to_ffi(img.color_hint),
-    }
-}
-
-pub fn flat_samples_to_image_f32(img: FlatSamples<&[f32]>) -> ir_image {
-    ir_image {
-        samples: ir_samples {
-            c: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut f32,
-        },
-        samples_len: img.samples.len(),
-        layout: img.layout,
-        ty: color_type_to_ffi(img.color_hint),
-    }
-}
-
 pub fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
     match img {
-        Ok(a) => match a {
-            DynamicImage::ImageLuma8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLumaA8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba8(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u8(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLuma16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageLumaA16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba16(a) => {
-                Box::leak(Box::new(flat_samples_to_image_u16(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgb32F(a) => {
-                Box::leak(Box::new(flat_samples_to_image_f32(a.as_flat_samples())))
-            }
-            DynamicImage::ImageRgba32F(a) => {
-                Box::leak(Box::new(flat_samples_to_image_f32(a.as_flat_samples())))
-            }
-            _ => {
-                *ERR_STR.lock() = String::from("Returned DynamicImage has unknown format");
-                null_mut()
-            }
-        },
+        Ok(a) => Box::leak(Box::new(flat_samples_to_image_u8(
+            a.to_rgba8().as_flat_samples(),
+        ))),
         Err(err) => {
             *ERR_STR.lock() = err.to_string();
             null_mut()

@@ -4,7 +4,6 @@
 #include <vulkan/vulkan_core.h>
 
 class CommandPool : public HasVulkanRenderer {
-
   VkCommandPool mPool;
   VkCommandBuffer mBuffer;
 
@@ -20,6 +19,9 @@ public:
                             uint32_t imageIndex);
   void end_command_buffer();
   void reset_command_buffer();
+
+  void transition_image(VkImage image, VkImageLayout currentLayout,
+                        VkImageLayout newLayout);
 
   void begin_query(VkQueryPool queryPool, uint32_t query,
                    VkQueryControlFlags flags);

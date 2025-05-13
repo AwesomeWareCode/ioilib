@@ -1,5 +1,5 @@
-#include "../setup/vsetup.hpp"
 #include "../vulkan.hpp"
+#include "ioilib/types.hpp"
 #include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -9,15 +9,26 @@
 class VulkanTexture : public Texture {
 private:
   VkImage mImage;
-  // std::shared_ptr<VulkanRenderer> mRenderer;
+  VkDeviceMemory mMemory;
+  VkBuffer mBuffer;
+
+  int mWidth;
+  int mHeight;
+  PixelFormat mFormat;
+  TextureFilter mFilter;
+  TextureWrap mWrap;
+  std::shared_ptr<VulkanRenderer> mRenderer;
+
+  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer)
+      : mRenderer(renderer) {};
 
 public:
   int width() override;
   int height() override;
-  int mipmaps() override;
   PixelFormat format() override;
   void set_filter(TextureFilter filter) override;
   void set_wrap(TextureWrap wrap) override;
+  ~VulkanTexture();
 
   friend class VulkanRenderer;
 };

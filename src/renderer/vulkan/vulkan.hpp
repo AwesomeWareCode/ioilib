@@ -48,6 +48,11 @@ public:
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
   void init();
+  uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
+
+  void create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
+                     VkMemoryPropertyFlags properties, VkBuffer &buffer,
+                     VkDeviceMemory &bufferMemory);
 
   WindowWithVulkan *window() {
     assert(mWindow != nullptr);
@@ -77,8 +82,8 @@ public:
   void clear_background(Color color) override;
   int64_t fps() override;
   void set_target_fps(int64_t fps) override;
-  Texture &load_texture(std::string fileName) override;
-  Texture &load_texture_from_image(Image image) override;
+  Texture *load_texture(std::string fileName) override;
+  Texture *load_texture_from_image(Image image) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                     Vec2 origin, float rotation, Color tint) override;

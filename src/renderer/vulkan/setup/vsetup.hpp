@@ -85,6 +85,7 @@ public:
 };
 
 // The device extensions that we wanna check for support for.
-const std::array<const char *, 1> deviceExtensions = {
+const std::array<const char *, 2> deviceExtensions = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+    VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
 };

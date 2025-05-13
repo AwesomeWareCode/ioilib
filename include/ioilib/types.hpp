@@ -453,6 +453,8 @@ class Image {
   };
 
 public:
+  ~Image() { free(this->inner); }
+
   // Extents, as returned by Image::extents
   struct Extents {
     size_t a;
@@ -481,7 +483,7 @@ public:
   uint32_t height();
 
   /// The number of channels in the color representation of the image.
-  uint8_t samples();
+  uint8_t channels();
 
   /// Add this to an index to get to the sample in the next channel.
   size_t channel_stride();
@@ -568,61 +570,15 @@ public:
   // The slice is not limited to the region of the image and not all sample
   // indices are valid indices into this buffer. See image_mut_slice as an
   // alternative.
-  template <uint8_t> std::vector<uint8_t> as_slice() {
-    this->gen_as_slice<uint8_t>();
-  }
-
-  // View the samples as a slice.
-  //
-  // The generic given to this function must match the image's pixel format; due
-  // to the limitations of pixel formats returned, it will only ever be a
-  // uint8_t, a uint16_t, and a float
-  //
-  // The slice is not limited to the region of the image and not all sample
-  // indices are valid indices into this buffer. See image_mut_slice as an
-  // alternative.
-  template <uint16_t> std::vector<uint16_t> as_slice() {
-    this->gen_as_slice<uint16_t>();
-  }
-
-  // View the samples as a slice.
-  //
-  // The generic given to this function must match the image's pixel format; due
-  // to the limitations of pixel formats returned, it will only ever be a
-  // uint8_t, a uint16_t, and a float
-  //
-  // The slice is not limited to the region of the image and not all sample
-  // indices are valid indices into this buffer. See image_mut_slice as an
-  // alternative.
-  template <float> std::vector<float> as_slice() {
-    this->gen_as_slice<float>();
-  }
+  std::vector<uint8_t> as_slice() { return this->gen_as_slice<uint8_t>(); }
 
   // Return the portion of the buffer that holds sample values.
   // This may fail when the coordinates in this image are either out-of-bounds
   // of the underlying buffer or can not be represented. Note that the slice may
   // have holes that do not correspond to any sample in the image represented by
   // it.
-  template <uint8_t> std::vector<uint8_t> image_slice() {
-    this->gen_image_slice<uint8_t>();
-  }
-
-  // Return the portion of the buffer that holds sample values.
-  // This may fail when the coordinates in this image are either out-of-bounds
-  // of the underlying buffer or can not be represented. Note that the slice may
-  // have holes that do not correspond to any sample in the image represented by
-  // it.
-  template <uint16_t> std::vector<uint16_t> image_slice() {
-    this->gen_image_slice<uint16_t>();
-  }
-
-  // Return the portion of the buffer that holds sample values.
-  // This may fail when the coordinates in this image are either out-of-bounds
-  // of the underlying buffer or can not be represented. Note that the slice may
-  // have holes that do not correspond to any sample in the image represented by
-  // it.
-  template <float> std::vector<float> image_slice() {
-    this->gen_image_slice<float>();
+  std::vector<uint8_t> image_slice() {
+    return this->gen_image_slice<uint8_t>();
   }
 
   /// Get a reference to a single sample.
@@ -685,7 +641,6 @@ class Texture {
 public:
   virtual int width() = 0;
   virtual int height() = 0;
-  virtual int mipmaps() = 0;
   virtual PixelFormat format() = 0;
   virtual void set_filter(TextureFilter filter) = 0;
   virtual void set_wrap(TextureWrap wrap) = 0;

@@ -4,7 +4,7 @@
 #include "ioilib/utils/print.hpp"
 #include "ir.h"
 
-uint8_t Image::samples() { return this->inner->layout.samples; };
+uint8_t Image::channels() { return this->inner->layout.channels; };
 size_t Image::channel_stride() { return this->inner->layout.channel_stride; };
 uint32_t Image::width() { return this->inner->layout.width; };
 size_t Image::width_stride() { return this->inner->layout.width_stride; };
@@ -19,7 +19,7 @@ PixelFormat Image::format() {
   case IR_COLOR_TYPE_RGB8:
     return PixelFormat::R8G8B8_UINT;
   case IR_COLOR_TYPE_RGBA8:
-    return PixelFormat::R8G8B8A8_UINT;
+    return PixelFormat::R8G8B8A8_SRGB;
   case IR_COLOR_TYPE_L16:
     return PixelFormat::R16_UINT;
   case IR_COLOR_TYPE_RGB16:
