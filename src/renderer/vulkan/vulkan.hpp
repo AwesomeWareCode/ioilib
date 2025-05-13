@@ -26,7 +26,7 @@ class VulkanRenderer : public Renderer,
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
 
-  std::vector<CommandPool *> mCommandPools;
+  CommandPool *mCommandPool;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -105,5 +105,5 @@ public:
   void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
 };
 
-#define MAX_FRAMES_IN_FLIGHT 1000
-// #define MAX_FRAMES_IN_FLIGHT 10
+// #define MAX_FRAMES_IN_FLIGHT 2
+#define MAX_FRAMES_IN_FLIGHT 10

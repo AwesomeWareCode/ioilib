@@ -11,6 +11,15 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
+VkSemaphoreCreateInfo semaphoreInfo{
+    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+};
+
+VkFenceCreateInfo fenceInfo{
+    .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
+    .flags = VK_FENCE_CREATE_SIGNALED_BIT,
+};
+
 std::vector<uint32_t> load_file(std::string filename) {
   // open the file. With cursor at the end
   std::ifstream file(filename, std::ios::ate | std::ios::binary);
@@ -63,24 +72,15 @@ void VulkanRenderer::init() {
   // now we create multiple command pools, semaphores, and fences, based on how
   // many frames are in flight.
 
-  VkSemaphoreCreateInfo semaphoreInfo{
-      .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
-  };
+  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT + 1);
+  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT + 1);
+  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT + 1);
 
-  VkFenceCreateInfo fenceInfo{
-      .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-      .flags = VK_FENCE_CREATE_SIGNALED_BIT,
-  };
-
-  this->mCommandPools.resize(MAX_FRAMES_IN_FLIGHT);
-  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
-  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
-  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mCommandPool = CommandPool::create(th);
 
   auto device = mSetup->logical_device();
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    this->mCommandPools[i] = CommandPool::create(th);
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
     if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
         vkCreateSemaphore(device, &semaphoreInfo, nullptr,
@@ -106,7 +106,7 @@ VulkanRenderer::~VulkanRenderer() {
 
   auto device = this->setup()->logical_device();
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
 
     vkDestroySemaphore(device, mImageAvaliableSemaphores[i], nullptr);
     vkDestroySemaphore(device, mRenderFinishedSemaphores[i], nullptr);

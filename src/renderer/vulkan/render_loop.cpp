@@ -14,12 +14,13 @@ VkCommandBufferBeginInfo beginInfo{
 };
 
 void VulkanRenderer::begin_rendering() {
-
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
 
   swapExtent.width = mWindow->width();
   swapExtent.height = mWindow->height();
+
+  mCommandPool->set_current(mFrameNumber);
 
   vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                   UINT64_MAX);
@@ -30,8 +31,8 @@ void VulkanRenderer::begin_rendering() {
                         mImageAvaliableSemaphores[mFrameNumber], VK_NULL_HANDLE,
                         &mImageIndex);
 
-  mCommandPools[mFrameNumber]->reset_command_buffer();
-  mCommandPools[mFrameNumber]->begin_command_buffer(&beginInfo, mImageIndex);
+  mCommandPool->reset_command_buffer();
+  mCommandPool->begin_command_buffer(&beginInfo, mImageIndex);
 
   VkViewport viewport{
       .x = 0.0f,
@@ -42,18 +43,18 @@ void VulkanRenderer::begin_rendering() {
       .maxDepth = 1.0f,
   };
 
-  mCommandPools[mFrameNumber]->set_viewport(0, 1, &viewport);
+  mCommandPool->set_viewport(0, 1, &viewport);
 
   VkRect2D scissor{
       .offset = {0, 0},
       .extent = swapExtent,
   };
 
-  mCommandPools[mFrameNumber]->set_scissor(0, 1, &scissor);
+  mCommandPool->set_scissor(0, 1, &scissor);
 
-  mCommandPools[mFrameNumber]->transition_image(
-      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_UNDEFINED,
-      VK_IMAGE_LAYOUT_GENERAL);
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -104,33 +105,31 @@ void VulkanRenderer::begin_shader_mode() {
               .extent = swapExtent,
           },
   };
-  mCommandPools[mFrameNumber]->begin_render_pass(&renderInfo,
-                                                 VK_SUBPASS_CONTENTS_INLINE);
+  mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-  mCommandPools[mFrameNumber]->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                             vshader->mPipeline);
+  mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                              vshader->mPipeline);
 
   VkBuffer vertexBuffers[] = {**mVertexBuffer};
   VkDeviceSize offsets[] = {0};
-  mCommandPools[mFrameNumber]->bind_vertex_buffers(0, 1, vertexBuffers,
-                                                   offsets);
+  mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
 }
 
 void VulkanRenderer::end_shader_mode() {
-  mCommandPools[mFrameNumber]->draw(mVertices.size(), 1, 0, 0);
-  mCommandPools[mFrameNumber]->end_render_pass();
+  mCommandPool->draw(mVertices.size(), 1, 0, 0);
+  mCommandPool->end_render_pass();
 }
 
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
-  mCommandPools[mFrameNumber]->transition_image(
-      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
-      VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_GENERAL,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
-  mCommandPools[mFrameNumber]->end_command_buffer();
+  mCommandPool->end_command_buffer();
 
-  auto commandBuffer = mCommandPools[mFrameNumber]->buffer();
+  auto commandBuffer = mCommandPool->buffer();
 
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
@@ -175,7 +174,7 @@ void VulkanRenderer::end_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   mFrameNumber += 1;
-  if (mFrameNumber >= 10) {
+  if (mFrameNumber >= MAX_FRAMES_IN_FLIGHT) {
     mFrameNumber = 0;
   }
 };
@@ -196,7 +195,7 @@ void VulkanRenderer::clear_background(Color color) {
       .layerCount = VK_REMAINING_ARRAY_LAYERS,
   };
 
-  this->mCommandPools[mFrameNumber]->clear_color_image(
+  this->mCommandPool->clear_color_image(
       mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
       &clearValue, 1, &clearRange);
 };

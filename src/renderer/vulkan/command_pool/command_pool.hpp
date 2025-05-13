@@ -1,11 +1,13 @@
 #pragma once
 
 #include "../vulkan.hpp"
+#include <vector>
 #include <vulkan/vulkan_core.h>
 
 class CommandPool : public HasVulkanRenderer {
   VkCommandPool mPool;
-  VkCommandBuffer mBuffer;
+  std::vector<VkCommandBuffer> mBuffers;
+  size_t mIndex;
 
 protected:
   CommandPool() {};
@@ -14,7 +16,8 @@ public:
   static CommandPool *create(std::shared_ptr<VulkanRenderer> r);
   ~CommandPool();
 
-  VkCommandBuffer buffer() { return mBuffer; }
+  void set_current(size_t idx) { mIndex = idx; };
+  VkCommandBuffer buffer() { return mBuffers[mIndex]; }
   void begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,
                             uint32_t imageIndex);
   void end_command_buffer();
