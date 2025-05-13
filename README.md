@@ -6,7 +6,7 @@ ioilib is:
 - inspired by the simplicity of `raylib`, while allowing for modern features and more acceptable presentation.
 - very self-contained, using minimal dependencies
 - supports
-  - Windows 2000/XP and above, using DirectX 9.0c
+  - Windows ~~2000/XP~~ 7 and above, using ~~DirectX 9.0c~~ Vulkan
   - Mac OS X 10.11 and above, using Metal
   - Linux kernel 5.11 and above, using Vulkan
 

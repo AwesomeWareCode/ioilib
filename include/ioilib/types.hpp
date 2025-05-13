@@ -1,6 +1,7 @@
 #pragma once
 
 // Vector2, 2 components
+#include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -438,20 +439,6 @@ class Image {
   bool get_sample_u16(uint8_t channel, uint32_t x, uint32_t y, uint16_t *res);
   bool get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
 
-  // Generic versions of some template functions that are further constrained in
-  // their public implementations.
-
-  template <typename T> std::vector<T> gen_as_slice() {
-    size_t out = 0;
-    auto arr = this->_as_slice(&out);
-    return std::vector<T>((T *)arr, (T *)arr + out);
-  };
-  template <typename T> std::vector<T> gen_image_slice() {
-    size_t out = 0;
-    auto arr = this->_image_slice(&out);
-    return std::vector<T>((T *)arr, (T *)arr + out);
-  };
-
 public:
   ~Image() { free(this->inner); }
 
@@ -570,16 +557,14 @@ public:
   // The slice is not limited to the region of the image and not all sample
   // indices are valid indices into this buffer. See image_mut_slice as an
   // alternative.
-  std::vector<uint8_t> as_slice() { return this->gen_as_slice<uint8_t>(); }
+  std::vector<uint8_t> as_slice();
 
   // Return the portion of the buffer that holds sample values.
   // This may fail when the coordinates in this image are either out-of-bounds
   // of the underlying buffer or can not be represented. Note that the slice may
   // have holes that do not correspond to any sample in the image represented by
   // it.
-  std::vector<uint8_t> image_slice() {
-    return this->gen_image_slice<uint8_t>();
-  }
+  std::vector<uint8_t> image_slice();
 
   /// Get a reference to a single sample.
   template <typename T>

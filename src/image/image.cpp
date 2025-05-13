@@ -191,3 +191,21 @@ bool Image::get_sample_f32(uint8_t channel, uint32_t x, uint32_t y,
                            float *res) {
   return ir_image_get_sample_f32(this->inner, channel, x, y, res);
 };
+
+std::vector<uint8_t> Image::as_slice() {
+  size_t out = 0;
+  auto arr = this->_as_slice(&out);
+  println("as_slice_len: {}", out);
+  return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+}
+
+// Return the portion of the buffer that holds sample values.
+// This may fail when the coordinates in this image are either out-of-bounds
+// of the underlying buffer or can not be represented. Note that the slice may
+// have holes that do not correspond to any sample in the image represented by
+// it.
+std::vector<uint8_t> Image::image_slice() {
+  size_t out = 0;
+  auto arr = this->_image_slice(&out);
+  return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+};
