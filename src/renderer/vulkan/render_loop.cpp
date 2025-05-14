@@ -1,10 +1,10 @@
+#include "buffer/vertex.hpp"
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "memory/memory.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
-#include "vertex/vertex.hpp"
 #include "vulkan.hpp"
 #include <cmath>
 #include <cstdint>
@@ -111,13 +111,13 @@ void VulkanRenderer::begin_shader_mode() {
   mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                               vshader->mPipeline);
 
-  VkBuffer vertexBuffers[] = {**mVertexBuffer};
+  VkBuffer vertexBuffers[] = {(*mVertexBuffer)->inner()};
   VkDeviceSize offsets[] = {0};
   mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
 }
 
 void VulkanRenderer::end_shader_mode() {
-  mCommandPool->draw(mVertices.size(), 1, 0, 0);
+  mCommandPool->draw(mVertexBuffer->vertices().size(), 1, 0, 0);
   mCommandPool->end_render_pass();
 }
 

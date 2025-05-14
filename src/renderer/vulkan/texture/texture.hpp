@@ -1,3 +1,4 @@
+#include "../buffer/buffer.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include <memory>
@@ -9,8 +10,7 @@
 class VulkanTexture : public Texture {
 private:
   VkImage mImage;
-  VkDeviceMemory mMemory;
-  VkBuffer mBuffer;
+  Buffer *mBuffer;
 
   int mWidth;
   int mHeight;

@@ -2,7 +2,6 @@
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "vertex/vertex.hpp"
 #include <cassert>
 #include <chrono>
 #include <cstdint>
@@ -15,6 +14,8 @@ class VSetup;
 class Swapchain;
 class ImageView;
 class CommandPool;
+class Buffer;
+class VertexBuffer;
 
 #pragma once
 
@@ -39,7 +40,6 @@ class VulkanRenderer : public Renderer,
   std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;
 
-  std::vector<Vertex> mVertices;
   VertexBuffer *mVertexBuffer;
 
   struct SwapchainCapabilitiesDetails {};
@@ -50,9 +50,8 @@ public:
   void init();
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
 
-  void create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
-                     VkMemoryPropertyFlags properties, VkBuffer &buffer,
-                     VkDeviceMemory &bufferMemory);
+  Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
+                        VkMemoryPropertyFlags properties);
 
   WindowWithVulkan *window() {
     assert(mWindow != nullptr);

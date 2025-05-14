@@ -1,8 +1,8 @@
 #include "shader.hpp"
+#include "../buffer/vertex.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
-#include "../vertex/vertex.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <memory>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "buffer.hpp"
 #include <ioilib/types.hpp>
 #include <memory>
 #include <vector>
@@ -28,9 +29,7 @@ public:
 class VertexBuffer {
   std::shared_ptr<VulkanRenderer> mRenderer;
 
-  VkBuffer mBuffer;
-  VkDeviceMemory mMemory;
-  VkBufferCreateInfo mBufferInfo;
+  Buffer *mBuffer;
 
   std::vector<Vertex> mVertices;
 
@@ -39,5 +38,7 @@ public:
                std::vector<Vertex> vertices);
   ~VertexBuffer();
 
-  VkBuffer operator*() { return this->mBuffer; }
+  Buffer *operator->() { return this->mBuffer; }
+
+  std::vector<Vertex> vertices() { return mVertices; }
 };

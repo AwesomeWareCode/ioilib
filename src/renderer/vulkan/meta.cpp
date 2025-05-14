@@ -1,10 +1,10 @@
+#include "buffer/vertex.hpp"
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
 #include "memory/memory.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
-#include "vertex/vertex.hpp"
 #include "vulkan.hpp"
 #include <cassert>
 #include <fstream>
@@ -92,15 +92,15 @@ void VulkanRenderer::init() {
     }
   }
 
-  mVertices = {
-      Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f)),
-      Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
-      Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
-      Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
-      Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
-      Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
-  };
-  mVertexBuffer = new VertexBuffer(th, mVertices);
+  mVertexBuffer = new VertexBuffer(
+      th, {
+              Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f)),
+              Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
+              Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+              Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
+              Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+              Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+          });
 }
 
 VulkanRenderer::~VulkanRenderer() {
@@ -114,50 +114,3 @@ VulkanRenderer::~VulkanRenderer() {
     vkDestroyFence(device, mInFlightFences[i], &gAllocator);
   }
 }
-
-uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,
-                                       VkMemoryPropertyFlags properties) {
-  VkPhysicalDeviceMemoryProperties memProperties;
-  vkGetPhysicalDeviceMemoryProperties(setup()->physical_device(),
-                                      &memProperties);
-  for (uint32_t i = 0; i < memProperties.memoryTypeCount; i++) {
-    if ((typeFilter & (1 << i)) && (memProperties.memoryTypes[i].propertyFlags &
-                                    properties) == properties) {
-      return i;
-    }
-  }
-  panic("failed to find suitable memory type");
-};
-
-void VulkanRenderer::create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
-                                   VkMemoryPropertyFlags properties,
-                                   VkBuffer &buffer,
-                                   VkDeviceMemory &bufferMemory) {
-  auto device = mSetup->logical_device();
-
-  VkBufferCreateInfo bufferInfo{};
-  bufferInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
-  bufferInfo.size = size;
-  bufferInfo.usage = usage;
-  bufferInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
-
-  if (vkCreateBuffer(device, &bufferInfo, &gAllocator, &buffer) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create buffer!");
-  }
-
-  VkMemoryRequirements memRequirements;
-  vkGetBufferMemoryRequirements(device, buffer, &memRequirements);
-
-  VkMemoryAllocateInfo allocInfo{};
-  allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-  allocInfo.allocationSize = memRequirements.size;
-  allocInfo.memoryTypeIndex =
-      find_mem_type(memRequirements.memoryTypeBits, properties);
-
-  if (vkAllocateMemory(device, &allocInfo, &gAllocator, &bufferMemory) !=
-      VK_SUCCESS) {
-    throw std::runtime_error("failed to allocate buffer memory!");
-  }
-
-  vkBindBufferMemory(device, buffer, bufferMemory, 0);
-};
