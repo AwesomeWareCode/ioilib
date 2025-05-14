@@ -1,4 +1,5 @@
 #include "buffer.hpp"
+#include "../command_pool/command_pool.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include <memory>
@@ -39,8 +40,13 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
 
   vkBindBufferMemory(device, buffer, bufferMemory, 0);
 
-  return new Buffer(std::shared_ptr<VulkanRenderer>(this), buffer,
-                    bufferMemory);
+  auto th =
+      new Buffer(std::shared_ptr<VulkanRenderer>(this), buffer, bufferMemory);
+
+  th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+                                               &th->cmdBuffer, 1);
+
+  return th;
 };
 
 uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,
@@ -57,15 +63,44 @@ uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,
   panic("failed to find suitable memory type");
 };
 
-void Buffer::update(VkDevice device, void *buf, size_t size) {
+void Buffer::update(VkDevice device, const void *buf, size_t size) {
   void *data;
   vkMapMemory(device, mBufferMemory, 0, size, 0, &data);
   memcpy(data, buf, static_cast<size_t>(size));
   vkUnmapMemory(device, mBufferMemory);
 }
 
+void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
+  vkBeginCommandBuffer(cmdBuffer, &COMMON_COMMAND_BUFFER_BEGIN_INFO);
+
+  VkBufferCopy copyRegion{
+      .srcOffset = 0,
+      .dstOffset = 0,
+      .size = size,
+  };
+
+  vkCmdCopyBuffer(cmdBuffer, this->mBuffer, dstBuffer->mBuffer, 1, &copyRegion);
+
+  vkEndCommandBuffer(cmdBuffer);
+
+  VkSubmitInfo submitInfo{
+      .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
+      .commandBufferCount = 1,
+      .pCommandBuffers = &cmdBuffer,
+  };
+
+  auto graphicsQueue = mRenderer->setup()->graphics_queue();
+
+  if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE) !=
+      VK_SUCCESS) {
+    panic("failed to submit draw command buffer!");
+  }
+  vkQueueWaitIdle(graphicsQueue);
+}
+
 Buffer::~Buffer() {
-  vkDestroyBuffer(mRenderer->setup()->logical_device(), mBuffer, &gAllocator);
-  vkFreeMemory(mRenderer->setup()->logical_device(), mBufferMemory,
-               &gAllocator);
+  auto device = mRenderer->setup()->logical_device();
+
+  vkDestroyBuffer(device, mBuffer, &gAllocator);
+  vkFreeMemory(device, mBufferMemory, &gAllocator);
 }

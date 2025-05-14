@@ -1,10 +1,11 @@
 #include "vertex.hpp"
-#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
-#include "ioilib/utils/print.hpp"
 #include <cstring>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+
+const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
+const VkDeviceSize indSize = sizeof(indices[0]) * indices.size();
 
 VkVertexInputBindingDescription Vertex::binding_desc() {
   VkVertexInputBindingDescription desc{
@@ -35,16 +36,45 @@ std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
 VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
                            std::vector<Vertex> vertices)
     : mRenderer(mRenderer), mVertices(vertices) {
-  VkDeviceSize bufSize = sizeof(vertices[0]) * vertices.size();
-
-  mBuffer = mRenderer->create_buffer(bufSize, VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-                                     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-                                         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-
-  mBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
-                  bufSize);
-}
-
-VertexBuffer::~VertexBuffer() {
   auto device = mRenderer->setup()->logical_device();
+
+  // create the vertex buffer.
+  VkDeviceSize vertBufSize = sizeof(vertices[0]) * vertices.size();
+
+  Buffer *stagingBuffer =
+      mRenderer->create_buffer(vertBufSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                               VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                                   VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+  stagingBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
+                        vertBufSize);
+
+  mVertexBuffer = mRenderer->create_buffer(
+      vertBufSize,
+      VK_BUFFER_USAGE_TRANSFER_DST_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+      VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+
+  stagingBuffer->copy_to(mVertexBuffer, vertBufSize);
+
+  free(stagingBuffer);
+
+  // create the indices buffer
+
+  stagingBuffer =
+      mRenderer->create_buffer(indSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                               VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                                   VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+  mIndexBuffer = mRenderer->create_buffer(indSize,
+                                          VK_BUFFER_USAGE_TRANSFER_DST_BIT |
+                                              VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+                                          VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);
+
+  stagingBuffer->update(device, indices.data(), indSize);
+
+  stagingBuffer->copy_to(mIndexBuffer, indSize);
+
+  free(stagingBuffer);
 }
+
+VertexBuffer::~VertexBuffer() {}

@@ -29,16 +29,19 @@ public:
 class VertexBuffer {
   std::shared_ptr<VulkanRenderer> mRenderer;
 
-  Buffer *mBuffer;
+  Buffer *mVertexBuffer;
+  Buffer *mIndexBuffer;
 
   std::vector<Vertex> mVertices;
+  std::vector<uint32_t> mIndices;
 
 public:
   VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
                std::vector<Vertex> vertices);
   ~VertexBuffer();
 
-  Buffer *operator->() { return this->mBuffer; }
+  const Buffer *vertex_buffer() { return this->mVertexBuffer; }
+  const Buffer *indice_buffer() { return this->mIndexBuffer; }
 
   std::vector<Vertex> vertices() { return mVertices; }
 };

@@ -65,6 +65,10 @@ public:
     assert(mSwapchain != nullptr);
     return mSwapchain;
   }
+  CommandPool *command_pool() {
+    assert(mCommandPool != nullptr);
+    return mCommandPool;
+  }
 
   void begin_rendering() override;
   void end_rendering() override;
@@ -103,6 +107,8 @@ public:
   }
   void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
 };
+
+extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 10

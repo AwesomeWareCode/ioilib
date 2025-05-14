@@ -1,12 +1,13 @@
 #include "../vulkan.hpp"
 #include <memory>
+#include <vulkan/vulkan_core.h>
 #pragma once
 
-class Buffer : public HasVulkanRenderer {
-
+class Buffer {
   std::shared_ptr<VulkanRenderer> mRenderer;
   VkBuffer mBuffer;
   VkDeviceMemory mBufferMemory;
+  VkCommandBuffer cmdBuffer;
 
   Buffer(std::shared_ptr<VulkanRenderer> r, VkBuffer buffer,
          VkDeviceMemory bufferMemory)
@@ -15,8 +16,10 @@ class Buffer : public HasVulkanRenderer {
   friend class VulkanRenderer;
 
 public:
-  void update(VkDevice device, void *buf, size_t size);
   ~Buffer();
+
+  void update(VkDevice device, const void *buf, size_t size);
+  void copy_to(Buffer *dstBuffer, VkDeviceSize size);
 
   VkBuffer inner() { return this->mBuffer; }
 };

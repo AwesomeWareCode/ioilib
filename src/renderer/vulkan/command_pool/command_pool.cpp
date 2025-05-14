@@ -2,6 +2,7 @@
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "ioilib/types.hpp"
+#include <cassert>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
@@ -29,25 +30,33 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
     panic("failed to create command pool!");
   }
 
-  VkCommandBufferAllocateInfo allocInfo{
-      .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
-      .commandPool = th->mPool,
-      .level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-      .commandBufferCount = MAX_FRAMES_IN_FLIGHT,
-  };
-
   auto buffers =
       (VkCommandBuffer *)malloc(sizeof(VkCommandBuffer) * MAX_FRAMES_IN_FLIGHT);
 
-  if (vkAllocateCommandBuffers(logicalDevice, &allocInfo, buffers) !=
-      VK_SUCCESS) {
-    panic("failed to allocate command buffers!");
-  }
+  th->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY, buffers,
+                    MAX_FRAMES_IN_FLIGHT);
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     th->mBuffers.push_back(buffers[i]);
   }
   return th;
+}
+
+void CommandPool::alloc_buffers(VkCommandBufferLevel level,
+                                VkCommandBuffer *buffers, uint32_t num) {
+  assert(this->mPool != nullptr);
+  auto logicalDevice = this->renderer()->setup()->logical_device();
+
+  VkCommandBufferAllocateInfo allocInfo{
+      .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO,
+      .commandPool = this->mPool,
+      .level = level,
+      .commandBufferCount = num,
+  };
+  if (vkAllocateCommandBuffers(logicalDevice, &allocInfo, buffers) !=
+      VK_SUCCESS) {
+    panic("failed to allocate command buffers!");
+  }
 }
 
 CommandPool::~CommandPool() {
@@ -73,6 +82,7 @@ void CommandPool::end_command_buffer() {
 };
 
 void CommandPool::reset_command_buffer() {
+  // vkResetCommandPool(renderer()->setup()->logical_device(), mPool, 0);
   vkResetCommandBuffer(mBuffers[mIndex], 0);
 }
 

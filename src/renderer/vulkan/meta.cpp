@@ -96,10 +96,8 @@ void VulkanRenderer::init() {
       th, {
               Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f)),
               Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
-              Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
-              Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f)),
               Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
-              Vertex(Vec2(-1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f)),
+              Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f)),
           });
 }
 

@@ -10,10 +10,6 @@
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 
-VkCommandBufferBeginInfo beginInfo{
-    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
-};
-
 void VulkanRenderer::begin_rendering() {
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
@@ -33,7 +29,8 @@ void VulkanRenderer::begin_rendering() {
                         &mImageIndex);
 
   mCommandPool->reset_command_buffer();
-  mCommandPool->begin_command_buffer(&beginInfo, mImageIndex);
+  mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
+                                     mImageIndex);
 
   VkViewport viewport{
       .x = 0.0f,
@@ -111,13 +108,15 @@ void VulkanRenderer::begin_shader_mode() {
   mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                               vshader->mPipeline);
 
-  VkBuffer vertexBuffers[] = {(*mVertexBuffer)->inner()};
+  VkBuffer vertexBuffers[] = {mVertexBuffer->vertex_buffer()->mBuffer};
   VkDeviceSize offsets[] = {0};
+  VkBuffer indexBuffer = mVertexBuffer->indice_buffer()->mBuffer;
   mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+  mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 }
 
 void VulkanRenderer::end_shader_mode() {
-  mCommandPool->draw(mVertexBuffer->vertices().size(), 1, 0, 0);
+  mCommandPool->draw_indexed(6, 1, 0, 0, 0);
   mCommandPool->end_render_pass();
 }
 
