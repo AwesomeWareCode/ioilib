@@ -85,13 +85,13 @@ void VulkanRenderer::init() {
   // now we create multiple command pools, semaphores, and fences, based on how
   // many frames are in flight.
 
-  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT + 1);
-  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT + 1);
-  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT + 1);
+  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
+  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
   this->mCommandPool = CommandPool::create(th);
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     if (vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
         vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
@@ -115,7 +115,7 @@ VulkanRenderer::~VulkanRenderer() {
 
   auto device = this->setup()->logical_device();
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
 
     vkDestroySemaphore(device, mImageAvaliableSemaphores[i], &gAllocator);
     vkDestroySemaphore(device, mRenderFinishedSemaphores[i], &gAllocator);

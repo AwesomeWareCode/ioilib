@@ -22,7 +22,7 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
 
   VkCommandPoolCreateInfo poolInfo = {
       .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
-      .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
+      // .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
       .queueFamilyIndex = families.graphicsFamily.value(),
   };
 
@@ -82,8 +82,8 @@ void CommandPool::end_command_buffer() {
 };
 
 void CommandPool::reset_command_buffer() {
-  // vkResetCommandPool(renderer()->setup()->logical_device(), mPool, 0);
-  vkResetCommandBuffer(mBuffers[mIndex], 0);
+  vkResetCommandPool(renderer()->setup()->logical_device(), mPool, 0);
+  // vkResetCommandBuffer(mBuffers[mIndex], 0);
 }
 
 void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,

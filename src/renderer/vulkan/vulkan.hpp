@@ -83,9 +83,6 @@ public:
   void begin_texture_render(Texture &target) override;
   void end_texture_render() override;
 
-  void begin_shader_mode() override;
-  void end_shader_mode() override;
-
   void set_shader(Shader *shader) override;
   void reset_shader() override;
 
@@ -118,4 +115,4 @@ public:
 extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
-#define MAX_FRAMES_IN_FLIGHT 10
+#define MAX_FRAMES_IN_FLIGHT 3
