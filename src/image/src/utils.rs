@@ -1,9 +1,10 @@
 use std::ptr::null_mut;
 
+use image::imageops::FilterType;
 use image::{ColorType, DynamicImage, ExtendedColorType, FlatSamples, ImageError, ImageFormat};
 
 use crate::{
-    ERR_STR, ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples,
+    ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples, ERR_STR,
 };
 
 pub fn color_type_to_ffi(col_type: Option<ColorType>) -> ir_color_type {
@@ -60,9 +61,20 @@ pub fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>) -> ir_image {
 
 pub fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
     match img {
-        Ok(a) => Box::leak(Box::new(flat_samples_to_image_u8(
-            a.to_rgba8().as_flat_samples(),
-        ))),
+        Ok(a) => {
+            // Vulkan behaves weirdly if the image isn't a multiple of 16, so we resize it before it can fuck up.
+            let adjusted_width = 16.0 * (a.width() as f32 / 16.0).ceil();
+            let adjusted_height = 16.0 * (a.height() as f32 / 16.0).round();
+            let a = a.resize(
+                adjusted_width as u32,
+                adjusted_height as u32,
+                FilterType::Nearest,
+            );
+
+            Box::leak(Box::new(flat_samples_to_image_u8(
+                a.to_rgba8().as_flat_samples(),
+            )))
+        }
         Err(err) => {
             *ERR_STR.lock() = err.to_string();
             null_mut()

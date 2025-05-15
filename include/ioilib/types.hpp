@@ -428,7 +428,7 @@ enum class ImageFormat {
 
 // Image, pixel data stored in CPU memory (RAM)
 class Image {
-  struct ir_image *inner;
+  struct ir_image *inner; // transparent struct
   Image() {};
 
   // All of these are functions that are re-handled below, based on what the
