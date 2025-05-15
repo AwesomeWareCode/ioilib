@@ -10,6 +10,8 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
+const auto now = std::chrono::system_clock::now();
+
 Texture *VulkanRenderer::load_texture(std::string fileName) {
   return this->load_texture_from_image(Image::from_file(fileName));
 };
@@ -18,9 +20,13 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
 
-  VulkanTexture *tex =
-      new VulkanTexture(std::shared_ptr<VulkanRenderer>(this),
-                        Rectangle(0, 0, image.width(), image.height()));
+  uint32_t imWidth = image.width();
+  uint32_t imHeight = image.height();
+
+  println("{} {}", imWidth, imHeight);
+
+  VulkanTexture *tex = new VulkanTexture(std::shared_ptr<VulkanRenderer>(this),
+                                         Rectangle(0, 0, imWidth, imHeight));
   tex->mFilter = TextureFilter::Point;
   tex->mWrap = TextureWrap::Repeat;
 
@@ -28,7 +34,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   std::vector<uint8_t> imageData = image.as_slice();
 
-  VkDeviceSize imageSize = image.width() * image.height() * 4;
+  VkDeviceSize imageSize = imWidth * imHeight * 4;
 
   VkImageCreateInfo imgInfo = {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
@@ -36,8 +42,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .format = VK_FORMAT_R8G8B8A8_SRGB,
       .extent =
           (VkExtent3D){
-              .width = (uint32_t)image.width(),
-              .height = (uint32_t)image.height(),
+              .width = imWidth,
+              .height = imHeight,
               .depth = 1,
           },
       .mipLevels = 1,
