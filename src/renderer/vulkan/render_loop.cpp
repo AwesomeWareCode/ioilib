@@ -70,12 +70,12 @@ void VulkanRenderer::begin_rendering() {
   VkBuffer vertexBuffers[] = {mVertexBuffer->vertex_buffer()->mBuffer};
   VkDeviceSize offsets[] = {0};
   VkBuffer indexBuffer = mVertexBuffer->indice_buffer()->mBuffer;
-  mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
-  mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+  // mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+  // mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
-  // mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-  //                                VK_IMAGE_LAYOUT_UNDEFINED,
-  //                                VK_IMAGE_LAYOUT_GENERAL);
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -119,9 +119,9 @@ void VulkanRenderer::end_rendering() {
 
   mCommandPool->end_render_pass();
 
-  // mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-  //                                VK_IMAGE_LAYOUT_GENERAL,
-  //                                VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
+                                 VK_IMAGE_LAYOUT_GENERAL,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   mCommandPool->end_command_buffer();
 

@@ -10,7 +10,8 @@
 class VulkanTexture : public Texture {
 private:
   VkImage mImage;
-  Buffer *mBuffer;
+
+  VmaAllocation mAllocation;
 
   Rectangle mGeometry;
 
