@@ -12,19 +12,23 @@ private:
   VkImage mImage;
   Buffer *mBuffer;
 
-  int mWidth;
-  int mHeight;
+  Rectangle mGeometry;
+
   PixelFormat mFormat;
   TextureFilter mFilter;
   TextureWrap mWrap;
   std::shared_ptr<VulkanRenderer> mRenderer;
 
-  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer)
-      : mRenderer(renderer) {};
+  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, Rectangle geometry)
+      : mRenderer(renderer), mGeometry(geometry) {};
 
 public:
   int width() override;
   int height() override;
+  int x() override;
+  int y() override;
+  void move(Vec2 v) override;
+
   PixelFormat format() override;
   void set_filter(TextureFilter filter) override;
   void set_wrap(TextureWrap wrap) override;

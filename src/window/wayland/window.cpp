@@ -101,7 +101,9 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
   mVKBInst = vkb::InstanceBuilder()
                  .set_app_name(title.c_str())
                  .request_validation_layers(ENABLE_VALIDATION)
+#ifdef IOILIB_DEBUG
                  .use_default_debug_messenger()
+#endif
                  .require_api_version(1, 0, 0)
                  .build()
                  .value();

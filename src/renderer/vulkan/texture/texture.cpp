@@ -18,9 +18,11 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
 
-  VulkanTexture *tex = new VulkanTexture(std::shared_ptr<VulkanRenderer>(this));
-
   auto extents = image.extents();
+  VulkanTexture *tex = new VulkanTexture(std::shared_ptr<VulkanRenderer>(this),
+                                         Rectangle(0, 0, extents.a, extents.b));
+  tex->mFilter = TextureFilter::Point;
+  tex->mWrap = TextureWrap::Repeat;
 
   // auto channels = extents.a;
   // VkFormat format = (VkFormat)image.format();
@@ -86,11 +88,6 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   //   panic("failed to bind memory for image\n");
   // }
 
-  tex->mWidth = extents.b;
-  tex->mHeight = extents.c;
-  tex->mFilter = TextureFilter::Point;
-  tex->mWrap = TextureWrap::Repeat;
-
   return tex;
 };
 
@@ -141,11 +138,18 @@ void VulkanRenderer::update_texture(Texture *texture, std::vector<uint8_t>) {
   println("update_texture");
 };
 
-int VulkanTexture::width() { return mWidth; };
-int VulkanTexture::height() { return mHeight; };
+int VulkanTexture::width() { return mGeometry.width; };
+int VulkanTexture::height() { return mGeometry.height; };
+int VulkanTexture::x() { return mGeometry.x; }
+int VulkanTexture::y() { return mGeometry.y; }
 PixelFormat VulkanTexture::format() { return mFormat; };
 void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
+
+void VulkanTexture::move(Vec2 v) {
+  mGeometry.x = v.x;
+  mGeometry.y = v.y;
+}
 
 VulkanTexture::~VulkanTexture() {
   // vkFreeMemory(mRenderer->setup()->logical_device(), mMemory, &gAllocator);

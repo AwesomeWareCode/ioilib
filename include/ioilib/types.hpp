@@ -624,9 +624,13 @@ enum class TextureWrap {
 // Texture, tex data stored in GPU memory (VRAM)
 class Texture {
 public:
+  virtual int x() = 0;
+  virtual int y() = 0;
   virtual int width() = 0;
   virtual int height() = 0;
   virtual PixelFormat format() = 0;
+
+  virtual void move(Vec2 v) = 0;
   virtual void set_filter(TextureFilter filter) = 0;
   virtual void set_wrap(TextureWrap wrap) = 0;
 };
