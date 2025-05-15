@@ -109,9 +109,11 @@ void VulkanRenderer::set_shader(Shader *shader) {
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
-  VkBuffer vertexBuffers[] = {mVertexBuffer->vertex_buffer()->mBuffer};
+  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+
+  VkBuffer vertexBuffers[] = {vshader->mVertexBuffer->vertex_buffer()->mBuffer};
   VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = mVertexBuffer->indice_buffer()->mBuffer;
+  VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->mBuffer;
   mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 

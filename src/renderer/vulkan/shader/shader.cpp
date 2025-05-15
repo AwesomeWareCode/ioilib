@@ -1,8 +1,8 @@
 #include "shader.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
-#include "../shader/buffer/vertex.hpp"
 #include "../texture/texture.hpp"
+#include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <memory>
@@ -13,7 +13,9 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   auto vshader = new VulkanShader();
 
-  vshader->set_renderer(std::shared_ptr<VulkanRenderer>(this));
+  auto th = std::shared_ptr<VulkanRenderer>(this);
+
+  vshader->set_renderer(th);
 
   auto device = vshader->renderer()->setup()->logical_device();
 
@@ -196,6 +198,15 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
                                 &vshader->mPipeline) != VK_SUCCESS) {
     panic("failed to create graphics pipeline!");
   }
+
+  vshader->mVertexBuffer = new VertexBuffer(
+      th,
+      {
+          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(1.0f, 0.0f)),
+          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(0.0f, 0.0f)),
+          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(0.0f, 1.0f)),
+          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      });
 
   return vshader;
 }

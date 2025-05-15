@@ -16,7 +16,6 @@ class Swapchain;
 class ImageView;
 class CommandPool;
 class Buffer;
-class VertexBuffer;
 
 #pragma once
 
@@ -40,8 +39,6 @@ class VulkanRenderer : public Renderer,
 
   std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;
-
-  VertexBuffer *mVertexBuffer;
 
   VmaAllocator mAllocator;
 

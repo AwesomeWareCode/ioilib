@@ -2,8 +2,6 @@
 #include "ioilib/types.hpp"
 #include "memory/memory.hpp"
 #include "setup/vsetup.hpp"
-#include "shader/buffer/vertex.hpp"
-#include "shader/shader.hpp"
 #include "texture/texture.hpp"
 #include "vulkan.hpp"
 #include <cassert>
@@ -101,15 +99,6 @@ void VulkanRenderer::init() {
       panic("failed to create semaphores!");
     }
   }
-
-  mVertexBuffer = new VertexBuffer(
-      th,
-      {
-          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 0.0f)),
-          Vertex(Vec2(1.0f, -1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 0.0f)),
-          Vertex(Vec2(1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      });
 }
 
 VulkanRenderer::~VulkanRenderer() {
