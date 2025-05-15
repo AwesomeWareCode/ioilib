@@ -1,15 +1,17 @@
 #include "buffer.hpp"
+#include "../../../utils/vma/vk_mem_alloc.hpp"
 #include "../command_pool/command_pool.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
-#include <memory>
 #include <vulkan/vulkan_core.h>
 
 Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
                                       VkBufferUsageFlags usage,
                                       VkMemoryPropertyFlags properties) {
-  VkBuffer buffer;
-  VkDeviceMemory bufferMemory;
+
+  auto device = mSetup->logical_device();
+
+  auto th = new Buffer(std::shared_ptr<VulkanRenderer>(this));
 
   VkBufferCreateInfo bufferInfo{
       .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
@@ -18,33 +20,16 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
 
-  auto device = mSetup->logical_device();
+  VmaAllocationCreateInfo allocInfo{
+      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .usage = VMA_MEMORY_USAGE_AUTO,
+  };
 
-  if (vkCreateBuffer(device, &bufferInfo, &gAllocator, &buffer) != VK_SUCCESS) {
-    throw std::runtime_error("failed to create buffer!");
-  }
-
-  VkMemoryRequirements memRequirements;
-  vkGetBufferMemoryRequirements(device, buffer, &memRequirements);
-
-  VkMemoryAllocateInfo allocInfo{};
-  allocInfo.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
-  allocInfo.allocationSize = memRequirements.size;
-  allocInfo.memoryTypeIndex =
-      find_mem_type(memRequirements.memoryTypeBits, properties);
-
-  if (vkAllocateMemory(device, &allocInfo, &gAllocator, &bufferMemory) !=
-      VK_SUCCESS) {
-    throw std::runtime_error("failed to allocate buffer memory!");
-  }
-
-  vkBindBufferMemory(device, buffer, bufferMemory, 0);
-
-  auto th =
-      new Buffer(std::shared_ptr<VulkanRenderer>(this), buffer, bufferMemory);
+  vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->mBuffer,
+                  &th->mAllocation, nullptr);
 
   th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-                                               &th->cmdBuffer, 1);
+                                               &th->mCommandBuffer, 1);
 
   return th;
 };
@@ -64,14 +49,17 @@ uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,
 };
 
 void Buffer::update(VkDevice device, const void *buf, size_t size) {
+  auto allocator = mRenderer->allocator();
   void *data;
-  vkMapMemory(device, mBufferMemory, 0, size, 0, &data);
+  vmaMapMemory(allocator, mAllocation, &data);
+  // vkMapMemory(device, mBufferMemory, 0, size, 0, &data);
   memcpy(data, buf, static_cast<size_t>(size));
-  vkUnmapMemory(device, mBufferMemory);
+  // vkUnmapMemory(device, mBufferMemory);
+  vmaUnmapMemory(allocator, mAllocation);
 }
 
 void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
-  vkBeginCommandBuffer(cmdBuffer, &COMMON_COMMAND_BUFFER_BEGIN_INFO);
+  vkBeginCommandBuffer(mCommandBuffer, &COMMON_COMMAND_BUFFER_BEGIN_INFO);
 
   VkBufferCopy copyRegion{
       .srcOffset = 0,
@@ -79,14 +67,15 @@ void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
       .size = size,
   };
 
-  vkCmdCopyBuffer(cmdBuffer, this->mBuffer, dstBuffer->mBuffer, 1, &copyRegion);
+  vkCmdCopyBuffer(mCommandBuffer, this->mBuffer, dstBuffer->mBuffer, 1,
+                  &copyRegion);
 
-  vkEndCommandBuffer(cmdBuffer);
+  vkEndCommandBuffer(mCommandBuffer);
 
   VkSubmitInfo submitInfo{
       .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
       .commandBufferCount = 1,
-      .pCommandBuffers = &cmdBuffer,
+      .pCommandBuffers = &mCommandBuffer,
   };
 
   auto graphicsQueue = mRenderer->setup()->graphics_queue();

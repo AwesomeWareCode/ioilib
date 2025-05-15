@@ -6,12 +6,11 @@
 class Buffer {
   std::shared_ptr<VulkanRenderer> mRenderer;
   VkBuffer mBuffer;
+  VmaAllocation mAllocation;
   VkDeviceMemory mBufferMemory;
-  VkCommandBuffer cmdBuffer;
+  VkCommandBuffer mCommandBuffer;
 
-  Buffer(std::shared_ptr<VulkanRenderer> r, VkBuffer buffer,
-         VkDeviceMemory bufferMemory)
-      : mRenderer(r), mBuffer(buffer), mBufferMemory(bufferMemory) {};
+  Buffer(std::shared_ptr<VulkanRenderer> r) : mRenderer(r) {};
 
   friend class VulkanRenderer;
 

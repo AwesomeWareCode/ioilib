@@ -81,7 +81,6 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
       {"support geometry shaders", features.geometryShader},
       {"support presentation queues", families.presentSupport},
       {"have a graphics family", families.graphicsFamily.has_value()},
-      {"have a present family", families.presentFamily.has_value()},
       {"support the required extensions",
        physical_device_extension_support(device)},
       {"any supported formats", !swapchain_support.formats()->empty()},

@@ -11,14 +11,19 @@ void VSetup::setup_logical_device() {
   // We wanna create a queue for each queue family.
   std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
   auto families = get_queue_families(this->physical_device());
-  for (uint32_t queueFamily : {
-           families.graphicsFamily.value(),
-           families.presentFamily.value(),
-       }) {
 
+  if (families.graphicsFamily.has_value()) {
     queueCreateInfos.push_back(
         {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-         .queueFamilyIndex = queueFamily,
+         .queueFamilyIndex = families.graphicsFamily.value(),
+         .queueCount = 1,
+         .pQueuePriorities = &queuePriority});
+  }
+
+  if (families.presentFamily.has_value()) {
+    queueCreateInfos.push_back(
+        {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+         .queueFamilyIndex = families.presentFamily.value(),
          .queueCount = 1,
          .pQueuePriorities = &queuePriority});
   }
@@ -40,8 +45,14 @@ void VSetup::setup_logical_device() {
   }
 
   // Get the queues.
-  vkGetDeviceQueue(mLogicalDevice, families.graphicsFamily.value(), 0,
-                   &mQueues.graphicsQueue);
-  vkGetDeviceQueue(mLogicalDevice, families.presentFamily.value(), 0,
-                   &mQueues.presentQueue);
+
+  if (families.graphicsFamily.has_value()) {
+    vkGetDeviceQueue(mLogicalDevice, families.graphicsFamily.value(), 0,
+                     &mQueues.graphicsQueue);
+  }
+
+  if (families.presentFamily.has_value()) {
+    vkGetDeviceQueue(mLogicalDevice, families.presentFamily.value(), 0,
+                     &mQueues.presentQueue);
+  }
 }

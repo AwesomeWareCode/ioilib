@@ -1,4 +1,5 @@
 
+#include "../../utils/vma/vk_mem_alloc.hpp"
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
@@ -42,6 +43,8 @@ class VulkanRenderer : public Renderer,
 
   VertexBuffer *mVertexBuffer;
 
+  VmaAllocator mAllocator;
+
   struct SwapchainCapabilitiesDetails {};
 
 public:
@@ -68,6 +71,10 @@ public:
   CommandPool *command_pool() {
     assert(mCommandPool != nullptr);
     return mCommandPool;
+  }
+  VmaAllocator allocator() {
+    assert(mAllocator != nullptr);
+    return mAllocator;
   }
 
   void begin_rendering() override;

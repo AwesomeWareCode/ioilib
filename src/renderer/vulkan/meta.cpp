@@ -58,6 +58,18 @@ void VulkanRenderer::init() {
 
   this->mSetup = VSetup::create(th);
 
+  auto device = setup()->logical_device();
+  auto physDevice = setup()->physical_device();
+
+  VmaAllocatorCreateInfo vmaInfo = {
+      .physicalDevice = physDevice,
+      .device = device,
+      .instance = window()->vk_instance(),
+  };
+  if (vmaCreateAllocator(&vmaInfo, &mAllocator) != VK_SUCCESS) {
+    panic("failed to create allocator");
+  };
+
   this->mSwapchain = Swapchain::create(th);
 
   this->mImageViews = std::vector<ImageView *>();
@@ -78,8 +90,6 @@ void VulkanRenderer::init() {
   this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT + 1);
 
   this->mCommandPool = CommandPool::create(th);
-
-  auto device = mSetup->logical_device();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT + 1; i++) {
     if (vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
