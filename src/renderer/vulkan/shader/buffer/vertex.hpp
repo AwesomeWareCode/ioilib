@@ -14,9 +14,11 @@ class VulkanRenderer;
 class Vertex {
   Vec2 mPos;
   Vec3 mColor;
+  Vec2 mTexCoord;
 
 public:
-  Vertex(Vec2 pos, Vec3 color) : mPos(pos), mColor(color) {};
+  Vertex(Vec2 pos, Vec3 color, Vec2 texCoord)
+      : mPos(pos), mColor(color), mTexCoord(texCoord) {};
 
   Vec2 pos() { return mPos; }
   Vec3 color() { return mColor; }

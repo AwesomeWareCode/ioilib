@@ -1,4 +1,4 @@
-#include "../buffer/buffer.hpp"
+#include "../shader/buffer/buffer.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include <memory>
@@ -13,22 +13,20 @@ private:
 
   VmaAllocation mAllocation;
 
-  Rectangle mGeometry;
+  Vec2 mGeometry;
 
   PixelFormat mFormat;
   TextureFilter mFilter;
   TextureWrap mWrap;
   std::shared_ptr<VulkanRenderer> mRenderer;
 
-  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, Rectangle geometry)
+  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, Vec2 geometry)
       : mRenderer(renderer), mGeometry(geometry) {};
+  VulkanTexture(VkImage img, Vec2 geometry);
 
 public:
   int width() override;
   int height() override;
-  int x() override;
-  int y() override;
-  void move(Vec2 v) override;
 
   PixelFormat format() override;
   void set_filter(TextureFilter filter) override;

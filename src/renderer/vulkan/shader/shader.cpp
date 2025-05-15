@@ -1,7 +1,7 @@
 #include "shader.hpp"
-#include "../buffer/vertex.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
+#include "../shader/buffer/vertex.hpp"
 #include "../texture/texture.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>

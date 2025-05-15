@@ -26,7 +26,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   println("{} {}", imWidth, imHeight);
 
   VulkanTexture *tex = new VulkanTexture(std::shared_ptr<VulkanRenderer>(this),
-                                         Rectangle(0, 0, imWidth, imHeight));
+                                         Vec2(imWidth, imHeight));
   tex->mFilter = TextureFilter::Point;
   tex->mWrap = TextureWrap::Repeat;
 
@@ -77,6 +77,10 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   return tex;
 };
+
+VulkanTexture::VulkanTexture(VkImage img, Vec2 geometry) : mGeometry(geometry) {
+  this->mImage = img;
+}
 
 void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Rectangle dest, Vec2 origin, float rotation,
@@ -136,18 +140,11 @@ void VulkanRenderer::update_texture(Texture *texture, std::vector<uint8_t>) {
   println("update_texture");
 };
 
-int VulkanTexture::width() { return mGeometry.width; };
-int VulkanTexture::height() { return mGeometry.height; };
-int VulkanTexture::x() { return mGeometry.x; }
-int VulkanTexture::y() { return mGeometry.y; }
+int VulkanTexture::width() { return mGeometry.x; };
+int VulkanTexture::height() { return mGeometry.y; };
 PixelFormat VulkanTexture::format() { return mFormat; };
 void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
-
-void VulkanTexture::move(Vec2 v) {
-  mGeometry.x = v.x;
-  mGeometry.y = v.y;
-}
 
 VulkanTexture::~VulkanTexture() {
   vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);

@@ -1,5 +1,5 @@
 #include "vertex.hpp"
-#include "../setup/vsetup.hpp"
+#include "../../setup/vsetup.hpp"
 #include <cstring>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -29,6 +29,11 @@ std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
   attr_desc[1].location = 1;
   attr_desc[1].format = VK_FORMAT_R32G32B32_SFLOAT;
   attr_desc[1].offset = offsetof(Vertex, mColor);
+
+  attr_desc[2].binding = 0;
+  attr_desc[2].location = 2;
+  attr_desc[2].format = VK_FORMAT_R32G32_SFLOAT;
+  attr_desc[2].offset = offsetof(Vertex, mTexCoord);
 
   return attr_desc;
 }

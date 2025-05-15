@@ -1,8 +1,8 @@
-#include "buffer/vertex.hpp"
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "memory/memory.hpp"
+#include "shader/buffer/vertex.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
 #include "vulkan.hpp"
@@ -67,12 +67,6 @@ void VulkanRenderer::begin_rendering() {
   mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                               vshader->mPipeline);
 
-  VkBuffer vertexBuffers[] = {mVertexBuffer->vertex_buffer()->mBuffer};
-  VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = mVertexBuffer->indice_buffer()->mBuffer;
-  // mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
-  // mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
-
   mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
                                  VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_GENERAL);
@@ -115,6 +109,12 @@ void VulkanRenderer::set_shader(Shader *shader) {
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
+  VkBuffer vertexBuffers[] = {mVertexBuffer->vertex_buffer()->mBuffer};
+  VkDeviceSize offsets[] = {0};
+  VkBuffer indexBuffer = mVertexBuffer->indice_buffer()->mBuffer;
+  mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+  mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+
   mCommandPool->draw_indexed(6, 1, 0, 0, 0);
 
   mCommandPool->end_render_pass();

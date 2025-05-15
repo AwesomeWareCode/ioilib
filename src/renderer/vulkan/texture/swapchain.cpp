@@ -94,7 +94,6 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   for (int i = 0; i < imageCount; i++) {
     th->mImages.push_back(tempImages[i]);
   }
-
   return th;
 }
 
