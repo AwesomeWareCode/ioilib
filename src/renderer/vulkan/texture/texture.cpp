@@ -36,9 +36,9 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
           },
       .mipLevels = 1,
       .arrayLayers = 1,
-      // .samples = VK_SAMPLE_COUNT_1_BIT,
+      .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -157,10 +157,10 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
   auto destImage = mSwapchain->images_mut()->at(mImageIndex)->mImage;
 
   mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
-  mCommandPool->transition_image(destImage, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+
+  mCommandPool->transition_image(destImage, VK_IMAGE_LAYOUT_GENERAL,
+                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{};
 
@@ -195,12 +195,11 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
 
   mCommandPool->transition_image(vtexture->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                  VK_IMAGE_LAYOUT_GENERAL);
 
-  mCommandPool->transition_image(destImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  mCommandPool->transition_image(
+      destImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::update_texture(Texture *texture,

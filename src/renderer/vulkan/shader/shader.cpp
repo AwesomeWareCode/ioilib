@@ -280,7 +280,7 @@ void VulkanShader::desc_setup() {
     VkDescriptorImageInfo imgInfo{
         .sampler = swapImage->mSampler,
         .imageView = swapImage->mImageView,
-        .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+        .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
     };
 
     VkWriteDescriptorSet descWrite{

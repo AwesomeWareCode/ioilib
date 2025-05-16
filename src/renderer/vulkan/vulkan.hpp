@@ -75,6 +75,9 @@ public:
   void begin_rendering() override;
   void end_rendering() override;
 
+  void begin_shader_mode() override;
+  void end_shader_mode() override;
+
   void begin_texture_render(Texture &target) override;
   void end_texture_render() override;
 

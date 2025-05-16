@@ -17,8 +17,8 @@ VkVertexInputBindingDescription Vertex::binding_desc() {
   return desc;
 }
 
-std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
-  std::array<VkVertexInputAttributeDescription, 2> attr_desc{};
+std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
+  std::array<VkVertexInputAttributeDescription, 3> attr_desc{};
 
   attr_desc[0].binding = 0;
   attr_desc[0].location = 0;
@@ -30,10 +30,10 @@ std::array<VkVertexInputAttributeDescription, 2> Vertex::attr_desc() {
   attr_desc[1].format = VK_FORMAT_R32G32B32_SFLOAT;
   attr_desc[1].offset = offsetof(Vertex, mColor);
 
-  // attr_desc[2].binding = 0;
-  // attr_desc[2].location = 2;
-  // attr_desc[2].format = VK_FORMAT_R32G32_SFLOAT;
-  // attr_desc[2].offset = offsetof(Vertex, mTexCoord);
+  attr_desc[2].binding = 0;
+  attr_desc[2].location = 2;
+  attr_desc[2].format = VK_FORMAT_R32G32_SFLOAT;
+  attr_desc[2].offset = offsetof(Vertex, mTexCoord);
 
   return attr_desc;
 }

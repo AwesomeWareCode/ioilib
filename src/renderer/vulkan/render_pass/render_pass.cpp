@@ -29,7 +29,7 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
   // We only want to do one subpass, post-processing shit is done by the shader.
   VkAttachmentReference colorAttachmentRef{
       .attachment = 0,
-      .layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+      .layout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
   VkSubpassDescription subpass{

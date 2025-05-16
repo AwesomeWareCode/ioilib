@@ -50,24 +50,6 @@ void VulkanRenderer::begin_rendering() {
 
   mCommandPool->set_scissor(0, 1, &scissor);
 
-  if (mShader != nullptr) {
-    auto vshader = reinterpret_cast<VulkanShader *>(mShader);
-    VkRenderPassBeginInfo renderInfo{
-        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
-        .framebuffer = mFramebuffers[mImageIndex],
-        .renderArea =
-            {
-                .offset = {0, 0},
-                .extent = swapExtent,
-            },
-    };
-    mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
-
-    mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                vshader->mPipeline);
-  }
-
   mCommandPool->transition_image(
       mSwapchain->images_mut()->at(mImageIndex)->mImage,
       VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
@@ -105,9 +87,29 @@ void VulkanRenderer::set_shader(Shader *shader) {
   }
 }
 
-void VulkanRenderer::reset_shader() { mShader = nullptr; }
+void VulkanRenderer::begin_shader_mode() {
 
-void VulkanRenderer::end_rendering() {
+  if (mShader != nullptr) {
+    auto swapExtent = mSwapchain->extent();
+    auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+    VkRenderPassBeginInfo renderInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .framebuffer = mFramebuffers[mImageIndex],
+        .renderArea =
+            {
+                .offset = {0, 0},
+                .extent = swapExtent,
+            },
+    };
+    mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+
+    mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                vshader->mPipeline);
+  }
+}
+
+void VulkanRenderer::end_shader_mode() {
   if (mShader != nullptr) {
     auto vshader = reinterpret_cast<VulkanShader *>(mShader);
     VkBuffer vertexBuffers[] = {
@@ -125,7 +127,21 @@ void VulkanRenderer::end_rendering() {
 
     mCommandPool->end_render_pass();
   }
+}
 
+void VulkanRenderer::reset_shader() {
+  mShader = nullptr;
+
+  // // destroy the framebuffers.
+  // auto device = mSetup->logical_device();
+  // for (int i = 0; i < mFramebuffers.size(); i++) {
+  //   auto framebuffer = mFramebuffers.at(i);
+
+  //   vkDestroyFramebuffer(device, framebuffer, &gAllocator);
+  // }
+}
+
+void VulkanRenderer::end_rendering() {
   mCommandPool->transition_image(
       mSwapchain->images_mut()->at(mImageIndex)->mImage,
       VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);

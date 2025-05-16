@@ -25,7 +25,7 @@ public:
 
   static VkVertexInputBindingDescription binding_desc();
 
-  static std::array<VkVertexInputAttributeDescription, 2> attr_desc();
+  static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
 };
 
 class VertexBuffer {
