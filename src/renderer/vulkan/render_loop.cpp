@@ -68,9 +68,9 @@ void VulkanRenderer::begin_rendering() {
                                 vshader->mPipeline);
   }
 
-  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-                                 VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_GENERAL);
+  mCommandPool->transition_image(
+      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -85,10 +85,8 @@ void VulkanRenderer::set_shader(Shader *shader) {
 
     vkDestroyFramebuffer(device, framebuffer, &gAllocator);
 
-    if (this->mImageViews.at(i) == nullptr) {
-      continue;
-    }
-    VkImageView attachments[] = {**this->mImageViews.at(i)};
+    VkImageView attachments[] = {
+        this->swapchain()->images_mut()->at(i)->mImageView};
 
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
@@ -119,14 +117,18 @@ void VulkanRenderer::end_rendering() {
     mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
     mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
+    mCommandPool->bind_descriptor_sets(
+        VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipelineLayout, 0, 1,
+        &vshader->mDescSets.at(mImageIndex), 0, nullptr);
+
     mCommandPool->draw_indexed(6, 1, 0, 0, 0);
 
     mCommandPool->end_render_pass();
   }
 
-  mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
-                                 VK_IMAGE_LAYOUT_GENERAL,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  mCommandPool->transition_image(
+      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   mCommandPool->end_command_buffer();
 
@@ -197,6 +199,6 @@ void VulkanRenderer::clear_background(Color color) {
   };
 
   this->mCommandPool->clear_color_image(
-      mSwapchain->images_mut()->at(mImageIndex), VK_IMAGE_LAYOUT_GENERAL,
-      &clearValue, 1, &clearRange);
+      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      VK_IMAGE_LAYOUT_GENERAL, &clearValue, 1, &clearRange);
 };

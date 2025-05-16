@@ -1,4 +1,5 @@
 #include "../setup/vsetup.hpp"
+#include "ioilib/types.hpp"
 #include "texture.hpp"
 #include <cstdint>
 #include <cstdlib>
@@ -54,8 +55,9 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
       .imageColorSpace = th->mFormat.colorSpace,
       .imageExtent = th->mSwapExtent,
       .imageArrayLayers = 1,
-      .imageUsage =
-          VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+                    VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                    VK_IMAGE_USAGE_SAMPLED_BIT,
       // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
@@ -91,8 +93,11 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
                           tempImages);
 
+  auto w = renderer->window();
   for (int i = 0; i < imageCount; i++) {
-    th->mImages.push_back(tempImages[i]);
+    th->mImages.push_back(new VulkanTexture(th->renderer(), tempImages[i],
+                                            Vec2(w->width(), w->height()),
+                                            th->mFormat.format));
   }
   return th;
 }

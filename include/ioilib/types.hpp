@@ -604,12 +604,8 @@ public:
 // NOTE 1: Filtering considers mipmaps if available in the texture
 // NOTE 2: Filter is accordingly set for minification and magnification
 enum class TextureFilter {
-  Point,          // No filter, just pixel approximation
-  Bilinear,       // Linear filtering
-  Trilinear,      // Trilinear filtering (linear with mipmaps)
-  Anisotropic4x,  // Anisotropic filtering 4x
-  Anisotropic8x,  // Anisotropic filtering 8x
-  Anisotropic16x, // Anisotropic filtering 16x
+  Point,  // No filter, just pixel approximation
+  Linear, // Linear filtering
 };
 
 // Texture parameters: wrap mode

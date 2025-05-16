@@ -4,11 +4,16 @@
 #include "../vulkan.hpp"
 #include "buffer/vertex.hpp"
 #include <ioilib/types.hpp>
+#include <vector>
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
   VkPipelineLayout mPipelineLayout = nullptr;
   VkPipeline mPipeline = nullptr;
+
+  std::vector<VkDescriptorSetLayout> mDescLayouts;
+  VkDescriptorPool mDescPool = nullptr;
+  std::vector<VkDescriptorSet> mDescSets;
 
   RenderPass *mRenderPass = nullptr;
 
@@ -22,6 +27,9 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   friend class VulkanRenderer;
 
   VulkanShader() {};
+  void pipeline_setup(std::vector<uint32_t> vertBuffer,
+                      std::vector<uint32_t> fragBuffer);
+  void desc_setup();
 
 public:
   ~VulkanShader();

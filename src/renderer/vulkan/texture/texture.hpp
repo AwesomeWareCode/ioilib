@@ -8,20 +8,23 @@
 
 class VulkanTexture : public Texture {
 private:
-  VkImage mImage;
+  VkImage mImage = nullptr;
+  VkImageView mImageView = nullptr;
 
-  VmaAllocation mAllocation;
+  VmaAllocation mAllocation = nullptr;
+  VkSampler mSampler = nullptr;
+  std::shared_ptr<VulkanRenderer> mRenderer = nullptr;
+
+  PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
+  TextureFilter mFilter = TextureFilter::Linear;
+  TextureWrap mWrap = TextureWrap::Repeat;
 
   Vec2 mGeometry;
 
-  PixelFormat mFormat;
-  TextureFilter mFilter;
-  TextureWrap mWrap;
-  std::shared_ptr<VulkanRenderer> mRenderer;
+  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, VkImage img,
+                Vec2 geometry, VkFormat);
 
-  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, Vec2 geometry)
-      : mRenderer(renderer), mGeometry(geometry) {};
-  VulkanTexture(VkImage img, Vec2 geometry);
+  friend class Swapchain;
 
 public:
   int width() override;
@@ -33,6 +36,7 @@ public:
   ~VulkanTexture();
 
   friend class VulkanRenderer;
+  friend class VulkanShader;
 };
 
 class Swapchain : public HasVulkanRenderer {
@@ -40,7 +44,8 @@ class Swapchain : public HasVulkanRenderer {
   VkPresentModeKHR mMode;
   VkExtent2D mSwapExtent;
   VkSwapchainKHR mSwapchain;
-  std::vector<VkImage> mImages;
+  std::vector<VulkanTexture *> mImages;
+  // std::vector<VkImage> mImages;
 
 protected:
   Swapchain() {};
@@ -55,20 +60,6 @@ public:
   VkExtent2D extent() { return mSwapExtent; }
   VkSwapchainKHR swapchain() { return mSwapchain; }
 
-  const std::vector<VkImage> *images() { return &mImages; }
-  std::vector<VkImage> *images_mut() { return &mImages; }
-};
-
-class ImageView : public HasVulkanRenderer {
-  VkImageView mView = nullptr;
-
-protected:
-  ImageView() {};
-
-public:
-  static ImageView *create(std::shared_ptr<VulkanRenderer> r, VkImage *,
-                           VkFormat);
-  ~ImageView();
-
-  VkImageView operator*() { return this->mView; }
+  const std::vector<VulkanTexture *> *images() { return &mImages; }
+  std::vector<VulkanTexture *> *images_mut() { return &mImages; }
 };

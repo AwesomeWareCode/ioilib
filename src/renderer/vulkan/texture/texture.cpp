@@ -17,24 +17,12 @@ Texture *VulkanRenderer::load_texture(std::string fileName) {
 };
 
 Texture *VulkanRenderer::load_texture_from_image(Image image) {
-  auto device = setup()->logical_device();
-  auto physDevice = setup()->physical_device();
-
   uint32_t imWidth = image.width();
   uint32_t imHeight = image.height();
 
   println("{} {}", imWidth, imHeight);
 
-  VulkanTexture *tex = new VulkanTexture(std::shared_ptr<VulkanRenderer>(this),
-                                         Vec2(imWidth, imHeight));
-  tex->mFilter = TextureFilter::Point;
-  tex->mWrap = TextureWrap::Repeat;
-
-  VkFormat format = (VkFormat)image.format();
-
   std::vector<uint8_t> imageData = image.as_slice();
-
-  VkDeviceSize imageSize = imWidth * imHeight * 4;
 
   VkImageCreateInfo imgInfo = {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
@@ -65,21 +53,100 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .usage = VMA_MEMORY_USAGE_AUTO,
   };
 
-  if (vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &tex->mImage,
-                     &tex->mAllocation, nullptr) != VK_SUCCESS) {
+  VkImage vk_img;
+  VmaAllocation alloc;
+
+  if (vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
+                     nullptr) != VK_SUCCESS) {
     panic("image creation failed\n");
   }
 
-  void *data;
-  vmaMapMemory(mAllocator, tex->mAllocation, &data);
-  memcpy(data, imageData.data(), imageSize);
-  vmaUnmapMemory(mAllocator, tex->mAllocation);
+  VulkanTexture *tex =
+      new VulkanTexture(std::shared_ptr<VulkanRenderer>(this), vk_img,
+                        Vec2(imWidth, imHeight), VK_FORMAT_R8G8B8A8_SRGB);
+
+  tex->mAllocation = alloc;
+
+  update_texture(tex, imageData);
 
   return tex;
 };
 
-VulkanTexture::VulkanTexture(VkImage img, Vec2 geometry) : mGeometry(geometry) {
-  this->mImage = img;
+VulkanTexture::VulkanTexture(std::shared_ptr<VulkanRenderer> renderer,
+                             VkImage img, Vec2 geometry, VkFormat format)
+    : mGeometry(geometry), mRenderer(renderer), mImage(img) {
+  auto setup = mRenderer->setup();
+  auto device = setup->logical_device();
+  auto physDevice = setup->physical_device();
+
+  VkImageViewCreateInfo viewCreateInfo{
+      .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+      .image = mImage,
+      .viewType = VK_IMAGE_VIEW_TYPE_2D,
+      .format = format,
+      .subresourceRange =
+          {
+              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+              .baseMipLevel = 0,
+              .levelCount = 1,
+              .baseArrayLayer = 0,
+              .layerCount = 1,
+          },
+  };
+
+  if (vkCreateImageView(device, &viewCreateInfo, &gAllocator, &mImageView) !=
+      VK_SUCCESS) {
+    panic("failed to create image view");
+  }
+
+  // get the max Anisotropy (+ whether the gpu supports it)
+  VkPhysicalDeviceFeatures supportedFeatures;
+  VkPhysicalDeviceProperties props;
+
+  vkGetPhysicalDeviceProperties(physDevice, &props);
+  vkGetPhysicalDeviceFeatures(physDevice, &supportedFeatures);
+
+  float maxSamplerAnisotropy = props.limits.maxSamplerAnisotropy;
+
+  // Create the texture's sampler
+  VkFilter filter = VK_FILTER_NEAREST;
+  VkSamplerAddressMode addressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+
+  VkSamplerCreateInfo samplerInfo{
+      .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
+      .magFilter = filter,
+      .minFilter = filter,
+
+      .addressModeU = addressMode,
+      .addressModeV = addressMode,
+      .addressModeW = addressMode,
+
+      // we wanna enable anistropy based on whether the gpu supports it.
+      // ...which it most likely does. but we can technically live with out it
+      // so fuck it we'll allow it to be optional.
+      .anisotropyEnable = supportedFeatures.samplerAnisotropy,
+      .maxAnisotropy = maxSamplerAnisotropy,
+
+      .borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK,
+
+      // false if we want 0..1 for texture coordinates, true if we want
+      // 0..texSize.
+      .unnormalizedCoordinates = VK_FALSE,
+
+      // we do not care about shadow maps
+      .compareEnable = VK_FALSE,
+
+      // we do not care about mipmapping
+      .mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR,
+      .mipLodBias = 0.0f,
+      .minLod = 0.0f,
+      .maxLod = 0.0f,
+  };
+
+  if (vkCreateSampler(device, &samplerInfo, &gAllocator, &mSampler) !=
+      VK_SUCCESS) {
+    panic("failed to create sampler");
+  }
 }
 
 void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
@@ -87,7 +154,7 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Color tint) {
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  auto destImage = mSwapchain->images_mut()->at(mImageIndex);
+  auto destImage = mSwapchain->images_mut()->at(mImageIndex)->mImage;
 
   mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
@@ -136,8 +203,13 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
-void VulkanRenderer::update_texture(Texture *texture, std::vector<uint8_t>) {
-  println("update_texture");
+void VulkanRenderer::update_texture(Texture *texture,
+                                    std::vector<uint8_t> imageData) {
+  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
+  void *data;
+  vmaMapMemory(mAllocator, vtexture->mAllocation, &data);
+  memcpy(data, imageData.data(), imageData.size());
+  vmaUnmapMemory(mAllocator, vtexture->mAllocation);
 };
 
 int VulkanTexture::width() { return mGeometry.x; };
@@ -147,6 +219,9 @@ void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
 VulkanTexture::~VulkanTexture() {
+  auto device = mRenderer->setup()->logical_device();
   vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
+  vkDestroySampler(device, mSampler, &gAllocator);
+  vkDestroyImageView(device, mImageView, &gAllocator);
   // vkFreeMemory(mRenderer->setup()->logical_device(), mMemory, &gAllocator);
 }

@@ -13,7 +13,6 @@
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
 class Swapchain;
-class ImageView;
 class CommandPool;
 class Buffer;
 
@@ -37,7 +36,6 @@ class VulkanRenderer : public Renderer,
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex;
 
-  std::vector<ImageView *> mImageViews;
   std::vector<VkFramebuffer> mFramebuffers;
 
   VmaAllocator mAllocator;
@@ -112,4 +110,4 @@ public:
 extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
-#define MAX_FRAMES_IN_FLIGHT 3
+#define MAX_FRAMES_IN_FLIGHT 4

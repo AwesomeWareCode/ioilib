@@ -29,7 +29,9 @@ void VSetup::setup_logical_device() {
   }
 
   // No features because we wanna support Vulkan 1.0.
-  VkPhysicalDeviceFeatures features{};
+  VkPhysicalDeviceFeatures features{
+      .samplerAnisotropy = VK_TRUE,
+  };
   VkDeviceCreateInfo createInfo{
       .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
       .queueCreateInfoCount = (uint32_t)queueCreateInfos.size(),

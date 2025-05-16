@@ -64,19 +64,16 @@ void VulkanRenderer::init() {
       .device = device,
       .instance = window()->vk_instance(),
   };
+
   if (vmaCreateAllocator(&vmaInfo, &mAllocator) != VK_SUCCESS) {
     panic("failed to create allocator");
   };
+  th->mAllocator = this->mAllocator;
 
   this->mSwapchain = Swapchain::create(th);
 
-  this->mImageViews = std::vector<ImageView *>();
   auto swapImages = this->mSwapchain->images_mut();
   auto format = this->mSwapchain->format();
-  for (size_t i = 0; i < swapImages->size(); i++) {
-    auto img = ImageView::create(th, &swapImages->at(i), format);
-    this->mImageViews.push_back(img);
-  }
 
   this->mFramebuffers.resize(swapImages->size());
 

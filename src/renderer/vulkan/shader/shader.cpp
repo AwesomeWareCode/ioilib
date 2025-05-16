@@ -4,20 +4,39 @@
 #include "../texture/texture.hpp"
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <vulkan/vulkan_core.h>
 
 Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
                                     std::vector<uint32_t> fragBuffer) {
-
   auto vshader = new VulkanShader();
 
   auto th = std::shared_ptr<VulkanRenderer>(this);
 
   vshader->set_renderer(th);
 
-  auto device = vshader->renderer()->setup()->logical_device();
+  vshader->desc_setup();
+
+  vshader->pipeline_setup(vertBuffer, fragBuffer);
+
+  vshader->mVertexBuffer = new VertexBuffer(
+      th,
+      {
+          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(1.0f, 0.0f)),
+          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(0.0f, 0.0f)),
+          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(0.0f, 1.0f)),
+          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      });
+
+  return vshader;
+}
+
+void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
+                                  std::vector<uint32_t> fragBuffer) {
+  auto device = this->renderer()->setup()->logical_device();
 
   std::vector<VkDynamicState> dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT,
                                                VK_DYNAMIC_STATE_SCISSOR};
@@ -52,8 +71,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
     panic("failed to create fragment shader module!");
   }
 
-  vshader->vertShaderModule = vertShaderModule;
-  vshader->fragShaderModule = fragShaderModule;
+  this->vertShaderModule = vertShaderModule;
+  this->fragShaderModule = fragShaderModule;
 
   VkPipelineShaderStageCreateInfo vertShaderStageInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
@@ -69,8 +88,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .pName = "main",
   };
 
-  vshader->mShaderStages[0] = vertShaderStageInfo;
-  vshader->mShaderStages[1] = fragShaderStageInfo;
+  this->mShaderStages[0] = vertShaderStageInfo;
+  this->mShaderStages[1] = fragShaderStageInfo;
 
   auto bindingDesc = Vertex::binding_desc();
   auto attrDesc = Vertex::attr_desc();
@@ -91,7 +110,7 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .primitiveRestartEnable = VK_FALSE,
   };
 
-  auto extent = vshader->renderer()->swapchain()->extent();
+  auto extent = this->renderer()->swapchain()->extent();
 
   VkViewport viewport{
       .x = 0.0f,
@@ -162,22 +181,22 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
   pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-  pipelineLayoutInfo.setLayoutCount = 0;
-  pipelineLayoutInfo.pSetLayouts = nullptr;
+  pipelineLayoutInfo.setLayoutCount = MAX_FRAMES_IN_FLIGHT;
+  pipelineLayoutInfo.pSetLayouts = mDescLayouts.data();
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
   if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, &gAllocator,
-                             &vshader->mPipelineLayout) != VK_SUCCESS) {
+                             &this->mPipelineLayout) != VK_SUCCESS) {
     panic("failed to create pipeline layout!");
   }
 
-  vshader->mRenderPass = RenderPass::create(vshader->renderer());
+  this->mRenderPass = RenderPass::create(this->renderer());
 
   VkGraphicsPipelineCreateInfo pipelineInfo{
       .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
       .stageCount = 2,
-      .pStages = vshader->mShaderStages,
+      .pStages = this->mShaderStages,
       .pVertexInputState = &vertexInputInfo,
       .pInputAssemblyState = &inputAssembly,
       .pViewportState = &viewportState,
@@ -186,29 +205,95 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .pDepthStencilState = nullptr,
       .pColorBlendState = &colorBlending,
       .pDynamicState = &dynamicState,
-      .layout = vshader->mPipelineLayout,
-      .renderPass = vshader->mRenderPass->inner(),
+      .layout = this->mPipelineLayout,
+      .renderPass = this->mRenderPass->inner(),
       .subpass = 0,
       .basePipelineHandle = VK_NULL_HANDLE,
       .basePipelineIndex = -1,
   };
-
   if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
-                                &gAllocator,
-                                &vshader->mPipeline) != VK_SUCCESS) {
+                                &gAllocator, &this->mPipeline) != VK_SUCCESS) {
     panic("failed to create graphics pipeline!");
   }
+}
 
-  vshader->mVertexBuffer = new VertexBuffer(
-      th,
-      {
-          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(1.0f, 0.0f)),
-          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(0.0f, 0.0f)),
-          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(0.0f, 1.0f)),
-          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      });
+void VulkanShader::desc_setup() {
+  auto device = this->renderer()->setup()->logical_device();
 
-  return vshader;
+  VkDescriptorSetLayoutBinding layoutBinding = {
+      .binding = 0,
+      .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+      .descriptorCount = 1,
+      .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+      .pImmutableSamplers = nullptr,
+  };
+
+  VkDescriptorSetLayoutCreateInfo descLayoutInfo{
+      .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
+      .bindingCount = 1,
+      .pBindings = &layoutBinding,
+  };
+
+  this->mDescLayouts.resize(MAX_FRAMES_IN_FLIGHT);
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, &gAllocator,
+                                    &this->mDescLayouts[i]) != VK_SUCCESS) {
+      panic("failed to create descriptor set layout");
+    }
+  }
+  VkDescriptorPoolSize poolSize{
+      .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+      .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+  };
+
+  VkDescriptorPoolCreateInfo poolCreate{
+      .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
+      .maxSets = MAX_FRAMES_IN_FLIGHT,
+      .poolSizeCount = 1,
+      .pPoolSizes = &poolSize,
+  };
+
+  if (vkCreateDescriptorPool(device, &poolCreate, &gAllocator, &mDescPool) !=
+      VK_SUCCESS) {
+    panic("failed to create descriptor pool");
+  };
+
+  VkDescriptorSetAllocateInfo allocInfo{
+      .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
+      .descriptorPool = mDescPool,
+      .descriptorSetCount = MAX_FRAMES_IN_FLIGHT,
+      .pSetLayouts = mDescLayouts.data(),
+  };
+
+  VkDescriptorSet *descSets = (VkDescriptorSet *)malloc(
+      MAX_FRAMES_IN_FLIGHT * sizeof(VkDescriptorSet *));
+  if (vkAllocateDescriptorSets(device, &allocInfo, descSets) != VK_SUCCESS) {
+    throw std::runtime_error("failed to allocate descriptor sets!");
+  }
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    printf("pushing: %p\n", descSets[i]);
+    mDescSets.push_back(descSets[i]);
+  }
+
+  for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    auto swapImage = renderer()->swapchain()->images_mut()->at(i);
+    VkDescriptorImageInfo imgInfo{
+        .sampler = swapImage->mSampler,
+        .imageView = swapImage->mImageView,
+        .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+    };
+
+    VkWriteDescriptorSet descWrite{
+        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        .dstSet = mDescSets.at(i),
+        .dstBinding = 0,
+        .dstArrayElement = 0,
+        .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+        .pImageInfo = &imgInfo,
+    };
+    vkUpdateDescriptorSets(device, 1, &descWrite, 0, nullptr);
+  }
 }
 
 VulkanShader::~VulkanShader() {
@@ -219,4 +304,9 @@ VulkanShader::~VulkanShader() {
 
   vkDestroyShaderModule(device, fragShaderModule, &gAllocator);
   vkDestroyShaderModule(device, vertShaderModule, &gAllocator);
+
+  vkDestroyDescriptorPool(device, mDescPool, &gAllocator);
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], &gAllocator);
+  }
 }
