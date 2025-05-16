@@ -50,22 +50,23 @@ void VulkanRenderer::begin_rendering() {
 
   mCommandPool->set_scissor(0, 1, &scissor);
 
-  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  if (mShader != nullptr) {
+    auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+    VkRenderPassBeginInfo renderInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .framebuffer = mFramebuffers[mImageIndex],
+        .renderArea =
+            {
+                .offset = {0, 0},
+                .extent = swapExtent,
+            },
+    };
+    mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-  VkRenderPassBeginInfo renderInfo{
-      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-      .renderPass = vshader->mRenderPass->inner(),
-      .framebuffer = mFramebuffers[mImageIndex],
-      .renderArea =
-          {
-              .offset = {0, 0},
-              .extent = swapExtent,
-          },
-  };
-  mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
-
-  mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                              vshader->mPipeline);
+    mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                vshader->mPipeline);
+  }
 
   mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
                                  VK_IMAGE_LAYOUT_UNDEFINED,
@@ -109,17 +110,19 @@ void VulkanRenderer::set_shader(Shader *shader) {
 void VulkanRenderer::reset_shader() { mShader = nullptr; }
 
 void VulkanRenderer::end_rendering() {
-  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  if (mShader != nullptr) {
+    auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+    VkBuffer vertexBuffers[] = {
+        vshader->mVertexBuffer->vertex_buffer()->mBuffer};
+    VkDeviceSize offsets[] = {0};
+    VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->mBuffer;
+    mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+    mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
-  VkBuffer vertexBuffers[] = {vshader->mVertexBuffer->vertex_buffer()->mBuffer};
-  VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->mBuffer;
-  mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
-  mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+    mCommandPool->draw_indexed(6, 1, 0, 0, 0);
 
-  mCommandPool->draw_indexed(6, 1, 0, 0, 0);
-
-  mCommandPool->end_render_pass();
+    mCommandPool->end_render_pass();
+  }
 
   mCommandPool->transition_image(mSwapchain->images_mut()->at(mImageIndex),
                                  VK_IMAGE_LAYOUT_GENERAL,

@@ -39,8 +39,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
       .pCode = fragBuffer.data(),
   };
 
-  VkShaderModule vertShaderModule;
-  VkShaderModule fragShaderModule;
+  VkShaderModule vertShaderModule = nullptr;
+  VkShaderModule fragShaderModule = nullptr;
 
   if (vkCreateShaderModule(device, &vertCreateInfo, &gAllocator,
                            &vertShaderModule) != VK_SUCCESS) {

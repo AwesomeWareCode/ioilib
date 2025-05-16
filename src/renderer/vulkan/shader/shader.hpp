@@ -7,21 +7,20 @@
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
-  VkPipelineLayout mPipelineLayout;
-  VkPipeline mPipeline;
+  VkPipelineLayout mPipelineLayout = nullptr;
+  VkPipeline mPipeline = nullptr;
 
-  RenderPass *mRenderPass;
+  RenderPass *mRenderPass = nullptr;
 
-  VkShaderModule mShaderModule;
+  VkShaderModule mShaderModule = nullptr;
 
-  VkShaderModule vertShaderModule;
-  VkShaderModule fragShaderModule;
-  VkPipelineShaderStageCreateInfo mShaderStages[2];
-  VertexBuffer *mVertexBuffer;
+  VkShaderModule vertShaderModule = nullptr;
+  VkShaderModule fragShaderModule = nullptr;
+  VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
+  VertexBuffer *mVertexBuffer = nullptr;
 
   friend class VulkanRenderer;
 
-protected:
   VulkanShader() {};
 
 public:
