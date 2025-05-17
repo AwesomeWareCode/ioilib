@@ -13,4 +13,3 @@ ioilib is:
 ioilib also has:
 
 - first class rust bindings (TODO)
-- basic raytracing (TODO)
