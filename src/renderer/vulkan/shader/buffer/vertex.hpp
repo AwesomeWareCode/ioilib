@@ -12,9 +12,9 @@ class VulkanRenderer;
 // Since our engine doesn't do 3D, and we only need it for shaders, we define it
 // here.
 class Vertex {
-  Vec2 mPos;
-  Vec3 mColor;
-  Vec2 mTexCoord;
+  alignas(16) Vec2 mPos;
+  alignas(16) Vec3 mColor;
+  alignas(16) Vec2 mTexCoord;
 
 public:
   Vertex(Vec2 pos, Vec3 color, Vec2 texCoord)

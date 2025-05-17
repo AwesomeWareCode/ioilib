@@ -96,7 +96,7 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   auto w = renderer->window();
   for (int i = 0; i < imageCount; i++) {
     th->mImages.push_back(new VulkanTexture(th->renderer(), tempImages[i],
-                                            Vec2(w->width() / 2.0, w->height()),
+                                            Vec2(w->width(), w->height()),
                                             th->mFormat.format));
   }
   return th;

@@ -31,6 +31,8 @@ class VulkanRenderer : public Renderer,
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
 
+  Texture *mSelTex;
+
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
   uint32_t mFrameNumber = 0;

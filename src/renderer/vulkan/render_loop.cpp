@@ -14,8 +14,8 @@ void VulkanRenderer::begin_rendering() {
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
 
-  swapExtent.width = mWindow->width();
-  swapExtent.height = mWindow->height();
+  // swapExtent.width = mWindow->width();
+  // swapExtent.height = mWindow->height();
 
   mCommandPool->set_current(mFrameNumber);
 
@@ -32,26 +32,10 @@ void VulkanRenderer::begin_rendering() {
   mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
                                      mImageIndex);
 
-  VkViewport viewport{
-      .x = 0.0f,
-      .y = 0.0f,
-      .width = (float)swapExtent.width,
-      .height = (float)swapExtent.height,
-      .minDepth = 0.0f,
-      .maxDepth = 1.0f,
-  };
-
-  mCommandPool->set_viewport(0, 1, &viewport);
-
-  VkRect2D scissor{
-      .offset = {0, 0},
-      .extent = swapExtent,
-  };
-
-  mCommandPool->set_scissor(0, 1, &scissor);
+  mSelTex = mSwapchain->images_mut()->at(mImageIndex);
 
   mCommandPool->transition_image(
-      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
       VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
 };
 
@@ -87,6 +71,13 @@ void VulkanRenderer::set_shader(Shader *shader) {
   }
 }
 
+VkClearValue clearColor = {
+    0.0f,
+    0.0f,
+    0.0f,
+    0.0f,
+};
+
 void VulkanRenderer::begin_shader_mode() {
 
   if (mShader != nullptr) {
@@ -101,11 +92,32 @@ void VulkanRenderer::begin_shader_mode() {
                 .offset = {0, 0},
                 .extent = swapExtent,
             },
+
+        .clearValueCount = 1,
+        .pClearValues = &clearColor,
     };
     mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
 
     mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                 vshader->mPipeline);
+
+    VkViewport viewport{
+        .x = 0.0f,
+        .y = 0.0f,
+        .width = (float)swapExtent.width,
+        .height = (float)swapExtent.height,
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
+
+    mCommandPool->set_viewport(0, 1, &viewport);
+
+    VkRect2D scissor{
+        .offset = {0, 0},
+        .extent = swapExtent,
+    };
+
+    mCommandPool->set_scissor(0, 1, &scissor);
   }
 }
 
@@ -119,11 +131,13 @@ void VulkanRenderer::end_shader_mode() {
     mCommandPool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
     mCommandPool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
-    mCommandPool->bind_descriptor_sets(
-        VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipelineLayout, 0, 1,
-        &vshader->mDescSets.at(mImageIndex), 0, nullptr);
+    if (mImageIndex < vshader->mDescSets.size()) {
+      mCommandPool->bind_descriptor_sets(
+          VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipelineLayout, 0, 1,
+          &vshader->mDescSets.at(mImageIndex), 0, nullptr);
 
-    mCommandPool->draw_indexed(6, 1, 0, 0, 0);
+      mCommandPool->draw_indexed(6, 1, 0, 0, 0);
+    }
 
     mCommandPool->end_render_pass();
   }
@@ -143,7 +157,7 @@ void VulkanRenderer::reset_shader() {
 
 void VulkanRenderer::end_rendering() {
   mCommandPool->transition_image(
-      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
       VK_IMAGE_LAYOUT_GENERAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   mCommandPool->end_command_buffer();
@@ -215,6 +229,6 @@ void VulkanRenderer::clear_background(Color color) {
   };
 
   this->mCommandPool->clear_color_image(
-      mSwapchain->images_mut()->at(mImageIndex)->mImage,
+      reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
       VK_IMAGE_LAYOUT_GENERAL, &clearValue, 1, &clearRange);
 };

@@ -154,7 +154,7 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Color tint) {
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  auto destImage = mSwapchain->images_mut()->at(mImageIndex)->mImage;
+  auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex)->mImage;
 
   mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);

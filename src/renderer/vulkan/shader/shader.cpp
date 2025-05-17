@@ -127,9 +127,9 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   VkPipelineViewportStateCreateInfo viewportState{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
       .viewportCount = 1,
-      .pViewports = &viewport,
+      //   .pViewports = &viewport,
       .scissorCount = 1,
-      .pScissors = &scissor,
+      //   .pScissors = &scissor,
   };
 
   VkPipelineRasterizationStateCreateInfo rasterizer{
@@ -181,8 +181,8 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 
   VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
   pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-  pipelineLayoutInfo.setLayoutCount = MAX_FRAMES_IN_FLIGHT;
-  pipelineLayoutInfo.pSetLayouts = mDescLayouts.data();
+  pipelineLayoutInfo.setLayoutCount = 1;
+  pipelineLayoutInfo.pSetLayouts = &mDescLayouts.at(0);
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
@@ -257,6 +257,8 @@ void VulkanShader::desc_setup() {
       VK_SUCCESS) {
     panic("failed to create descriptor pool");
   };
+
+  // desc setup
 
   VkDescriptorSetAllocateInfo allocInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
