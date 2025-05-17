@@ -25,10 +25,10 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
   vshader->mVertexBuffer = new VertexBuffer(
       th,
       {
-          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(1.0f, 0.0f)),
-          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(0.0f, 0.0f)),
-          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(0.0f, 1.0f)),
-          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(1.0f, 1.0f)),
+          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
       });
 
   return vshader;
