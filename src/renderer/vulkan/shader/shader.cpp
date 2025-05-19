@@ -115,8 +115,6 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 
   auto extent = this->renderer()->swapchain()->extent();
 
-  println("{} {}", extent.width, extent.height);
-
   VkViewport viewport{
       .x = 0.0f,
       .y = 0.0f,
@@ -278,7 +276,6 @@ void VulkanShader::desc_setup() {
     throw std::runtime_error("failed to allocate descriptor sets!");
   }
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    printf("pushing: %p\n", descSets[i]);
     mDescSets.push_back(descSets[i]);
   }
 
