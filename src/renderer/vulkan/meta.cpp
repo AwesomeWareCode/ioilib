@@ -5,6 +5,7 @@
 #include "texture/texture.hpp"
 #include "vulkan.hpp"
 #include <cassert>
+#include <cstddef>
 #include <fstream>
 #include <memory>
 #include <vector>
@@ -86,6 +87,8 @@ void VulkanRenderer::init() {
 
   this->mCommandPool = CommandPool::create(th);
 
+  auto win = window();
+
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     if (vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
@@ -95,6 +98,8 @@ void VulkanRenderer::init() {
             VK_SUCCESS) {
       panic("failed to create semaphores!");
     }
+    mFrametextures.push_back(
+        load_texture_from_image(Image::blank(win->width(), win->height())));
   }
 }
 

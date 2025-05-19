@@ -110,7 +110,7 @@ VulkanTexture::VulkanTexture(std::shared_ptr<VulkanRenderer> renderer,
 
   // Create the texture's sampler
   VkFilter filter = VK_FILTER_NEAREST;
-  VkSamplerAddressMode addressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+  VkSamplerAddressMode addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
 
   VkSamplerCreateInfo samplerInfo{
       .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
@@ -152,7 +152,6 @@ VulkanTexture::VulkanTexture(std::shared_ptr<VulkanRenderer> renderer,
 void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Rectangle dest, Vec2 origin, float rotation,
                                   Color tint) {
-
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex)->mImage;
 

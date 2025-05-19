@@ -278,7 +278,8 @@ void VulkanShader::desc_setup() {
   }
 
   for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    auto swapImage = renderer()->swapchain()->images_mut()->at(i);
+    auto swapImage =
+        reinterpret_cast<VulkanTexture *>(renderer()->mFrametextures.at(i));
     VkDescriptorImageInfo imgInfo{
         .sampler = swapImage->mSampler,
         .imageView = swapImage->mImageView,

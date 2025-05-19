@@ -31,12 +31,13 @@ class VulkanRenderer : public Renderer,
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
 
-  Texture *mSelTex;
-
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex;
+
+  // textures to be drawn back to the swap chain
+  Texture *mSelTex;
 
   std::vector<VkFramebuffer> mFramebuffers;
 
@@ -45,6 +46,8 @@ class VulkanRenderer : public Renderer,
   struct SwapchainCapabilitiesDetails {};
 
 public:
+  std::vector<Texture *> mFrametextures;
+
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
   void init();
