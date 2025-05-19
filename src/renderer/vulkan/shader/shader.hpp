@@ -8,6 +8,9 @@
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
+  std::vector<uint32_t> vertBuffer;
+  std::vector<uint32_t> fragBuffer;
+
   VkPipelineLayout mPipelineLayout = nullptr;
   VkPipeline mPipeline = nullptr;
 

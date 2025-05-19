@@ -14,6 +14,9 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
                                     std::vector<uint32_t> fragBuffer) {
   auto vshader = new VulkanShader();
 
+  vshader->vertBuffer = vertBuffer;
+  vshader->fragBuffer = fragBuffer;
+
   auto th = std::shared_ptr<VulkanRenderer>(this);
 
   vshader->set_renderer(th);
@@ -111,6 +114,8 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   };
 
   auto extent = this->renderer()->swapchain()->extent();
+
+  println("{} {}", extent.width, extent.height);
 
   VkViewport viewport{
       .x = 0.0f,

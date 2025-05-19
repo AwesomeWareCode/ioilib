@@ -31,6 +31,8 @@ public:
   virtual Texture *load_texture(std::string fileName) = 0;
   /// Load a texture from this image.
   virtual Texture *load_texture_from_image(Image image) = 0;
+  /// Create a blank texture with the given dimensions.
+  virtual Texture *load_texture_blank(uint32_t width, uint32_t height) = 0;
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
   /// Draw the given texture to the screen.

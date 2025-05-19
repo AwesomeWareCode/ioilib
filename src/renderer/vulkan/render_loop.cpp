@@ -14,8 +14,14 @@ void VulkanRenderer::begin_rendering() {
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
 
-  // swapExtent.width = mWindow->width();
-  // swapExtent.height = mWindow->height();
+  auto winWidth = window()->width();
+  auto winHeight = window()->height();
+
+  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+    this->resize();
+    this->mKnownWidth = winWidth;
+    this->mKnownHeight = winHeight;
+  }
 
   mCommandPool->set_current(mFrameNumber);
 
@@ -152,45 +158,42 @@ void VulkanRenderer::end_rendering() {
     // which is bad practice but in this case we want something that works.
     VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mSelTex);
     auto destImage = mSwapchain->images_mut()->at(mImageIndex);
-
     mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                    VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-
     mCommandPool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
     VkImageBlit blitRegion{
+        .srcSubresource =
+            {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .mipLevel = 0,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            },
         .srcOffsets = {{
-            mWindow->width(),
-            mWindow->height(),
+            mKnownWidth,
+            mKnownHeight,
             0,
         }},
-
+        .dstSubresource =
+            {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .mipLevel = 0,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            },
         .dstOffsets = {{
-            mWindow->width(),
-            mWindow->height(),
+            mKnownWidth,
+            mKnownHeight,
             0,
         }},
-
-        .srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-        .srcSubresource.baseArrayLayer = 0,
-        .srcSubresource.layerCount = 1,
-        .srcSubresource.mipLevel = 0,
-
-        .dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-        .dstSubresource.baseArrayLayer = 0,
-        .dstSubresource.layerCount = 1,
-        .dstSubresource.mipLevel = 0,
     };
-
     mCommandPool->blit_image(
         vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
         destImage->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion,
         VK_FILTER_NEAREST);
-
     mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                    VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-
     mCommandPool->transition_image(destImage->mImage,
                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                    VK_IMAGE_LAYOUT_GENERAL);

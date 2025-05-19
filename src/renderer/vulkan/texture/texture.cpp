@@ -20,8 +20,6 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   uint32_t imWidth = image.width();
   uint32_t imHeight = image.height();
 
-  println("{} {}", imWidth, imHeight);
-
   std::vector<uint8_t> imageData = image.as_slice();
 
   VkImageCreateInfo imgInfo = {
@@ -64,6 +62,58 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   VulkanTexture *tex =
       new VulkanTexture(std::shared_ptr<VulkanRenderer>(this), vk_img,
                         Vec2(imWidth, imHeight), VK_FORMAT_R8G8B8A8_SRGB);
+
+  tex->mAllocation = alloc;
+
+  update_texture(tex, imageData);
+
+  return tex;
+};
+
+Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
+  std::vector<uint8_t> imageData;
+  imageData.resize(width * height * 4);
+
+  VkImageCreateInfo imgInfo = {
+      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+      .imageType = VK_IMAGE_TYPE_2D,
+      .format = VK_FORMAT_R8G8B8A8_SRGB,
+      .extent =
+          (VkExtent3D){
+              .width = width,
+              .height = height,
+              .depth = 1,
+          },
+      .mipLevels = 1,
+      .arrayLayers = 1,
+      .samples = VK_SAMPLE_COUNT_1_BIT,
+      .tiling = VK_IMAGE_TILING_OPTIMAL,
+      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+      .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+
+      // ignored because sharing mode isn't set to concurrent.
+      .queueFamilyIndexCount = 0,
+      .pQueueFamilyIndices = nullptr,
+
+      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+  };
+
+  VmaAllocationCreateInfo allocInfo{
+      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .usage = VMA_MEMORY_USAGE_AUTO,
+  };
+
+  VkImage vk_img;
+  VmaAllocation alloc;
+
+  if (vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
+                     nullptr) != VK_SUCCESS) {
+    panic("image creation failed\n");
+  }
+
+  VulkanTexture *tex =
+      new VulkanTexture(std::shared_ptr<VulkanRenderer>(this), vk_img,
+                        Vec2(width, height), VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
 
@@ -221,5 +271,4 @@ VulkanTexture::~VulkanTexture() {
   vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
   vkDestroySampler(device, mSampler, &gAllocator);
   vkDestroyImageView(device, mImageView, &gAllocator);
-  // vkFreeMemory(mRenderer->setup()->logical_device(), mMemory, &gAllocator);
 }

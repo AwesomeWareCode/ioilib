@@ -45,6 +45,10 @@ class VulkanRenderer : public Renderer,
 
   struct SwapchainCapabilitiesDetails {};
 
+  int mKnownWidth;
+  int mKnownHeight;
+  void resize();
+
 public:
   std::vector<Texture *> mFrametextures;
 
@@ -91,6 +95,7 @@ public:
   void set_target_fps(int64_t fps) override;
   Texture *load_texture(std::string fileName) override;
   Texture *load_texture_from_image(Image image) override;
+  Texture *load_texture_blank(uint32_t width, uint32_t height) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                     Vec2 origin, float rotation, Color tint) override;

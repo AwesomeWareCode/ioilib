@@ -3,6 +3,7 @@
 #include "texture.hpp"
 #include <cstdint>
 #include <cstdlib>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
@@ -81,9 +82,10 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
     createInfo.pQueueFamilyIndices = nullptr;
   }
 
-  if (vkCreateSwapchainKHR(logical_device, &createInfo, nullptr,
-                           &th->mSwapchain) != VK_SUCCESS) {
-    panic("failed to create swap chain!");
+  VkResult result;
+  if ((result = vkCreateSwapchainKHR(logical_device, &createInfo, nullptr,
+                                     &th->mSwapchain)) != VK_SUCCESS) {
+    panic("failed to create swap chain! {}", string_VkResult(result));
   }
 
   uint32_t imageCount;

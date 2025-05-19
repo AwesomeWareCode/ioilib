@@ -389,3 +389,8 @@ pub extern "C" fn ir_image_get_sample_f32(
         return false;
     }
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ir_image_resize(ir: *mut ir_image) {
+    let r = unsafe { ir.as_mut().unwrap() };
+}
