@@ -21,7 +21,7 @@ find_package(mimalloc 2.1 REQUIRED)
 
 add_library(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print image_rs mimalloc)
+target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print image_rs mimalloc xcb)
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
 

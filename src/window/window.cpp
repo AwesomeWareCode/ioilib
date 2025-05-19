@@ -3,6 +3,7 @@
 
 #ifdef __linux__
 #include "wayland/window.hpp"
+#include "x11/window.hpp"
 #endif
 
 WindowBuilder WindowBuilder::init() { return WindowBuilder(); }
@@ -73,6 +74,7 @@ WindowBuilder &WindowBuilder::interlaced_hint() {
 
 #ifdef __linux__
 Window *WindowBuilder::build(std::string title) {
-  return new WaylandWindow(title, mFlags);
+  return new X11Window(title, mFlags);
+  // return new WaylandWindow(title, mFlags);
 }
 #endif
