@@ -1,4 +1,5 @@
 #include "ioilib/window.hpp"
+#include <cstdlib>
 #include <memory>
 
 #ifdef __linux__
@@ -74,7 +75,15 @@ WindowBuilder &WindowBuilder::interlaced_hint() {
 
 #ifdef __linux__
 Window *WindowBuilder::build(std::string title) {
-  return new X11Window(title, mFlags);
-  // return new WaylandWindow(title, mFlags);
+  std::string env = std::string(getenv("XDG_SESSION_TYPE"));
+  if (env == "x11") {
+    return new X11Window(title, mFlags);
+  } else if (env == "wayland") {
+    return new WaylandWindow(title, mFlags);
+  } else {
+    panic("Unknown XDG_SESSION_TYPE value '{}'. Are you running an X11 or "
+          "Wayland session?",
+          env.c_str());
+  }
 }
 #endif
