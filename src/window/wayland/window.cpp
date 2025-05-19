@@ -1,6 +1,7 @@
 #include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
+#include "protocol/xdg-decoration-v1.h"
 #include "protocol/xdg-shell-client-protocol.h"
 #include <cstddef>
 #include <cstdio>
@@ -42,6 +43,10 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
         registry, name, &wl_shell_surface_interface, 1);
     wl_shell_surface_add_listener(self->mShellSurface,
                                   &self->mShellSurfaceListener, self);
+  } else if (inter == zxdg_decoration_manager_v1_interface.name) {
+    self->mDecorationManager =
+        (struct zxdg_decoration_manager_v1 *)wl_registry_bind(
+            registry, name, &zxdg_decoration_manager_v1_interface, 1);
   } else {
     // println("unhandled interface: {}\n", inter.c_str());
   }
@@ -89,6 +94,18 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
   // Perform the initial commit and wait for the first configure event
   wl_surface_commit(mSurface);
   while (wl_display_dispatch(mDisplay) != -1 && !configured) {
+  }
+
+  // setup decorations if we can
+  if (mDecorationManager != nullptr) {
+    mToplevelDecoration = zxdg_decoration_manager_v1_get_toplevel_decoration(
+        mDecorationManager, mXDGTopLevel);
+
+    zxdg_toplevel_decoration_v1_add_listener(mToplevelDecoration,
+                                             &mDecorationListener, this);
+
+    zxdg_toplevel_decoration_v1_set_mode(
+        mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
   }
 
   // in Debug mode, we want to request validation layers.

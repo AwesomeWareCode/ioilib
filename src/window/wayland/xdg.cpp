@@ -1,3 +1,4 @@
+#include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <wayland-client-protocol.h>
 
@@ -16,6 +17,12 @@ void WaylandWindow::xdg_toplevel_configure(void *data,
 
   return;
 };
+
+void WaylandWindow::decoration_configure(
+    void *data, struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration_v1,
+    uint32_t mode) {
+  println("decoration configure");
+}
 
 void WaylandWindow::xdg_toplevel_handle_close(
     void *data, struct xdg_toplevel *xdg_toplevel) {

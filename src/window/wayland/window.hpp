@@ -4,6 +4,7 @@
 
 #ifdef __linux__
 #include "../internal.hpp"
+#include "protocol/xdg-decoration-v1.h"
 #include "protocol/xdg-shell-client-protocol.h"
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
@@ -18,15 +19,18 @@ class WaylandWindow : public WindowWithVulkan {
   struct xdg_surface *mXDGSurface;
   struct wl_registry *mRegistry;
   struct wl_display *mDisplay;
-  struct xdg_toplevel *mXDGTopLevel = NULL;
+  struct xdg_toplevel *mXDGTopLevel = nullptr;
   struct wl_seat *mSeat;
-  struct wl_shm *mShm = NULL;
-  struct wl_compositor *mCompositor = NULL;
-  struct xdg_wm_base *mXDGWMBase = NULL;
-  struct wl_surface *mSurface = NULL;
-  struct wl_shell_surface *mShellSurface = NULL;
-  struct wl_pointer *mPointer = NULL;
-  struct wl_keyboard *mKeyboard = NULL;
+  struct wl_shm *mShm = nullptr;
+  struct wl_compositor *mCompositor = nullptr;
+  struct xdg_wm_base *mXDGWMBase = nullptr;
+  struct wl_surface *mSurface = nullptr;
+  struct wl_shell_surface *mShellSurface = nullptr;
+  struct wl_pointer *mPointer = nullptr;
+  struct wl_keyboard *mKeyboard = nullptr;
+  struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
+  struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
+
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
   struct xdg_surface_listener mXDGSurfaceListener = {
@@ -55,6 +59,10 @@ class WaylandWindow : public WindowWithVulkan {
       .ping = shell_surface_ping,
       .configure = shell_surface_configure,
       .popup_done = shell_surface_popup_done};
+  struct zxdg_toplevel_decoration_v1_listener mDecorationListener = {
+      .configure = decoration_configure,
+  };
+
   static void handle_global(void *data, struct wl_registry *registry,
                             uint32_t name, const char *interface,
                             uint32_t version);
@@ -115,12 +123,15 @@ class WaylandWindow : public WindowWithVulkan {
                                       int32_t height);
   static void shell_surface_popup_done(void *data,
                                        struct wl_shell_surface *shell_surface);
-  void decoration_configure(
-      void *data, struct zxdg_decoration_manager_v1 *zxdg_decoration_manager_v1,
+
+  static void decoration_configure(
+      void *data,
+      struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration_v1,
       uint32_t mode);
+
   bool configured = false;
   bool running = true;
-  void *shm_data = NULL;
+  void *shm_data = nullptr;
 
 public:
   WaylandWindow(std::string title, WindowFlags flags);
