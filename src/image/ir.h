@@ -135,6 +135,8 @@ ir_image *ir_open(const char *path);
 ir_image *ir_load_from_memory_with_format(unsigned char *buf, size_t buf_size,
                                           ir_image_format fmt);
 
+ir_image *ir_image_blank(int width, int height);
+
 void ir_save_buffer(const char *path, unsigned char *buf, size_t buf_size,
                     uint32_t width, uint32_t height,
                     ir_extended_color_type color_type);

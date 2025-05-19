@@ -496,6 +496,9 @@ public:
   /// Create a new image from the given byte array.
   static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
 
+  /// Creates a blank image with the given dimensions
+  static Image blank(int width, int height);
+
   // Get bounds in the order of coordinate inputs.
   // This function should be used whenever working with image coordinates
   // opposed to buffer coordinates .The only difference compared to extents is

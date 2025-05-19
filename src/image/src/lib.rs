@@ -5,7 +5,7 @@ mod image_impl;
 mod utils;
 
 use image::flat::SampleLayout as ir_layout;
-use image::{FlatSamples, ImageFormat::*};
+use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
 use parking_lot::Mutex;
 use std::ffi::CStr;
 use utils::{
@@ -216,6 +216,15 @@ pub extern "C" fn ir_save_buffer_with_format(
     if let Err(err) = image::save_buffer_with_format(st, buf, width, height, col_type, fmt) {
         *ERR_STR.lock() = err.to_string();
     };
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ir_image_blank(width: u32, height: u32) -> *mut ir_image {
+    image_to_ffi(Ok(DynamicImage::ImageRgba8(ImageBuffer::from_fn(
+        width,
+        height,
+        |_w, _h| *Rgba::from_slice(&[0, 0, 0, 255]),
+    ))))
 }
 
 #[unsafe(no_mangle)]

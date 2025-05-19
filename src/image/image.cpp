@@ -146,6 +146,14 @@ Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
   return im;
 };
 
+Image Image::blank(int width, int height) {
+  Image im = Image();
+
+  im.inner = ir_image_blank(width, height);
+
+  return im;
+}
+
 Image::Bounds Image::bounds() {
   auto bounds = ir_image_get_bounds(this->inner);
   return (Image::Bounds){.a = bounds.a, .b = bounds.b, .c = bounds.c};
