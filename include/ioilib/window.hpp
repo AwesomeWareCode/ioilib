@@ -59,8 +59,13 @@ public:
   /// Grab the renderer that the Window will use.
   virtual Renderer *get_renderer() = 0;
 
-  /// Commit the renderer output to the window
-  virtual void commit() = 0;
+  /// Prepare the window for the following code. Called at the beginning of the
+  /// game loop.
+  virtual void prepare() = 0;
+
+  /// Consider the window finished with any tasks. Called at the end of the game
+  /// loop.
+  virtual void finish() = 0;
 
   /// Get the width of the window
   virtual int width() = 0;

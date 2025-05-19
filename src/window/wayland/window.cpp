@@ -143,7 +143,9 @@ VkSurfaceKHR WaylandWindow::vk_surface() { return this->mVKSurface; }
 int WaylandWindow::width() { return this->mWidth; }
 int WaylandWindow::height() { return this->mHeight; }
 
-void WaylandWindow::commit() {
+void WaylandWindow::prepare() {}
+
+void WaylandWindow::finish() {
   int stride = mWidth * 4;
   int size = stride * mHeight;
 

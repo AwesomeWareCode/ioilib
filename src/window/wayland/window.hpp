@@ -128,7 +128,8 @@ public:
   WaylandWindow(const WaylandWindow &) = delete;
   WaylandWindow &operator=(const WaylandWindow &) = delete;
   Renderer *get_renderer() override;
-  void commit() override;
+  void prepare() override;
+  void finish() override;
   int width() override;
   int height() override;
   WindowFlags flags() override { return this->mFlags; };
