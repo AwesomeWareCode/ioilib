@@ -48,7 +48,7 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
         (struct zxdg_decoration_manager_v1 *)wl_registry_bind(
             registry, name, &zxdg_decoration_manager_v1_interface, 1);
   } else {
-    // println("unhandled interface: {}\n", inter.c_str());
+    println("unhandled interface: {}\n", inter.c_str());
   }
 }
 

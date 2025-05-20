@@ -32,16 +32,22 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
     }
   };
 
-  // We want the present mode to be Mailbox KHR. But we might have to use FIFO
-  // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
-  // NVIDIA. Fuck you too.
+  // what most people know as turning vsync on
   th->mMode = VK_PRESENT_MODE_FIFO_KHR;
-  for (auto mode : *support.present_modes()) {
-    if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
-      th->mMode = mode;
-      break;
-    }
-  };
+
+  // if it's off, try to change that.
+  if (!renderer->window()->flags().vsyncHint) {
+    // We want the present mode to be Mailbox KHR. But we might have to use FIFO
+    // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
+    // NVIDIA. Fuck you too.
+    th->mMode = VK_PRESENT_MODE_FIFO_KHR;
+    for (auto mode : *support.present_modes()) {
+      if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
+        th->mMode = mode;
+        break;
+      }
+    };
+  }
 
   th->mSwapExtent = (VkExtent2D){
       .width = (uint32_t)th->renderer()->window()->width(),
