@@ -8,7 +8,7 @@ void WaylandWindow::pointer_button(void *data, struct wl_pointer *pointer,
   // If the user presses the left pointer button, start an interactive move
   // of the toplevel
   if (button == BTN_LEFT && state == WL_POINTER_BUTTON_STATE_PRESSED) {
-    xdg_toplevel_move(self->mXDGTopLevel, self->mSeat, serial);
+    // xdg_toplevel_move(self->mXDGTopLevel, self->mSeat, serial);
   }
 }
 
