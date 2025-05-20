@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
@@ -168,3 +169,4 @@ void WaylandWindow::finish() {
 
   wl_surface_commit(mSurface);
 }
+#endif

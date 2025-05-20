@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cstdio>
@@ -31,3 +32,4 @@ void WaylandWindow::seat_handle_capabilities(void *data, struct wl_seat *seat,
 
 void WaylandWindow::seat_name(void *data, struct wl_seat *seat,
                               const char *name) {}
+#endif

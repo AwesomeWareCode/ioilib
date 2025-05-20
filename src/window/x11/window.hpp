@@ -1,3 +1,4 @@
+#ifdef __linux__
 #pragma once
 
 #include "../internal.hpp"
@@ -79,3 +80,4 @@ public:
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };
+#endif

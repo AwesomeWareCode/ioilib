@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "window.hpp"
 
 void WaylandWindow::keyboard_handle_enter(void *data,
@@ -23,3 +24,4 @@ void WaylandWindow::keyboard_handle_modifiers(
 void WaylandWindow::keyboard_handle_repeat_info(void *data,
                                                 struct wl_keyboard *keyboard,
                                                 int rate, int delay) {}
+#endif

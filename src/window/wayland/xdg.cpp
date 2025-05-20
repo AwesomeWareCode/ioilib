@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <wayland-client-protocol.h>
@@ -65,3 +66,4 @@ void WaylandWindow::shell_surface_configure(
 
 void WaylandWindow::shell_surface_popup_done(
     void *data, struct wl_shell_surface *shell_surface) {};
+#endif

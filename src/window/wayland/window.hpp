@@ -1,8 +1,8 @@
+#ifdef __linux__
 #include <string>
 
 #pragma once
 
-#ifdef __linux__
 #include "../internal.hpp"
 #include "protocol/xdg-decoration-v1.h"
 #include "protocol/xdg-shell-client-protocol.h"

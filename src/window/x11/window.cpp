@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/utils/print.hpp"
@@ -82,3 +83,4 @@ Renderer *X11Window::get_renderer() {
   r->init();
   return r;
 };
+#endif

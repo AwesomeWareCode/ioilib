@@ -17,11 +17,17 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 
-find_package(mimalloc 2.1 REQUIRED)
-
 add_library(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} wayland-client vulkan internal_rust_print image_rs mimalloc xcb)
+target_link_libraries(${PROJECT_NAME} vulkan internal_rust_print image_rs)
+
+message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
+
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+else()
+find_package(mimalloc 2.1 REQUIRED)
+target_link_libraries(${PROJECT_NAME} wayland-client mimalloc xcb)
+endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)
 

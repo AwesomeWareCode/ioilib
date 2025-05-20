@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "window.hpp"
 
 void WaylandWindow::pointer_button(void *data, struct wl_pointer *pointer,
@@ -24,3 +25,4 @@ void WaylandWindow::pointer_motion(void *, struct wl_pointer *, uint32_t,
 
 void WaylandWindow::pointer_axis(void *, struct wl_pointer *, uint32_t,
                                  uint32_t, wl_fixed_t) {}
+#endif

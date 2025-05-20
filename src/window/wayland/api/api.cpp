@@ -1,3 +1,4 @@
+#ifdef __linux__
 #include "../window.hpp"
 #include <stdexcept>
 #include <vector>
@@ -133,3 +134,4 @@ void WaylandWindow::take_screenshot(std::string fileName) {
 void WaylandWindow::open_url(std::string url) {
   panic("vulkan renderer doesn't implement open_url");
 };
+#endif
