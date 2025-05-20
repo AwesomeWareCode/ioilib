@@ -139,6 +139,4 @@ void VulkanRenderer::resize() {
     delete this->mShader;
     this->set_shader(newShader);
   }
-
-  println("resize");
 }
