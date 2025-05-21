@@ -49,6 +49,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
   this->mShader = shader;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
   VkExtent2D extent = this->mSwapchain->extent();
+  auto images = this->swapchain()->images_mut();
 
   // Recreate the framebuffers.
   auto device = mSetup->logical_device();
@@ -57,8 +58,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
 
     vkDestroyFramebuffer(device, framebuffer, &gAllocator);
 
-    VkImageView attachments[] = {
-        this->swapchain()->images_mut()->at(i)->mImageView};
+    VkImageView attachments[] = {images->at(i)->mImageView};
 
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,

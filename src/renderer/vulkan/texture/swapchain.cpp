@@ -6,16 +6,15 @@
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
-Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
-  Swapchain *th = new Swapchain();
+// TODO: OPTIMIZE THIS !!!!
+Swapchain *Swapchain::create(VulkanRenderer &renderer) {
+  Swapchain *th = new Swapchain(renderer);
 
-  th->set_renderer(renderer);
-
-  auto setup = th->renderer()->setup();
+  auto setup = th->mRenderer.setup();
   auto device = setup->physical_device();
-  auto logical_device = th->renderer()->setup()->logical_device();
+  auto logical_device = th->mRenderer.setup()->logical_device();
 
-  auto support = setup->get_swapchain_capabilites(device, renderer->window());
+  auto support = setup->get_swapchain_capabilites(device, renderer.window());
   auto families = setup->get_queue_families(device);
 
   auto capabilities = support.capabilities();
@@ -36,7 +35,7 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   th->mMode = VK_PRESENT_MODE_FIFO_KHR;
 
   // if it's off, try to change that.
-  if (!renderer->window()->flags().vsyncHint) {
+  if (!renderer.window()->flags().vsyncHint) {
     // We want the present mode to be Mailbox KHR. But we might have to use FIFO
     // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
     // NVIDIA. Fuck you too.
@@ -50,13 +49,13 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   }
 
   th->mSwapExtent = (VkExtent2D){
-      .width = (uint32_t)th->renderer()->window()->width(),
-      .height = (uint32_t)th->renderer()->window()->height(),
+      .width = (uint32_t)th->mRenderer.window()->width(),
+      .height = (uint32_t)th->mRenderer.window()->height(),
   };
 
   VkSwapchainCreateInfoKHR createInfo{
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
-      .surface = th->renderer()->window()->vk_surface(),
+      .surface = th->mRenderer.window()->vk_surface(),
       .minImageCount = capabilities->minImageCount,
       .imageFormat = th->mFormat.format,
       .imageColorSpace = th->mFormat.colorSpace,
@@ -101,9 +100,9 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
   vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
                           tempImages);
 
-  auto w = renderer->window();
+  auto w = renderer.window();
   for (int i = 0; i < imageCount; i++) {
-    th->mImages.push_back(new VulkanTexture(th->renderer(), tempImages[i],
+    th->mImages.push_back(new VulkanTexture(th->mRenderer, tempImages[i],
                                             Vec2(w->width(), w->height()),
                                             th->mFormat.format));
   }
@@ -111,7 +110,7 @@ Swapchain *Swapchain::create(std::shared_ptr<VulkanRenderer> renderer) {
 }
 
 Swapchain::~Swapchain() {
-  auto logical_device = renderer()->setup()->logical_device();
+  auto logical_device = mRenderer.setup()->logical_device();
 
   vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 }

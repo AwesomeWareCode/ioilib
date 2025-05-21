@@ -72,7 +72,7 @@ void VulkanRenderer::init() {
 
   th->mAllocator = this->mAllocator;
 
-  this->mSwapchain = Swapchain::create(th);
+  this->mSwapchain = Swapchain::create(*this);
 
   auto swapImages = this->mSwapchain->images_mut();
   auto format = this->mSwapchain->format();
@@ -124,7 +124,7 @@ void VulkanRenderer::resize() {
 
   // recreate swapchain
   delete this->mSwapchain;
-  this->mSwapchain = Swapchain::create(std::shared_ptr<VulkanRenderer>(this));
+  this->mSwapchain = Swapchain::create(*this);
 
   // recreate frame textures
   for (int i = 0; i < mFrametextures.size(); i++) {

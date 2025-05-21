@@ -13,7 +13,12 @@ private:
 
   VmaAllocation mAllocation = nullptr;
   VkSampler mSampler = nullptr;
-  std::shared_ptr<VulkanRenderer> mRenderer = nullptr;
+
+  // VulkanTextures are performance sensitive due to load_texture_blank needing
+  // to be called up to 10 times when we resize a window. The result is that,
+  // while we'd normally use shared_ptr here, we're playing it loose in order to
+  // skip the massive steps it takes for C++ to make one
+  VulkanRenderer &mRenderer;
 
   PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
   TextureFilter mFilter = TextureFilter::Linear;
@@ -21,8 +26,7 @@ private:
 
   Vec2 mGeometry;
 
-  VulkanTexture(std::shared_ptr<VulkanRenderer> renderer, VkImage img,
-                Vec2 geometry, VkFormat);
+  VulkanTexture(VulkanRenderer &renderer, VkImage img, Vec2 geometry, VkFormat);
 
   friend class Swapchain;
 
@@ -39,19 +43,22 @@ public:
   friend class VulkanShader;
 };
 
-class Swapchain : public HasVulkanRenderer {
+class Swapchain {
+  // Swapchains use a reference instead of a shared_ptr because it needs to use
+  // a reference when creating VulkanTextures.
+  VulkanRenderer &mRenderer;
+
   VkSurfaceFormatKHR mFormat;
   VkPresentModeKHR mMode;
   VkExtent2D mSwapExtent;
   VkSwapchainKHR mSwapchain;
   std::vector<VulkanTexture *> mImages;
-  // std::vector<VkImage> mImages;
 
 protected:
-  Swapchain() {};
+  Swapchain(VulkanRenderer &renderer) : mRenderer(renderer) {};
 
 public:
-  static Swapchain *create(std::shared_ptr<VulkanRenderer>);
+  static Swapchain *create(VulkanRenderer &);
   ~Swapchain();
 
   VkFormat format() { return mFormat.format; };

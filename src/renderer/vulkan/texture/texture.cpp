@@ -6,6 +6,7 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -59,9 +60,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
     panic("image creation failed\n");
   }
 
-  VulkanTexture *tex =
-      new VulkanTexture(std::shared_ptr<VulkanRenderer>(this), vk_img,
-                        Vec2(imWidth, imHeight), VK_FORMAT_R8G8B8A8_SRGB);
+  VulkanTexture *tex = new VulkanTexture(*this, vk_img, Vec2(imWidth, imHeight),
+                                         VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
 
@@ -70,62 +70,85 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   return tex;
 };
 
+// semi-constant info for load_texture_blank.
+VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
+    .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+    .imageType = VK_IMAGE_TYPE_2D,
+    .format = VK_FORMAT_R8G8B8A8_SRGB,
+    .extent =
+        (VkExtent3D){
+            .width = 0,  // These are set when the load_texture_blank function
+                         // actually activates.
+            .height = 0, // These are set when the load_texture_blank function
+                         // actually activates.
+            .depth = 1,
+        },
+    .mipLevels = 1,
+    .arrayLayers = 1,
+    .samples = VK_SAMPLE_COUNT_1_BIT,
+    .tiling = VK_IMAGE_TILING_OPTIMAL,
+    .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+
+    // ignored because sharing mode isn't set to concurrent.
+    .queueFamilyIndexCount = 0,
+    .pQueueFamilyIndices = nullptr,
+
+    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+};
+
+VmaAllocationCreateInfo gLoadTextureBlank_AllocInfo{
+    .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+    .usage = VMA_MEMORY_USAGE_AUTO,
+};
+
+/// !!!
+/// Due to being called up to 10 times whenever the window is resized, this is a
+/// performance sensitive function. If you (Gavin, you, hi Gavin) modify this,
+/// make sure you stick this into Ghidra and confirm that the resulting
+/// assembly/decompiled code is not too big.
+/// !!!
 Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
-  std::vector<uint8_t> imageData;
-  imageData.resize(width * height * 4);
+  int imageSize = width * height * 4 * sizeof(uint8_t);
+  uint8_t *imageData = (uint8_t *)malloc(imageSize);
 
-  VkImageCreateInfo imgInfo = {
-      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-      .imageType = VK_IMAGE_TYPE_2D,
-      .format = VK_FORMAT_R8G8B8A8_SRGB,
-      .extent =
-          (VkExtent3D){
-              .width = width,
-              .height = height,
-              .depth = 1,
-          },
-      .mipLevels = 1,
-      .arrayLayers = 1,
-      .samples = VK_SAMPLE_COUNT_1_BIT,
-      .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-      .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-
-      // ignored because sharing mode isn't set to concurrent.
-      .queueFamilyIndexCount = 0,
-      .pQueueFamilyIndices = nullptr,
-
-      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-  };
-
-  VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-      .usage = VMA_MEMORY_USAGE_AUTO,
-  };
+  gLoadTextureBlank_ImgInfo.extent.width = width;
+  gLoadTextureBlank_ImgInfo.extent.height = height;
 
   VkImage vk_img;
   VmaAllocation alloc;
 
-  if (vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
-                     nullptr) != VK_SUCCESS) {
-    panic("image creation failed\n");
-  }
+// In debug builds, we wanna ensure this function succeeds, but in release
+// builds, we wanna skip the if statement.
+#define VMA_TEXTURE_CALL                                                       \
+  vmaCreateImage(mAllocator, &gLoadTextureBlank_ImgInfo, \ 
+                     &gLoadTextureBlank_AllocInfo,                             \
+                 &vk_img, &alloc, nullptr)
 
-  VulkanTexture *tex =
-      new VulkanTexture(std::shared_ptr<VulkanRenderer>(this), vk_img,
-                        Vec2(width, height), VK_FORMAT_R8G8B8A8_SRGB);
+#ifdef IOILIB_DEBUG
+  if (VMA_TEXTURE_CALL != VK_SUCCESS) {
+    panic("failed to create blank texture!");
+  };
+#else
+  VMA_TEXTURE_CALL;
+#endif
+
+#undef VMA_TEXTURE_CALL
+
+  VulkanTexture *tex = new VulkanTexture(*this, vk_img, Vec2(width, height),
+                                         VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
 
-  update_texture(tex, imageData);
+  update_texture(tex, std::vector<uint8_t>(imageData, imageData + imageSize));
 
   return tex;
 };
 
-VulkanTexture::VulkanTexture(std::shared_ptr<VulkanRenderer> renderer,
-                             VkImage img, Vec2 geometry, VkFormat format)
+VulkanTexture::VulkanTexture(VulkanRenderer &renderer, VkImage img,
+                             Vec2 geometry, VkFormat format)
     : mGeometry(geometry), mRenderer(renderer), mImage(img) {
-  auto setup = mRenderer->setup();
+  auto setup = mRenderer.setup();
   auto device = setup->logical_device();
   auto physDevice = setup->physical_device();
 
@@ -143,7 +166,6 @@ VulkanTexture::VulkanTexture(std::shared_ptr<VulkanRenderer> renderer,
               .layerCount = 1,
           },
   };
-
   if (vkCreateImageView(device, &viewCreateInfo, &gAllocator, &mImageView) !=
       VK_SUCCESS) {
     panic("failed to create image view");
@@ -267,8 +289,8 @@ void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
 VulkanTexture::~VulkanTexture() {
-  auto device = mRenderer->setup()->logical_device();
-  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
+  auto device = mRenderer.setup()->logical_device();
+  vmaDestroyImage(mRenderer.allocator(), mImage, nullptr);
   vkDestroySampler(device, mSampler, &gAllocator);
   vkDestroyImageView(device, mImageView, &gAllocator);
 }
