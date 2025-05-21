@@ -98,7 +98,7 @@ void X11Window::event_handle(uint8_t ev_type) {
     mWidth = expose->width;
     mHeight = expose->height;
 
-    println("xcb expose");
+    // println("xcb expose");
     break;
   }
   case XCB_BUTTON_PRESS: {
