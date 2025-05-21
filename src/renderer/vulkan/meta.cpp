@@ -72,12 +72,12 @@ void VulkanRenderer::init() {
 
   th->mAllocator = this->mAllocator;
 
-  this->mSwapchain = Swapchain::create(*this);
+  this->mSwapchain = Swapchain::create(this);
 
-  auto swapImages = this->mSwapchain->images_mut();
+  auto swapImages = this->mSwapchain->images();
   auto format = this->mSwapchain->format();
 
-  this->mFramebuffers.resize(swapImages->size());
+  this->mFramebuffers.resize(MAX_FRAMES_IN_FLIGHT);
 
   // now we create multiple command pools, semaphores, and fences, based on how
   // many frames are in flight.
@@ -124,7 +124,7 @@ void VulkanRenderer::resize() {
 
   // recreate swapchain
   delete this->mSwapchain;
-  this->mSwapchain = Swapchain::create(*this);
+  this->mSwapchain = Swapchain::create(this);
 
   // recreate frame textures
   for (int i = 0; i < mFrametextures.size(); i++) {

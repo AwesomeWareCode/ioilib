@@ -1,7 +1,11 @@
+#include "../setup/vsetup.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
+#include <cstdint>
+#include <functional>
 #include <memory>
 #include <vector>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 #pragma once
@@ -18,7 +22,7 @@ private:
   // to be called up to 10 times when we resize a window. The result is that,
   // while we'd normally use shared_ptr here, we're playing it loose in order to
   // skip the massive steps it takes for C++ to make one
-  VulkanRenderer &mRenderer;
+  VulkanRenderer *mRenderer;
 
   PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
   TextureFilter mFilter = TextureFilter::Linear;
@@ -26,7 +30,7 @@ private:
 
   Vec2 mGeometry;
 
-  VulkanTexture(VulkanRenderer &renderer, VkImage img, Vec2 geometry, VkFormat);
+  VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   friend class Swapchain;
 
@@ -46,19 +50,19 @@ public:
 class Swapchain {
   // Swapchains use a reference instead of a shared_ptr because it needs to use
   // a reference when creating VulkanTextures.
-  VulkanRenderer &mRenderer;
+  VulkanRenderer *mRenderer;
 
   VkSurfaceFormatKHR mFormat;
   VkPresentModeKHR mMode;
   VkExtent2D mSwapExtent;
   VkSwapchainKHR mSwapchain;
-  std::vector<VulkanTexture *> mImages;
+  VulkanTexture *mImages[MAX_FRAMES_IN_FLIGHT] = {};
 
 protected:
-  Swapchain(VulkanRenderer &renderer) : mRenderer(renderer) {};
+  Swapchain(VulkanRenderer *renderer) : mRenderer(renderer) {};
 
 public:
-  static Swapchain *create(VulkanRenderer &);
+  static Swapchain *create(VulkanRenderer *);
   ~Swapchain();
 
   VkFormat format() { return mFormat.format; };
@@ -67,6 +71,20 @@ public:
   VkExtent2D extent() { return mSwapExtent; }
   VkSwapchainKHR swapchain() { return mSwapchain; }
 
-  const std::vector<VulkanTexture *> *images() { return &mImages; }
-  std::vector<VulkanTexture *> *images_mut() { return &mImages; }
+  VulkanTexture **images() { return mImages; }
+
+  // The below functions are for functionality that would normally be in if/else
+  // statements in the swapchain creation functions.
+  // Basically, once these have run once, we replace a function pointer with
+  // another function that gives the cached result, thereby reducing any future
+  // if/else statements.
+  static VkSwapchainCreateInfoKHR
+  create_info_func_init(Swapchain *th, uint32_t width, uint32_t height);
+  static VkSwapchainCreateInfoKHR
+  create_info_func_get(Swapchain *r, uint32_t width, uint32_t height);
+
+  static VkSurfaceFormatKHR
+  format_func_init(VSetup::SwapchainCapabilities *capabilities);
+  static VkSurfaceFormatKHR
+  format_func_get(VSetup::SwapchainCapabilities *capabilities);
 };

@@ -60,7 +60,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
     panic("image creation failed\n");
   }
 
-  VulkanTexture *tex = new VulkanTexture(*this, vk_img, Vec2(imWidth, imHeight),
+  VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(imWidth, imHeight),
                                          VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
@@ -135,7 +135,7 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
 
 #undef VMA_TEXTURE_CALL
 
-  VulkanTexture *tex = new VulkanTexture(*this, vk_img, Vec2(width, height),
+  VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(width, height),
                                          VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
@@ -145,10 +145,10 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   return tex;
 };
 
-VulkanTexture::VulkanTexture(VulkanRenderer &renderer, VkImage img,
+VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
                              Vec2 geometry, VkFormat format)
     : mGeometry(geometry), mRenderer(renderer), mImage(img) {
-  auto setup = mRenderer.setup();
+  auto setup = mRenderer->setup();
   auto device = setup->logical_device();
   auto physDevice = setup->physical_device();
 
@@ -289,8 +289,8 @@ void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
 VulkanTexture::~VulkanTexture() {
-  auto device = mRenderer.setup()->logical_device();
-  vmaDestroyImage(mRenderer.allocator(), mImage, nullptr);
+  auto device = mRenderer->setup()->logical_device();
+  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
   vkDestroySampler(device, mSampler, &gAllocator);
   vkDestroyImageView(device, mImageView, &gAllocator);
 }

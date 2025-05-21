@@ -49,16 +49,21 @@ void VulkanRenderer::set_shader(Shader *shader) {
   this->mShader = shader;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
   VkExtent2D extent = this->mSwapchain->extent();
-  auto images = this->swapchain()->images_mut();
+  auto images = this->swapchain()->images();
 
   // Recreate the framebuffers.
   auto device = mSetup->logical_device();
-  for (int i = 0; i < mFramebuffers.size(); i++) {
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     auto framebuffer = mFramebuffers.at(i);
 
     vkDestroyFramebuffer(device, framebuffer, &gAllocator);
 
-    VkImageView attachments[] = {images->at(i)->mImageView};
+    auto img = images[i];
+    if (!img) {
+      continue;
+      ;
+    }
+    VkImageView attachments[] = {img->mImageView};
 
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
@@ -157,7 +162,7 @@ void VulkanRenderer::end_rendering() {
     // Otherwise, we wanna blit the framebuffer directly onto the swapchain,
     // which is bad practice but in this case we want something that works.
     VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mSelTex);
-    auto destImage = mSwapchain->images_mut()->at(mImageIndex);
+    auto destImage = mSwapchain->images()[mImageIndex];
     mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                    VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
     mCommandPool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
