@@ -1,3 +1,4 @@
+#include "ioilib/types.hpp"
 #ifdef __linux__
 #pragma once
 
@@ -8,6 +9,7 @@
 class X11Window : public WindowWithVulkan {
   WindowFlags mFlags;
 
+  Vec2 mPosition = Vec2(0, 0);
   int mWidth = 640;
   int mHeight = 480;
 
@@ -16,6 +18,8 @@ class X11Window : public WindowWithVulkan {
   xcb_generic_event_t *mEvent = nullptr;
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
+
+  void event_handle(uint8_t ev_type);
 
 public:
   X11Window(std::string title, WindowFlags flags);
@@ -47,6 +51,7 @@ public:
   void set_window_size(int width, int height) override;
   void set_window_opacity(float opacity) override;
   Vec2 get_window_position() override;
+  void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   bool is_key_pressed(KeyboardKey key) override;
   bool is_key_pressed_repeat(KeyboardKey key) override;

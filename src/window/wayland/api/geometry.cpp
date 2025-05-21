@@ -1,0 +1,25 @@
+#ifdef __linux__
+#include "../window.hpp"
+
+Vec2 WaylandWindow::get_window_position() {
+  panic("get_window_position unimplemented on wayland");
+}
+
+void WaylandWindow::set_window_min_size(int width, int height) {
+  panic("set_window_min_size unimplemented on wayland");
+}
+void WaylandWindow::set_window_max_size(int width, int height) {
+  panic("set_window_max_size unimplemented on wayland");
+}
+void WaylandWindow::set_window_size(int width, int height) {
+  mWidth = width;
+  mHeight = height;
+}
+
+void WaylandWindow::set_window_position(Vec2 pos) {
+  panic("set_window_position is unsupported on wayland");
+  // But it could be, once this protocol reaches unstable!
+  // https://gitlab.freedesktop.org/wayland/wayland-protocols/-/merge_requests/264
+}
+
+#endif

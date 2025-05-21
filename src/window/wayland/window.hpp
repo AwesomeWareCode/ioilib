@@ -164,6 +164,7 @@ public:
   void set_window_size(int width, int height) override;
   void set_window_opacity(float opacity) override;
   Vec2 get_window_position() override;
+  void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   bool is_key_pressed(KeyboardKey key) override;
   bool is_key_pressed_repeat(KeyboardKey key) override;

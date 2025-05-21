@@ -1,9 +1,13 @@
 #ifdef __linux__
-#include "window.hpp"
+#include "ioilib/window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/utils/print.hpp"
-#include "ioilib/window.hpp"
+#include "window.hpp"
+#include <cassert>
+#include <climits>
 #include <cstddef>
+#include <cstdint>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_xcb.h>
 #include <xcb/xcb.h>
@@ -18,9 +22,11 @@ X11Window::X11Window(std::string title, WindowFlags flags) : mFlags(flags) {
 
   mWindow = xcb_generate_id(mConn);
 
+  int mask = XCB_CW_EVENT_MASK;
+  int valwin[] = {XCB_EVENT_MASK_EXPOSURE};
   xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, screen->root, 10, 10,
                     mWidth, mHeight, 10, XCB_WINDOW_CLASS_INPUT_OUTPUT,
-                    screen->root_visual, 0, NULL);
+                    screen->root_visual, mask, valwin);
 
   xcb_map_window(mConn, mWindow);
 
@@ -56,9 +62,10 @@ X11Window::X11Window(std::string title, WindowFlags flags) : mFlags(flags) {
       .window = mWindow,
   };
 
-  if (fpCreateXcbSurfaceKHR(mVKBInst, &info, nullptr, &mVKSurface) !=
+  VkResult res;
+  if ((res = fpCreateXcbSurfaceKHR(mVKBInst, &info, nullptr, &mVKSurface)) !=
       VK_SUCCESS) {
-    panic("Failed to create Vulkan surface from xcb");
+    panic("Failed to create Vulkan surface from xcb: {}", string_VkResult(res));
   }
 }
 
@@ -71,8 +78,46 @@ void X11Window::set_flags(WindowFlags flags) { mFlags = flags; };
 
 bool X11Window::should_close() { return false; };
 
-void X11Window::prepare() { mEvent = xcb_poll_for_event(mConn); };
+void X11Window::prepare() {
+  assert(mConn != nullptr);
+
+  while ((mEvent = xcb_poll_for_event(mConn))) {
+    this->event_handle(mEvent->response_type & ~0x80);
+  }
+};
 void X11Window::finish() {};
+
+void X11Window::event_handle(uint8_t ev_type) {
+  int ev = mEvent->response_type & ~0x80;
+  switch (ev) {
+  case XCB_EXPOSE: {
+    xcb_expose_event_t *expose = (xcb_expose_event_t *)mEvent;
+
+    mPosition.x = expose->x;
+    mPosition.y = expose->y;
+    mWidth = expose->width;
+    mHeight = expose->height;
+
+    println("xcb expose");
+    break;
+  }
+  case XCB_BUTTON_PRESS: {
+    xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
+    break;
+  }
+  case XCB_GE_GENERIC: {
+    // xcb_ge_generic_event_t *generic = (xcb_ge_generic_event_t *)mEvent;
+    // this->event_handle(generic->response_type & 0x80);
+    break;
+  }
+    /* Unknown event type, ignore it */
+  default:
+    if (ev != 0) {
+      println("got event {}", ev);
+    }
+    break;
+  }
+}
 
 vkb::Instance X11Window::vkb() { return mVKBInst; };
 VkInstance X11Window::vk_instance() { return mVKBInst.instance; };

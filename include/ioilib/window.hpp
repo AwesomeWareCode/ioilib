@@ -117,6 +117,8 @@ public:
   virtual void set_window_opacity(float opacity) = 0;
   /// Get the window's current position
   virtual Vec2 get_window_position() = 0;
+  /// Set the window's current position
+  virtual void set_window_position(Vec2 pos) = 0;
   /// Get the user's clipboard contents
   virtual std::vector<uint8_t> get_clipboard_contents() = 0;
   /// Is this key pressed?

@@ -34,20 +34,9 @@ void WaylandWindow::set_window_title(std::string title) {
 void WaylandWindow::set_window_monitor(int monitor) {
   panic("set_window_monitor unimplemented on wayland");
 }
-void WaylandWindow::set_window_min_size(int width, int height) {
-  panic("set_window_min_size unimplemented on wayland");
-}
-void WaylandWindow::set_window_max_size(int width, int height) {
-  panic("set_window_max_size unimplemented on wayland");
-}
-void WaylandWindow::set_window_size(int width, int height) {
-  panic("set_window_size unimplemented on wayland");
-}
+
 void WaylandWindow::set_window_opacity(float opacity) {
   panic("set_window_opacity unimplemented on wayland");
-}
-Vec2 WaylandWindow::get_window_position() {
-  panic("get_window_position unimplemented on wayland");
 }
 
 std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {
