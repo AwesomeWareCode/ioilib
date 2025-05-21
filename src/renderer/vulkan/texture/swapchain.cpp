@@ -150,14 +150,6 @@ VkSwapchainCreateInfoKHR Swapchain::create_info_func_get(Swapchain *th,
 
   return _createInfo;
 }
-/*VkSwapchainCreateInfoKHR
-create_info_func_family_different(VSetup::QueueFamilies *families) {
-
-};
-VkSwapchainCreateInfoKHR
-create_info_func_family_same(VSetup::QueueFamilies *families) {
-
-};*/
 
 VkSurfaceFormatKHR
 Swapchain::format_func_init(VSetup::SwapchainCapabilities *capabilities) {

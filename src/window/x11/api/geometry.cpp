@@ -13,9 +13,13 @@ void X11Window::set_window_max_size(int width, int height) {
 };
 void X11Window::set_window_size(int width, int height) {
   xcb_size_hints_t hints = {};
+
   xcb_icccm_size_hints_set_min_size(&hints, width, height);
   xcb_icccm_size_hints_set_max_size(&hints, width, height);
+
   xcb_icccm_set_wm_size_hints(mConn, mWindow, XCB_ATOM_WM_NORMAL_HINTS, &hints);
+
+  xcb_flush(mConn);
 
   mWidth = width;
   mHeight = height;
