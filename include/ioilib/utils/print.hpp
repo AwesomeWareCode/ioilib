@@ -96,7 +96,8 @@ public:
 
 extern "C" void __printer_clear();
 extern "C" void __printer_push(__print_arg val);
-extern "C" void __printer_go(const char *fmt, size_t strlen);
+extern "C" void __printer_go_u(const char *fmt, size_t strlen);
+extern "C" void __printer_go_w(const char16_t *fmt, size_t strlen);
 
 template <typename T> __print_arg print_arg(T t) {
   __print_arg h = __print_arg::from(t);
@@ -109,7 +110,7 @@ template <typename... Args> void print(const std::string fmt, Args... args) {
   __printer_clear();
   int dummy[] = {0, ((void)print_arg(std::forward<Args>(args)), 0)...};
   auto st = fmt.c_str();
-  __printer_go(st, fmt.size());
+  __printer_go_u(st, fmt.size());
 };
 
 /// Custom print function that uses Rust's instead.
@@ -125,6 +126,30 @@ template <typename... Args> void println(const std::string fmt, Args... args) {
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void println(const std::string fmt) {
   print("{}\n", fmt.c_str());
+};
+
+/// Custom print function that uses Rust's instead.
+template <typename... Args> void print(const std::u16string fmt, Args... args) {
+  __printer_clear();
+  int dummy[] = {0, ((void)print_arg(std::forward<Args>(args)), 0)...};
+  auto st = fmt.c_str();
+  __printer_go_w(st, fmt.size());
+};
+
+/// Custom print function that uses Rust's instead.
+template <typename... Args> void print(const std::u16string fmt) {
+  print(u"{}", fmt.c_str());
+};
+
+/// Custom println function that uses Rust's instead.
+template <typename... Args>
+void println(const std::u16string fmt, Args... args) {
+  print(fmt + u"\n", args...);
+};
+
+/// Custom print function that uses Rust's instead (UTF-16).
+template <typename... Args> void println(const std::u16string fmt) {
+  print(u"{}\n", fmt.c_str());
 };
 
 #if defined(_MSC_VER) && !defined(__clang__)

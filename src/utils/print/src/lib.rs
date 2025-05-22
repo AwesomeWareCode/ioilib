@@ -15,7 +15,7 @@ use alloc::{
 use core::{
     arch::asm,
     cell::LazyCell,
-    ffi::{c_char, CStr},
+    ffi::{CStr, c_char},
     fmt::{Debug, Display, Formatter, FormattingOptions},
     ptr::write,
     slice,
@@ -23,6 +23,7 @@ use core::{
 use regex::Regex;
 use spin::Mutex;
 use syscalls::syscall;
+use widestring::U16CStr;
 
 #[repr(C)]
 #[derive(Debug)]
@@ -41,6 +42,8 @@ enum PrintType {
     ConstCharArray,
     Float,
     Double,
+    WCharArray,
+    ConstWCharArray,
 }
 
 #[repr(C)]
@@ -60,6 +63,8 @@ union PrintVal {
     l: *mut c_char,
     m: f32,
     n: f64,
+    o: *mut u16,
+    p: *mut u16,
 }
 
 #[repr(C)]
@@ -80,24 +85,17 @@ extern "C" fn __printer_push(val: PrintArg) {
     unsafe { VALUES.lock().push(val) };
 }
 
-#[unsafe(no_mangle)]
-extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
+fn printer_go_gen(fmt: String) {
     let re = Regex::new("\\{(.*?)\\}").unwrap();
 
     let values = unsafe { VALUES.lock() };
-
-    let fmt = str::from_utf8(unsafe { slice::from_raw_parts(fmt, strlen) })
-        .unwrap()
-        .to_string();
-
     let mut last_end = 0;
     let mut arr_pos = 0;
     let mut args = String::new();
-    let chars = fmt.chars().map(|f| f as u8).collect::<Vec<_>>();
 
     re.find_iter(&fmt).for_each(|f| {
         let start = f.start();
-        let sec = str::from_utf8(&chars[last_end..start]).unwrap();
+        let sec = &fmt[last_end..start];
 
         last_end = start + f.end() - f.start();
         args += sec;
@@ -154,12 +152,22 @@ extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
             PrintType::Double => {
                 <f64 as Display>::fmt(unsafe { &val.n }, f).unwrap();
             }
+            PrintType::WCharArray => {
+                let st_raw = unsafe { U16CStr::from_ptr_str(val.o) };
+                let h = st_raw.to_string().unwrap();
+                <String as Display>::fmt(&h, f).unwrap();
+            }
+            PrintType::ConstWCharArray => {
+                let st_raw = unsafe { U16CStr::from_ptr_str(val.p) };
+                let h = st_raw.to_string().unwrap();
+                <String as Display>::fmt(&h, f).unwrap();
+            }
         }
 
         arr_pos += 1;
     });
 
-    args += str::from_utf8(&chars[last_end..]).unwrap();
+    args += &fmt[last_end..];
 
     let fin = format!("{}", args);
     let fin = fin.as_str();
@@ -169,4 +177,22 @@ extern "C" fn __printer_go(fmt: *const u8, strlen: usize) {
     unsafe {
         syscall!(syscalls::Sysno::write, 1, fin.as_ptr(), fin.len()).unwrap();
     }
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn __printer_go_u(fmt: *const u8, strlen: usize) {
+    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
+
+    let fmt = String::from_utf8_lossy(arr).to_string();
+
+    printer_go_gen(fmt);
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn __printer_go_w(fmt: *const u16, strlen: usize) {
+    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
+
+    let fmt = String::from_utf16_lossy(arr);
+
+    printer_go_gen(fmt);
 }
