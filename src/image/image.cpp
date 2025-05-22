@@ -3,6 +3,7 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "ir.h"
+#include <stdexcept>
 
 uint8_t Image::channels() { return this->inner->layout.channels; };
 size_t Image::channel_stride() { return this->inner->layout.channel_stride; };
@@ -81,6 +82,10 @@ ImageFormat Image::guess_format(std::vector<uint8_t> data) {
 Image Image::from_file(std::string file) {
   Image im = Image();
   im.inner = ir_open(file.c_str());
+  if (!im.inner) {
+    println("IMAGE LOADING ERROR: {}", ir_get_error());
+    throw std::runtime_error("");
+  }
   return im;
 };
 Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
@@ -142,7 +147,10 @@ Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
   }
 
   im.inner = ir_load_from_memory_with_format(data.data(), data.size(), fmt);
-
+  if (!im.inner) {
+    println("IMAGE LOADING ERROR: {}", ir_get_error());
+    throw std::runtime_error("");
+  }
   return im;
 };
 
@@ -150,6 +158,10 @@ Image Image::blank(int width, int height) {
   Image im = Image();
 
   im.inner = ir_image_blank(width, height);
+  if (!im.inner) {
+    println("IMAGE LOADING ERROR: {}", ir_get_error());
+    throw std::runtime_error("");
+  }
 
   return im;
 }

@@ -1,6 +1,6 @@
 #include "render_pass.hpp"
-#include "../memory/memory.hpp"
-#include "../texture/texture.hpp"
+#include "../../memory/memory.hpp"
+#include "../../texture/texture.hpp"
 #include <vulkan/vulkan_core.h>
 
 RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
