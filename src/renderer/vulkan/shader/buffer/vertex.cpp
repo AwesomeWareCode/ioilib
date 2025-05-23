@@ -38,7 +38,7 @@ std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
   return attr_desc;
 }
 
-VertexBuffer::VertexBuffer(std::shared_ptr<VulkanRenderer> mRenderer,
+VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
                            std::vector<Vertex> vertices)
     : mRenderer(mRenderer), mVertices(vertices) {
   auto device = mRenderer->setup()->logical_device();

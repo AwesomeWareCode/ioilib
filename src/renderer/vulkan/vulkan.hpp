@@ -60,24 +60,34 @@ public:
   Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
                         VkMemoryPropertyFlags properties);
 
-  WindowWithVulkan *window() {
+  inline WindowWithVulkan *window() {
+#ifdef IOILIB_DEBUG
     assert(mWindow != nullptr);
+#endif
     return mWindow;
   }
-  VSetup *setup() {
+  inline VSetup *setup() {
+#ifdef IOILIB_DEBUG
     assert(mSetup != nullptr);
+#endif
     return mSetup;
   }
-  Swapchain *swapchain() {
+  inline Swapchain *swapchain() {
+#ifdef IOILIB_DEBUG
     assert(mSwapchain != nullptr);
+#endif
     return mSwapchain;
   }
-  CommandPool *command_pool() {
+  inline CommandPool *command_pool() {
+#ifdef IOILIB_DEBUG
     assert(mCommandPool != nullptr);
+#endif
     return mCommandPool;
   }
-  VmaAllocator allocator() {
+  inline VmaAllocator allocator() {
+#ifdef IOILIB_DEBUG
     assert(mAllocator != nullptr);
+#endif
     return mAllocator;
   }
   inline int image_index() { return mImageIndex; }

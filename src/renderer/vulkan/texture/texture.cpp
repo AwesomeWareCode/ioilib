@@ -363,26 +363,10 @@ void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
 void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
                               Rectangle source, Rectangle dest, Vec2 origin,
                               float rotation, Color tint) {
-  if (!source.width || !source.height || !dest.width || !dest.height) {
-    return;
-  }
-  auto device = self->mRenderer->setup()->logical_device();
   auto command_pool = self->mRenderer->command_pool();
-  auto srcExtent = (VkExtent2D){
-      .width = (uint32_t)source.width,
-      .height = (uint32_t)source.height,
-  };
-  auto dstExtent = (VkExtent2D){
-      .width = (uint32_t)dest.width,
-      .height = (uint32_t)dest.height,
-  };
-  // println("{} {} -> {} {}", source.width, source.height, dest.width,
-  // dest.height);
-  auto image_index = self->mRenderer->image_index();
+  auto extent = self->mRenderer->swapchain()->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
-
-  command_pool->transition_image(self->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+  auto image_index = self->mRenderer->image_index();
 
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
@@ -391,10 +375,9 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
       .renderArea =
           {
               .offset = {0, 0},
-              .extent = dstExtent,
+              .extent = extent,
           },
       .clearValueCount = 0,
-      .pClearValues = &clearColor,
   };
 
   command_pool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
@@ -403,10 +386,10 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
                               vshader->mPipeline);
 
   VkViewport viewport{
-      .x = source.x,
-      .y = source.y,
-      .width = (float)srcExtent.width,
-      .height = (float)srcExtent.height,
+      .x = 0,
+      .y = 0,
+      .width = (float)extent.width,
+      .height = (float)extent.height,
       .minDepth = 0.0f,
       .maxDepth = 1.0f,
   };
@@ -415,7 +398,7 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
 
   VkRect2D scissor{
       .offset = {0, 0},
-      .extent = srcExtent,
+      .extent = extent,
   };
 
   command_pool->set_scissor(0, 1, &scissor);
@@ -425,8 +408,8 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto w = (dest.width / (float)dstImage->width());
   auto h = (dest.height / (float)dstImage->height());
 
-  vshader->mVertexBuffer = new VertexBuffer(
-      vshader->renderer(),
+  auto vertBuffer = VertexBuffer(
+      self->mRenderer,
       {
           Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
           Vertex(Vec2(x + w, y), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
@@ -434,23 +417,18 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
           Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
       });
 
-  VkBuffer vertexBuffers[] = {vshader->mVertexBuffer->vertex_buffer()->inner()};
+  VkBuffer vertexBuffers[] = {vertBuffer.vertex_buffer()->inner()};
   VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->inner();
+  VkBuffer indexBuffer = vertBuffer.indice_buffer()->inner();
 
   command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
-  // if (image_index < vshader->mDescSets.size()) {
   command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                      vshader->mPipelineLayout, 0, 1,
                                      &vshader->mDescSets.at(0), 0, nullptr);
 
   command_pool->draw_indexed(6, 1, 0, 0, 0);
-  // }
 
   command_pool->end_render_pass();
-  command_pool->transition_image(self->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_GENERAL);
 };
