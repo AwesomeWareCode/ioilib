@@ -56,12 +56,11 @@ void VulkanRenderer::set_shader(Shader *shader) {
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     auto framebuffer = mFramebuffers.at(i);
 
-    vkDestroyFramebuffer(device, framebuffer, &gAllocator);
+    vkDestroyFramebuffer(device, framebuffer, GALLOACTOR);
 
     auto img = images[i];
     if (!img) {
       continue;
-      ;
     }
     VkImageView attachments[] = {img->mImageView};
 
@@ -75,19 +74,12 @@ void VulkanRenderer::set_shader(Shader *shader) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, &gAllocator,
+    if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
                             &mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
   }
 }
-
-VkClearValue clearColor = {
-    0.0f,
-    0.0f,
-    0.0f,
-    0.0f,
-};
 
 void VulkanRenderer::reset_shader() {
   mShader = nullptr;
@@ -97,7 +89,7 @@ void VulkanRenderer::reset_shader() {
   // for (int i = 0; i < mFramebuffers.size(); i++) {
   //   auto framebuffer = mFramebuffers.at(i);
 
-  //   vkDestroyFramebuffer(device, framebuffer, &gAllocator);
+  //   vkDestroyFramebuffer(device, framebuffer, GALLOACTOR);
   // }
 }
 
@@ -116,7 +108,7 @@ void VulkanRenderer::end_rendering() {
                 .extent = swapExtent,
             },
 
-        .clearValueCount = 1,
+        .clearValueCount = 0,
         .pClearValues = &clearColor,
     };
     mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
@@ -203,6 +195,10 @@ void VulkanRenderer::end_rendering() {
                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                    VK_IMAGE_LAYOUT_GENERAL);
   }
+
+  mCommandPool->transition_image(mSwapchain->images()[mImageIndex]->mImage,
+                                 VK_IMAGE_LAYOUT_GENERAL,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   mCommandPool->end_command_buffer();
 

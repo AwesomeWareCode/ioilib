@@ -91,11 +91,11 @@ void VulkanRenderer::init() {
   auto win = window();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
+    if (vkCreateSemaphore(device, &semaphoreInfo, GALLOACTOR,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
-        vkCreateSemaphore(device, &semaphoreInfo, &gAllocator,
+        vkCreateSemaphore(device, &semaphoreInfo, GALLOACTOR,
                           &mRenderFinishedSemaphores[i]) != VK_SUCCESS ||
-        vkCreateFence(device, &fenceInfo, &gAllocator, &mInFlightFences[i]) !=
+        vkCreateFence(device, &fenceInfo, GALLOACTOR, &mInFlightFences[i]) !=
             VK_SUCCESS) {
       panic("failed to create semaphores!");
     }
@@ -110,9 +110,9 @@ VulkanRenderer::~VulkanRenderer() {
   auto device = this->setup()->logical_device();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], &gAllocator);
-    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], &gAllocator);
-    vkDestroyFence(device, mInFlightFences[i], &gAllocator);
+    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], GALLOACTOR);
+    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], GALLOACTOR);
+    vkDestroyFence(device, mInFlightFences[i], GALLOACTOR);
   }
 }
 

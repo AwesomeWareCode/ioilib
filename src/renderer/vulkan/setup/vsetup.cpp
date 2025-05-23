@@ -16,4 +16,4 @@ VSetup *VSetup::create(std::shared_ptr<VulkanRenderer> renderer) {
   return th;
 }
 
-VSetup::~VSetup() { vkDestroyDevice(mLogicalDevice, &gAllocator); }
+VSetup::~VSetup() { vkDestroyDevice(mLogicalDevice, GALLOACTOR); }

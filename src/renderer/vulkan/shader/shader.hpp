@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include "buffer/vertex.hpp"
 #include "render_pass/render_pass.hpp"
@@ -28,11 +29,14 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VertexBuffer *mVertexBuffer = nullptr;
 
   friend class VulkanRenderer;
+  friend class VulkanTexture;
 
   VulkanShader() {};
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
-                      std::vector<uint32_t> fragBuffer);
-  void desc_setup();
+                      std::vector<uint32_t> fragBuffer, VkExtent2D extent,
+                      VkFormat format);
+  void desc_setup_frametexture();
+  void desc_setup_texture(VulkanTexture *texture);
 
 public:
   ~VulkanShader();

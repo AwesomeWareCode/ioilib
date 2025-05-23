@@ -26,7 +26,7 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
       .queueFamilyIndex = families.graphicsFamily.value(),
   };
 
-  if (vkCreateCommandPool(logicalDevice, &poolInfo, &gAllocator, &th->mPool)) {
+  if (vkCreateCommandPool(logicalDevice, &poolInfo, GALLOACTOR, &th->mPool)) {
     panic("failed to create command pool!");
   }
 
@@ -65,7 +65,7 @@ CommandPool::~CommandPool() {
 
   auto device = setup->logical_device();
 
-  vkDestroyCommandPool(device, mPool, &gAllocator);
+  vkDestroyCommandPool(device, mPool, GALLOACTOR);
 }
 
 void CommandPool::begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,

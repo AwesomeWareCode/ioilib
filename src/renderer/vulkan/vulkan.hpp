@@ -39,8 +39,6 @@ class VulkanRenderer : public Renderer,
   // textures to be drawn back to the swap chain
   Texture *mSelTex;
 
-  std::vector<VkFramebuffer> mFramebuffers;
-
   VmaAllocator mAllocator;
 
   struct SwapchainCapabilitiesDetails {};
@@ -50,6 +48,8 @@ class VulkanRenderer : public Renderer,
   void resize();
 
 public:
+  std::vector<VkFramebuffer> mFramebuffers;
+
   std::vector<Texture *> mFrametextures;
 
   VulkanRenderer(WindowWithVulkan *win);
@@ -80,6 +80,7 @@ public:
     assert(mAllocator != nullptr);
     return mAllocator;
   }
+  inline int image_index() { return mImageIndex; }
 
   void begin_rendering() override;
   void end_rendering() override;
@@ -118,6 +119,7 @@ public:
 };
 
 extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
+extern VkClearValue clearColor;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 4

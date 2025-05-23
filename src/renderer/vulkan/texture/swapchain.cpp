@@ -1,6 +1,8 @@
+#include "../command_pool/command_pool.hpp"
 #include "texture.hpp"
 #include <cstddef>
 #include <cstdint>
+#include <vulkan/vulkan_core.h>
 
 // function pointers for the stuff that replaces if else.
 VkSwapchainCreateInfoKHR (*createInfoFunc)(Swapchain *th, uint32_t width,

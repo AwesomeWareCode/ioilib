@@ -620,6 +620,9 @@ enum class TextureWrap {
                 // mode
 };
 
+// Shader
+class Shader {};
+
 // Texture, tex data stored in GPU memory (VRAM)
 class Texture {
 public:
@@ -629,10 +632,15 @@ public:
 
   virtual void set_filter(TextureFilter filter) = 0;
   virtual void set_wrap(TextureWrap wrap) = 0;
-};
 
-// Shader
-class Shader {};
+  /// Load a shader from the given data buffers and bind it to the texture.
+  /// First argument must be a vertex buffer, second must be a fragment buffer.
+  /// The file format is always expected to be SPIR-V and it is your
+  /// responsibility to use the appropriate tools to convert it based on your
+  /// operating system, architecture, etc.
+  virtual void load_shader(std::vector<uint32_t> vertBuffer,
+                           std::vector<uint32_t> fragBuffer) = 0;
+};
 
 // Keyboard keys (US keyboard layout)
 // NOTE: Use GetKeyPressed() to allow redefining

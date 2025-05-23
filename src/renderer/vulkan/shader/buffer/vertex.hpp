@@ -42,8 +42,8 @@ public:
                std::vector<Vertex> vertices);
   ~VertexBuffer();
 
-  const Buffer *vertex_buffer() { return this->mVertexBuffer; }
-  const Buffer *indice_buffer() { return this->mIndexBuffer; }
+  Buffer *vertex_buffer() { return this->mVertexBuffer; }
+  Buffer *indice_buffer() { return this->mIndexBuffer; }
 
   std::vector<Vertex> vertices() { return mVertices; }
 };

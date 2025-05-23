@@ -3,7 +3,8 @@
 #include "../../texture/texture.hpp"
 #include <vulkan/vulkan_core.h>
 
-RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
+RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r,
+                               VkFormat format) {
   auto pass = new RenderPass();
 
   pass->set_renderer(r);
@@ -11,10 +12,9 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
   auto device = pass->renderer()->setup()->logical_device();
 
   VkAttachmentDescription colorAttachment{
-      .format = r->swapchain()->format(),
+      .format = format,
       .samples = VK_SAMPLE_COUNT_1_BIT,
-      .loadOp =
-          VK_ATTACHMENT_LOAD_OP_DONT_CARE,     // we don't really care about the
+      .loadOp = VK_ATTACHMENT_LOAD_OP_NONE,    // we don't really care about the
                                                // state of the previous load op.
       .storeOp = VK_ATTACHMENT_STORE_OP_STORE, // we want the rendered contents
                                                // to be readable later.
@@ -55,7 +55,7 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
       .pDependencies = &dependency,
   };
 
-  if (vkCreateRenderPass(device, &renderPassInfo, &gAllocator,
+  if (vkCreateRenderPass(device, &renderPassInfo, GALLOACTOR,
                          &pass->mRenderPass) != VK_SUCCESS) {
     panic("failed to create render pass!");
   }
@@ -65,5 +65,5 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r) {
 
 RenderPass::~RenderPass() {
   auto device = this->renderer()->setup()->logical_device();
-  vkDestroyRenderPass(device, mRenderPass, &gAllocator);
+  vkDestroyRenderPass(device, mRenderPass, GALLOACTOR);
 }

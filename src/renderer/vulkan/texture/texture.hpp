@@ -2,9 +2,6 @@
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
-#include <functional>
-#include <memory>
-#include <vector>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
@@ -12,17 +9,17 @@
 
 class VulkanTexture : public Texture {
 private:
+  VulkanRenderer *mRenderer;
+
   VkImage mImage = nullptr;
   VkImageView mImageView = nullptr;
+
+  VkFramebuffer mFramebuffers[MAX_FRAMES_IN_FLIGHT];
 
   VmaAllocation mAllocation = nullptr;
   VkSampler mSampler = nullptr;
 
-  // VulkanTextures are performance sensitive due to load_texture_blank needing
-  // to be called up to 10 times when we resize a window. The result is that,
-  // while we'd normally use shared_ptr here, we're playing it loose in order to
-  // skip the massive steps it takes for C++ to make one
-  VulkanRenderer *mRenderer;
+  Shader *mShader;
 
   PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
   TextureFilter mFilter = TextureFilter::Linear;
@@ -32,7 +29,21 @@ private:
 
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
+  static void draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
+                        Rectangle source, Rectangle dest, Vec2 origin,
+                        float rotation, Color tint);
+  static void draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
+                        Rectangle source, Rectangle dest, Vec2 origin,
+                        float rotation, Color tint);
+
+  void (*mDrawFunc)(VulkanTexture *self, VulkanTexture *dstImage,
+                    Rectangle source, Rectangle dest, Vec2 origin,
+                    float rotation, Color tint) = draw_blip;
+
   friend class Swapchain;
+
+  friend class VulkanRenderer;
+  friend class VulkanShader;
 
 public:
   int width() override;
@@ -43,8 +54,8 @@ public:
   void set_wrap(TextureWrap wrap) override;
   ~VulkanTexture();
 
-  friend class VulkanRenderer;
-  friend class VulkanShader;
+  void load_shader(std::vector<uint32_t> vertBuffer,
+                   std::vector<uint32_t> fragBuffer) override;
 };
 
 class Swapchain {

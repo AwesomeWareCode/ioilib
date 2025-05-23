@@ -30,9 +30,9 @@ void *overriden_realloc(void *self, void *pOriginal, size_t size,
 #endif
 }
 
-const VkAllocationCallbacks gAllocator = {
-    nullptr,            // pUserData
-    &overriden_alloc,   // pfnAllocation
-    &overriden_realloc, // pfnReallocation
-    &overriden_free     // pfnFree
-};
+// const VkAllocationCallbacks gAllocator = {
+//     nullptr,            // pUserData
+//     &overriden_alloc,   // pfnAllocation
+//     &overriden_realloc, // pfnReallocation
+//     &overriden_free     // pfnFree
+// };

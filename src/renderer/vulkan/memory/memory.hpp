@@ -6,4 +6,6 @@
 
 #pragma once
 
-extern const VkAllocationCallbacks gAllocator;
+// extern const VkAllocationCallbacks gAllocator;
+
+#define GALLOACTOR nullptr

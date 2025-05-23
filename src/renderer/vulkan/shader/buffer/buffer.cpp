@@ -90,6 +90,6 @@ void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
 Buffer::~Buffer() {
   auto device = mRenderer->setup()->logical_device();
 
-  vkDestroyBuffer(device, mBuffer, &gAllocator);
-  vkFreeMemory(device, mBufferMemory, &gAllocator);
+  vkDestroyBuffer(device, mBuffer, GALLOACTOR);
+  vkFreeMemory(device, mBufferMemory, GALLOACTOR);
 }

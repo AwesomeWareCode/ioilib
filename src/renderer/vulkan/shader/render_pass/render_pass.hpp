@@ -12,7 +12,7 @@ protected:
   RenderPass() {};
 
 public:
-  static RenderPass *create(std::shared_ptr<VulkanRenderer> r);
+  static RenderPass *create(std::shared_ptr<VulkanRenderer> r, VkFormat format);
 
   VkRenderPass inner() { return mRenderPass; }
 

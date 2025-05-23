@@ -2,9 +2,11 @@
 #include "../command_pool/command_pool.hpp"
 #include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
+#include "../shader/shader.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
@@ -37,7 +39,9 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+      // .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+      //          VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -70,6 +74,56 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   return tex;
 };
 
+void VulkanTexture::load_shader(std::vector<uint32_t> vertBuffer,
+                                std::vector<uint32_t> fragBuffer) {
+  auto device = mRenderer->setup()->logical_device();
+  auto vshader = new VulkanShader();
+
+  vshader->vertBuffer = vertBuffer;
+  vshader->fragBuffer = fragBuffer;
+
+  auto th = std::shared_ptr<VulkanRenderer>(this->mRenderer);
+
+  vshader->vertBuffer = vertBuffer;
+  vshader->fragBuffer = fragBuffer;
+
+  vshader->set_renderer(th);
+
+  vshader->desc_setup_texture(this);
+
+  auto extent = mRenderer->swapchain()->extent();
+  vshader->pipeline_setup(vertBuffer, fragBuffer, extent,
+                          VK_FORMAT_R8G8B8A8_SRGB);
+
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    // auto img = this;
+    auto img = reinterpret_cast<VulkanTexture *>(mRenderer->mFrametextures[i]);
+    // if (!img) {
+    //   continue;
+    // }
+
+    VkImageView attachments[] = {img->mImageView};
+
+    VkFramebufferCreateInfo framebufferInfo{
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .attachmentCount = 1,
+        .pAttachments = attachments,
+        .width = (uint32_t)img->width(),
+        .height = (uint32_t)img->height(),
+        .layers = 1,
+    };
+    if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
+                            &this->mFramebuffers[i]) != VK_SUCCESS) {
+      panic("failed to create framebuffer!");
+    }
+  }
+
+  this->mDrawFunc = draw_quad;
+
+  this->mShader = vshader;
+}
+
 // semi-constant info for load_texture_blank.
 VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
     .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
@@ -87,7 +141,8 @@ VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
     .arrayLayers = 1,
     .samples = VK_SAMPLE_COUNT_1_BIT,
     .tiling = VK_IMAGE_TILING_OPTIMAL,
-    .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+    .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+             VK_IMAGE_USAGE_SAMPLED_BIT,
     .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
     // ignored because sharing mode isn't set to concurrent.
@@ -166,7 +221,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
               .layerCount = 1,
           },
   };
-  if (vkCreateImageView(device, &viewCreateInfo, &gAllocator, &mImageView) !=
+  if (vkCreateImageView(device, &viewCreateInfo, GALLOACTOR, &mImageView) !=
       VK_SUCCESS) {
     panic("failed to create image view");
   }
@@ -215,7 +270,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
       .maxLod = 0.0f,
   };
 
-  if (vkCreateSampler(device, &samplerInfo, &gAllocator, &mSampler) !=
+  if (vkCreateSampler(device, &samplerInfo, GALLOACTOR, &mSampler) !=
       VK_SUCCESS) {
     panic("failed to create sampler");
   }
@@ -225,12 +280,43 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Rectangle dest, Vec2 origin, float rotation,
                                   Color tint) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex)->mImage;
+  auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex);
 
-  mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+  vtexture->mDrawFunc(vtexture, destImage, source, dest, origin, rotation,
+                      tint);
+};
+
+void VulkanRenderer::update_texture(Texture *texture,
+                                    std::vector<uint8_t> imageData) {
+  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
+  void *data;
+  vmaMapMemory(mAllocator, vtexture->mAllocation, &data);
+  memcpy(data, imageData.data(), imageData.size());
+  vmaUnmapMemory(mAllocator, vtexture->mAllocation);
+};
+
+int VulkanTexture::width() { return mGeometry.x; };
+int VulkanTexture::height() { return mGeometry.y; };
+PixelFormat VulkanTexture::format() { return mFormat; };
+void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
+void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
+
+VulkanTexture::~VulkanTexture() {
+  auto device = mRenderer->setup()->logical_device();
+  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
+  vkDestroySampler(device, mSampler, GALLOACTOR);
+  vkDestroyImageView(device, mImageView, GALLOACTOR);
+}
+
+void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
+                              Rectangle source, Rectangle dest, Vec2 origin,
+                              float rotation, Color tint) {
+  auto command_pool = self->mRenderer->command_pool();
+
+  command_pool->transition_image(self->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
-  mCommandPool->transition_image(destImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{};
@@ -261,36 +347,110 @@ void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
   blitRegion.dstSubresource.layerCount = 1;
   blitRegion.dstSubresource.mipLevel = 0;
 
-  mCommandPool->blit_image(
-      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destImage,
+  command_pool->blit_image(
+      self->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstImage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
 
-  mCommandPool->transition_image(vtexture->mImage,
+  command_pool->transition_image(self->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                  VK_IMAGE_LAYOUT_GENERAL);
 
-  mCommandPool->transition_image(
-      destImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL);
+  command_pool->transition_image(dstImage->mImage,
+                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
-void VulkanRenderer::update_texture(Texture *texture,
-                                    std::vector<uint8_t> imageData) {
-  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  void *data;
-  vmaMapMemory(mAllocator, vtexture->mAllocation, &data);
-  memcpy(data, imageData.data(), imageData.size());
-  vmaUnmapMemory(mAllocator, vtexture->mAllocation);
+void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
+                              Rectangle source, Rectangle dest, Vec2 origin,
+                              float rotation, Color tint) {
+  if (!source.width || !source.height || !dest.width || !dest.height) {
+    return;
+  }
+  auto device = self->mRenderer->setup()->logical_device();
+  auto command_pool = self->mRenderer->command_pool();
+  auto srcExtent = (VkExtent2D){
+      .width = (uint32_t)source.width,
+      .height = (uint32_t)source.height,
+  };
+  auto dstExtent = (VkExtent2D){
+      .width = (uint32_t)dest.width,
+      .height = (uint32_t)dest.height,
+  };
+  // println("{} {} -> {} {}", source.width, source.height, dest.width,
+  // dest.height);
+  auto image_index = self->mRenderer->image_index();
+  auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
+
+  command_pool->transition_image(self->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+
+  VkRenderPassBeginInfo renderInfo{
+      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+      .renderPass = vshader->mRenderPass->inner(),
+      .framebuffer = self->mFramebuffers[image_index],
+      .renderArea =
+          {
+              .offset = {0, 0},
+              .extent = dstExtent,
+          },
+      .clearValueCount = 0,
+      .pClearValues = &clearColor,
+  };
+
+  command_pool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+
+  command_pool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                              vshader->mPipeline);
+
+  VkViewport viewport{
+      .x = source.x,
+      .y = source.y,
+      .width = (float)srcExtent.width,
+      .height = (float)srcExtent.height,
+      .minDepth = 0.0f,
+      .maxDepth = 1.0f,
+  };
+
+  command_pool->set_viewport(0, 1, &viewport);
+
+  VkRect2D scissor{
+      .offset = {0, 0},
+      .extent = srcExtent,
+  };
+
+  command_pool->set_scissor(0, 1, &scissor);
+
+  auto x = (dest.x / (float)dstImage->width()) - 1.0f;
+  auto y = (dest.y / (float)dstImage->height()) - 1.0f;
+  auto w = (dest.width / (float)dstImage->width());
+  auto h = (dest.height / (float)dstImage->height());
+
+  vshader->mVertexBuffer = new VertexBuffer(
+      vshader->renderer(),
+      {
+          Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+          Vertex(Vec2(x + w, y), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+          Vertex(Vec2(x + w, y + h), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+          Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+      });
+
+  VkBuffer vertexBuffers[] = {vshader->mVertexBuffer->vertex_buffer()->inner()};
+  VkDeviceSize offsets[] = {0};
+  VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->inner();
+
+  command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+  command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+
+  // if (image_index < vshader->mDescSets.size()) {
+  command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                     vshader->mPipelineLayout, 0, 1,
+                                     &vshader->mDescSets.at(0), 0, nullptr);
+
+  command_pool->draw_indexed(6, 1, 0, 0, 0);
+  // }
+
+  command_pool->end_render_pass();
+  command_pool->transition_image(self->mImage,
+                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
-
-int VulkanTexture::width() { return mGeometry.x; };
-int VulkanTexture::height() { return mGeometry.y; };
-PixelFormat VulkanTexture::format() { return mFormat; };
-void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
-void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
-
-VulkanTexture::~VulkanTexture() {
-  auto device = mRenderer->setup()->logical_device();
-  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
-  vkDestroySampler(device, mSampler, &gAllocator);
-  vkDestroyImageView(device, mImageView, &gAllocator);
-}
