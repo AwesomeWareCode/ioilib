@@ -152,6 +152,10 @@ void VulkanRenderer::resize() {
 
   for (auto tex : mLoadedTextures) {
     auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
+    if (vtexture->mShader == nullptr) {
+      continue;
+    }
+
     auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
 
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
