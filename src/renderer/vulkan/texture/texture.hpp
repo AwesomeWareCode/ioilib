@@ -19,11 +19,15 @@ private:
   VmaAllocation mAllocation = nullptr;
   VkSampler mSampler = nullptr;
 
-  Shader *mShader;
+  Shader *mShader = nullptr;
 
   PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
   TextureFilter mFilter = TextureFilter::Linear;
   TextureWrap mWrap = TextureWrap::Repeat;
+
+  std::vector<VkDescriptorSetLayout> mDescLayouts;
+  VkDescriptorPool mDescPool = nullptr;
+  std::vector<VkDescriptorSet> mDescSets;
 
   Vec2 mGeometry;
 
@@ -40,6 +44,8 @@ private:
                     Rectangle source, Rectangle dest, Vec2 origin,
                     float rotation, Color tint) = draw_blip;
 
+  void desc_setup();
+
   friend class Swapchain;
 
   friend class VulkanRenderer;
@@ -54,8 +60,10 @@ public:
   void set_wrap(TextureWrap wrap) override;
   ~VulkanTexture();
 
-  void load_shader(std::vector<uint32_t> vertBuffer,
-                   std::vector<uint32_t> fragBuffer) override;
+  void set_shader(Shader *shader) override;
+
+  // void load_shader(std::vector<uint32_t> vertBuffer,
+  //                  std::vector<uint32_t> fragBuffer) override;
 };
 
 class Swapchain {

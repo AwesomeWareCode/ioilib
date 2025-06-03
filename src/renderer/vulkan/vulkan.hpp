@@ -1,12 +1,16 @@
+#pragma once
 
 #include "../../utils/vma/vk_mem_alloc.hpp"
 #include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "vkcmd.hpp"
 #include <cassert>
 #include <chrono>
 #include <cstdint>
+#include <functional>
 #include <memory>
+#include <string>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -15,8 +19,6 @@ class VSetup;
 class Swapchain;
 class CommandPool;
 class Buffer;
-
-#pragma once
 
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
@@ -46,6 +48,18 @@ class VulkanRenderer : public Renderer,
   int mKnownWidth;
   int mKnownHeight;
   void resize();
+
+  void start_tex_render_pass(Texture *tex);
+  void end_tex_render_pass();
+
+  void execute_commands();
+
+  static void draw_framebuffer_as_quad(VulkanRenderer *self);
+  static void draw_framebuffer_as_blit(VulkanRenderer *self);
+  std::function<void(VulkanRenderer *self)> mDrawFunc =
+      draw_framebuffer_as_blit;
+
+  std::vector<VRC> mCommands;
 
 public:
   std::vector<VkFramebuffer> mFramebuffers;
@@ -133,3 +147,5 @@ extern VkClearValue clearColor;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 4
+
+//

@@ -633,13 +633,8 @@ public:
   virtual void set_filter(TextureFilter filter) = 0;
   virtual void set_wrap(TextureWrap wrap) = 0;
 
-  /// Load a shader from the given data buffers and bind it to the texture.
-  /// First argument must be a vertex buffer, second must be a fragment buffer.
-  /// The file format is always expected to be SPIR-V and it is your
-  /// responsibility to use the appropriate tools to convert it based on your
-  /// operating system, architecture, etc.
-  virtual void load_shader(std::vector<uint32_t> vertBuffer,
-                           std::vector<uint32_t> fragBuffer) = 0;
+  /// Set the shader this texture will be drawn with.
+  virtual void set_shader(Shader *shader) = 0;
 };
 
 // Keyboard keys (US keyboard layout)
