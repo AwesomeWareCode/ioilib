@@ -229,3 +229,5 @@ std::vector<uint8_t> Image::image_slice() {
   auto arr = this->_image_slice(&out);
   return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
 };
+
+Image::~Image() { ir_free(this->inner); }

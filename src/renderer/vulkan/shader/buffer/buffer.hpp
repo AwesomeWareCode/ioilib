@@ -4,18 +4,20 @@
 #pragma once
 
 class Buffer {
-  std::shared_ptr<VulkanRenderer> mRenderer;
+  VulkanRenderer *mRenderer;
   VkBuffer mBuffer;
   VmaAllocation mAllocation;
   VkDeviceMemory mBufferMemory;
   VkCommandBuffer mCommandBuffer;
 
-  Buffer(std::shared_ptr<VulkanRenderer> r) : mRenderer(r) {};
+  Buffer(VulkanRenderer *r) : mRenderer(r) {};
 
   friend class VulkanRenderer;
 
 public:
-  ~Buffer();
+  Buffer() : mRenderer(nullptr) {};
+
+  void destroy();
 
   void update(VkDevice device, const void *buf, size_t size);
   void copy_to(Buffer *dstBuffer, VkDeviceSize size);

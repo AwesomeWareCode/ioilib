@@ -7,6 +7,7 @@
 #include "texture/texture.hpp"
 #include "vkcmd.hpp"
 #include "vulkan.hpp"
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -211,9 +212,11 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   };
 
   command_pool->set_scissor(0, 1, &scissor);
-  VkBuffer vertexBuffers[] = {vshader->mVertexBuffer->vertex_buffer()->mBuffer};
+
+  auto vertBuffer = vshader->vertex_buffer();
+  VkBuffer vertexBuffers[] = {vertBuffer->vertex_buffer()->mBuffer};
   VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = vshader->mVertexBuffer->indice_buffer()->mBuffer;
+  VkBuffer indexBuffer = vertBuffer->indice_buffer()->mBuffer;
 
   command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
@@ -276,7 +279,6 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 
 void VulkanRenderer::execute_commands() {
   auto swapExtent = mSwapchain->extent();
-  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
   auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex);
 
   Shader *curTexShader = nullptr;
@@ -331,14 +333,21 @@ void VulkanRenderer::execute_commands() {
     }
     };
   }
+  if (curTexShader != nullptr) {
+    end_tex_render_pass();
+  }
 
-  mCommands.clear();
+  mCommands.erase(mCommands.begin());
+  mCommands.resize(0);
 }
 
 void VulkanRenderer::start_tex_render_pass(Texture *tex) {
   auto extent = swapchain()->extent();
   auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
   auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
+
+  assert(vtexture);
+  assert(vshader);
 
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,

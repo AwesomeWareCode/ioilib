@@ -440,7 +440,7 @@ class Image {
   bool get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
 
 public:
-  ~Image() { free(this->inner); }
+  ~Image();
 
   // Extents, as returned by Image::extents
   struct Extents {

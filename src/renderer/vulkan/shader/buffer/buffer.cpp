@@ -5,13 +5,13 @@
 #include "../../setup/vsetup.hpp"
 #include <vulkan/vulkan_core.h>
 
-Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
-                                      VkBufferUsageFlags usage,
-                                      VkMemoryPropertyFlags properties) {
+Buffer VulkanRenderer::create_buffer(VkDeviceSize size,
+                                     VkBufferUsageFlags usage,
+                                     VkMemoryPropertyFlags properties) {
 
   auto device = mSetup->logical_device();
 
-  auto th = new Buffer(std::shared_ptr<VulkanRenderer>(this));
+  auto th = Buffer(this);
 
   VkBufferCreateInfo bufferInfo{
       .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
@@ -25,11 +25,11 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
       .usage = VMA_MEMORY_USAGE_AUTO,
   };
 
-  vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->mBuffer,
-                  &th->mAllocation, nullptr);
+  vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th.mBuffer,
+                  &th.mAllocation, nullptr);
 
-  th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-                                               &th->mCommandBuffer, 1);
+  th.mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
+                                              &th.mCommandBuffer, 1);
 
   return th;
 };
@@ -87,9 +87,10 @@ void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
   vkQueueWaitIdle(graphicsQueue);
 }
 
-Buffer::~Buffer() {
+void Buffer::destroy() {
   auto device = mRenderer->setup()->logical_device();
+  auto allocator = mRenderer->allocator();
 
-  vkDestroyBuffer(device, mBuffer, GALLOACTOR);
-  vkFreeMemory(device, mBufferMemory, GALLOACTOR);
+  vmaFreeMemory(allocator, mAllocation);
+  vmaDestroyBuffer(allocator, mBuffer, nullptr);
 }

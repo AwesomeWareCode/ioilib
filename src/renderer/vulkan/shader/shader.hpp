@@ -26,17 +26,19 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VkShaderModule vertShaderModule = nullptr;
   VkShaderModule fragShaderModule = nullptr;
   VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
-  VertexBuffer *mVertexBuffer = nullptr;
+  VertexBuffer mVertexBuffer;
 
   friend class VulkanRenderer;
   friend class VulkanTexture;
 
   VulkanShader() {};
+
+  VertexBuffer *vertex_buffer() { return &mVertexBuffer; }
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,
                       VkFormat format);
   void desc_setup_frametexture();
-  // void desc_setup_texture(VulkanTexture *texture);
+  void desc_setup_texture(VulkanTexture *texture);
 
 public:
   ~VulkanShader();

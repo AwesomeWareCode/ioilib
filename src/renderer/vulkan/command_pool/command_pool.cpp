@@ -65,6 +65,8 @@ CommandPool::~CommandPool() {
 
   auto device = setup->logical_device();
 
+  vkFreeCommandBuffers(device, mPool, mBuffers.size(), mBuffers.data());
+
   vkDestroyCommandPool(device, mPool, GALLOACTOR);
 }
 

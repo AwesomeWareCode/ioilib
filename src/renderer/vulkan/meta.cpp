@@ -109,6 +109,16 @@ void VulkanRenderer::init() {
 VulkanRenderer::~VulkanRenderer() {
   auto device = this->setup()->logical_device();
 
+  delete this->mSwapchain;
+
+  for (int i = 0; i < mFrametextures.size(); i++) {
+    delete reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
+  }
+
+  if (this->mShader != nullptr) {
+    delete this->mShader;
+  }
+
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     vkDestroySemaphore(device, mImageAvaliableSemaphores[i], GALLOACTOR);
     vkDestroySemaphore(device, mRenderFinishedSemaphores[i], GALLOACTOR);
@@ -128,7 +138,7 @@ void VulkanRenderer::resize() {
 
   // recreate frame textures
   for (int i = 0; i < mFrametextures.size(); i++) {
-    free(mFrametextures.at(i));
+    delete reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
     mFrametextures[i] = load_texture_blank(win->width(), win->height());
   }
 
@@ -138,5 +148,36 @@ void VulkanRenderer::resize() {
     auto newShader = this->load_shader(shader->vertBuffer, shader->fragBuffer);
     delete this->mShader;
     this->set_shader(newShader);
+  }
+
+  for (auto tex : mLoadedTextures) {
+    auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
+    auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
+
+    for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+      vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], GALLOACTOR);
+      vtexture->mFramebuffers[i] = NULL;
+
+      auto img = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
+
+      VkImageView attachments[] = {img->mImageView};
+
+      VkFramebufferCreateInfo framebufferInfo{
+          .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+          .renderPass = vshader->mRenderPass->inner(),
+          .attachmentCount = 1,
+          .pAttachments = attachments,
+          .width = (uint32_t)img->width(),
+          .height = (uint32_t)img->height(),
+          .layers = 1,
+      };
+
+      if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
+                              &vtexture->mFramebuffers[i]) != VK_SUCCESS) {
+        panic("failed to create framebuffer!");
+      }
+
+      assert(vtexture->mFramebuffers[i]);
+    }
   }
 }

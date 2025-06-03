@@ -45,11 +45,13 @@ public:
 class VRC {
 public:
   enum class Type {
+    None,
     ClearBackground,
     DrawTexture,
     DrawText,
   } type;
   union Variant {
+    uint8_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
     VRCT::DrawText c;
@@ -59,6 +61,8 @@ private:
   VRC(Type type, Variant un) : type(type), variant(un) {};
 
 public:
+  VRC() : type(Type::None), variant(0) {};
+
   static VRC clear_background_cmd(VRCT::ClearBackground var) {
     return VRC(Type::ClearBackground, Variant{.a = var});
   };

@@ -71,6 +71,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   update_texture(tex, imageData);
 
+  mLoadedTextures.push_back(tex);
+
   return tex;
 };
 
@@ -153,22 +155,11 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   VkImage vk_img;
   VmaAllocation alloc;
 
-// In debug builds, we wanna ensure this function succeeds, but in release
-// builds, we wanna skip the if statement.
-#define VMA_TEXTURE_CALL                                                       \
-  vmaCreateImage(mAllocator, &gLoadTextureBlank_ImgInfo, \ 
-                     &gLoadTextureBlank_AllocInfo,                             \
-                 &vk_img, &alloc, nullptr)
-
-#ifdef IOILIB_DEBUG
-  if (VMA_TEXTURE_CALL != VK_SUCCESS) {
+  if (vmaCreateImage(mAllocator, &gLoadTextureBlank_ImgInfo,
+                     &gLoadTextureBlank_AllocInfo, &vk_img, &alloc,
+                     nullptr) != VK_SUCCESS) {
     panic("failed to create blank texture!");
   };
-#else
-  VMA_TEXTURE_CALL;
-#endif
-
-#undef VMA_TEXTURE_CALL
 
   VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(width, height),
                                          VK_FORMAT_R8G8B8A8_SRGB);
@@ -353,10 +344,12 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
   auto image_index = self->mRenderer->image_index();
 
-  auto x = (dest.x / (float)dstImage->width()) - 1.0f;
-  auto y = (dest.y / (float)dstImage->height()) - 1.0f;
-  auto w = (dest.width / (float)dstImage->width());
-  auto h = (dest.height / (float)dstImage->height());
+  auto dstWidth = dstImage->width() / 2.0;
+  auto dstHeight = dstImage->height() / 2.0;
+  auto x = (dest.x / dstWidth) - 1.0f;
+  auto y = (dest.y / dstHeight) - 1.0f;
+  auto w = (dest.width / dstWidth);
+  auto h = (dest.height / dstHeight);
 
   auto vertBuffer = VertexBuffer(
       self->mRenderer,

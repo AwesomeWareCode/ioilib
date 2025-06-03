@@ -231,3 +231,8 @@ pub extern "C" fn ir_image_blank(width: u32, height: u32) -> *mut ir_image {
 pub extern "C" fn ir_get_error() -> *const u8 {
     ERR_STR.lock().as_ptr()
 }
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ir_free(img: *mut ir_image) {
+    let _ = unsafe { Box::from_raw((*img).samples.a) };
+}
