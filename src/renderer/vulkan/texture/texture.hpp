@@ -1,4 +1,5 @@
 #include "../setup/vsetup.hpp"
+#include "../shader/buffer/vertex.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
@@ -18,6 +19,8 @@ private:
 
   VmaAllocation mAllocation = nullptr;
   VkSampler mSampler = nullptr;
+
+  VertexBuffer *mBuffer = nullptr;
 
   Shader *mShader = nullptr;
 

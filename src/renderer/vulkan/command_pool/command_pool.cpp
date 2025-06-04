@@ -59,6 +59,13 @@ void CommandPool::alloc_buffers(VkCommandBufferLevel level,
   }
 }
 
+void CommandPool::free_buffers(VkCommandBuffer *buffers, uint32_t num) {
+  assert(this->mPool != nullptr);
+  auto device = this->renderer()->setup()->logical_device();
+
+  vkFreeCommandBuffers(device, this->mPool, 1, buffers);
+}
+
 CommandPool::~CommandPool() {
 
   auto setup = this->renderer()->setup();

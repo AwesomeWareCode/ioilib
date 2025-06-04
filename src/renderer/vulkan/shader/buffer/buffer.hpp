@@ -15,9 +15,9 @@ class Buffer {
   friend class VulkanRenderer;
 
 public:
-  Buffer() : mRenderer(nullptr) {};
+  // Buffer() : mRenderer(nullptr) {};
 
-  void destroy();
+  ~Buffer();
 
   void update(VkDevice device, const void *buf, size_t size);
   void copy_to(Buffer *dstBuffer, VkDeviceSize size);

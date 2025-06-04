@@ -213,10 +213,12 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 
   command_pool->set_scissor(0, 1, &scissor);
 
-  auto vertBuffer = vshader->vertex_buffer();
-  VkBuffer vertexBuffers[] = {vertBuffer->vertex_buffer()->mBuffer};
+  auto buffer = vshader->vertex_buffer();
+  auto vertBuffer = buffer->vertex_buffer();
+  auto indBuffer = buffer->indice_buffer();
+  VkBuffer vertexBuffers[] = {vertBuffer->mBuffer};
   VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = vertBuffer->indice_buffer()->mBuffer;
+  VkBuffer indexBuffer = indBuffer->mBuffer;
 
   command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);

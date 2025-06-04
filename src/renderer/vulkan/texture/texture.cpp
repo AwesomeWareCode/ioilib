@@ -6,6 +6,7 @@
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include <cassert>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -351,7 +352,10 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto w = (dest.width / dstWidth);
   auto h = (dest.height / dstHeight);
 
-  auto vertBuffer = VertexBuffer(
+  if (self->mBuffer != NULL) {
+    delete self->mBuffer;
+  }
+  self->mBuffer = new VertexBuffer(
       self->mRenderer,
       {
           Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
@@ -360,9 +364,9 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
           Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
       });
 
-  VkBuffer vertexBuffers[] = {vertBuffer.vertex_buffer()->inner()};
+  VkBuffer vertexBuffers[] = {self->mBuffer->vertex_buffer()->inner()};
   VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = vertBuffer.indice_buffer()->inner();
+  VkBuffer indexBuffer = self->mBuffer->indice_buffer()->inner();
 
   command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
   command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);

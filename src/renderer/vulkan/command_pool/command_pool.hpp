@@ -16,6 +16,7 @@ public:
   static CommandPool *create(std::shared_ptr<VulkanRenderer> r);
   void alloc_buffers(VkCommandBufferLevel level, VkCommandBuffer *buffers,
                      uint32_t num);
+  void free_buffers(VkCommandBuffer *buffers, uint32_t num);
   ~CommandPool();
 
   void set_current(size_t idx) { mIndex = idx; };

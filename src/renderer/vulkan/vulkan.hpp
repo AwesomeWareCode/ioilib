@@ -72,8 +72,8 @@ public:
   void init();
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
 
-  Buffer create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
-                       VkMemoryPropertyFlags properties);
+  Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
+                        VkMemoryPropertyFlags properties);
 
   inline WindowWithVulkan *window() {
 #ifdef IOILIB_DEBUG
