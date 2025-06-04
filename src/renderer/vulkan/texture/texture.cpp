@@ -352,17 +352,19 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto w = (dest.width / dstWidth);
   auto h = (dest.height / dstHeight);
 
-  if (self->mBuffer != NULL) {
-    delete self->mBuffer;
+  std::vector<Vertex> verts = {
+      Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+      Vertex(Vec2(x + w, y), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+      Vertex(Vec2(x + w, y + h), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+  };
+  if (verts != self->mSavedVertices) {
+    if (self->mBuffer != NULL) {
+      delete self->mBuffer;
+    }
+    self->mBuffer = new VertexBuffer(self->mRenderer, verts);
+    self->mSavedVertices = verts;
   }
-  self->mBuffer = new VertexBuffer(
-      self->mRenderer,
-      {
-          Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-          Vertex(Vec2(x + w, y), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-          Vertex(Vec2(x + w, y + h), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-          Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-      });
 
   VkBuffer vertexBuffers[] = {self->mBuffer->vertex_buffer()->inner()};
   VkDeviceSize offsets[] = {0};

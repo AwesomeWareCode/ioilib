@@ -3,6 +3,7 @@
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
+#include <vector>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
@@ -20,8 +21,6 @@ private:
   VmaAllocation mAllocation = nullptr;
   VkSampler mSampler = nullptr;
 
-  VertexBuffer *mBuffer = nullptr;
-
   Shader *mShader = nullptr;
 
   PixelFormat mFormat = PixelFormat::R8G8B8A8_SRGB;
@@ -31,6 +30,10 @@ private:
   std::vector<VkDescriptorSetLayout> mDescLayouts;
   VkDescriptorPool mDescPool = nullptr;
   std::vector<VkDescriptorSet> mDescSets;
+
+  // cached shit for draw_quad
+  VertexBuffer *mBuffer = nullptr;
+  std::vector<Vertex> mSavedVertices;
 
   Vec2 mGeometry;
 

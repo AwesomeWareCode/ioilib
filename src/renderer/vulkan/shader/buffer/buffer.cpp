@@ -3,6 +3,10 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../setup/vsetup.hpp"
 #include <vulkan/vulkan_core.h>
+VmaAllocationCreateInfo allocInfo{
+    .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+    .usage = VMA_MEMORY_USAGE_AUTO,
+};
 
 Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
                                       VkBufferUsageFlags usage,
@@ -17,11 +21,6 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
       .size = size,
       .usage = usage,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-  };
-
-  VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-      .usage = VMA_MEMORY_USAGE_AUTO,
   };
 
   vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->mBuffer,

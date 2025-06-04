@@ -13,6 +13,8 @@ public:
   float x; // Vector x component
   float y; // Vector y component
   Vec2(float x, float y) : x(x), y(y) {};
+
+  auto operator<=>(const Vec2 &) const = default;
 };
 
 // Vector3, 3 components
@@ -22,6 +24,8 @@ public:
   float y; // Vector y component
   float z; // Vector z component
   Vec3(float x, float y, float z) : x(x), y(y), z(z) {};
+
+  auto operator<=>(const Vec3 &) const = default;
 };
 
 // Vector4, 4 components
@@ -32,6 +36,8 @@ public:
   float z; // Vector z component
   float w; // Vector w component
   Vec4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {};
+
+  auto operator<=>(const Vec4 &) const = default;
 };
 
 // Quaternion, 4 components (Vector4 alias)
@@ -65,6 +71,8 @@ public:
   Color alpha_blend(Color dst, Color tint);
   Color lerp(Color rhs, float factor);
   Color get_Color(unsigned int hexValue);
+
+  auto operator<=>(const Color &) const = default;
 };
 
 // Rectangle, 4 components
@@ -76,6 +84,8 @@ public:
   float height; // Rectangle height
   Rectangle(float x, float y, float width, float height)
       : x(x), y(y), width(width), height(height) {};
+
+  auto operator<=>(const Rectangle &) const = default;
 };
 
 // Pixel formats
