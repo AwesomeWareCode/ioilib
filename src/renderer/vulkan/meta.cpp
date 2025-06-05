@@ -1,6 +1,5 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
-#include "memory/memory.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
@@ -91,11 +90,11 @@ void VulkanRenderer::init() {
   auto win = window();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (vkCreateSemaphore(device, &semaphoreInfo, GALLOACTOR,
+    if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
                           &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
-        vkCreateSemaphore(device, &semaphoreInfo, GALLOACTOR,
+        vkCreateSemaphore(device, &semaphoreInfo, nullptr,
                           &mRenderFinishedSemaphores[i]) != VK_SUCCESS ||
-        vkCreateFence(device, &fenceInfo, GALLOACTOR, &mInFlightFences[i]) !=
+        vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]) !=
             VK_SUCCESS) {
       panic("failed to create semaphores!");
     }
@@ -120,9 +119,9 @@ VulkanRenderer::~VulkanRenderer() {
   }
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], GALLOACTOR);
-    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], GALLOACTOR);
-    vkDestroyFence(device, mInFlightFences[i], GALLOACTOR);
+    vkDestroySemaphore(device, mImageAvaliableSemaphores[i], nullptr);
+    vkDestroySemaphore(device, mRenderFinishedSemaphores[i], nullptr);
+    vkDestroyFence(device, mInFlightFences[i], nullptr);
   }
 }
 
@@ -159,7 +158,7 @@ void VulkanRenderer::resize() {
     auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
 
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-      vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], GALLOACTOR);
+      vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], nullptr);
       vtexture->mFramebuffers[i] = NULL;
 
       auto img = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
@@ -176,7 +175,7 @@ void VulkanRenderer::resize() {
           .layers = 1,
       };
 
-      if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
+      if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                               &vtexture->mFramebuffers[i]) != VK_SUCCESS) {
         panic("failed to create framebuffer!");
       }

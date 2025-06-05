@@ -1,7 +1,6 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
-#include "memory/memory.hpp"
 #include "shader/buffer/vertex.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
@@ -59,7 +58,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     auto framebuffer = mFramebuffers.at(i);
 
-    vkDestroyFramebuffer(device, framebuffer, GALLOACTOR);
+    vkDestroyFramebuffer(device, framebuffer, nullptr);
 
     auto img = images[i];
     if (!img) {
@@ -77,7 +76,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                             &mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
@@ -94,7 +93,7 @@ void VulkanRenderer::reset_shader() {
   // for (int i = 0; i < mFramebuffers.size(); i++) {
   //   auto framebuffer = mFramebuffers.at(i);
 
-  //   vkDestroyFramebuffer(device, framebuffer, GALLOACTOR);
+  //   vkDestroyFramebuffer(device, framebuffer, nullptr);
   // }
 }
 

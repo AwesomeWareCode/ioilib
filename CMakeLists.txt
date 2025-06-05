@@ -25,8 +25,7 @@ message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 else()
-find_package(mimalloc 2.1 REQUIRED)
-target_link_libraries(${PROJECT_NAME} wayland-client mimalloc xcb xcb-icccm)
+target_link_libraries(${PROJECT_NAME} wayland-client xcb xcb-icccm)
 endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC include)

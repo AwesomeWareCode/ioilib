@@ -1,6 +1,5 @@
 #include "texture.hpp"
 #include "../command_pool/command_pool.hpp"
-#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "../shader/shader.hpp"
 #include "../vulkan.hpp"
@@ -98,7 +97,7 @@ void VulkanTexture::set_shader(Shader *shader) {
         .height = (uint32_t)img->height(),
         .layers = 1,
     };
-    if (vkCreateFramebuffer(device, &framebufferInfo, GALLOACTOR,
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                             &this->mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
@@ -193,7 +192,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
               .layerCount = 1,
           },
   };
-  if (vkCreateImageView(device, &viewCreateInfo, GALLOACTOR, &mImageView) !=
+  if (vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView) !=
       VK_SUCCESS) {
     panic("failed to create image view");
   }
@@ -242,8 +241,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
       .maxLod = 0.0f,
   };
 
-  if (vkCreateSampler(device, &samplerInfo, GALLOACTOR, &mSampler) !=
-      VK_SUCCESS) {
+  if (vkCreateSampler(device, &samplerInfo, nullptr, &mSampler) != VK_SUCCESS) {
     panic("failed to create sampler");
   }
 }
@@ -266,8 +264,8 @@ void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 VulkanTexture::~VulkanTexture() {
   auto device = mRenderer->setup()->logical_device();
   vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
-  vkDestroySampler(device, mSampler, GALLOACTOR);
-  vkDestroyImageView(device, mImageView, GALLOACTOR);
+  vkDestroySampler(device, mSampler, nullptr);
+  vkDestroyImageView(device, mImageView, nullptr);
 }
 
 void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
@@ -398,7 +396,7 @@ void VulkanTexture::desc_setup() {
   };
 
   this->mDescLayouts.resize(1);
-  if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, GALLOACTOR,
+  if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
                                   &this->mDescLayouts[0]) != VK_SUCCESS) {
     panic("failed to create descriptor set layout");
   }
@@ -415,7 +413,7 @@ void VulkanTexture::desc_setup() {
       .pPoolSizes = &poolSize,
   };
 
-  if (vkCreateDescriptorPool(device, &poolCreate, GALLOACTOR, &mDescPool) !=
+  if (vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool) !=
       VK_SUCCESS) {
     panic("failed to create descriptor pool");
   };

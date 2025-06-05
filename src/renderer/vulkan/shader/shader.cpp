@@ -1,5 +1,4 @@
 #include "shader.hpp"
-#include "../memory/memory.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
 #include "buffer/vertex.hpp"
@@ -66,12 +65,12 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   VkShaderModule vertShaderModule = nullptr;
   VkShaderModule fragShaderModule = nullptr;
 
-  if (vkCreateShaderModule(device, &vertCreateInfo, GALLOACTOR,
+  if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
                            &vertShaderModule) != VK_SUCCESS) {
     panic("failed to create vertex shader module!");
   }
 
-  if (vkCreateShaderModule(device, &fragCreateInfo, GALLOACTOR,
+  if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
                            &fragShaderModule) != VK_SUCCESS) {
     panic("failed to create fragment shader module!");
   }
@@ -189,7 +188,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
-  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, GALLOACTOR,
+  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
                              &this->mPipelineLayout) != VK_SUCCESS) {
     panic("failed to create pipeline layout!");
   }
@@ -215,7 +214,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .basePipelineIndex = -1,
   };
   if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
-                                GALLOACTOR, &this->mPipeline) != VK_SUCCESS) {
+                                nullptr, &this->mPipeline) != VK_SUCCESS) {
     panic("failed to create graphics pipeline!");
   }
 }
@@ -239,7 +238,7 @@ void VulkanShader::desc_setup_frametexture() {
 
   this->mDescLayouts.resize(MAX_FRAMES_IN_FLIGHT);
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, GALLOACTOR,
+    if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
                                     &this->mDescLayouts[i]) != VK_SUCCESS) {
       panic("failed to create descriptor set layout");
     }
@@ -256,7 +255,7 @@ void VulkanShader::desc_setup_frametexture() {
       .pPoolSizes = &poolSize,
   };
 
-  if (vkCreateDescriptorPool(device, &poolCreate, GALLOACTOR, &mDescPool) !=
+  if (vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool) !=
       VK_SUCCESS) {
     panic("failed to create descriptor pool");
   };
@@ -304,14 +303,14 @@ void VulkanShader::desc_setup_frametexture() {
 VulkanShader::~VulkanShader() {
   auto device = this->renderer()->setup()->logical_device();
 
-  vkDestroyPipeline(device, mPipeline, GALLOACTOR);
-  vkDestroyPipelineLayout(device, mPipelineLayout, GALLOACTOR);
+  vkDestroyPipeline(device, mPipeline, nullptr);
+  vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
 
-  vkDestroyShaderModule(device, fragShaderModule, GALLOACTOR);
-  vkDestroyShaderModule(device, vertShaderModule, GALLOACTOR);
+  vkDestroyShaderModule(device, fragShaderModule, nullptr);
+  vkDestroyShaderModule(device, vertShaderModule, nullptr);
 
-  vkDestroyDescriptorPool(device, mDescPool, GALLOACTOR);
+  vkDestroyDescriptorPool(device, mDescPool, nullptr);
   for (int i = 0; i < mDescLayouts.size(); i++) {
-    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], GALLOACTOR);
+    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
   }
 }

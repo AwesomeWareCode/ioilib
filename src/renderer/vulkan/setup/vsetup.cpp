@@ -1,5 +1,4 @@
 #include "vsetup.hpp"
-#include "../memory/memory.hpp"
 #include <cstdlib>
 #include <vulkan/vulkan_core.h>
 
@@ -16,4 +15,4 @@ VSetup *VSetup::create(std::shared_ptr<VulkanRenderer> renderer) {
   return th;
 }
 
-VSetup::~VSetup() { vkDestroyDevice(mLogicalDevice, GALLOACTOR); }
+VSetup::~VSetup() { vkDestroyDevice(mLogicalDevice, nullptr); }
