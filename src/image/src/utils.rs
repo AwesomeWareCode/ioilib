@@ -63,7 +63,7 @@ pub fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
     match img {
         Ok(a) => {
             // Vulkan behaves weirdly if the image isn't a multiple of 16, so we resize it before it can fuck up.
-            let adjusted_width = 16.0 * (a.width() as f32 / 16.0).ceil();
+            let adjusted_width = 16.0 * (a.width() as f32 / 16.0).floor();
             let adjusted_height = 16.0 * (a.height() as f32 / 16.0).ceil();
             let a = a.resize(
                 adjusted_width as u32,
