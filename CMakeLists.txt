@@ -17,9 +17,16 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 
+include_directories(${PROJECT_NAME} PUBLIC include)
+
+set(ENABLE_OPT "0" CACHE STRING "")
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/glslang/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
+
 add_library(${PROJECT_NAME} ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} vulkan internal_rust_print image_rs)
+target_link_libraries(${PROJECT_NAME} vulkan internal_rust_print image_rs glslang glslang-default-resource-limits SPIRV)
 
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
@@ -28,7 +35,6 @@ else()
 target_link_libraries(${PROJECT_NAME} wayland-client xcb xcb-icccm)
 endif()
 
-target_include_directories(${PROJECT_NAME} PUBLIC include)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
@@ -67,6 +73,4 @@ function(shader_compile shader_folder)
         execute_process(COMMAND glslc ${shader_folder}/${vert} -o ${shader_folder}/${spv})
 
     endforeach()    
-
-
 endfunction(shader_compile)

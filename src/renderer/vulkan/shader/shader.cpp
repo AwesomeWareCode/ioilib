@@ -6,15 +6,94 @@
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <cstdlib>
+#include <glslang_c_shader_types.h>
 #include <memory>
+#include <optional>
+#include <resource_limits_c.h>
+#include <vector>
 #include <vulkan/vulkan_core.h>
 
-Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
-                                    std::vector<uint32_t> fragBuffer) {
+// compile source to spir-v
+std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
+                                           const char *shader_src) {
+  const glslang_input_t input = {
+      .language = GLSLANG_SOURCE_GLSL,
+      .stage = stage,
+      .client = GLSLANG_CLIENT_VULKAN,
+      .client_version = GLSLANG_TARGET_VULKAN_1_2,
+      .target_language = GLSLANG_TARGET_SPV,
+      .target_language_version = GLSLANG_TARGET_SPV_1_5,
+      .code = shader_src,
+      .default_version = 100,
+      .default_profile = GLSLANG_NO_PROFILE,
+      .force_default_version_and_profile = false,
+      .forward_compatible = false,
+      .messages = GLSLANG_MSG_DEFAULT_BIT,
+      .resource = glslang_default_resource(),
+  };
+
+  glslang_shader_t *shader = glslang_shader_create(&input);
+
+  if (!glslang_shader_preprocess(shader, &input)) {
+    println("GLSL preprocessing failed\n{}\n{}",
+            glslang_shader_get_info_log(shader),
+            glslang_shader_get_info_debug_log(shader));
+    glslang_shader_delete(shader);
+    panic("");
+  }
+
+  if (!glslang_shader_parse(shader, &input)) {
+    println("GLSL parsing failed\n{}\n{}\n{}",
+            glslang_shader_get_info_log(shader),
+            glslang_shader_get_info_debug_log(shader),
+            glslang_shader_get_preprocessed_code(shader));
+    glslang_shader_delete(shader);
+    panic("");
+  }
+
+  glslang_program_t *program = glslang_program_create();
+  glslang_program_add_shader(program, shader);
+
+  if (!glslang_program_link(program, GLSLANG_MSG_SPV_RULES_BIT |
+                                         GLSLANG_MSG_VULKAN_RULES_BIT)) {
+    println("GLSL linking failed\n{}\n{}\n",
+            glslang_program_get_info_log(program),
+            glslang_program_get_info_debug_log(program));
+    glslang_program_delete(program);
+    glslang_shader_delete(shader);
+    panic("");
+  }
+
+  glslang_program_SPIRV_generate(program, stage);
+
+  struct {
+    uint32_t *bytes;
+    int size;
+  } bin{
+      .bytes = NULL,
+      .size = 0,
+  };
+
+  bin.size = glslang_program_SPIRV_get_size(program);
+  bin.bytes = (uint32_t *)malloc(bin.size * sizeof(uint32_t));
+  glslang_program_SPIRV_get(program, bin.bytes);
+
+  glslang_program_delete(program);
+  glslang_shader_delete(shader);
+
+  return std::vector<uint32_t>(bin.bytes, bin.bytes + bin.size);
+}
+
+Shader *VulkanRenderer::load_shader(std::string vertShader,
+                                    std::string fragShader) {
   auto vshader = new VulkanShader();
 
-  vshader->vertBuffer = vertBuffer;
-  vshader->fragBuffer = fragBuffer;
+  vshader->vertShader = vertShader;
+  vshader->fragShader = fragShader;
+  vshader->vertBuffer =
+      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, vertShader.c_str());
+  vshader->fragBuffer =
+      glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, fragShader.c_str());
 
   auto th = std::shared_ptr<VulkanRenderer>(this);
 
@@ -22,7 +101,8 @@ Shader *VulkanRenderer::load_shader(std::vector<uint32_t> vertBuffer,
 
   vshader->desc_setup_frametexture();
 
-  vshader->pipeline_setup(vertBuffer, fragBuffer, this->swapchain()->extent(),
+  vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
+                          this->swapchain()->extent(),
                           this->swapchain()->format());
 
   vshader->mVertexBuffer = new VertexBuffer(

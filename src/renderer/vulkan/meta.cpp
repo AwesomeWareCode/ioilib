@@ -144,7 +144,7 @@ void VulkanRenderer::resize() {
   // recreate shader (if we have one)
   if (this->mShader != nullptr) {
     auto shader = reinterpret_cast<VulkanShader *>(this->mShader);
-    auto newShader = this->load_shader(shader->vertBuffer, shader->fragBuffer);
+    auto newShader = this->load_shader(shader->vertShader, shader->fragShader);
     delete this->mShader;
     this->set_shader(newShader);
   }

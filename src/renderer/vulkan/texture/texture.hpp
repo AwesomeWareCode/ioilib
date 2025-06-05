@@ -67,9 +67,6 @@ public:
   ~VulkanTexture();
 
   void set_shader(Shader *shader) override;
-
-  // void load_shader(std::vector<uint32_t> vertBuffer,
-  //                  std::vector<uint32_t> fragBuffer) override;
 };
 
 class Swapchain {

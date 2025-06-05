@@ -9,6 +9,8 @@
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
+  std::string vertShader;
+  std::string fragShader;
   std::vector<uint32_t> vertBuffer;
   std::vector<uint32_t> fragBuffer;
 

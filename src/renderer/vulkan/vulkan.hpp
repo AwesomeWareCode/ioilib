@@ -128,8 +128,7 @@ public:
   void draw_text(std::string text, int posX, int posY, int fontSize,
                  Color color) override;
   int measure_text(std::string text, int fontSize) override;
-  Shader *load_shader(std::vector<uint32_t> vertBuffer,
-                      std::vector<uint32_t> fragBuffer) override;
+  Shader *load_shader(std::string fragShader, std::string vertShader) override;
 };
 
 class HasVulkanRenderer {

@@ -1,0 +1,3 @@
+./VkBootstrap/** linguist-vendored
+./vma/** linguist-vendored
+./libshaderc/** linguist-vendored
