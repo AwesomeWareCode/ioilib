@@ -1,7 +1,8 @@
+#include <xcb/xcb_icccm.h>
 #ifdef __linux__
-#include "ioilib/window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/utils/print.hpp"
+#include "ioilib/window.hpp"
 #include "window.hpp"
 #include <cassert>
 #include <climits>
@@ -21,6 +22,7 @@ X11Window::X11Window(std::string title, WindowFlags flags) : mFlags(flags) {
   xcb_screen_t *screen = iter.data;
 
   mWindow = xcb_generate_id(mConn);
+  mFlags = flags;
 
   int mask = XCB_CW_EVENT_MASK;
   int valwin[] = {XCB_EVENT_MASK_EXPOSURE};
@@ -31,6 +33,18 @@ X11Window::X11Window(std::string title, WindowFlags flags) : mFlags(flags) {
   xcb_map_window(mConn, mWindow);
 
   xcb_flush(mConn);
+
+  // if the window isn't resizable, make it not
+  if (!mFlags.windowResizable) {
+    xcb_size_hints_t hints = {};
+
+    xcb_icccm_size_hints_set_min_size(&hints, mWidth, mHeight);
+    xcb_icccm_size_hints_set_max_size(&hints, mWidth, mHeight);
+
+    xcb_icccm_set_wm_normal_hints(mConn, mWindow, &hints);
+
+    xcb_flush(mConn);
+  }
 
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG

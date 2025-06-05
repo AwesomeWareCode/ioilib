@@ -109,6 +109,11 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
         mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
   }
 
+  if (!mFlags.windowResizable) {
+    xdg_toplevel_set_min_size(mXDGTopLevel, mWidth, mHeight);
+    xdg_toplevel_set_max_size(mXDGTopLevel, mWidth, mHeight);
+  }
+
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
 #define ENABLE_VALIDATION true
