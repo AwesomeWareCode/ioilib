@@ -143,10 +143,9 @@ void VulkanRenderer::resize() {
 
   // recreate shader (if we have one)
   if (this->mShader != nullptr) {
-    auto shader = reinterpret_cast<VulkanShader *>(this->mShader);
-    auto newShader = this->load_shader(shader->vertShader, shader->fragShader);
-    delete this->mShader;
-    this->set_shader(newShader);
+    auto vshader = reinterpret_cast<VulkanShader *>(this->mShader);
+    vshader->reload();
+    this->set_shader(vshader);
   }
 
   for (auto tex : mLoadedTextures) {
@@ -156,6 +155,8 @@ void VulkanRenderer::resize() {
     }
 
     auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
+    vshader->reload();
+    vtexture->set_shader(vshader);
 
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
       vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], nullptr);

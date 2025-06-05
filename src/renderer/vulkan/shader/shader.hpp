@@ -40,7 +40,8 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,
                       VkFormat format);
   void desc_setup_frametexture();
-  void desc_setup_texture(VulkanTexture *texture);
+  // void desc_setup_texture(VulkanTexture *texture);
+  void reload();
 
 public:
   ~VulkanShader();

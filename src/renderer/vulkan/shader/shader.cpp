@@ -117,6 +117,28 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
   return vshader;
 }
 
+void VulkanShader::reload() {
+  auto device = this->renderer()->setup()->logical_device();
+
+  vkDestroyPipeline(device, mPipeline, nullptr);
+  vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
+
+  vkDestroyShaderModule(device, fragShaderModule, nullptr);
+  vkDestroyShaderModule(device, vertShaderModule, nullptr);
+
+  vkDestroyDescriptorPool(device, mDescPool, nullptr);
+  mDescSets.clear();
+  for (int i = 0; i < mDescLayouts.size(); i++) {
+    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
+  }
+
+  this->desc_setup_frametexture();
+
+  this->pipeline_setup(this->vertBuffer, this->fragBuffer,
+                       this->renderer()->swapchain()->extent(),
+                       this->renderer()->swapchain()->format());
+}
+
 void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
                                   std::vector<uint32_t> fragBuffer,
                                   VkExtent2D extent, VkFormat format) {
