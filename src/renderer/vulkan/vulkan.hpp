@@ -62,6 +62,13 @@ class VulkanRenderer : public Renderer,
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
 
+  VkClearValue mClearColor = {
+      1.0f,
+      0.0f,
+      0.0f,
+      0.0f,
+  };
+
 public:
   std::vector<VkFramebuffer> mFramebuffers;
 
@@ -143,7 +150,6 @@ public:
 };
 
 extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
-extern VkClearValue clearColor;
 
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 4

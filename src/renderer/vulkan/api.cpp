@@ -190,8 +190,8 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
               .extent = swapExtent,
           },
 
-      .clearValueCount = 0,
-      .pClearValues = &clearColor,
+      .clearValueCount = 1,
+      .pClearValues = &self->mClearColor,
   };
   auto command_pool = self->mCommandPool;
 
@@ -248,6 +248,7 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
   command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+
   VkImageBlit blitRegion{
       .srcSubresource =
           {
@@ -294,24 +295,31 @@ void VulkanRenderer::execute_commands() {
     switch (cmd.type) {
     case VRC::Type::ClearBackground: {
       Color color = cmd.variant.a.color;
-      VkClearColorValue clearValue = {
+      mClearColor = {
           (float)color.r / 255.0f,
           (float)color.g / 255.0f,
           (float)color.b / 255.0f,
           (float)color.a / 255.0f,
       };
 
-      VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
-          .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-          .baseMipLevel = 0,
-          .levelCount = VK_REMAINING_MIP_LEVELS,
-          .baseArrayLayer = 0,
-          .layerCount = VK_REMAINING_ARRAY_LAYERS,
-      };
+      // VkClearColorValue clearValue = {
+      //     (float)color.r / 255.0f,
+      //     (float)color.g / 255.0f,
+      //     (float)color.b / 255.0f,
+      //     (float)color.a / 255.0f,
+      // };
 
-      this->mCommandPool->clear_color_image(destImage->mImage,
-                                            VK_IMAGE_LAYOUT_GENERAL,
-                                            &clearValue, 1, &clearRange);
+      // VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
+      //     .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+      //     .baseMipLevel = 0,
+      //     .levelCount = VK_REMAINING_MIP_LEVELS,
+      //     .baseArrayLayer = 0,
+      //     .layerCount = VK_REMAINING_ARRAY_LAYERS,
+      // };
+
+      // this->mCommandPool->clear_color_image(destImage->mImage,
+      //                                       VK_IMAGE_LAYOUT_GENERAL,
+      //                                       &clearValue, 1, &clearRange);
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -365,7 +373,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex) {
               .offset = {0, 0},
               .extent = extent,
           },
-      .clearValueCount = 0,
+      .clearValueCount = 1,
+      .pClearValues = &mClearColor,
   };
 
   mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
