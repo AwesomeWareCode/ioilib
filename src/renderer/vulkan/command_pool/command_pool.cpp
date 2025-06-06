@@ -62,7 +62,7 @@ void CommandPool::free_buffers(VkCommandBuffer *buffers, uint32_t num) {
   assert(this->mPool != nullptr);
   auto device = this->renderer()->setup()->logical_device();
 
-  vkFreeCommandBuffers(device, this->mPool, 1, buffers);
+  vkFreeCommandBuffers(device, this->mPool, num, buffers);
 }
 
 CommandPool::~CommandPool() {
@@ -116,9 +116,6 @@ void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,
           },
 
   };
-
-  // vkCmdPipelineBarrier(mBuffers[mIndex], 0 /* TODO */, 0 /* TODO */, 0, 0,
-  //                      nullptr, 0, nullptr, 1, &barrier);
 
   vkCmdPipelineBarrier(mBuffers[mIndex], VK_PIPELINE_STAGE_TRANSFER_BIT,
                        VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, nullptr, 0,

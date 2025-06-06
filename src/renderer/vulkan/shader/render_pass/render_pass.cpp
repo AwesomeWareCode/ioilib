@@ -1,4 +1,6 @@
 #include "render_pass.hpp"
+#include "../../command_pool/command_pool.hpp"
+
 #include "../../texture/texture.hpp"
 #include <vulkan/vulkan_core.h>
 

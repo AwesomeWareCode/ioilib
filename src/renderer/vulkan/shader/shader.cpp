@@ -20,9 +20,9 @@ std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
       .language = GLSLANG_SOURCE_GLSL,
       .stage = stage,
       .client = GLSLANG_CLIENT_VULKAN,
-      .client_version = GLSLANG_TARGET_VULKAN_1_2,
+      .client_version = GLSLANG_TARGET_VULKAN_1_0,
       .target_language = GLSLANG_TARGET_SPV,
-      .target_language_version = GLSLANG_TARGET_SPV_1_5,
+      .target_language_version = GLSLANG_TARGET_SPV_1_0,
       .code = shader_src,
       .default_version = 100,
       .default_profile = GLSLANG_NO_PROFILE,
@@ -102,8 +102,7 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
   vshader->desc_setup_frametexture();
 
   vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
-                          this->swapchain()->extent(),
-                          this->swapchain()->format());
+                          this->swapchain()->extent(), VK_FORMAT_B8G8R8A8_SRGB);
 
   vshader->mVertexBuffer = new VertexBuffer(
       this,
@@ -136,7 +135,7 @@ void VulkanShader::reload() {
 
   this->pipeline_setup(this->vertBuffer, this->fragBuffer,
                        this->renderer()->swapchain()->extent(),
-                       this->renderer()->swapchain()->format());
+                       VK_FORMAT_B8G8R8A8_SRGB);
 }
 
 void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,

@@ -108,6 +108,12 @@ void VulkanRenderer::end_rendering() {
                                  VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
+  for (auto tex : mLoadedTextures) {
+    mCommandPool->transition_image(
+        reinterpret_cast<VulkanTexture *>(tex)->mImage,
+        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+  }
+
   mCommandPool->end_command_buffer();
 
   auto commandBuffer = mCommandPool->buffer();

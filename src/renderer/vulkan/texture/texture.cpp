@@ -16,7 +16,13 @@
 const auto now = std::chrono::system_clock::now();
 
 Texture *VulkanRenderer::load_texture(std::string fileName) {
-  return this->load_texture_from_image(Image::from_file(fileName));
+  auto tex = this->load_texture_from_image(Image::from_file(fileName));
+  // auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
+
+  // mCommandPool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+  //                                VK_IMAGE_LAYOUT_GENERAL);
+
+  return tex;
 };
 
 Texture *VulkanRenderer::load_texture_from_image(Image image) {
@@ -39,9 +45,10 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
-      // .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
-      //          VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      // .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+      // VK_IMAGE_USAGE_SAMPLED_BIT,
+      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -110,7 +117,7 @@ void VulkanTexture::set_shader(Shader *shader) {
 VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
     .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
     .imageType = VK_IMAGE_TYPE_2D,
-    .format = VK_FORMAT_R8G8B8A8_SRGB,
+    .format = VK_FORMAT_B8G8R8A8_SRGB,
     .extent =
         (VkExtent3D){
             .width = 0,  // These are set when the load_texture_blank function
@@ -123,8 +130,9 @@ VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
     .arrayLayers = 1,
     .samples = VK_SAMPLE_COUNT_1_BIT,
     .tiling = VK_IMAGE_TILING_OPTIMAL,
-    .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT |
-             VK_IMAGE_USAGE_SAMPLED_BIT,
+    .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+             VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+             VK_IMAGE_USAGE_TRANSFER_DST_BIT,
     .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
     // ignored because sharing mode isn't set to concurrent.
@@ -162,7 +170,7 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   };
 
   VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(width, height),
-                                         VK_FORMAT_R8G8B8A8_SRGB);
+                                         VK_FORMAT_B8G8R8A8_SRGB);
 
   tex->mAllocation = alloc;
 
@@ -191,6 +199,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
               .baseArrayLayer = 0,
               .layerCount = 1,
           },
+
   };
   if (vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView) !=
       VK_SUCCESS) {
@@ -357,6 +366,8 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
       Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
   };
   if (verts != self->mSavedVertices) {
+    vkDeviceWaitIdle(self->mRenderer->setup()->logical_device());
+
     if (self->mBuffer != NULL) {
       delete self->mBuffer;
     }

@@ -47,7 +47,7 @@ void VSetup::choose_physical_device() {
 }
 
 VkPhysicalDevice VSetup::physical_device() {
-  while (mPhysicalDeviceIndex > 0) {
+  while (mPhysicalDeviceIndex >= 0) {
     if (mPhysicalDevices.size() > mPhysicalDeviceIndex) {
       return mPhysicalDevices.at(mPhysicalDeviceIndex);
     } else {
