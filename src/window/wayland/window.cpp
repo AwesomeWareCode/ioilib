@@ -12,9 +12,9 @@
 #include <vulkan/vulkan_wayland.h>
 #include <wayland-client-protocol.h>
 
-Renderer *WaylandWindow::get_renderer() {
+Renderer *WaylandWindow::get_renderer(size_t idx) {
   auto r = new VulkanRenderer(this);
-  r->init();
+  r->init(idx);
   return r;
 };
 

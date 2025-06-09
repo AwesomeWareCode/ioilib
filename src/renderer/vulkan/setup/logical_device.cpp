@@ -9,7 +9,8 @@ void VSetup::setup_logical_device() {
 
   // We wanna create a queue for each queue family.
   std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
-  auto families = get_queue_families(this->physical_device());
+  auto families =
+      get_queue_families(this->renderer()->window(), this->physical_device());
 
   if (families.graphicsFamily.has_value()) {
     queueCreateInfos.push_back(

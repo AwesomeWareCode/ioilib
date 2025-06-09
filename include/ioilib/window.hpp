@@ -54,10 +54,19 @@ public:
                                    // (for V3D)
 };
 
+/// Information about a GPU in the system.
+class GPUInfo {
+public:
+  size_t idx;
+  std::string name;
+
+  GPUInfo(size_t idx, std::string name) : idx(idx), name(name) {};
+};
+
 class Window {
 public:
-  /// Grab the renderer that the Window will use.
-  virtual Renderer *get_renderer() = 0;
+  /// Grab the renderer that the Window will use, using the nth gpu.
+  virtual Renderer *get_renderer(size_t gpu_idx) = 0;
 
   /// Prepare the window for the following code. Called at the beginning of the
   /// game loop.
@@ -177,6 +186,9 @@ public:
   virtual void take_screenshot(std::string fileName) = 0;
   /// Open this URL in the user's preferred browser.
   virtual void open_url(std::string url) = 0;
+
+  /// Fetch a list of all the GPUs.
+  virtual std::vector<GPUInfo> get_gpus() = 0;
 };
 
 class WindowBuilder {

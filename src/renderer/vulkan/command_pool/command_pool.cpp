@@ -17,7 +17,7 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
   auto device = setup->physical_device();
   auto logicalDevice = setup->logical_device();
 
-  auto families = setup->get_queue_families(device);
+  auto families = setup->get_queue_families(r->window(), device);
 
   VkCommandPoolCreateInfo poolInfo = {
       .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,

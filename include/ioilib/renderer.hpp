@@ -50,11 +50,4 @@ public:
 
   /// Number of GPUs found on the system.
   virtual size_t gpu_num() = 0;
-
-  /// Name of the GPU found at this index. "(none)" if not a valid index of a
-  /// gpu.
-  virtual std::string gpu_name(size_t idx) = 0;
-
-  /// Set the index of the GPU to be used.
-  virtual void set_gpu(size_t idx) = 0;
 };

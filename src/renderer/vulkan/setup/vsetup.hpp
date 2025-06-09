@@ -15,13 +15,12 @@ public:
     std::vector<VkPresentModeKHR> mPresentModes;
 
     friend class VSetup;
+    friend class WindowWithVulkan;
 
   public:
-    const VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
-    const std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
-    const std::vector<VkPresentModeKHR> *present_modes() {
-      return &mPresentModes;
-    }
+    VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
+    std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
+    std::vector<VkPresentModeKHR> *present_modes() { return &mPresentModes; }
   };
 
   struct QueueFamilies {
@@ -52,19 +51,21 @@ protected:
   VSetup() {};
 
 public:
-  static VSetup *create(std::shared_ptr<VulkanRenderer>);
+  static VSetup *create(std::shared_ptr<VulkanRenderer>, size_t idx);
 
-  // Choose a physical device (GPU) based on how good it is.
-  void choose_physical_device();
+  // Initialize the adequate GPUs then set on based on the given idx.
+  void choose_physical_device(size_t idx);
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
-  size_t physical_device_suitability(VkPhysicalDevice device);
+  static size_t physical_device_suitability(WindowWithVulkan *win,
+                                            VkSurfaceKHR vk_surface,
+                                            VkPhysicalDevice device);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 
   // Check whether a PhysicalDevice supports all the extensions
-  bool physical_device_extension_support(VkPhysicalDevice device);
+  static bool physical_device_extension_support(VkPhysicalDevice device);
 
   // Return the device we currently have selected.
   VkPhysicalDevice physical_device();
@@ -79,11 +80,12 @@ public:
   std::vector<VkPhysicalDevice> physical_devices();
 
   // Get the queue families for a PhysicalDevice
-  VSetup::QueueFamilies get_queue_families(VkPhysicalDevice device);
+  static VSetup::QueueFamilies get_queue_families(WindowWithVulkan *win,
+                                                  VkPhysicalDevice device);
 
   // Get the capabilities of a swapchain
-  SwapchainCapabilities get_swapchain_capabilites(VkPhysicalDevice device,
-                                                  WindowWithVulkan *win);
+  static SwapchainCapabilities
+  get_swapchain_capabilites(VkPhysicalDevice device, WindowWithVulkan *win);
 
   // Setup the logical device that points to our graphics card.
   void setup_logical_device();

@@ -8,9 +8,12 @@ Definitions for virtual classes that are only needed internally.
 
 #include "../utils/VkBootstrap/VkBootstrap.h"
 #include <ioilib/window.hpp>
+#include <vector>
 
 class WindowWithVulkan : public Window {
 public:
+  std::vector<GPUInfo> get_gpus() override;
+
   virtual vkb::Instance vkb() = 0;
   virtual VkInstance vk_instance() = 0;
   virtual VkSurfaceKHR vk_surface() = 0;

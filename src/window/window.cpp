@@ -1,6 +1,8 @@
 #include "ioilib/window.hpp"
+#include "internal.hpp"
 #include <cstdlib>
 #include <memory>
+#include <vector>
 
 #ifdef __linux__
 #include "wayland/window.hpp"

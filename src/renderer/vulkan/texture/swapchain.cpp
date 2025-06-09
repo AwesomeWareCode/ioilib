@@ -97,7 +97,7 @@ VkSwapchainCreateInfoKHR Swapchain::create_info_func_init(Swapchain *th,
   auto setup = renderer->setup();
   auto device = setup->physical_device();
   auto support = setup->get_swapchain_capabilites(device, renderer->window());
-  auto families = setup->get_queue_families(device);
+  auto families = setup->get_queue_families(window, device);
 
   auto capabilities = support.capabilities();
 

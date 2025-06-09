@@ -76,7 +76,7 @@ public:
 
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
-  void init();
+  void init(size_t idx);
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
 
   Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
@@ -138,8 +138,8 @@ public:
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
 
   size_t gpu_num() override;
-  void set_gpu(size_t idx) override;
-  std::string gpu_name(size_t idx) override;
+  // void set_gpu(size_t idx) override;
+  // std::string gpu_name(size_t idx) override;
 };
 
 class HasVulkanRenderer {

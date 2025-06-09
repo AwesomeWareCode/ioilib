@@ -52,10 +52,10 @@ std::vector<uint32_t> load_file(std::string filename) {
 
 VulkanRenderer::VulkanRenderer(WindowWithVulkan *win) { this->mWindow = win; }
 
-void VulkanRenderer::init() {
+void VulkanRenderer::init(size_t idx) {
   std::shared_ptr<VulkanRenderer> th = std::shared_ptr<VulkanRenderer>(this);
 
-  this->mSetup = VSetup::create(th);
+  this->mSetup = VSetup::create(th, idx);
 
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
@@ -188,11 +188,12 @@ void VulkanRenderer::resize() {
 }
 
 size_t VulkanRenderer::gpu_num() { return mSetup->physical_device_num(); };
-void VulkanRenderer::set_gpu(size_t idx) { mSetup->set_physical_device(idx); };
-std::string VulkanRenderer::gpu_name(size_t idx) {
-  if (mSetup->physical_device_num() <= idx) {
-    return mSetup->get_physical_device_name(mSetup->physical_devices().at(idx));
-  } else {
-    return "(none)";
-  }
-}
+// void VulkanRenderer::set_gpu(size_t idx) { mSetup->set_physical_device(idx);
+// }; std::string VulkanRenderer::gpu_name(size_t idx) {
+//   if (mSetup->physical_device_num() >= idx) {
+//     return
+//     mSetup->get_physical_device_name(mSetup->physical_devices().at(idx));
+//   } else {
+//     return "(none)";
+//   }
+// }

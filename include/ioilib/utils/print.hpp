@@ -51,8 +51,6 @@ private:
 
 public:
   // this is the only time you will catch me using function overloading.
-  // static __print_arg from(bool v) { return __print_arg(type::Bool, {.a = v});
-  // };
   static __print_arg from(int8_t v) {
     return __print_arg(type::Int8, {.b = v});
   };
@@ -85,6 +83,10 @@ public:
   static __print_arg from(const char *v) {
     return __print_arg(type::CharArray, {.l = (char *)v});
   }
+
+  // inline static __print_arg from(std::string v) {
+  // return __print_arg::from(v.c_str());
+  // }
 
   static __print_arg from(float v) {
     return __print_arg(type::Float, {.m = v});

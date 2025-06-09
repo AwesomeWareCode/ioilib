@@ -138,7 +138,7 @@ public:
   ~WaylandWindow();
   WaylandWindow(const WaylandWindow &) = delete;
   WaylandWindow &operator=(const WaylandWindow &) = delete;
-  Renderer *get_renderer() override;
+  Renderer *get_renderer(size_t idx) override;
   void prepare() override;
   void finish() override;
   int width() override;

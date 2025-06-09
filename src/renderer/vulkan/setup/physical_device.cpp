@@ -7,8 +7,10 @@
 #include <tuple>
 #include <vulkan/vulkan_core.h>
 
-void VSetup::choose_physical_device() {
-  auto inst = renderer()->window()->vk_instance();
+void VSetup::choose_physical_device(size_t idx) {
+  auto win = renderer()->window();
+  auto inst = win->vk_instance();
+  auto surface = win->vk_surface();
 
   uint32_t deviceCount = 0;
   vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
@@ -26,7 +28,7 @@ void VSetup::choose_physical_device() {
   size_t deviceScore = 0;
   for (int i = 0; i < deviceCount; i++) {
     auto device = devices[i];
-    auto score = physical_device_suitability(device);
+    auto score = physical_device_suitability(win, surface, device);
     if (score >= 0) {
       mPhysicalDevices.push_back(device);
       if (score >= deviceScore) {
@@ -43,14 +45,19 @@ void VSetup::choose_physical_device() {
   } else {
     // choose the physical device
     this->mPhysicalDevice = nullptr;
-    while (mPhysicalDeviceIndex >= 0) {
-      if (mPhysicalDevices.size() > mPhysicalDeviceIndex) {
-        this->mPhysicalDevice = mPhysicalDevices.at(mPhysicalDeviceIndex);
-        break;
-      } else {
-        println("[WARNING] Device {} not valid. Trying one below.",
-                mPhysicalDeviceIndex - 1);
-        mPhysicalDeviceIndex -= 1;
+    if (mPhysicalDevices.size() > idx) {
+      this->mPhysicalDevice = mPhysicalDevices.at(idx);
+    } else {
+      println("Invalid index given. Picking GPU based on best qualities.");
+      while (mPhysicalDeviceIndex >= 0) {
+        if (mPhysicalDevices.size() > mPhysicalDeviceIndex) {
+          this->mPhysicalDevice = mPhysicalDevices.at(mPhysicalDeviceIndex);
+          break;
+        } else {
+          println("[WARNING] Device {} not valid. Trying one below.",
+                  mPhysicalDeviceIndex - 1);
+          mPhysicalDeviceIndex -= 1;
+        }
       }
     }
     // if it's null, panic
@@ -62,8 +69,9 @@ void VSetup::choose_physical_device() {
   }
 }
 
-size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
-
+size_t VSetup::physical_device_suitability(WindowWithVulkan *win,
+                                           VkSurfaceKHR vk_surface,
+                                           VkPhysicalDevice device) {
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -72,10 +80,9 @@ size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
   vkGetPhysicalDeviceProperties(device, &props);
   vkGetPhysicalDeviceFeatures(device, &features);
 
-  auto families = get_queue_families(device);
+  auto families = get_queue_families(win, device);
 
-  auto swapchain_support =
-      get_swapchain_capabilites(device, renderer()->window());
+  auto swapchain_support = get_swapchain_capabilites(device, win);
 
   // Check for mandatory features. Anything not here should just not be
   // considered suitable.
@@ -133,7 +140,8 @@ std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
   return std::string(props.deviceName, props.deviceName + 255);
 }
 
-VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
+VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
+                                                 VkPhysicalDevice device) {
   QueueFamilies indices;
 
   uint32_t queueFamilyCount = 0;
@@ -157,8 +165,8 @@ VSetup::QueueFamilies VSetup::get_queue_families(VkPhysicalDevice device) {
       indices.graphicsFamily = i;
     }
 
-    vkGetPhysicalDeviceSurfaceSupportKHR(
-        device, i, renderer()->window()->vk_surface(), &indices.presentSupport);
+    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, win->vk_surface(),
+                                         &indices.presentSupport);
     if (indices.presentSupport) {
       indices.presentFamily = i;
     }
@@ -224,7 +232,7 @@ VkPhysicalDevice VSetup::physical_device() { return this->mPhysicalDevice; }
 size_t VSetup::physical_device_num() { return mPhysicalDevices.size(); };
 
 void VSetup::set_physical_device(size_t idx) {
-  if (mPhysicalDevices.size() <= idx) {
+  if (mPhysicalDevices.size() >= idx) {
     this->mPhysicalDevice = mPhysicalDevices.at(idx);
     mPhysicalDeviceIndex = idx;
   } else {
@@ -232,6 +240,9 @@ void VSetup::set_physical_device(size_t idx) {
             "Defaulting back to {}",
             idx, mPhysicalDeviceIndex);
   }
+
+  vkDestroyDevice(logical_device(), nullptr);
+  setup_logical_device();
 };
 
 std::vector<VkPhysicalDevice> VSetup::physical_devices() {
