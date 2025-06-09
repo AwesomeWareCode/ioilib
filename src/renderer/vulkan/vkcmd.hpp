@@ -61,7 +61,7 @@ private:
   VRC(Type type, Variant un) : type(type), variant(un) {};
 
 public:
-  VRC() : type(Type::None), variant(0) {};
+  VRC() : type(Type::None), variant(Variant{.none = 0}) {};
 
   static VRC clear_background_cmd(VRCT::ClearBackground var) {
     return VRC(Type::ClearBackground, Variant{.a = var});
