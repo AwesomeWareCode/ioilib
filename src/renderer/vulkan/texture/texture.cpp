@@ -113,64 +113,26 @@ void VulkanTexture::set_shader(Shader *shader) {
   desc_setup();
 }
 
-// semi-constant info for load_texture_blank.
-VkImageCreateInfo gLoadTextureBlank_ImgInfo = {
-    .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-    .imageType = VK_IMAGE_TYPE_2D,
-    .format = VK_FORMAT_B8G8R8A8_SRGB,
-    .extent =
-        (VkExtent3D){
-            .width = 0,  // These are set when the load_texture_blank function
-                         // actually activates.
-            .height = 0, // These are set when the load_texture_blank function
-                         // actually activates.
-            .depth = 1,
-        },
-    .mipLevels = 1,
-    .arrayLayers = 1,
-    .samples = VK_SAMPLE_COUNT_1_BIT,
-    .tiling = VK_IMAGE_TILING_OPTIMAL,
-    .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-             VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
-             VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-    .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-
-    // ignored because sharing mode isn't set to concurrent.
-    .queueFamilyIndexCount = 0,
-    .pQueueFamilyIndices = nullptr,
-
-    .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-};
-
-VmaAllocationCreateInfo gLoadTextureBlank_AllocInfo{
-    .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-    .usage = VMA_MEMORY_USAGE_AUTO,
-};
-
-/// !!!
-/// Due to being called up to 10 times whenever the window is resized, this is a
-/// performance sensitive function. If you (Gavin, you, hi Gavin) modify this,
-/// make sure you stick this into Ghidra and confirm that the resulting
-/// assembly/decompiled code is not too big.
-/// !!!
 Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   int imageSize = width * height * 4 * sizeof(uint8_t);
   uint8_t *imageData = (uint8_t *)malloc(imageSize);
 
-  gLoadTextureBlank_ImgInfo.extent.width = width;
-  gLoadTextureBlank_ImgInfo.extent.height = height;
+  mLoadTextureBlank_ImgInfo.extent.width = width;
+  mLoadTextureBlank_ImgInfo.extent.height = height;
+  mLoadTextureBlank_ImgInfo.format = swapchain()->format();
 
   VkImage vk_img;
   VmaAllocation alloc;
 
-  if (vmaCreateImage(mAllocator, &gLoadTextureBlank_ImgInfo,
+  if (vmaCreateImage(mAllocator, &mLoadTextureBlank_ImgInfo,
                      &gLoadTextureBlank_AllocInfo, &vk_img, &alloc,
                      nullptr) != VK_SUCCESS) {
     panic("failed to create blank texture!");
   };
 
-  VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(width, height),
-                                         VK_FORMAT_B8G8R8A8_SRGB);
+  auto swapchain = this->swapchain();
+  VulkanTexture *tex =
+      new VulkanTexture(this, vk_img, Vec2(width, height), swapchain->format());
 
   tex->mAllocation = alloc;
 

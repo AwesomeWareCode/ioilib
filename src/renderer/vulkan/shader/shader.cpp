@@ -101,8 +101,9 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
 
   vshader->desc_setup_frametexture();
 
+  auto swapchain = this->swapchain();
   vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
-                          this->swapchain()->extent(), VK_FORMAT_B8G8R8A8_SRGB);
+                          swapchain->extent(), swapchain->format());
 
   vshader->mVertexBuffer = new VertexBuffer(
       this,
@@ -133,9 +134,9 @@ void VulkanShader::reload() {
 
   this->desc_setup_frametexture();
 
-  this->pipeline_setup(this->vertBuffer, this->fragBuffer,
-                       this->renderer()->swapchain()->extent(),
-                       VK_FORMAT_B8G8R8A8_SRGB);
+  auto swapchain = this->renderer()->swapchain();
+  this->pipeline_setup(this->vertBuffer, this->fragBuffer, swapchain->extent(),
+                       swapchain->format());
 }
 
 void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,

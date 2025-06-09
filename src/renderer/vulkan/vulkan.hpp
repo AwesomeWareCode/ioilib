@@ -138,8 +138,40 @@ public:
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
 
   size_t gpu_num() override;
-  // void set_gpu(size_t idx) override;
-  // std::string gpu_name(size_t idx) override;
+
+  // semi-constant info for load_texture_blank.
+  VkImageCreateInfo mLoadTextureBlank_ImgInfo = {
+      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+      .imageType = VK_IMAGE_TYPE_2D,
+      .format = VK_FORMAT_B8G8R8A8_SRGB,
+      .extent =
+          (VkExtent3D){
+              .width = 0,  // These are set when the load_texture_blank function
+                           // actually activates.
+              .height = 0, // These are set when the load_texture_blank function
+                           // actually activates.
+              .depth = 1,
+          },
+      .mipLevels = 1,
+      .arrayLayers = 1,
+      .samples = VK_SAMPLE_COUNT_1_BIT,
+      .tiling = VK_IMAGE_TILING_OPTIMAL,
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+               VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+
+      // ignored because sharing mode isn't set to concurrent.
+      .queueFamilyIndexCount = 0,
+      .pQueueFamilyIndices = nullptr,
+
+      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+  };
+
+  VmaAllocationCreateInfo gLoadTextureBlank_AllocInfo{
+      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .usage = VMA_MEMORY_USAGE_AUTO,
+  };
 };
 
 class HasVulkanRenderer {
