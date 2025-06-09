@@ -41,23 +41,28 @@ void VSetup::choose_physical_device() {
   if (mPhysicalDevices.size() == 0) {
     panic("Failed to find a suitable GPU to render to");
   } else {
-    auto physdevice = get_physical_device_name(this->physical_device());
+    // choose the physical device
+    this->mPhysicalDevice = nullptr;
+    while (mPhysicalDeviceIndex >= 0) {
+      if (mPhysicalDevices.size() > mPhysicalDeviceIndex) {
+        this->mPhysicalDevice = mPhysicalDevices.at(mPhysicalDeviceIndex);
+        break;
+      } else {
+        println("[WARNING] Device {} not valid. Trying one below.",
+                mPhysicalDeviceIndex - 1);
+        mPhysicalDeviceIndex -= 1;
+      }
+    }
+    // if it's null, panic
+    if (this->mPhysicalDevice == nullptr) {
+      panic("No valid Vulkan devices found.");
+    }
+    auto physdevice = get_physical_device_name(this->mPhysicalDevice);
     println("Chosen GPU: {}", physdevice.c_str());
   }
 }
 
-VkPhysicalDevice VSetup::physical_device() {
-  while (mPhysicalDeviceIndex >= 0) {
-    if (mPhysicalDevices.size() > mPhysicalDeviceIndex) {
-      return mPhysicalDevices.at(mPhysicalDeviceIndex);
-    } else {
-      println("[WARNING] Device {} not valid. Trying one below.",
-              mPhysicalDeviceIndex);
-      mPhysicalDeviceIndex -= 1;
-    }
-  }
-  panic("No valid Vulkan devices were found");
-}
+VkPhysicalDevice VSetup::physical_device() { return this->mPhysicalDevice; }
 
 size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
 
@@ -215,3 +220,20 @@ VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
 
   return swap;
 }
+
+size_t VSetup::physical_device_num() { return mPhysicalDevices.size(); };
+
+void VSetup::set_physical_device(size_t idx) {
+  if (mPhysicalDevices.size() > idx) {
+    this->mPhysicalDevice = mPhysicalDevices.at(idx);
+    mPhysicalDeviceIndex = idx;
+  } else {
+    println("[WARNING] Tried to select device {} but it was not valid. "
+            "Going for {}",
+            idx, mPhysicalDeviceIndex);
+  }
+};
+
+std::vector<VkPhysicalDevice> VSetup::physical_devices() {
+  return mPhysicalDevices;
+};

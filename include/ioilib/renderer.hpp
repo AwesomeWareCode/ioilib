@@ -12,7 +12,6 @@ public:
   virtual void begin_rendering() = 0;
   /// End the process of rendering to the window.
   virtual void end_rendering() = 0;
-
   /// Begin the process of rendering to an off-screen texture.
   virtual void begin_texture_render(Texture &target) = 0;
   /// End the process of rendering to an off-screen texture.
@@ -48,4 +47,14 @@ public:
   /// runtime.
   virtual Shader *load_shader(std::string vertShader,
                               std::string fragShader) = 0;
+
+  /// Number of GPUs found on the system.
+  virtual size_t gpu_num() = 0;
+
+  /// Name of the GPU found at this index. "(none)" if not a valid index of a
+  /// gpu.
+  virtual std::string gpu_name(size_t idx) = 0;
+
+  /// Set the index of the GPU to be used.
+  virtual void set_gpu(size_t idx) = 0;
 };

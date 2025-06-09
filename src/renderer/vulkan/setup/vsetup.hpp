@@ -40,6 +40,9 @@ private:
   // The logical device that's bound to our GPU.
   VkDevice mLogicalDevice;
 
+  // The physical device we have selected
+  VkPhysicalDevice mPhysicalDevice;
+
   struct Queues {
     VkQueue graphicsQueue;
     VkQueue presentQueue;
@@ -65,6 +68,15 @@ public:
 
   // Return the device we currently have selected.
   VkPhysicalDevice physical_device();
+
+  // Return the number of physical devices
+  size_t physical_device_num();
+
+  // Set the idx of the physical device.
+  void set_physical_device(size_t idx);
+
+  // Return the array of physical devices
+  std::vector<VkPhysicalDevice> physical_devices();
 
   // Get the queue families for a PhysicalDevice
   VSetup::QueueFamilies get_queue_families(VkPhysicalDevice device);

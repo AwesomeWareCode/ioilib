@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <fstream>
 #include <memory>
+#include <sys/mman.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -183,5 +184,15 @@ void VulkanRenderer::resize() {
 
       assert(vtexture->mFramebuffers[i]);
     }
+  }
+}
+
+size_t VulkanRenderer::gpu_num() { return mSetup->physical_device_num(); };
+void VulkanRenderer::set_gpu(size_t idx) { mSetup->set_physical_device(idx); };
+std::string VulkanRenderer::gpu_name(size_t idx) {
+  if (mSetup->physical_device_num() <= idx) {
+    return mSetup->get_physical_device_name(mSetup->physical_devices().at(idx));
+  } else {
+    return "(none)";
   }
 }

@@ -136,6 +136,10 @@ public:
                  Color color) override;
   int measure_text(std::string text, int fontSize) override;
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
+
+  size_t gpu_num() override;
+  void set_gpu(size_t idx) override;
+  std::string gpu_name(size_t idx) override;
 };
 
 class HasVulkanRenderer {

@@ -8,6 +8,7 @@
 #include <tuple>
 #include <vector>
 
+// clang-format off
 class Vec2 {
 public:
   float x; // Vector x component
