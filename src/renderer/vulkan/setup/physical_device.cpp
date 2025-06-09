@@ -62,8 +62,6 @@ void VSetup::choose_physical_device() {
   }
 }
 
-VkPhysicalDevice VSetup::physical_device() { return this->mPhysicalDevice; }
-
 size_t VSetup::physical_device_suitability(VkPhysicalDevice device) {
 
   size_t score = 0;
@@ -221,15 +219,17 @@ VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
   return swap;
 }
 
+VkPhysicalDevice VSetup::physical_device() { return this->mPhysicalDevice; }
+
 size_t VSetup::physical_device_num() { return mPhysicalDevices.size(); };
 
 void VSetup::set_physical_device(size_t idx) {
-  if (mPhysicalDevices.size() > idx) {
+  if (mPhysicalDevices.size() <= idx) {
     this->mPhysicalDevice = mPhysicalDevices.at(idx);
     mPhysicalDeviceIndex = idx;
   } else {
     println("[WARNING] Tried to select device {} but it was not valid. "
-            "Going for {}",
+            "Defaulting back to {}",
             idx, mPhysicalDeviceIndex);
   }
 };
