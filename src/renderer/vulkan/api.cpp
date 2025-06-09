@@ -42,6 +42,9 @@ void VulkanRenderer::begin_rendering() {
 
   mSelTex = mFrametextures.at(mImageIndex);
 
+  for (auto tex : mLoadedTextures) {
+  }
+
   mCommandPool->transition_image(
       reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
       VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
