@@ -32,6 +32,8 @@ public:
   static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
 
   bool operator==(const Vertex &rhs) const = default;
+
+  friend class VulkanTexture;
 };
 
 class VertexBuffer {

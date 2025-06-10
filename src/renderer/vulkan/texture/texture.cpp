@@ -215,6 +215,13 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   if (vkCreateSampler(device, &samplerInfo, nullptr, &mSampler) != VK_SUCCESS) {
     panic("failed to create sampler");
   }
+
+  mVertices = {
+      Vertex(Vec2(0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+      Vertex(Vec2(0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+      Vertex(Vec2(0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      Vertex(Vec2(0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+  };
 }
 
 void VulkanRenderer::update_texture(Texture *texture,
@@ -321,20 +328,19 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto w = (dest.width / dstWidth);
   auto h = (dest.height / dstHeight);
 
-  std::vector<Vertex> verts = {
-      Vertex(Vec2(x, y), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-      Vertex(Vec2(x + w, y), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-      Vertex(Vec2(x + w, y + h), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-  };
+  self->mVertices[0].mPos.x = x;
+  self->mVertices[0].mPos.y = y;
+  self->mVertices[1].mPos.x = x + w;
+  self->mVertices[1].mPos.y = y;
+  self->mVertices[2].mPos.x = x + w;
+  self->mVertices[2].mPos.y = y + h;
+  self->mVertices[3].mPos.x = x;
+  self->mVertices[3].mPos.y = y + h;
+
   if (self->mBuffer == NULL) {
-    self->mBuffer = new VertexBuffer(self->mRenderer, verts);
+    self->mBuffer = new VertexBuffer(self->mRenderer, self->mVertices);
   } else {
-    if (verts != self->mSavedVertices) {
-      vkDeviceWaitIdle(self->mRenderer->setup()->logical_device());
-      self->mBuffer->set_vertices(verts);
-      self->mSavedVertices = verts;
-    }
+    self->mBuffer->set_vertices(self->mVertices);
   }
 
   VkBuffer vertexBuffers[] = {self->mBuffer->vertex_buffer()->inner()};

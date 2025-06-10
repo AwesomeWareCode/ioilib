@@ -33,7 +33,7 @@ private:
 
   // cached shit for draw_quad
   VertexBuffer *mBuffer = nullptr;
-  std::vector<Vertex> mSavedVertices;
+  std::vector<Vertex> mVertices;
 
   Vec2 mGeometry;
 
@@ -51,6 +51,8 @@ private:
                     float rotation, Color tint) = draw_blip;
 
   void desc_setup();
+
+  int width_quad_friendly();
 
   friend class Swapchain;
 
