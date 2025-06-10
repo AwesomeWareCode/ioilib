@@ -29,6 +29,8 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
   th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
                                                &th->mCommandBuffer, 1);
 
+  vmaMapMemory(th->mRenderer->allocator(), th->mAllocation, &th->mMappedMemory);
+
   return th;
 };
 
@@ -47,11 +49,7 @@ uint32_t VulkanRenderer::find_mem_type(uint32_t typeFilter,
 };
 
 void Buffer::update(VkDevice device, const void *buf, size_t size) {
-  auto allocator = mRenderer->allocator();
-  void *data;
-  vmaMapMemory(allocator, mAllocation, &data);
-  memcpy(data, buf, static_cast<size_t>(size));
-  vmaUnmapMemory(allocator, mAllocation);
+  memcpy(mMappedMemory, buf, static_cast<size_t>(size));
 }
 
 // void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
@@ -91,4 +89,5 @@ Buffer::~Buffer() {
 
   vmaFreeMemory(allocator, mAllocation);
   vmaDestroyBuffer(allocator, mBuffer, nullptr);
+  vmaUnmapMemory(allocator, mAllocation);
 }

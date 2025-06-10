@@ -72,23 +72,23 @@ void VertexBuffer::set_vertices(std::vector<Vertex> vertices) {
   // create the vertex buffer.
   VkDeviceSize vertBufSize = sizeof(vertices[0]) * vertices.size();
 
-  delete mVertexBuffer;
-  mVertexBuffer = mRenderer->create_buffer(
-      vertBufSize,
-      VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
-      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+  // delete mVertexBuffer;
+  // mVertexBuffer = mRenderer->create_buffer(
+  //     vertBufSize,
+  //     VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
+  //     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+  //         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
   mVertexBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
                         vertBufSize);
 
   // create the indices buffer
-  delete mIndexBuffer;
-  mIndexBuffer = mRenderer->create_buffer(
-      indSize,
-      VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
-      VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-          VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+  // delete mIndexBuffer;
+  // mIndexBuffer = mRenderer->create_buffer(
+  //     indSize,
+  //     VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
+  //     VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+  //         VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
   mIndexBuffer->update(device, indices.data(), indSize);
 }
