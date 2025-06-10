@@ -42,9 +42,6 @@ void VulkanRenderer::begin_rendering() {
 
   mSelTex = mFrametextures.at(mImageIndex);
 
-  for (auto tex : mLoadedTextures) {
-  }
-
   mCommandPool->transition_image(
       reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
       VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
@@ -110,12 +107,6 @@ void VulkanRenderer::end_rendering() {
   mCommandPool->transition_image(mSwapchain->images()[mImageIndex]->mImage,
                                  VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-
-  for (auto tex : mLoadedTextures) {
-    mCommandPool->transition_image(
-        reinterpret_cast<VulkanTexture *>(tex)->mImage,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-  }
 
   mCommandPool->end_command_buffer();
 
@@ -296,6 +287,15 @@ void VulkanRenderer::execute_commands() {
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
+      // there are two ways we can clear the background.
+      // either when the render pass for the main framebuffer starts, or right
+      // here, manually.
+      // Some GPUs like it better when we do the former (and
+      // will outright ignore attempts to do the latter).
+      // Others don't mind, but then if we only do the former, X11 specifically
+      // seems to not like it...? I type that out knowing I have the actual
+      // issue wrong, but it just goes to show that, for minimal bug reports,
+      // we should just do both.
     case VRC::Type::ClearBackground: {
       Color color = cmd.variant.a.color;
       mClearColor = {
@@ -305,24 +305,24 @@ void VulkanRenderer::execute_commands() {
           (float)color.a / 255.0f,
       };
 
-      // VkClearColorValue clearValue = {
-      //     (float)color.r / 255.0f,
-      //     (float)color.g / 255.0f,
-      //     (float)color.b / 255.0f,
-      //     (float)color.a / 255.0f,
-      // };
+      VkClearColorValue clearValue = {
+          (float)color.r / 255.0f,
+          (float)color.g / 255.0f,
+          (float)color.b / 255.0f,
+          (float)color.a / 255.0f,
+      };
 
-      // VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
-      //     .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-      //     .baseMipLevel = 0,
-      //     .levelCount = VK_REMAINING_MIP_LEVELS,
-      //     .baseArrayLayer = 0,
-      //     .layerCount = VK_REMAINING_ARRAY_LAYERS,
-      // };
+      VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
+          .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+          .baseMipLevel = 0,
+          .levelCount = VK_REMAINING_MIP_LEVELS,
+          .baseArrayLayer = 0,
+          .layerCount = VK_REMAINING_ARRAY_LAYERS,
+      };
 
-      // this->mCommandPool->clear_color_image(destImage->mImage,
-      //                                       VK_IMAGE_LAYOUT_GENERAL,
-      //                                       &clearValue, 1, &clearRange);
+      this->mCommandPool->clear_color_image(destImage->mImage,
+                                            VK_IMAGE_LAYOUT_GENERAL,
+                                            &clearValue, 1, &clearRange);
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -349,13 +349,15 @@ void VulkanRenderer::execute_commands() {
     case VRC::Type::DrawText: {
       break;
     }
+    case VRC::Type::None: {
+      break;
+    }
     };
   }
   if (curTexShader != nullptr) {
     end_tex_render_pass();
   }
 
-  mCommands.erase(mCommands.begin());
   mCommands.resize(0);
 }
 
