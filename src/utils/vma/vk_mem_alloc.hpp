@@ -10785,9 +10785,11 @@ bool VmaDeviceMemoryBlock::Validate() const {
 VkResult VmaDeviceMemoryBlock::CheckCorruption(VmaAllocator hAllocator) {
   void *pData = VMA_NULL;
   VkResult res = Map(hAllocator, 1, &pData);
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS) {
     return res;
   }
+#endif
 
   res = m_pMetadata->CheckCorruption(pData);
 
@@ -10861,9 +10863,12 @@ VkResult VmaDeviceMemoryBlock::WriteMagicValueAfterAllocation(
 
   void *pData = VMA_NULL;
   VkResult res = Map(hAllocator, 1, &pData);
+
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS) {
     return res;
   }
+#endif
 
   VmaWriteMagicValue(pData, allocOffset + allocSize);
 
@@ -10878,10 +10883,11 @@ VkResult VmaDeviceMemoryBlock::ValidateMagicValueAfterAllocation(
 
   void *pData = VMA_NULL;
   VkResult res = Map(hAllocator, 1, &pData);
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS) {
     return res;
   }
-
+#endif
   if (!VmaValidateMagicValue(pData, allocOffset + allocSize)) {
     VMA_ASSERT(0 && "MEMORY CORRUPTION DETECTED AFTER FREED ALLOCATION!");
   }
@@ -11279,9 +11285,11 @@ VmaBlockVector::~VmaBlockVector() {
 VkResult VmaBlockVector::CreateMinBlocks() {
   for (size_t i = 0; i < m_MinBlockCount; ++i) {
     VkResult res = CreateBlock(m_PreferredBlockSize, VMA_NULL);
+#ifdef IOILIB_DEBUG
     if (res != VK_SUCCESS) {
       return res;
     }
+#endif
   }
   return VK_SUCCESS;
 }
@@ -11721,9 +11729,11 @@ VkResult VmaBlockVector::CommitAllocationRequest(
   // Allocate from pCurrBlock.
   if (mapped) {
     VkResult res = pBlock->Map(m_hAllocator, 1, VMA_NULL);
+#ifdef IOILIB_DEBUG
     if (res != VK_SUCCESS) {
       return res;
     }
+#endif
   }
 
   *pAllocation =
@@ -11859,9 +11869,11 @@ VkResult VmaBlockVector::CheckCorruption() {
     VmaDeviceMemoryBlock *const pBlock = m_Blocks[blockIndex];
     VMA_ASSERT(pBlock);
     VkResult res = pBlock->CheckCorruption(m_hAllocator);
+#ifdef IOILIB_DEBUG
     if (res != VK_SUCCESS) {
       return res;
     }
+#endif
   }
   return VK_SUCCESS;
 }
@@ -13440,8 +13452,10 @@ VkResult VmaAllocator_T::AllocateMemoryOfType(
   VmaAllocationCreateInfo finalCreateInfo = createInfo;
   VkResult res =
       CalcMemTypeParams(finalCreateInfo, memTypeIndex, size, allocationCount);
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS)
     return res;
+#endif
 
   if ((finalCreateInfo.flags & VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT) !=
       0) {
@@ -13932,15 +13946,19 @@ VkResult VmaAllocator_T::AllocateMemory(
 
   VMA_ASSERT(VmaIsPow2(vkMemReq.alignment));
 
+#ifdef IOILIB_DEBUG
   if (vkMemReq.size == 0) {
     return VK_ERROR_INITIALIZATION_FAILED;
   }
+#endif
 
   VmaAllocationCreateInfo createInfoFinal = createInfo;
   VkResult res =
       CalcAllocationParams(createInfoFinal, requiresDedicatedAllocation);
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS)
     return res;
+#endif
 
   if (createInfoFinal.pool != VK_NULL_HANDLE) {
     VmaBlockVector &blockVector = createInfoFinal.pool->m_BlockVector;
@@ -13960,8 +13978,10 @@ VkResult VmaAllocator_T::AllocateMemory(
                             dedicatedBufferImageUsage, &memTypeIndex);
   // Can't find any single memory type matching requirements. res is
   // VK_ERROR_FEATURE_NOT_PRESENT.
+#ifdef IOILIB_DEBUG
   if (res != VK_SUCCESS)
     return res;
+#endif
 
   do {
     VmaBlockVector *blockVector = m_pBlockVectors[memTypeIndex];

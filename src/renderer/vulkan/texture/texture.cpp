@@ -327,14 +327,14 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
       Vertex(Vec2(x + w, y + h), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
       Vertex(Vec2(x, y + h), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
   };
-  if (verts != self->mSavedVertices) {
-    vkDeviceWaitIdle(self->mRenderer->setup()->logical_device());
-
-    if (self->mBuffer != NULL) {
-      delete self->mBuffer;
-    }
+  if (self->mBuffer == NULL) {
     self->mBuffer = new VertexBuffer(self->mRenderer, verts);
-    self->mSavedVertices = verts;
+  } else {
+    if (verts != self->mSavedVertices) {
+      vkDeviceWaitIdle(self->mRenderer->setup()->logical_device());
+      self->mBuffer->set_vertices(verts);
+      self->mSavedVertices = verts;
+    }
   }
 
   VkBuffer vertexBuffers[] = {self->mBuffer->vertex_buffer()->inner()};

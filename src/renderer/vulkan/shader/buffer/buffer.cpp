@@ -50,9 +50,7 @@ void Buffer::update(VkDevice device, const void *buf, size_t size) {
   auto allocator = mRenderer->allocator();
   void *data;
   vmaMapMemory(allocator, mAllocation, &data);
-  // vkMapMemory(device, mBufferMemory, 0, size, 0, &data);
   memcpy(data, buf, static_cast<size_t>(size));
-  // vkUnmapMemory(device, mBufferMemory);
   vmaUnmapMemory(allocator, mAllocation);
 }
 

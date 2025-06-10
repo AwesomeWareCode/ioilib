@@ -1,10 +1,14 @@
 #pragma once
 
+#include "../../setup/vsetup.hpp"
 #include "buffer.hpp"
 #include <ioilib/types.hpp>
 #include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+
+const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
+const VkDeviceSize indSize = sizeof(indices[0]) * indices.size();
 
 class VulkanRenderer;
 
@@ -47,4 +51,5 @@ public:
   Buffer *indice_buffer() { return this->mIndexBuffer; }
 
   std::vector<Vertex> vertices() { return mVertices; }
+  void set_vertices(std::vector<Vertex> vertices);
 };
