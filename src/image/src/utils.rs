@@ -25,10 +25,7 @@ pub fn color_type_to_ffi(col_type: Option<ColorType>) -> ir_color_type {
                 ir_color_type::IR_COLOR_TYPE_NONE
             }
         },
-        None => {
-            println!("WARNING: col_type was none.");
-            ir_color_type::IR_COLOR_TYPE_RGBA8
-        }
+        None => ir_color_type::IR_COLOR_TYPE_RGBA8,
     }
 }
 

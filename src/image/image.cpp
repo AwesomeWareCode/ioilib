@@ -215,7 +215,6 @@ bool Image::get_sample_f32(uint8_t channel, uint32_t x, uint32_t y,
 std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = this->_as_slice(&out);
-  println("as_slice_len: {}", out);
   return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
 }
 
