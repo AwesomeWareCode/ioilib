@@ -19,17 +19,18 @@ void VulkanRenderer::begin_rendering() {
   auto winWidth = window()->width();
   auto winHeight = window()->height();
 
-  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
-    this->resize();
-    this->mKnownWidth = winWidth;
-    this->mKnownHeight = winHeight;
-  }
+  // if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+  //   this->resize();
+  //   this->mKnownWidth = winWidth;
+  //   this->mKnownHeight = winHeight;
+  // }
 
   mCommandPool->set_current(mFrameNumber);
 
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
+khr_acquire:
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
   VkResult res = vkAcquireNextImageKHR(
@@ -40,8 +41,15 @@ void VulkanRenderer::begin_rendering() {
   case VK_TIMEOUT:
   case VK_NOT_READY:
   case VK_SUBOPTIMAL_KHR:
-  case VK_ERROR_OUT_OF_DATE_KHR:
     // these are success codes
+    break;
+    // if we get this then vulkan didn't get the memo that we resized (which
+    // happens on some graphics cards). so do that lmao.
+  case VK_ERROR_OUT_OF_DATE_KHR:
+    this->resize();
+    this->mKnownWidth = winWidth;
+    this->mKnownHeight = winHeight;
+    goto khr_acquire;
     break;
   default:
     panic("Error acquiring next image: {}", string_VkResult(res));
@@ -140,9 +148,7 @@ void VulkanRenderer::end_rendering() {
   auto res = vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
                            mInFlightFences[mFrameNumber]);
   if (res != VK_SUCCESS) {
-    if (res != VK_ERROR_OUT_OF_DATE_KHR) {
-      panic("Error submitting queue: {}", string_VkResult(res));
-    }
+    panic("Error submitting queue: {}", string_VkResult(res));
   }
 
   VkPresentInfoKHR presentInfo{};
@@ -162,8 +168,10 @@ void VulkanRenderer::end_rendering() {
   switch (res) {
   case VK_SUCCESS:
   case VK_SUBOPTIMAL_KHR:
-  case VK_ERROR_OUT_OF_DATE_KHR:
     // these are success codes
+    break;
+  case VK_ERROR_OUT_OF_DATE_KHR:
+    // we can safely ignore this one.
     break;
   default:
     panic("Error presenting queue: {}", string_VkResult(res));
