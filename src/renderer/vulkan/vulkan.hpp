@@ -12,6 +12,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 // forward declarations of the vulkan renderer's subclasses.
@@ -190,4 +191,11 @@ extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 4
 
-//
+#define VK_CMD(cmd)                                                            \
+  do {                                                                         \
+    VkResult res = cmd;                                                        \
+    if (res != VK_SUCCESS) {                                                   \
+      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, #cmd,                \
+            string_VkResult(res));                                             \
+    }                                                                          \
+  } while (0);

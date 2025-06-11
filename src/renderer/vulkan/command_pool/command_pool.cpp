@@ -25,9 +25,7 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
       .queueFamilyIndex = families.graphicsFamily.value(),
   };
 
-  if (vkCreateCommandPool(logicalDevice, &poolInfo, nullptr, &th->mPool)) {
-    panic("failed to create command pool!");
-  }
+  VK_CMD(vkCreateCommandPool(logicalDevice, &poolInfo, nullptr, &th->mPool));
 
   auto buffers =
       (VkCommandBuffer *)malloc(sizeof(VkCommandBuffer) * MAX_FRAMES_IN_FLIGHT);
@@ -52,10 +50,7 @@ void CommandPool::alloc_buffers(VkCommandBufferLevel level,
       .level = level,
       .commandBufferCount = num,
   };
-  if (vkAllocateCommandBuffers(logicalDevice, &allocInfo, buffers) !=
-      VK_SUCCESS) {
-    panic("failed to allocate command buffers!");
-  }
+  VK_CMD(vkAllocateCommandBuffers(logicalDevice, &allocInfo, buffers));
 }
 
 void CommandPool::free_buffers(VkCommandBuffer *buffers, uint32_t num) {
@@ -78,20 +73,16 @@ CommandPool::~CommandPool() {
 
 void CommandPool::begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,
                                        uint32_t imageIndex) {
-  if (vkBeginCommandBuffer(mBuffers[mIndex], beginInfo) != VK_SUCCESS) {
-    panic("failed to begin recording command buffer!");
-  }
+  VK_CMD(vkBeginCommandBuffer(mBuffers[mIndex], beginInfo));
 }
 
 void CommandPool::end_command_buffer() {
-  if (vkEndCommandBuffer(mBuffers[mIndex]) != VK_SUCCESS) {
-    panic("failed to record command buffer!");
-  }
+  VK_CMD(vkEndCommandBuffer(mBuffers[mIndex]));
 };
 
 void CommandPool::reset_command_buffer() {
   // vkResetCommandPool(renderer()->setup()->logical_device(), mPool, 0);
-  vkResetCommandBuffer(mBuffers[mIndex], 0);
+  VK_CMD(vkResetCommandBuffer(mBuffers[mIndex], 0));
 }
 
 void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,

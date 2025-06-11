@@ -41,10 +41,8 @@ void VSetup::setup_logical_device() {
       .pEnabledFeatures = &features,
   };
 
-  if (vkCreateDevice(physical_device(), &createInfo, nullptr,
-                     &mLogicalDevice) != VK_SUCCESS) {
-    panic("Failed to create logical device\n");
-  }
+  VK_CMD(
+      vkCreateDevice(physical_device(), &createInfo, nullptr, &mLogicalDevice));
 
   // Get the queues.
 

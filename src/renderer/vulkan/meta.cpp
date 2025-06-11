@@ -66,9 +66,7 @@ void VulkanRenderer::init(size_t idx) {
       .instance = window()->vk_instance(),
   };
 
-  if (vmaCreateAllocator(&vmaInfo, &mAllocator) != VK_SUCCESS) {
-    panic("failed to create allocator");
-  };
+  VK_CMD(vmaCreateAllocator(&vmaInfo, &mAllocator));
 
   th->mAllocator = this->mAllocator;
 
@@ -91,14 +89,11 @@ void VulkanRenderer::init(size_t idx) {
   auto win = window();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (vkCreateSemaphore(device, &semaphoreInfo, nullptr,
-                          &mImageAvaliableSemaphores[i]) != VK_SUCCESS ||
-        vkCreateSemaphore(device, &semaphoreInfo, nullptr,
-                          &mRenderFinishedSemaphores[i]) != VK_SUCCESS ||
-        vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]) !=
-            VK_SUCCESS) {
-      panic("failed to create semaphores!");
-    }
+    VK_CMD(vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                             &mImageAvaliableSemaphores[i]));
+    VK_CMD(vkCreateSemaphore(device, &semaphoreInfo, nullptr,
+                             &mRenderFinishedSemaphores[i]));
+    VK_CMD(vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]));
     mFrametextures.push_back(load_texture_blank(win->width(), win->height()));
   }
 
@@ -130,7 +125,7 @@ void VulkanRenderer::resize() {
   auto device = this->setup()->logical_device();
   auto win = window();
 
-  vkDeviceWaitIdle(device);
+  VK_CMD(vkDeviceWaitIdle(device));
 
   // recreate swapchain
   delete this->mSwapchain;
@@ -177,10 +172,8 @@ void VulkanRenderer::resize() {
           .layers = 1,
       };
 
-      if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                              &vtexture->mFramebuffers[i]) != VK_SUCCESS) {
-        panic("failed to create framebuffer!");
-      }
+      VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                                 &vtexture->mFramebuffers[i]));
 
       assert(vtexture->mFramebuffers[i]);
     }

@@ -56,10 +56,8 @@ RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r,
       .pDependencies = &dependency,
   };
 
-  if (vkCreateRenderPass(device, &renderPassInfo, nullptr,
-                         &pass->mRenderPass) != VK_SUCCESS) {
-    panic("failed to create render pass!");
-  }
+  VK_CMD(
+      vkCreateRenderPass(device, &renderPassInfo, nullptr, &pass->mRenderPass));
 
   return pass;
 }

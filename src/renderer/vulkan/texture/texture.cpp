@@ -66,10 +66,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   VkImage vk_img;
   VmaAllocation alloc;
 
-  if (vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
-                     nullptr) != VK_SUCCESS) {
-    panic("image creation failed\n");
-  }
+  VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
+                        nullptr));
 
   VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(imWidth, imHeight),
                                          VK_FORMAT_R8G8B8A8_SRGB);
@@ -124,11 +122,9 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   VkImage vk_img;
   VmaAllocation alloc;
 
-  if (vmaCreateImage(mAllocator, &mLoadTextureBlank_ImgInfo,
-                     &gLoadTextureBlank_AllocInfo, &vk_img, &alloc,
-                     nullptr) != VK_SUCCESS) {
-    panic("failed to create blank texture!");
-  };
+  VK_CMD(vmaCreateImage(mAllocator, &mLoadTextureBlank_ImgInfo,
+                        &gLoadTextureBlank_AllocInfo, &vk_img, &alloc,
+                        nullptr));
 
   auto swapchain = this->swapchain();
   VulkanTexture *tex =
@@ -163,10 +159,8 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
           },
 
   };
-  if (vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView) !=
-      VK_SUCCESS) {
-    panic("failed to create image view");
-  }
+
+  VK_CMD(vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView));
 
   // get the max Anisotropy (+ whether the gpu supports it)
   VkPhysicalDeviceFeatures supportedFeatures;
@@ -212,9 +206,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
       .maxLod = 0.0f,
   };
 
-  if (vkCreateSampler(device, &samplerInfo, nullptr, &mSampler) != VK_SUCCESS) {
-    panic("failed to create sampler");
-  }
+  VK_CMD(vkCreateSampler(device, &samplerInfo, nullptr, &mSampler));
 
   mVertices = {
       Vertex(Vec2(0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
@@ -228,7 +220,9 @@ void VulkanRenderer::update_texture(Texture *texture,
                                     std::vector<uint8_t> imageData) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   void *data;
-  vmaMapMemory(mAllocator, vtexture->mAllocation, &data);
+
+  // todo: don't map memory every time we update the texture lmao wtf
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation, &data));
   memcpy(data, imageData.data(), imageData.size());
   vmaUnmapMemory(mAllocator, vtexture->mAllocation);
 };
@@ -375,10 +369,8 @@ void VulkanTexture::desc_setup() {
   };
 
   this->mDescLayouts.resize(1);
-  if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
-                                  &this->mDescLayouts[0]) != VK_SUCCESS) {
-    panic("failed to create descriptor set layout");
-  }
+  VK_CMD(vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
+                                     &this->mDescLayouts[0]));
 
   VkDescriptorPoolSize poolSize{
       .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -392,10 +384,7 @@ void VulkanTexture::desc_setup() {
       .pPoolSizes = &poolSize,
   };
 
-  if (vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool) !=
-      VK_SUCCESS) {
-    panic("failed to create descriptor pool");
-  };
+  VK_CMD(vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool));
 
   // desc setup
 
@@ -408,9 +397,7 @@ void VulkanTexture::desc_setup() {
 
   VkDescriptorSet *descSets =
       (VkDescriptorSet *)malloc(1 * sizeof(VkDescriptorSet *));
-  if (vkAllocateDescriptorSets(device, &allocInfo, descSets) != VK_SUCCESS) {
-    throw std::runtime_error("failed to allocate descriptor sets!");
-  }
+  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, descSets));
 
   mDescSets.push_back(descSets[0]);
 

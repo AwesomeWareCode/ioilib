@@ -53,22 +53,16 @@ Swapchain *Swapchain::create(VulkanRenderer *renderer) {
   VkSwapchainCreateInfoKHR createInfo = createInfoFunc(th, width, height);
 
   VkResult result;
-#define CREATE_SWAPCHAIN_FUNC                                                  \
-  vkCreateSwapchainKHR(logical_device, &createInfo, nullptr, &th->mSwapchain)
-#ifdef IOILIB_DEBUG
-  if ((result = CREATE_SWAPCHAIN_FUNC) != VK_SUCCESS) {
-    panic("failed to create swap chain! {}", string_VkResult(result));
-  }
-#else
-  CREATE_SWAPCHAIN_FUNC;
-#endif
+  VK_CMD(vkCreateSwapchainKHR(logical_device, &createInfo, nullptr,
+                              &th->mSwapchain));
 
   uint32_t imageCount;
-  vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount, NULL);
+  VK_CMD(vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
+                                 NULL));
   VkImage *tempImages =
       (VkImage *)malloc(MAX_FRAMES_IN_FLIGHT * sizeof(VkImage));
-  vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
-                          tempImages);
+  VK_CMD(vkGetSwapchainImagesKHR(logical_device, th->mSwapchain, &imageCount,
+                                 tempImages));
 
   for (int i = 0; i < imageCount; i++) {
     th->mImages[i] = new VulkanTexture(th->mRenderer, tempImages[i],

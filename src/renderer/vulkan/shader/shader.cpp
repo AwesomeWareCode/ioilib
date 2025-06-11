@@ -167,15 +167,11 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   VkShaderModule vertShaderModule = nullptr;
   VkShaderModule fragShaderModule = nullptr;
 
-  if (vkCreateShaderModule(device, &vertCreateInfo, nullptr,
-                           &vertShaderModule) != VK_SUCCESS) {
-    panic("failed to create vertex shader module!");
-  }
+  VK_CMD(vkCreateShaderModule(device, &vertCreateInfo, nullptr,
+                              &vertShaderModule));
 
-  if (vkCreateShaderModule(device, &fragCreateInfo, nullptr,
-                           &fragShaderModule) != VK_SUCCESS) {
-    panic("failed to create fragment shader module!");
-  }
+  VK_CMD(vkCreateShaderModule(device, &fragCreateInfo, nullptr,
+                              &fragShaderModule));
 
   this->vertShaderModule = vertShaderModule;
   this->fragShaderModule = fragShaderModule;
@@ -290,10 +286,8 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
-  if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
-                             &this->mPipelineLayout) != VK_SUCCESS) {
-    panic("failed to create pipeline layout!");
-  }
+  VK_CMD(vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
+                                &this->mPipelineLayout));
 
   this->mRenderPass = RenderPass::create(this->renderer(), format);
 
@@ -315,10 +309,8 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .basePipelineHandle = VK_NULL_HANDLE,
       .basePipelineIndex = -1,
   };
-  if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
-                                nullptr, &this->mPipeline) != VK_SUCCESS) {
-    panic("failed to create graphics pipeline!");
-  }
+  VK_CMD(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
+                                   nullptr, &this->mPipeline));
 }
 
 void VulkanShader::desc_setup_frametexture() {
@@ -340,10 +332,8 @@ void VulkanShader::desc_setup_frametexture() {
 
   this->mDescLayouts.resize(MAX_FRAMES_IN_FLIGHT);
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
-                                    &this->mDescLayouts[i]) != VK_SUCCESS) {
-      panic("failed to create descriptor set layout");
-    }
+    VK_CMD(vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
+                                       &this->mDescLayouts[i]));
   }
   VkDescriptorPoolSize poolSize{
       .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -357,10 +347,7 @@ void VulkanShader::desc_setup_frametexture() {
       .pPoolSizes = &poolSize,
   };
 
-  if (vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool) !=
-      VK_SUCCESS) {
-    panic("failed to create descriptor pool");
-  };
+  VK_CMD(vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool));
 
   // desc setup
 
@@ -373,9 +360,8 @@ void VulkanShader::desc_setup_frametexture() {
 
   VkDescriptorSet *descSets = (VkDescriptorSet *)malloc(
       MAX_FRAMES_IN_FLIGHT * sizeof(VkDescriptorSet *));
-  if (vkAllocateDescriptorSets(device, &allocInfo, descSets) != VK_SUCCESS) {
-    throw std::runtime_error("failed to allocate descriptor sets!");
-  }
+  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, descSets));
+
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     mDescSets.push_back(descSets[i]);
   }

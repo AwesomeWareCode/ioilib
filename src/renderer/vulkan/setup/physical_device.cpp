@@ -13,7 +13,7 @@ void VSetup::choose_physical_device(size_t idx) {
   auto surface = win->vk_surface();
 
   uint32_t deviceCount = 0;
-  vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
+  VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
 
   if (deviceCount == 0) {
     throw new std::runtime_error("No Vulkan devices found\n");
@@ -23,7 +23,7 @@ void VSetup::choose_physical_device(size_t idx) {
   auto devices =
       (VkPhysicalDevice *)malloc(sizeof(VkPhysicalDevice) * deviceCount);
 
-  vkEnumeratePhysicalDevices(inst, &deviceCount, devices);
+  VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, devices));
 
   size_t deviceScore = 0;
   for (int i = 0; i < deviceCount; i++) {
@@ -69,9 +69,9 @@ void VSetup::choose_physical_device(size_t idx) {
   }
 }
 
-size_t VSetup::physical_device_suitability(WindowWithVulkan *win,
-                                           VkSurfaceKHR vk_surface,
-                                           VkPhysicalDevice device) {
+ssize_t VSetup::physical_device_suitability(WindowWithVulkan *win,
+                                            VkSurfaceKHR vk_surface,
+                                            VkPhysicalDevice device) {
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -98,10 +98,10 @@ size_t VSetup::physical_device_suitability(WindowWithVulkan *win,
   };
   for (auto prereq : prereqs) {
     if (!std::get<1>(prereq)) {
-      println("[WARNING] %s doesn't %s, will not be selectable\n",
+      println("[WARNING] {} doesn't {}, will not be selectable\n",
               props.deviceName, std::get<0>(prereq).c_str());
       score = -1;
-      return score;
+      return -1;
     }
   }
 
@@ -112,13 +112,14 @@ size_t VSetup::physical_device_suitability(WindowWithVulkan *win,
 
 bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   uint32_t extensionCount;
-  vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
-                                       nullptr);
+  VK_CMD(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
+                                              nullptr));
 
   VkExtensionProperties *exts = (VkExtensionProperties *)malloc(
       extensionCount * sizeof(VkExtensionProperties));
 
-  vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount, exts);
+  VK_CMD(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
+                                              exts));
 
   std::set<std::string> requiredExtensions(deviceExtensions.begin(),
                                            deviceExtensions.end());
@@ -165,8 +166,8 @@ VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
       indices.graphicsFamily = i;
     }
 
-    vkGetPhysicalDeviceSurfaceSupportKHR(device, i, win->vk_surface(),
-                                         &indices.presentSupport);
+    VK_CMD(vkGetPhysicalDeviceSurfaceSupportKHR(device, i, win->vk_surface(),
+                                                &indices.presentSupport));
     if (indices.presentSupport) {
       indices.presentFamily = i;
     }
@@ -185,37 +186,37 @@ VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
   SwapchainCapabilities swap;
 
   // Get the capabilities of the swapchain.
-  vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, win->vk_surface(),
-                                            &swap.mCapabilities);
+  VK_CMD(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, win->vk_surface(),
+                                                   &swap.mCapabilities));
 
   // Get the formats of the swapchain
   uint32_t formatCount;
-  vkGetPhysicalDeviceSurfaceFormatsKHR(device, win->vk_surface(), &formatCount,
-                                       nullptr);
+  VK_CMD(vkGetPhysicalDeviceSurfaceFormatsKHR(device, win->vk_surface(),
+                                              &formatCount, nullptr));
 
   if (formatCount != 0) {
     auto formats =
         (VkSurfaceFormatKHR *)malloc(formatCount * sizeof(VkSurfaceFormatKHR));
-    vkGetPhysicalDeviceSurfaceFormatsKHR(device, win->vk_surface(),
-                                         &formatCount, formats);
-
-    for (int i = 0; i < formatCount; i++) {
-      swap.mFormats.push_back(formats[i]);
-    }
+    if (vkGetPhysicalDeviceSurfaceFormatsKHR(
+            device, win->vk_surface(), &formatCount, formats) == VK_SUCCESS) {
+      for (int i = 0; i < formatCount; i++) {
+        swap.mFormats.push_back(formats[i]);
+      }
+    };
 
     free(formats);
   }
 
   // Get the supported presentation modes.
   uint32_t presentModeCount;
-  vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
-                                            &presentModeCount, nullptr);
+  VK_CMD(vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
+                                                   &presentModeCount, nullptr));
 
   if (presentModeCount != 0) {
     auto modes =
         (VkPresentModeKHR *)malloc(formatCount * sizeof(VkPresentModeKHR));
-    vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
-                                              &presentModeCount, modes);
+    VK_CMD(vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
+                                                     &presentModeCount, modes));
 
     for (int i = 0; i < presentModeCount; i++) {
       swap.mPresentModes.push_back(modes[i]);

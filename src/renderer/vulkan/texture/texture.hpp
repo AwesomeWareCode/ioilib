@@ -4,7 +4,6 @@
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <vector>
-#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 #pragma once

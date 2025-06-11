@@ -27,14 +27,25 @@ void VulkanRenderer::begin_rendering() {
 
   mCommandPool->set_current(mFrameNumber);
 
-  vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
-                  UINT64_MAX);
+  VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
+                         UINT64_MAX));
 
-  vkResetFences(device, 1, &mInFlightFences[mFrameNumber]);
+  VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
-  vkAcquireNextImageKHR(device, mSwapchain->swapchain(), UINT64_MAX,
-                        mImageAvaliableSemaphores[mFrameNumber], VK_NULL_HANDLE,
-                        &mImageIndex);
+  VkResult res = vkAcquireNextImageKHR(
+      device, mSwapchain->swapchain(), (18446744073709551615UL),
+      mImageAvaliableSemaphores[mFrameNumber], nullptr, &mImageIndex);
+  switch (res) {
+  case VK_SUCCESS:
+  case VK_TIMEOUT:
+  case VK_NOT_READY:
+  case VK_SUBOPTIMAL_KHR:
+  case VK_ERROR_OUT_OF_DATE_KHR:
+    // these are success codes
+    break;
+  default:
+    panic("Error acquiring next image: {}", string_VkResult(res));
+  }
 
   mCommandPool->reset_command_buffer();
   mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
@@ -76,10 +87,8 @@ void VulkanRenderer::set_shader(Shader *shader) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                            &mFramebuffers[i]) != VK_SUCCESS) {
-      panic("failed to create framebuffer!");
-    }
+    VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                               &mFramebuffers[i]));
   }
   mDrawFunc = draw_framebuffer_as_quad;
 }
@@ -128,9 +137,12 @@ void VulkanRenderer::end_rendering() {
   submitInfo.signalSemaphoreCount = 1;
   submitInfo.pSignalSemaphores = signalSemaphores;
 
-  if (vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
-                    mInFlightFences[mFrameNumber]) != VK_SUCCESS) {
-    panic("failed to submit draw command buffer!");
+  auto res = vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
+                           mInFlightFences[mFrameNumber]);
+  if (res != VK_SUCCESS) {
+    if (res != VK_ERROR_OUT_OF_DATE_KHR) {
+      panic("Error submitting queue: {}", string_VkResult(res));
+    }
   }
 
   VkPresentInfoKHR presentInfo{};
@@ -146,7 +158,16 @@ void VulkanRenderer::end_rendering() {
 
   presentInfo.pResults = nullptr; // Optional
 
-  vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
+  res = vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
+  switch (res) {
+  case VK_SUCCESS:
+  case VK_SUBOPTIMAL_KHR:
+  case VK_ERROR_OUT_OF_DATE_KHR:
+    // these are success codes
+    break;
+  default:
+    panic("Error presenting queue: {}", string_VkResult(res));
+  }
 
   auto now = std::chrono::high_resolution_clock::now();
   const std::chrono::duration<double> diff = now - mFrameTimer;

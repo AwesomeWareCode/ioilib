@@ -58,9 +58,9 @@ public:
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
-  static size_t physical_device_suitability(WindowWithVulkan *win,
-                                            VkSurfaceKHR vk_surface,
-                                            VkPhysicalDevice device);
+  static ssize_t physical_device_suitability(WindowWithVulkan *win,
+                                             VkSurfaceKHR vk_surface,
+                                             VkPhysicalDevice device);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 
@@ -99,7 +99,7 @@ public:
 };
 
 // The device extensions that we wanna check for support for.
-const std::array<const char *, 2> deviceExtensions = {
+const std::array<const char *, 1> deviceExtensions = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-    VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
+    // VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
 };

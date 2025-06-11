@@ -23,13 +23,14 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
   };
 
-  vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->mBuffer,
-                  &th->mAllocation, nullptr);
+  VK_CMD(vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->mBuffer,
+                         &th->mAllocation, nullptr));
 
   th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
                                                &th->mCommandBuffer, 1);
 
-  vmaMapMemory(th->mRenderer->allocator(), th->mAllocation, &th->mMappedMemory);
+  VK_CMD(vmaMapMemory(th->mRenderer->allocator(), th->mAllocation,
+                      &th->mMappedMemory));
 
   return th;
 };
