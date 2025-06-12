@@ -70,6 +70,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
                                          VK_FORMAT_R8G8B8A8_SRGB);
 
   tex->mAllocation = alloc;
+  tex->mImageCreateInfo = imgInfo;
+  tex->mAllocCreateInfo = allocInfo;
 
   update_texture(tex, imageData);
 
@@ -123,22 +125,51 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   int imageSize = width * height * 4 * sizeof(uint8_t);
   uint8_t *imageData = (uint8_t *)malloc(imageSize);
 
-  mLoadTextureBlank_ImgInfo.extent.width = width;
-  mLoadTextureBlank_ImgInfo.extent.height = height;
-  mLoadTextureBlank_ImgInfo.format = swapchain()->format();
+  VkImageCreateInfo imgInfo = {
+      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
+      .imageType = VK_IMAGE_TYPE_2D,
+      .format = mSwapchain->format(),
+      .extent =
+          (VkExtent3D){
+              .width = width,   // These are set when the load_texture_blank
+                                // function actually activates.
+              .height = height, // These are set when the load_texture_blank
+                                // function actually activates.
+              .depth = 1,
+          },
+      .mipLevels = 1,
+      .arrayLayers = 1,
+      .samples = VK_SAMPLE_COUNT_1_BIT,
+      .tiling = VK_IMAGE_TILING_LINEAR,
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+               VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
+
+      // ignored because sharing mode isn't set to concurrent.
+      .queueFamilyIndexCount = 0,
+      .pQueueFamilyIndices = nullptr,
+
+      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+  };
+
+  VmaAllocationCreateInfo allocInfo{
+      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .usage = VMA_MEMORY_USAGE_AUTO,
+  };
 
   VkImage vk_img;
   VmaAllocation alloc;
 
-  VK_CMD(vmaCreateImage(mAllocator, &mLoadTextureBlank_ImgInfo,
-                        &gLoadTextureBlank_AllocInfo, &vk_img, &alloc,
+  VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
                         nullptr));
 
   auto swapchain = this->swapchain();
   VulkanTexture *tex =
       new VulkanTexture(this, vk_img, Vec2(width, height), swapchain->format());
-
   tex->mAllocation = alloc;
+  tex->mImageCreateInfo = imgInfo;
+  tex->mAllocCreateInfo = allocInfo;
 
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + imageSize));
 
@@ -152,11 +183,35 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   auto device = setup->logical_device();
   auto physDevice = setup->physical_device();
 
+  mFormat = format;
+
+  // get the max Anisotropy (+ whether the gpu supports it)
+  vkGetPhysicalDeviceProperties(physDevice, &mProps);
+  vkGetPhysicalDeviceFeatures(physDevice, &mSupportedFeatures);
+
+  // Create the texture's sampler
+  mFilter = TextureFilter::Linear;
+  mWrap = TextureWrap::Clamp;
+
+  mVertices = {
+      Vertex(Vec2(0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+      Vertex(Vec2(0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+      Vertex(Vec2(0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      Vertex(Vec2(0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+  };
+
+  this->view_setup();
+  this->sampler_setup();
+}
+
+void VulkanTexture::view_setup() {
+  auto device = mRenderer->setup()->logical_device();
+
   VkImageViewCreateInfo viewCreateInfo{
       .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
       .image = mImage,
       .viewType = VK_IMAGE_VIEW_TYPE_2D,
-      .format = format,
+      .format = mFormat,
       .subresourceRange =
           {
               .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -168,19 +223,36 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   };
 
   VK_CMD(vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView));
+}
 
-  // get the max Anisotropy (+ whether the gpu supports it)
-  VkPhysicalDeviceFeatures supportedFeatures;
-  VkPhysicalDeviceProperties props;
+void VulkanTexture::sampler_setup() {
+  auto device = mRenderer->setup()->logical_device();
+  VkFilter filter;
+  VkSamplerAddressMode addressMode;
 
-  vkGetPhysicalDeviceProperties(physDevice, &props);
-  vkGetPhysicalDeviceFeatures(physDevice, &supportedFeatures);
+  switch (mFilter) {
+  case TextureFilter::Point:
+    filter = VK_FILTER_NEAREST;
+    break;
+  case TextureFilter::Linear:
+    filter = VK_FILTER_LINEAR;
+    break;
+  }
 
-  float maxSamplerAnisotropy = props.limits.maxSamplerAnisotropy;
-
-  // Create the texture's sampler
-  VkFilter filter = VK_FILTER_NEAREST;
-  VkSamplerAddressMode addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER;
+  switch (mWrap) {
+  case TextureWrap::Repeat:
+    addressMode = VK_SAMPLER_ADDRESS_MODE_REPEAT;
+    break;
+  case TextureWrap::Clamp:
+    addressMode = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
+    break;
+  case TextureWrap::MirrorRepeat:
+    addressMode = VK_SAMPLER_ADDRESS_MODE_MIRRORED_REPEAT;
+    break;
+  case TextureWrap::MirrorClamp:
+    addressMode = VK_SAMPLER_ADDRESS_MODE_MIRROR_CLAMP_TO_EDGE;
+    break;
+  }
 
   VkSamplerCreateInfo samplerInfo{
       .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
@@ -194,8 +266,8 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
       // we wanna enable anistropy based on whether the gpu supports it.
       // ...which it most likely does. but we can technically live with out it
       // so fuck it we'll allow it to be optional.
-      .anisotropyEnable = supportedFeatures.samplerAnisotropy,
-      .maxAnisotropy = maxSamplerAnisotropy,
+      .anisotropyEnable = mSupportedFeatures.samplerAnisotropy,
+      .maxAnisotropy = mProps.limits.maxSamplerAnisotropy,
 
       .borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK,
 
@@ -214,13 +286,28 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   };
 
   VK_CMD(vkCreateSampler(device, &samplerInfo, nullptr, &mSampler));
+}
 
-  mVertices = {
-      Vertex(Vec2(0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-      Vertex(Vec2(0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-      Vertex(Vec2(0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      Vertex(Vec2(0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-  };
+void VulkanTexture::destroy() {
+  auto device = mRenderer->setup()->logical_device();
+  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
+  vkDestroySampler(device, mSampler, nullptr);
+  vkDestroyImageView(device, mImageView, nullptr);
+}
+
+void VulkanTexture::resize(int width, int height) {
+  this->destroy();
+
+  mImageCreateInfo.extent.width = width;
+  mImageCreateInfo.extent.height = height;
+
+  auto renderer = mRenderer;
+
+  VK_CMD(vmaCreateImage(renderer->allocator(), &mImageCreateInfo,
+                        &mAllocCreateInfo, &mImage, &mAllocation, nullptr));
+
+  this->view_setup();
+  this->sampler_setup();
 }
 
 void VulkanRenderer::update_texture(Texture *texture,
@@ -236,16 +323,11 @@ void VulkanRenderer::update_texture(Texture *texture,
 
 int VulkanTexture::width() { return mGeometry.x; };
 int VulkanTexture::height() { return mGeometry.y; };
-PixelFormat VulkanTexture::format() { return mFormat; };
+PixelFormat VulkanTexture::format() { return *(PixelFormat *)&mFormat; };
 void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
-VulkanTexture::~VulkanTexture() {
-  auto device = mRenderer->setup()->logical_device();
-  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
-  vkDestroySampler(device, mSampler, nullptr);
-  vkDestroyImageView(device, mImageView, nullptr);
-}
+VulkanTexture::~VulkanTexture() { this->destroy(); }
 
 void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
                               Rectangle source, Rectangle dest, Vec2 origin,

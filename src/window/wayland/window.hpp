@@ -14,13 +14,13 @@ class WaylandWindow : public WindowWithVulkan {
   void *mWaylandLib = nullptr;
 
   WindowFlags mFlags;
-  int mWidth = 640;
-  int mHeight = 480;
-  struct xdg_surface *mXDGSurface;
-  struct wl_registry *mRegistry;
-  struct wl_display *mDisplay;
+  int mWidth = 1024;
+  int mHeight = 768;
+  struct xdg_surface *mXDGSurface = nullptr;
+  struct wl_registry *mRegistry = nullptr;
+  struct wl_display *mDisplay = nullptr;
   struct xdg_toplevel *mXDGTopLevel = nullptr;
-  struct wl_seat *mSeat;
+  struct wl_seat *mSeat = nullptr;
   struct wl_shm *mShm = nullptr;
   struct wl_compositor *mCompositor = nullptr;
   struct xdg_wm_base *mXDGWMBase = nullptr;
@@ -128,6 +128,8 @@ class WaylandWindow : public WindowWithVulkan {
       void *data,
       struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration_v1,
       uint32_t mode);
+
+  static void logger(const char *fmt, va_list args);
 
   bool configured = false;
   bool running = true;

@@ -138,13 +138,12 @@ void VulkanRenderer::resize() {
   VK_CMD(vkDeviceWaitIdle(device));
 
   // recreate swapchain
-  delete this->mSwapchain;
-  this->mSwapchain = Swapchain::create(this);
+  this->mSwapchain->recreate();
 
   // recreate frame textures
   for (int i = 0; i < mFrametextures.size(); i++) {
-    delete reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
-    mFrametextures[i] = load_texture_blank(win->width(), win->height());
+    reinterpret_cast<VulkanTexture *>(mFrametextures[i])
+        ->resize(win->width(), win->height());
   }
 
   // recreate shader (if we have one)
@@ -153,6 +152,16 @@ void VulkanRenderer::resize() {
     vshader->reload();
     this->set_shader(vshader);
   }
+
+  VkFramebufferCreateInfo framebufferInfo{
+      .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+      .renderPass = nullptr,
+      .attachmentCount = 1,
+      .pAttachments = NULL,
+      .width = (uint32_t)0,
+      .height = (uint32_t)0,
+      .layers = 1,
+  };
 
   for (auto tex : mLoadedTextures) {
     auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
@@ -164,23 +173,18 @@ void VulkanRenderer::resize() {
     vshader->reload();
     vtexture->set_shader(vshader);
 
+    framebufferInfo.renderPass = vshader->mRenderPass->inner();
+    framebufferInfo.width = vtexture->width();
+    framebufferInfo.height = vtexture->height();
+
     for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+      auto img = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
+
       vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], nullptr);
       vtexture->mFramebuffers[i] = NULL;
 
-      auto img = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
-
       VkImageView attachments[] = {img->mImageView};
-
-      VkFramebufferCreateInfo framebufferInfo{
-          .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-          .renderPass = vshader->mRenderPass->inner(),
-          .attachmentCount = 1,
-          .pAttachments = attachments,
-          .width = (uint32_t)img->width(),
-          .height = (uint32_t)img->height(),
-          .layers = 1,
-      };
+      framebufferInfo.pAttachments = attachments;
 
       VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                                  &vtexture->mFramebuffers[i]));

@@ -10,8 +10,8 @@ class X11Window : public WindowWithVulkan {
   WindowFlags mFlags;
 
   Vec2 mPosition = Vec2(0, 0);
-  int mWidth = 640;
-  int mHeight = 480;
+  int mWidth = 1024;
+  int mHeight = 768;
 
   xcb_connection_t *mConn;
   xcb_window_t mWindow = -1;

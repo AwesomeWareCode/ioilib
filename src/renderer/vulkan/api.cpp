@@ -20,17 +20,18 @@ void VulkanRenderer::begin_rendering() {
   auto winHeight = window()->height();
 
   // for wayland with love
-  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
-    this->resize();
-    this->mKnownWidth = winWidth;
-    this->mKnownHeight = winHeight;
-  }
+  // if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+  //   this->resize();
+  //   this->mKnownWidth = winWidth;
+  //   this->mKnownHeight = winHeight;
+  // }
 
   mCommandPool->set_current(mFrameNumber);
 
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
+  int khr_loop_amount = 0;
 khr_acquire:
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
@@ -44,13 +45,20 @@ khr_acquire:
   case VK_SUBOPTIMAL_KHR:
     // these are success codes
     break;
-    // if we get this then vulkan didn't get the memo that we resized (which
-    // happens on some graphics cards). so do that lmao.
+    // this is thrown when we have to resize
   case VK_ERROR_OUT_OF_DATE_KHR:
     this->resize();
     this->mKnownWidth = winWidth;
     this->mKnownHeight = winHeight;
-    goto khr_acquire;
+    // we want to put an upper limit on the amount times we can resize, 10 at
+    // most
+    khr_loop_amount += 1;
+    if (khr_loop_amount <= 10) {
+      goto khr_acquire;
+    } else {
+      panic("VK_ERROR_OUT_OF_DATE_KHR thrown 10 times. Resizing is a lost "
+            "cause.");
+    }
     break;
   default:
     panic("Error acquiring next image: {}", string_VkResult(res));

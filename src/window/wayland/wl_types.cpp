@@ -1,5 +1,5 @@
-#include "ioilib/utils/print.hpp"
 #include "wl_types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cstdarg>
 #include <dlfcn.h>
 #include <stdarg.h>
@@ -12,7 +12,7 @@ void setup_wayland_func_table() {
 }
 
 WaylandFuncTable::WaylandFuncTable() {
-  mWaylandLib = dlopen("libwayland-client.so", RTLD_NOW | RTLD_LOCAL);
+  mWaylandLib = dlopen("libwayland-client.so", RTLD_NOW | RTLD_GLOBAL);
   if (mWaylandLib == nullptr) {
     panic("A Wayland context was requested, but libwayland-client.so "
           "couldn't be found.");

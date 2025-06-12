@@ -5,8 +5,10 @@
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
+#include "wl_types.hpp"
 #include <cstddef>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
 #include <vulkan/vulkan_core.h>
@@ -60,7 +62,6 @@ void WaylandWindow::handle_global_remove(void *data,
 }
 
 WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
-
   mFlags = flags;
 
   // Connect to the Wayland compositor
@@ -82,6 +83,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
     panic("no wl_shm, wl_compositor, wl_seat, or xdg_wm_base support\n");
   }
 
+  wl_log_set_handler_client(WaylandWindow::logger);
+
   // Create a wl_surface, a xdg_surface and a xdg_toplevel
   mSurface = wl_compositor_create_surface(mCompositor);
   mXDGSurface = xdg_wm_base_get_xdg_surface(mXDGWMBase, mSurface);
@@ -92,6 +95,11 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
 
   xdg_toplevel_set_title(mXDGTopLevel, title.c_str());
   xdg_toplevel_set_app_id(mXDGTopLevel, title.c_str());
+
+  if (!mFlags.windowResizable) {
+    xdg_toplevel_set_min_size(mXDGTopLevel, mWidth, mHeight);
+    xdg_toplevel_set_max_size(mXDGTopLevel, mWidth, mHeight);
+  }
 
   // Perform the initial commit and wait for the first configure event
   wl_surface_commit(mSurface);
@@ -108,11 +116,6 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
 
     zxdg_toplevel_decoration_v1_set_mode(
         mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
-  }
-
-  if (!mFlags.windowResizable) {
-    xdg_toplevel_set_min_size(mXDGTopLevel, mWidth, mHeight);
-    xdg_toplevel_set_max_size(mXDGTopLevel, mWidth, mHeight);
   }
 
   // in Debug mode, we want to request validation layers.

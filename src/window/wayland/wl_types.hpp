@@ -1020,13 +1020,6 @@ void wl_log_set_handler_client(wl_log_func_t handler);
 void wl_display_set_max_buffer_size(struct wl_display *display,
                                     size_t max_buffer_size);
 
-#pragma once
-
-#include <cstddef>
-#include <stdarg.h>
-#include <stddef.h>
-#include <stdint.h>
-
 class WaylandFuncTable {
 public:
   void *mWaylandLib = NULL;
