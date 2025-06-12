@@ -19,10 +19,16 @@ CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
 
   auto families = setup->get_queue_families(r->window(), device);
 
+  uint32_t family;
+  if (families.graphicsFamily.has_value()) {
+    family = families.graphicsFamily.value();
+  } else {
+    family = families.presentFamily.value();
+  }
   VkCommandPoolCreateInfo poolInfo = {
       .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
       .flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT,
-      .queueFamilyIndex = families.graphicsFamily.value(),
+      .queueFamilyIndex = family,
   };
 
   VK_CMD(vkCreateCommandPool(logicalDevice, &poolInfo, nullptr, &th->mPool));

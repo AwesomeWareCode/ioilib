@@ -10,6 +10,7 @@
 class VSetup : public HasVulkanRenderer {
 public:
   class SwapchainCapabilities {
+    bool mValid = true;
     VkSurfaceCapabilitiesKHR mCapabilities;
     std::vector<VkSurfaceFormatKHR> mFormats;
     std::vector<VkPresentModeKHR> mPresentModes;
@@ -21,6 +22,7 @@ public:
     VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
     std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
     std::vector<VkPresentModeKHR> *present_modes() { return &mPresentModes; }
+    bool valid() { return mValid; }
   };
 
   struct QueueFamilies {
@@ -85,7 +87,8 @@ public:
 
   // Get the capabilities of a swapchain
   static SwapchainCapabilities
-  get_swapchain_capabilites(VkPhysicalDevice device, WindowWithVulkan *win);
+  get_swapchain_capabilites(VkPhysicalDevice device, WindowWithVulkan *win,
+                            QueueFamilies familes);
 
   // Setup the logical device that points to our graphics card.
   void setup_logical_device();

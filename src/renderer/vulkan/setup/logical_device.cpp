@@ -21,11 +21,21 @@ void VSetup::setup_logical_device() {
   }
 
   if (families.presentFamily.has_value()) {
-    queueCreateInfos.push_back(
-        {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-         .queueFamilyIndex = families.presentFamily.value(),
-         .queueCount = 1,
-         .pQueuePriorities = &queuePriority});
+    if (families.graphicsFamily.has_value()) {
+      if (families.graphicsFamily.value() != families.presentFamily.value()) {
+        queueCreateInfos.push_back(
+            {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+             .queueFamilyIndex = families.presentFamily.value(),
+             .queueCount = 1,
+             .pQueuePriorities = &queuePriority});
+      }
+    } else {
+      queueCreateInfos.push_back(
+          {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+           .queueFamilyIndex = families.presentFamily.value(),
+           .queueCount = 1,
+           .pQueuePriorities = &queuePriority});
+    }
   }
 
   // No features because we wanna support Vulkan 1.0.

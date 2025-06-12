@@ -82,7 +82,7 @@ ssize_t VSetup::physical_device_suitability(WindowWithVulkan *win,
 
   auto families = get_queue_families(win, device);
 
-  auto swapchain_support = get_swapchain_capabilites(device, win);
+  auto swapchain_support = get_swapchain_capabilites(device, win, families);
 
   // Check for mandatory features. Anything not here should just not be
   // considered suitable.
@@ -91,10 +91,14 @@ ssize_t VSetup::physical_device_suitability(WindowWithVulkan *win,
       {"support geometry shaders", features.geometryShader},
       {"support presentation queues", families.presentSupport},
       {"have a graphics family", families.graphicsFamily.has_value()},
+      {"have a present family", families.presentFamily.has_value()},
       {"support the required extensions",
        physical_device_extension_support(device)},
       {"any supported formats", !swapchain_support.formats()->empty()},
       {"any present modes", !swapchain_support.present_modes()->empty()},
+      // yeah this one should never be hit because the previous ones will
+      // guarantee this isn't valid but it's here just in case.
+      {"validly reported swapchain capabilities", swapchain_support.valid()},
   };
   for (auto prereq : prereqs) {
     if (!std::get<1>(prereq)) {
@@ -149,19 +153,15 @@ VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
 
   vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
 
-  VkQueueFamilyProperties *familiesRaw = (VkQueueFamilyProperties *)malloc(
-      sizeof(VkQueueFamilyProperties) * queueFamilyCount);
-
   std::vector<VkQueueFamilyProperties> families =
       std::vector<VkQueueFamilyProperties>();
-  families.reserve(queueFamilyCount);
+  families.resize(queueFamilyCount);
 
   vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
-                                           familiesRaw);
+                                           families.data());
 
-  for (int i = 0; i <= queueFamilyCount; i++) {
-    auto family = familiesRaw[i];
-
+  int i = 0;
+  for (auto family : families) {
     if (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
       indices.graphicsFamily = i;
     }
@@ -172,20 +172,45 @@ VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
       indices.presentFamily = i;
     }
 
-    families.push_back(family);
-    break;
+    if (indices.graphicsFamily.has_value() &&
+        indices.presentFamily.has_value()) {
+      break;
+    }
+
+    i += 1;
   }
 
-  free(familiesRaw);
   return indices;
 }
 
-VSetup::SwapchainCapabilities
-VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
-                                  WindowWithVulkan *win) {
+VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(
+    VkPhysicalDevice device, WindowWithVulkan *win, QueueFamilies familes) {
+
+  // we have to "make sure the surface is supported by the physical device"
+  VkBool32 gFamilySupported = false;
+  VkBool32 pFamilySupported = false;
+  if (familes.graphicsFamily.has_value()) {
+    VK_CMD(vkGetPhysicalDeviceSurfaceSupportKHR(
+        device, familes.graphicsFamily.value(), win->vk_surface(),
+        &gFamilySupported));
+  }
+  if (familes.presentFamily.has_value()) {
+    VK_CMD(vkGetPhysicalDeviceSurfaceSupportKHR(
+        device, familes.presentFamily.value(), win->vk_surface(),
+        &pFamilySupported));
+  }
+
   SwapchainCapabilities swap;
 
-  // Get the capabilities of the swapchain.
+  // early return if we can't even get the swapchain capabilities
+  if (!gFamilySupported && !pFamilySupported) {
+    swap.mValid = false;
+    return swap;
+  } else {
+    swap.mValid = true;
+  }
+
+  // Get the capabilities of the swapchain (...if we can.).
   VK_CMD(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, win->vk_surface(),
                                                    &swap.mCapabilities));
 

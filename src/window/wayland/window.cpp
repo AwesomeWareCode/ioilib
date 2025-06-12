@@ -138,7 +138,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
       .display = mDisplay,
       .surface = mSurface};
 
-  vkCreateWaylandSurfaceKHR(mVKBInst.instance, &createInfo, NULL, &mVKSurface);
+  VK_CMD(vkCreateWaylandSurfaceKHR(mVKBInst.instance, &createInfo, NULL,
+                                   &mVKSurface));
 
   wl_surface_commit(mSurface);
 }

@@ -1,4 +1,5 @@
 #include "../command_pool/command_pool.hpp"
+#include "ioilib/utils/print.hpp"
 #include "texture.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -19,9 +20,15 @@ Swapchain *Swapchain::create(VulkanRenderer *renderer) {
 
   auto setup = renderer->setup();
   auto device = setup->physical_device();
-  auto support = setup->get_swapchain_capabilites(device, renderer->window());
-
   auto window = renderer->window();
+
+  auto families = setup->get_queue_families(window, device);
+  auto support = setup->get_swapchain_capabilites(device, window, families);
+  if (!support.valid()) {
+    panic("Unknown swapchain capabilities, this device should not be rendered "
+          "to but is set to be rendered to anyways?");
+  }
+
   auto width = window->width();
   auto height = window->height();
 
@@ -90,8 +97,14 @@ VkSwapchainCreateInfoKHR Swapchain::create_info_func_init(Swapchain *th,
   auto window = renderer->window();
   auto setup = renderer->setup();
   auto device = setup->physical_device();
-  auto support = setup->get_swapchain_capabilites(device, renderer->window());
   auto families = setup->get_queue_families(window, device);
+  auto support =
+      setup->get_swapchain_capabilites(device, renderer->window(), families);
+
+  if (!support.valid()) {
+    panic("Unknown swapchain capabilities, this device should not be rendered "
+          "to but is set to be rendered to anyways?");
+  }
 
   auto capabilities = support.capabilities();
 
@@ -114,20 +127,30 @@ VkSwapchainCreateInfoKHR Swapchain::create_info_func_init(Swapchain *th,
           true, // we don't care about the color of pixels that are obscured.
   };
 
-  // The graphics queue family can be the same, or different from, the
-  // presentation queue. We wanna setup the swapchain appropriately.
-  if (families.graphicsFamily != families.presentFamily) {
+  if (families.graphicsFamily.has_value()) {
+    // The graphics queue family can be the same, or different from, the
+    // presentation queue. We wanna setup the swapchain appropriately.
+    if (families.graphicsFamily != families.presentFamily) {
+      createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+      createInfo.queueFamilyIndexCount = 2;
+      uint32_t indices[] = {families.graphicsFamily.value(),
+                            families.presentFamily.value()};
+      createInfo.pQueueFamilyIndices = indices;
+    } else {
+      createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+      createInfo.queueFamilyIndexCount = 0;
+      createInfo.pQueueFamilyIndices = nullptr;
+    }
+  } else if (families.presentFamily.has_value()) {
     createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-    createInfo.queueFamilyIndexCount = 2;
-    uint32_t indices[] = {families.graphicsFamily.value(),
-                          families.presentFamily.value()};
-    createInfo.pQueueFamilyIndices = indices;
+    createInfo.queueFamilyIndexCount = 1;
+    createInfo.pQueueFamilyIndices = &families.presentFamily.value();
   } else {
-
     createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
     createInfo.queueFamilyIndexCount = 0;
     createInfo.pQueueFamilyIndices = nullptr;
   }
+
   _createInfo = createInfo;
 
   createInfoFunc = create_info_func_get;

@@ -28,8 +28,8 @@ class VulkanRenderer : public Renderer,
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
+  CommandPool *mCommandPool = nullptr;
 
-  CommandPool *mCommandPool;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -37,7 +37,7 @@ class VulkanRenderer : public Renderer,
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
   uint32_t mFrameNumber = 0;
-  uint32_t mImageIndex;
+  uint32_t mImageIndex = 0;
 
   // textures to be drawn back to the swap chain
   Texture *mSelTex;
@@ -107,6 +107,7 @@ public:
 #endif
     return mCommandPool;
   }
+  inline bool command_pool_ready() { return mCommandPool != nullptr; }
   inline VmaAllocator allocator() {
 #ifdef IOILIB_DEBUG
     assert(mAllocator != nullptr);

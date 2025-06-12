@@ -1,5 +1,6 @@
 #include "command_pool/command_pool.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
@@ -85,6 +86,15 @@ void VulkanRenderer::init(size_t idx) {
   this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
   this->mCommandPool = CommandPool::create(th);
+
+  for (auto tex : this->mLoadedTextures) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    if (!vtex->mReady) {
+      this->mCommandPool->transition_image(
+          vtex->mImage, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+      vtex->mReady = true;
+    }
+  }
 
   auto win = window();
 

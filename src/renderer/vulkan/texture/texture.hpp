@@ -36,6 +36,8 @@ private:
 
   Vec2 mGeometry;
 
+  bool mReady = false;
+
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   static void draw_blip(VulkanTexture *self, VulkanTexture *dstImage,

@@ -121,9 +121,12 @@ void VulkanRenderer::end_rendering() {
   // shader is set
   mDrawFunc(this);
 
-  mCommandPool->transition_image(mSwapchain->images()[mImageIndex]->mImage,
-                                 VK_IMAGE_LAYOUT_GENERAL,
+  auto dstImage = mSwapchain->images()[mImageIndex];
+  mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  // the swapchain image's layout has been defined, therefore it is ready to be
+  // rendered to
+  dstImage->mReady = true;
 
   mCommandPool->end_command_buffer();
 
@@ -145,11 +148,8 @@ void VulkanRenderer::end_rendering() {
   submitInfo.signalSemaphoreCount = 1;
   submitInfo.pSignalSemaphores = signalSemaphores;
 
-  auto res = vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
-                           mInFlightFences[mFrameNumber]);
-  if (res != VK_SUCCESS) {
-    panic("Error submitting queue: {}", string_VkResult(res));
-  }
+  VK_CMD(vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
+                       mInFlightFences[mFrameNumber]));
 
   VkPresentInfoKHR presentInfo{};
   presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -164,7 +164,7 @@ void VulkanRenderer::end_rendering() {
 
   presentInfo.pResults = nullptr; // Optional
 
-  res = vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
+  auto res = vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
   switch (res) {
   case VK_SUCCESS:
   case VK_SUBOPTIMAL_KHR:
@@ -314,6 +314,16 @@ void VulkanRenderer::execute_commands() {
 
   Shader *curTexShader = nullptr;
 
+  // Something, somewhere ,somehow...resets the layout of all our textures.
+  // *Every* time we get to this function. Doesn't matter where we set it.
+  // So before we execute any commands, we have to set the layout of all of them
+  // to general.
+  for (auto tex : mLoadedTextures) {
+    mCommandPool->transition_image(
+        reinterpret_cast<VulkanTexture *>(tex)->mImage,
+        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+  }
+
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
       // there are two ways we can clear the background.
@@ -371,6 +381,7 @@ void VulkanRenderer::execute_commands() {
         start_tex_render_pass(vtexture);
         curTexShader = vtexture->mShader;
       }
+
       vtexture->mDrawFunc(vtexture, destImage, source, dest, origin, rotation,
                           tint);
       break;
