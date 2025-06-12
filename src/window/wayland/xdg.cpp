@@ -1,7 +1,6 @@
 #ifdef __linux__
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
-#include <wayland-client-protocol.h>
 
 void WaylandWindow::xdg_toplevel_configure(void *data,
                                            struct xdg_toplevel *xdg_toplevel,

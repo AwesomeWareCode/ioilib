@@ -3,8 +3,8 @@
 
 #ifndef XDG_DECORATION_UNSTABLE_V1_CLIENT_PROTOCOL_H
 #define XDG_DECORATION_UNSTABLE_V1_CLIENT_PROTOCOL_H
+#include "../wl_types.hpp"
 
-#include "wayland-client.h"
 #include <stddef.h>
 #include <stdint.h>
 

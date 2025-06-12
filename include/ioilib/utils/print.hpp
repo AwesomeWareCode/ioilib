@@ -1,3 +1,4 @@
+#include <csignal>
 #include <cstdint>
 #include <iterator>
 #include <string>
@@ -158,12 +159,14 @@ template <typename... Args> void println(const std::u16string fmt) {
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
   println(args);                                                               \
+  raise(SIGTRAP);                                                              \
   exit(0);                                                                     \
   __assume(false);
 #else
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
   println(args);                                                               \
+  raise(SIGTRAP);                                                              \
   exit(0);                                                                     \
   __builtin_unreachable();
 #endif

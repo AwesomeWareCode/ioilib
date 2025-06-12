@@ -30,7 +30,8 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-#include "wayland-util.h"
+#include "../wl_types.hpp"
+#include "xdg-shell-client-protocol.hpp"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>

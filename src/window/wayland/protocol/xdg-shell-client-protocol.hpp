@@ -4,7 +4,7 @@
 #ifndef XDG_SHELL_CLIENT_PROTOCOL_H
 #define XDG_SHELL_CLIENT_PROTOCOL_H
 
-#include "wayland-client.h"
+#include "../wl_types.hpp"
 #include <stddef.h>
 #include <stdint.h>
 

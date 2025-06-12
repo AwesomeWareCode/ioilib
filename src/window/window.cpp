@@ -6,6 +6,7 @@
 
 #ifdef __linux__
 #include "wayland/window.hpp"
+#include "wayland/wl_types.hpp"
 #include "x11/window.hpp"
 #endif
 
@@ -81,6 +82,7 @@ Window *WindowBuilder::build(std::string title) {
   if (env == "x11") {
     return new X11Window(title, mFlags);
   } else if (env == "wayland") {
+    setup_wayland_func_table();
     return new WaylandWindow(title, mFlags);
   } else {
     panic("Unknown XDG_SESSION_TYPE value '{}'. Are you running an X11 or "

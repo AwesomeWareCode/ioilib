@@ -2,15 +2,15 @@
 #include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
-#include "protocol/xdg-decoration-v1.h"
-#include "protocol/xdg-shell-client-protocol.h"
+#include "ioilib/utils/print.hpp"
+#include "protocol/xdg-decoration-v1.hpp"
+#include "protocol/xdg-shell-client-protocol.hpp"
 #include <cstddef>
 #include <cstdio>
 #include <cstring>
-#include <memory>
+#include <dlfcn.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_wayland.h>
-#include <wayland-client-protocol.h>
 
 Renderer *WaylandWindow::get_renderer(size_t idx) {
   auto r = new VulkanRenderer(this);
@@ -60,6 +60,7 @@ void WaylandWindow::handle_global_remove(void *data,
 }
 
 WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
+
   mFlags = flags;
 
   // Connect to the Wayland compositor

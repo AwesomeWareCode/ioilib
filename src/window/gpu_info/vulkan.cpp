@@ -10,11 +10,7 @@ std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
   auto inst = vk_instance();
 
   uint32_t deviceCount = 0;
-  auto res = vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr);
-  if (res != VK_SUCCESS) {
-
-    exit(0);
-  }
+  VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
 
   if (deviceCount == 0) {
     throw new std::runtime_error("No Vulkan devices found\n");

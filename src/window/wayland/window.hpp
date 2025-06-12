@@ -4,15 +4,15 @@
 #pragma once
 
 #include "../internal.hpp"
-#include "protocol/xdg-decoration-v1.h"
-#include "protocol/xdg-shell-client-protocol.h"
+#include "protocol/wayland-protocol.hpp"
+#include "protocol/xdg-decoration-v1.hpp"
+#include "protocol/xdg-shell-client-protocol.hpp"
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
-#include <wayland-client-protocol.h>
-#include <wayland-client.h>
-#include <wayland-egl.h>
 
 class WaylandWindow : public WindowWithVulkan {
+  void *mWaylandLib = nullptr;
+
   WindowFlags mFlags;
   int mWidth = 640;
   int mHeight = 480;

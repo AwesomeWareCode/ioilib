@@ -10,11 +10,11 @@
 #include <vulkan/vulkan_core.h>
 
 #ifdef __linux__
-#include <linux/input-event-codes.h>
+// #include <linux/input-event-codes.h>
 
-#include <wayland-client-protocol.h>
-#include <wayland-client.h>
-#include <wayland-egl.h>
+// #include <wayland-client-protocol.h>
+// #include <wayland-client.h>
+// #include <wayland-egl.h>
 #endif
 
 #pragma once

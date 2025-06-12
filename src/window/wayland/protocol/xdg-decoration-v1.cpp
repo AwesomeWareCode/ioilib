@@ -24,7 +24,8 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-#include "wayland-util.h"
+#include "xdg-decoration-v1.hpp"
+#include "../wl_types.hpp"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>

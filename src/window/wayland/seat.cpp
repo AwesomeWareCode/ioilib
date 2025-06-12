@@ -2,7 +2,6 @@
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cstdio>
-#include <wayland-client-protocol.h>
 
 void WaylandWindow::seat_handle_capabilities(void *data, struct wl_seat *seat,
                                              uint32_t capabilities) {
