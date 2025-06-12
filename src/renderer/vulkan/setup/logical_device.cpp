@@ -42,14 +42,14 @@ void VSetup::setup_logical_device() {
   VkPhysicalDeviceFeatures features{
       .samplerAnisotropy = VK_TRUE,
   };
-  VkDeviceCreateInfo createInfo{
-      .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
-      .queueCreateInfoCount = (uint32_t)queueCreateInfos.size(),
-      .pQueueCreateInfos = queueCreateInfos.data(),
-      .enabledExtensionCount = (uint32_t)deviceExtensions.size(),
-      .ppEnabledExtensionNames = deviceExtensions.data(),
-      .pEnabledFeatures = &features,
-  };
+  VkDeviceCreateInfo createInfo = {};
+
+  createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
+  createInfo.queueCreateInfoCount = (uint32_t)queueCreateInfos.size();
+  createInfo.pQueueCreateInfos = queueCreateInfos.data();
+  createInfo.enabledExtensionCount = (uint32_t)deviceExtensions.size();
+  createInfo.ppEnabledExtensionNames = deviceExtensions.data();
+  createInfo.pEnabledFeatures = &features;
 
   VK_CMD(
       vkCreateDevice(physical_device(), &createInfo, nullptr, &mLogicalDevice));

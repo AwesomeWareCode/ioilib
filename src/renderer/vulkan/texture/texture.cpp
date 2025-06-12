@@ -75,6 +75,17 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   mLoadedTextures.push_back(tex);
 
+  // If this image is loaded after the command pool exists, take the
+  // opprutunity to define its image layout.
+  if (mCommandPool != nullptr) {
+    // mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
+    //                                    mImageIndex);
+    // mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+    //                                VK_IMAGE_LAYOUT_GENERAL);
+    // mCommandPool->end_command_buffer();
+    tex->mReady = true;
+  }
+
   return tex;
 };
 
@@ -210,18 +221,6 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
       Vertex(Vec2(0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
       Vertex(Vec2(0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
   };
-
-  // If this image is loaded after the command pool exists, take the
-  // opprutunity to define its image layout.
-  if (renderer->command_pool_ready()) {
-    auto command_pool = renderer->command_pool();
-    command_pool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
-                                       renderer->image_index());
-    command_pool->transition_image(img, VK_IMAGE_LAYOUT_UNDEFINED,
-                                   VK_IMAGE_LAYOUT_GENERAL);
-    command_pool->end_command_buffer();
-    mReady = true;
-  }
 }
 
 void VulkanRenderer::update_texture(Texture *texture,

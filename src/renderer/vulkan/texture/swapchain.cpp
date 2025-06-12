@@ -57,7 +57,7 @@ Swapchain *Swapchain::create(VulkanRenderer *renderer) {
 
   // get the creation info for the swapchain
   // caches it on first run and changes the cached result on subsequent runs.
-  VkSwapchainCreateInfoKHR createInfo = createInfoFunc(th, width, height);
+  VkSwapchainCreateInfoKHR createInfo = create_info_func_init(th, width, height);
 
   VkResult result;
   VK_CMD(vkCreateSwapchainKHR(logical_device, &createInfo, nullptr,

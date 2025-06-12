@@ -257,20 +257,6 @@ VkPhysicalDevice VSetup::physical_device() { return this->mPhysicalDevice; }
 
 size_t VSetup::physical_device_num() { return mPhysicalDevices.size(); };
 
-void VSetup::set_physical_device(size_t idx) {
-  if (mPhysicalDevices.size() >= idx) {
-    this->mPhysicalDevice = mPhysicalDevices.at(idx);
-    mPhysicalDeviceIndex = idx;
-  } else {
-    println("[WARNING] Tried to select device {} but it was not valid. "
-            "Defaulting back to {}",
-            idx, mPhysicalDeviceIndex);
-  }
-
-  vkDestroyDevice(logical_device(), nullptr);
-  setup_logical_device();
-};
-
 std::vector<VkPhysicalDevice> VSetup::physical_devices() {
   return mPhysicalDevices;
 };

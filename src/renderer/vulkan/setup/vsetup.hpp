@@ -39,14 +39,14 @@ private:
   // The family indices of a device.
 
   // The logical device that's bound to our GPU.
-  VkDevice mLogicalDevice;
+  VkDevice mLogicalDevice = nullptr;
 
   // The physical device we have selected
-  VkPhysicalDevice mPhysicalDevice;
+  VkPhysicalDevice mPhysicalDevice = nullptr;
 
   struct Queues {
-    VkQueue graphicsQueue;
-    VkQueue presentQueue;
+    VkQueue graphicsQueue = nullptr;
+    VkQueue presentQueue = nullptr;
   } mQueues;
 
 protected:
@@ -74,9 +74,6 @@ public:
 
   // Return the number of physical devices
   size_t physical_device_num();
-
-  // Set the idx of the physical device.
-  void set_physical_device(size_t idx);
 
   // Return the array of physical devices
   std::vector<VkPhysicalDevice> physical_devices();
