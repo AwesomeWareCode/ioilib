@@ -43,12 +43,19 @@ void Swapchain::setup() {
   mTempImages = (VkImage *)malloc(MAX_FRAMES_IN_FLIGHT * sizeof(VkImage));
   // Go through the available formats and select the one that's SRGB.
   mFormat = formats->at(0);
+  bool formatSet = false;
   for (auto f : *formats) {
-    if (f.format == VK_FORMAT_B8G8R8A8_UINT) {
+    if (f.format == VK_FORMAT_B8G8R8A8_SRGB &&
+        f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
       mFormat = f;
+      formatSet = true;
       break;
     }
   };
+  if (!formatSet) {
+    panic("No avaliable swapchain format with VK_FORMAT_B8G8R8A8_SRGB and "
+          "VK_COLOR_SPACE_SRGB_NONLINEAR_KHR. ")
+  }
 
   // handle vsync.
   mMode = VK_PRESENT_MODE_FIFO_KHR;
@@ -70,7 +77,7 @@ void Swapchain::setup() {
       .surface = window->vk_surface(),
       .minImageCount = capabilities->minImageCount,
       .imageFormat = mFormat.format,
-      .imageColorSpace = VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT,
+      .imageColorSpace = mFormat.colorSpace,
       .imageExtent = mSwapExtent,
       .imageArrayLayers = 1,
       .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
