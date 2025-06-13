@@ -23,10 +23,13 @@ public:
   /// Clear the background to the given color.
   /// !!! This is a prototyping function and should not be used in shipped
   /// games/projects. On the Vulkan backend, we have to do implement in a way
-  /// that not all GPU vendors like, but the proper way messes with how we draw
-  /// textures. The solution to that is to severely waste memory by storing a
-  /// new shader for each texture. So the solution we go with is just
-  /// discouraging the use of this function.
+  /// that not all GPU vendors like, but the proper way to do it messes with how
+  /// we draw textures. The solution to that would be either to severely waste
+  /// memory by loading a new shader for each texture, or have a seperate
+  /// "TextureShader" type that is a duplicate of that type with one change
+  /// made. So the solution we go with is just discouraging the use of this
+  /// function; you should instead just draw a texture or a rectangle to clear
+  /// the background.
   virtual void clear_background(Color color) = 0;
   /// Get the FPS of the game.
   virtual int64_t fps() = 0;
