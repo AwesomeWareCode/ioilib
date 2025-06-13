@@ -113,9 +113,9 @@ void VulkanTexture::set_shader(Shader *shader) {
         .height = (uint32_t)img->height(),
         .layers = 1,
     };
-    if (this->mFramebuffers[i] != NULL) {
-      vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
-    }
+    // if (this->mFramebuffers[i] != NULL) {
+      // vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
+    // }
     if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                             &this->mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");

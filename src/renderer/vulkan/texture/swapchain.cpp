@@ -150,11 +150,11 @@ void Swapchain::destroy() {
 
   vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (mImages[i] != nullptr) {
-      delete mImages[i];
-    }
-  }
+//   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+//     if (mImages[i] != nullptr) {
+//       delete mImages[i];
+//     }
+//   }
 }
 
 void Swapchain::recreate() {
