@@ -12,32 +12,32 @@ size_t Image::width_stride() { return this->inner->layout.width_stride; };
 uint32_t Image::height() { return this->inner->layout.height; };
 size_t Image::height_stride() { return this->inner->layout.height_stride; };
 
-PixelFormat Image::format() {
-  switch (this->inner->ty) {
-  case IR_COLOR_TYPE_NONE:
-  case IR_COLOR_TYPE_L8:
-    return PixelFormat::R8_UINT;
-  case IR_COLOR_TYPE_RGB8:
-    return PixelFormat::R8G8B8_UINT;
-  case IR_COLOR_TYPE_RGBA8:
-    return PixelFormat::R8G8B8A8_SRGB;
-  case IR_COLOR_TYPE_L16:
-    return PixelFormat::R16_UINT;
-  case IR_COLOR_TYPE_RGB16:
-    return PixelFormat::R16G16B16_UINT;
-  case IR_COLOR_TYPE_RGBA16:
-    return PixelFormat::R16G16B16A16_UINT;
-  case IR_COLOR_TYPE_RGB32F:
-    return PixelFormat::R32G32B32_SFLOAT;
-  case IR_COLOR_TYPE_RGBA32F:
-    return PixelFormat::R32G32B32A32_SFLOAT;
-  case IR_COLOR_TYPE_LA8:
-  case IR_COLOR_TYPE_LA16:
-    panic("Greyscale with alpha not supported");
-  default:
-    panic("Image has unknown format");
-  };
-};
+// PixelFormat Image::format() {
+//   switch (this->inner->ty) {
+//   case IR_COLOR_TYPE_NONE:
+//   case IR_COLOR_TYPE_L8:
+//     return PixelFormat::R8_UINT;
+//   case IR_COLOR_TYPE_RGB8:
+//     return PixelFormat::R8G8B8_UINT;
+//   case IR_COLOR_TYPE_RGBA8:
+//     return PixelFormat::R8G8B8A8_SRGB;
+//   case IR_COLOR_TYPE_L16:
+//     return PixelFormat::R16_UINT;
+//   case IR_COLOR_TYPE_RGB16:
+//     return PixelFormat::R16G16B16_UINT;
+//   case IR_COLOR_TYPE_RGBA16:
+//     return PixelFormat::R16G16B16A16_UINT;
+//   case IR_COLOR_TYPE_RGB32F:
+//     return PixelFormat::R32G32B32_SFLOAT;
+//   case IR_COLOR_TYPE_RGBA32F:
+//     return PixelFormat::R32G32B32A32_SFLOAT;
+//   case IR_COLOR_TYPE_LA8:
+//   case IR_COLOR_TYPE_LA16:
+//     panic("Greyscale with alpha not supported");
+//   default:
+//     panic("Image has unknown format");
+//   };
+// };
 
 ImageFormat Image::guess_format(std::vector<uint8_t> data) {
   ir_image_format format = ir_guess_format(data.data(), data.size());

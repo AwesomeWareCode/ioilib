@@ -24,7 +24,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   VkImageCreateInfo imgInfo = {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
       .imageType = VK_IMAGE_TYPE_2D,
-      .format = VK_FORMAT_B8G8R8A8_SRGB,
+      .format = VK_FORMAT_R8G8B8A8_SRGB,
       .extent =
           (VkExtent3D){
               .width = imWidth,
@@ -218,6 +218,7 @@ void VulkanTexture::view_setup() {
       .image = mImage,
       .viewType = VK_IMAGE_VIEW_TYPE_2D,
       .format = mFormat,
+      .components = {},
       .subresourceRange =
           {
               .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -331,7 +332,7 @@ void VulkanRenderer::update_texture(Texture *texture,
 
 int VulkanTexture::width() { return mGeometry.x; };
 int VulkanTexture::height() { return mGeometry.y; };
-PixelFormat VulkanTexture::format() { return *(PixelFormat *)&mFormat; };
+// PixelFormat VulkanTexture::format() { return *(PixelFormat *)&mFormat; };
 void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
 void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 

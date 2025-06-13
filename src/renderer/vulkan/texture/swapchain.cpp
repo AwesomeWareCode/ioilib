@@ -70,7 +70,7 @@ void Swapchain::setup() {
       .surface = window->vk_surface(),
       .minImageCount = capabilities->minImageCount,
       .imageFormat = mFormat.format,
-      .imageColorSpace = mFormat.colorSpace,
+      .imageColorSpace = VK_COLOR_SPACE_EXTENDED_SRGB_LINEAR_EXT,
       .imageExtent = mSwapExtent,
       .imageArrayLayers = 1,
       .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
@@ -150,11 +150,11 @@ void Swapchain::destroy() {
 
   vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 
-//   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-//     if (mImages[i] != nullptr) {
-//       delete mImages[i];
-//     }
-//   }
+  //   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+  //     if (mImages[i] != nullptr) {
+  //       delete mImages[i];
+  //     }
+  //   }
 }
 
 void Swapchain::recreate() {

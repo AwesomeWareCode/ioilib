@@ -72,7 +72,7 @@ public:
   int width() override;
   int height() override;
 
-  PixelFormat format() override;
+  // PixelFormat format() override;
   void set_filter(TextureFilter filter) override;
   void set_wrap(TextureWrap wrap) override;
   ~VulkanTexture();
