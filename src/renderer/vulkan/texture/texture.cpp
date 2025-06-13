@@ -10,18 +10,10 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
 const auto now = std::chrono::system_clock::now();
-
-Texture *VulkanRenderer::load_texture(std::string fileName) {
-  auto tex = this->load_texture_from_image(Image::from_file(fileName));
-  auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
-
-  return tex;
-};
 
 Texture *VulkanRenderer::load_texture_from_image(Image image) {
   uint32_t imWidth = image.width();
@@ -32,7 +24,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   VkImageCreateInfo imgInfo = {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
       .imageType = VK_IMAGE_TYPE_2D,
-      .format = VK_FORMAT_R8G8B8A8_SRGB,
+      .format = VK_FORMAT_B8G8R8A8_SRGB,
       .extent =
           (VkExtent3D){
               .width = imWidth,
@@ -114,7 +106,7 @@ void VulkanTexture::set_shader(Shader *shader) {
         .layers = 1,
     };
     // if (this->mFramebuffers[i] != NULL) {
-      // vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
+    // vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
     // }
     if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                             &this->mFramebuffers[i]) != VK_SUCCESS) {
@@ -174,7 +166,7 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
                         nullptr));
 
-                        assert(alloc);
+  assert(alloc);
 
   auto swapchain = this->swapchain();
   VulkanTexture *tex =
@@ -436,6 +428,13 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   self->mVertices[2].mPos.y = y + h;
   self->mVertices[3].mPos.x = x;
   self->mVertices[3].mPos.y = y + h;
+
+  // color
+  for (int i = 0; i < 4; i++) {
+    self->mVertices[i].mColor.x = (tint.r / 255.0);
+    self->mVertices[i].mColor.y = (tint.g / 255.0);
+    self->mVertices[i].mColor.z = (tint.b / 255.0);
+  }
 
   if (self->mBuffer == NULL) {
     self->mBuffer = new VertexBuffer(self->mRenderer, self->mVertices);

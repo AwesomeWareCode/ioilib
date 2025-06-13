@@ -8,7 +8,6 @@
 #include <cstdlib>
 #include <glslang_c_shader_types.h>
 #include <memory>
-#include <optional>
 #include <resource_limits_c.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -236,7 +235,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .sampleShadingEnable = VK_FALSE,
       .minSampleShading = 1.0f,
       .pSampleMask = nullptr,
-      .alphaToCoverageEnable = VK_FALSE,
+      .alphaToCoverageEnable = VK_TRUE,
       .alphaToOneEnable = VK_FALSE,
   };
 

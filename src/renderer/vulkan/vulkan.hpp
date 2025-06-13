@@ -128,7 +128,6 @@ public:
   void clear_background(Color color) override;
   int64_t fps() override;
   void set_target_fps(int64_t fps) override;
-  Texture *load_texture(std::string fileName) override;
   Texture *load_texture_from_image(Image image) override;
   Texture *load_texture_blank(uint32_t width, uint32_t height) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;

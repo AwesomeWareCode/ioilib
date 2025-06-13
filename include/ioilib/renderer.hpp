@@ -26,10 +26,14 @@ public:
   virtual int64_t fps() = 0;
   /// Set the FPS we should be reaching.
   virtual void set_target_fps(int64_t fps) = 0;
+
   /// Load a texture from this file name.
-  virtual Texture *load_texture(std::string fileName) = 0;
+  Texture *load_texture(std::string fileName) {
+    return this->load_texture_from_image(Image::from_file(fileName));
+  };
   /// Load a texture from this image.
   virtual Texture *load_texture_from_image(Image image) = 0;
+
   /// Create a blank texture with the given dimensions.
   virtual Texture *load_texture_blank(uint32_t width, uint32_t height) = 0;
   /// Update this texture with the following data.

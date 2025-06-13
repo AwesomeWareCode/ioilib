@@ -8,7 +8,6 @@
 #include <tuple>
 #include <vector>
 
-// clang-format off
 class Vec2 {
 public:
   float x; // Vector x component
@@ -57,21 +56,86 @@ public:
   static Color from_rgb(int r, int g, int b, int a) {
     return Color(r, g, b, a);
   };
-  static Color from_normalized(Vec4 normalized);
-  static Color from_hsv(float hue, float saturation, float value);
+  // static Color from_normalized(Vec4 normalized);
+  // static Color from_hsv(float hue, float saturation, float value);
 
-  bool is_equal(Color col2);
-  Color fade(float alpha);
-  int to_int();
-  Vec4 normalize();
-  Vec3 to_hsv();
-  Color tint(Color tint);
-  Color brightness(float factor);
-  Color contrast(float contrast);
-  Color alpha(float alpha);
-  Color alpha_blend(Color dst, Color tint);
-  Color lerp(Color rhs, float factor);
-  Color get_Color(unsigned int hexValue);
+  // bool is_equal(Color col2);
+  // Color fade(float alpha);
+  // int to_int();
+  // Vec4 normalize();
+  // Vec3 to_hsv();
+  // Color tint(Color tint);
+  // Color brightness(float factor);
+  // Color contrast(float contrast);
+  // Color alpha(float alpha);
+  // Color alpha_blend(Color dst, Color tint);
+  // Color lerp(Color rhs, float factor);
+  // Color get_Color(unsigned int hexValue);
+
+  // credit to raylib for existing for me to steal these rgb constants from
+  static const inline Color lightgray() {
+    return Color::from_rgb(200, 200, 200, 255);
+  }
+  static const inline Color gray() {
+    return Color::from_rgb(130, 130, 130, 255);
+  }
+  static const inline Color darkgray() {
+    return Color::from_rgb(80, 80, 80, 255);
+  }
+  static const inline Color yellow() {
+    return Color::from_rgb(253, 249, 0, 255);
+  }
+  static const inline Color gold() { return Color::from_rgb(255, 203, 0, 255); }
+  static const inline Color orange() {
+    return Color::from_rgb(255, 161, 0, 255);
+  }
+  static const inline Color pink() {
+    return Color::from_rgb(255, 109, 194, 255);
+  }
+  static const inline Color red() { return Color::from_rgb(230, 41, 55, 255); }
+  static const inline Color maroon() {
+    return Color::from_rgb(190, 33, 55, 255);
+  }
+  static const inline Color green() { return Color::from_rgb(0, 228, 48, 255); }
+  static const inline Color lime() { return Color::from_rgb(0, 158, 47, 255); }
+  static const inline Color darkgreen() {
+    return Color::from_rgb(0, 117, 44, 255);
+  }
+  static const inline Color skyblue() {
+    return Color::from_rgb(102, 191, 255, 255);
+  }
+  static const inline Color blue() { return Color::from_rgb(0, 121, 241, 255); }
+  static const inline Color darkblue() {
+    return Color::from_rgb(0, 82, 172, 255);
+  }
+  static const inline Color purple() {
+    return Color::from_rgb(200, 122, 255, 255);
+  }
+  static const inline Color violet() {
+    return Color::from_rgb(135, 60, 190, 255);
+  }
+  static const inline Color darkpurple() {
+    return Color::from_rgb(112, 31, 126, 255);
+  }
+  static const inline Color beige() {
+    return Color::from_rgb(211, 176, 131, 255);
+  }
+  static const inline Color brown() {
+    return Color::from_rgb(127, 106, 79, 255);
+  }
+  static const inline Color darkbrown() {
+    return Color::from_rgb(76, 63, 47, 255);
+  }
+  static const inline Color white() {
+    return Color::from_rgb(255, 255, 255, 255);
+  }
+  static const inline Color black() { return Color::from_rgb(0, 0, 0, 255); }
+  static const inline Color transparent() {
+    return Color::from_rgb(0, 0, 0, 0);
+  }
+  static const inline Color magenta() {
+    return Color::from_rgb(255, 0, 255, 255);
+  }
 
   auto operator<=>(const Color &) const = default;
 };
@@ -646,6 +710,9 @@ public:
 
   /// Set the shader this texture will be drawn with.
   virtual void set_shader(Shader *shader) = 0;
+
+  /// Get the texture's bounding box
+  inline Rectangle bounding_box() { return Rectangle(0, 0, width(), height()); }
 };
 
 // Keyboard keys (US keyboard layout)
