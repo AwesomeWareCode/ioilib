@@ -20,11 +20,13 @@ void VulkanRenderer::begin_rendering() {
   auto winHeight = window()->height();
 
   // for wayland with love
-  // if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
-  //   this->resize();
-  //   this->mKnownWidth = winWidth;
-  //   this->mKnownHeight = winHeight;
-  // }
+  if (WINDOW_BACKEND == WIN_BACKEND_WAYLAND) {
+    if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+      this->resize();
+      this->mKnownWidth = winWidth;
+      this->mKnownHeight = winHeight;
+    }
+  }
 
   mCommandPool->set_current(mFrameNumber);
 

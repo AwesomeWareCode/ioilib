@@ -10,6 +10,8 @@
 #include "x11/window.hpp"
 #endif
 
+WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
+
 WindowBuilder WindowBuilder::init() { return WindowBuilder(); }
 
 WindowBuilder &WindowBuilder::vsync_hint() {
@@ -80,8 +82,10 @@ WindowBuilder &WindowBuilder::interlaced_hint() {
 Window *WindowBuilder::build(std::string title) {
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));
   if (env == "x11") {
+    WINDOW_BACKEND = WIN_BACKEND_X11;
     return new X11Window(title, mFlags);
   } else if (env == "wayland") {
+    WINDOW_BACKEND = WIN_BACKEND_WAYLAND;
     setup_wayland_func_table();
     return new WaylandWindow(title, mFlags);
   } else {
