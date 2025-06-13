@@ -20,7 +20,13 @@ public:
   virtual void set_shader(Shader *shader) = 0;
   /// Reset the shader being used for the rest of the rendering code.
   virtual void reset_shader() = 0;
-  /// Clear the background.
+  /// Clear the background to the given color.
+  /// !!! This is a prototyping function and should not be used in shipped
+  /// games/projects. On the Vulkan backend, we have to do implement in a way
+  /// that not all GPU vendors like, but the proper way messes with how we draw
+  /// textures. The solution to that is to severely waste memory by storing a
+  /// new shader for each texture. So the solution we go with is just
+  /// discouraging the use of this function.
   virtual void clear_background(Color color) = 0;
   /// Get the FPS of the game.
   virtual int64_t fps() = 0;

@@ -327,23 +327,8 @@ void VulkanRenderer::execute_commands() {
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
-      // there are two ways we can clear the background.
-      // either when the render pass for the main framebuffer starts, or right
-      // here, manually.
-      // Some GPUs like it better when we do the former (and
-      // will outright ignore attempts to do the latter).
-      // Others don't mind, but then if we only do the former, X11 specifically
-      // seems to not like it...? I type that out knowing I have the actual
-      // issue wrong, but it just goes to show that, for minimal bug reports,
-      // we should just do both.
     case VRC::Type::ClearBackground: {
       Color color = cmd.variant.a.color;
-      mClearColor = {
-          (float)color.r / 255.0f,
-          (float)color.g / 255.0f,
-          (float)color.b / 255.0f,
-          (float)color.a / 255.0f,
-      };
 
       VkClearColorValue clearValue = {
           (float)color.r / 255.0f,
@@ -419,8 +404,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex) {
               .offset = {0, 0},
               .extent = extent,
           },
-      .clearValueCount = 1,
-      .pClearValues = &mClearColor,
+      .clearValueCount = 0,
   };
 
   mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
