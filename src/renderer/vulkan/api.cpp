@@ -393,41 +393,47 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex) {
   auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
 
   assert(vtexture);
-  assert(vshader);
 
-  VkRenderPassBeginInfo renderInfo{
-      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-      .renderPass = vshader->mRenderPass->inner(),
-      .framebuffer = vtexture->mFramebuffers[mImageIndex],
-      .renderArea =
-          {
-              .offset = {0, 0},
-              .extent = extent,
-          },
-      .clearValueCount = 0,
-  };
+  if (vshader != nullptr) {
+    VkRenderPassBeginInfo renderInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .framebuffer = vtexture->mFramebuffers[mImageIndex],
+        .renderArea =
+            {
+                .offset = {0, 0},
+                .extent = extent,
+            },
+        .clearValueCount = 0,
+    };
 
-  mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+    mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
 
-  mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                              vshader->mPipeline);
+    mCommandPool->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                vshader->mPipeline);
 
-  VkViewport viewport{
-      .x = 0,
-      .y = 0,
-      .width = (float)extent.width,
-      .height = (float)extent.height,
-      .minDepth = 0.0f,
-      .maxDepth = 1.0f,
-  };
+    VkViewport viewport{
+        .x = 0,
+        .y = 0,
+        .width = (float)extent.width,
+        .height = (float)extent.height,
+        .minDepth = 0.0f,
+        .maxDepth = 1.0f,
+    };
 
-  mCommandPool->set_viewport(0, 1, &viewport);
+    mCommandPool->set_viewport(0, 1, &viewport);
 
-  VkRect2D scissor{
-      .offset = {0, 0},
-      .extent = extent,
-  };
+    VkRect2D scissor{
+        .offset = {0, 0},
+        .extent = extent,
+    };
 
-  mCommandPool->set_scissor(0, 1, &scissor);
+    mCommandPool->set_scissor(0, 1, &scissor);
+  }
 };
-void VulkanRenderer::end_tex_render_pass() { mCommandPool->end_render_pass(); };
+
+void VulkanRenderer::end_tex_render_pass() {
+  if (mShader != nullptr) {
+    mCommandPool->end_render_pass();
+  }
+};
