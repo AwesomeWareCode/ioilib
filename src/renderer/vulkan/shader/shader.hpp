@@ -33,7 +33,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   friend class VulkanRenderer;
   friend class VulkanTexture;
 
-  VulkanShader() {};
+  VulkanShader();
 
   VertexBuffer *vertex_buffer() { return mVertexBuffer; }
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
@@ -42,6 +42,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   void desc_setup_frametexture();
   // void desc_setup_texture(VulkanTexture *texture);
   void reload();
+  void destroy();
 
 public:
   ~VulkanShader();

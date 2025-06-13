@@ -7,6 +7,7 @@
 #include "ioilib/utils/print.hpp"
 #include <cassert>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
@@ -112,18 +113,27 @@ void VulkanTexture::set_shader(Shader *shader) {
         .height = (uint32_t)img->height(),
         .layers = 1,
     };
+    if (this->mFramebuffers[i] != NULL) {
+      vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
+    }
     if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                             &this->mFramebuffers[i]) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
   }
 
+  if (mDescPool != nullptr) {
+    vkDestroyDescriptorPool(device, mDescPool, nullptr);
+    mDescPool = nullptr;
+  }
+  if (mDescLayout != nullptr) {
+    vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
+  }
   desc_setup();
 }
 
 Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   int imageSize = width * height * 4 * sizeof(uint8_t);
-  uint8_t *imageData = (uint8_t *)malloc(imageSize);
 
   VkImageCreateInfo imgInfo = {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
@@ -164,6 +174,8 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
                         nullptr));
 
+                        assert(alloc);
+
   auto swapchain = this->swapchain();
   VulkanTexture *tex =
       new VulkanTexture(this, vk_img, Vec2(width, height), swapchain->format());
@@ -171,7 +183,9 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   tex->mImageCreateInfo = imgInfo;
   tex->mAllocCreateInfo = allocInfo;
 
+  uint8_t *imageData = (uint8_t *)malloc(imageSize);
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + imageSize));
+  free(imageData);
 
   return tex;
 };
@@ -290,22 +304,24 @@ void VulkanTexture::sampler_setup() {
 
 void VulkanTexture::destroy() {
   auto device = mRenderer->setup()->logical_device();
-  vmaDestroyImage(mRenderer->allocator(), mImage, nullptr);
+
+  // vkDestroyPipeline(device, mPipeline, nullptr);
+  // vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
+
+  vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
   vkDestroySampler(device, mSampler, nullptr);
   vkDestroyImageView(device, mImageView, nullptr);
 }
 
 void VulkanTexture::resize(int width, int height) {
-  this->destroy();
+  auto device = mRenderer->setup()->logical_device();
 
   mImageCreateInfo.extent.width = width;
   mImageCreateInfo.extent.height = height;
+  this->destroy();
 
-  auto renderer = mRenderer;
-
-  VK_CMD(vmaCreateImage(renderer->allocator(), &mImageCreateInfo,
+  VK_CMD(vmaCreateImage(mRenderer->allocator(), &mImageCreateInfo,
                         &mAllocCreateInfo, &mImage, &mAllocation, nullptr));
-
   this->view_setup();
   this->sampler_setup();
 }
@@ -436,7 +452,7 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
 
   command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                      vshader->mPipelineLayout, 0, 1,
-                                     &self->mDescSets.at(0), 0, nullptr);
+                                     &self->mDescSet, 0, nullptr);
 
   command_pool->draw_indexed(6, 1, 0, 0, 0);
 };
@@ -458,9 +474,8 @@ void VulkanTexture::desc_setup() {
       .pBindings = &layoutBinding,
   };
 
-  this->mDescLayouts.resize(1);
   VK_CMD(vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
-                                     &this->mDescLayouts[0]));
+                                     &this->mDescLayout));
 
   VkDescriptorPoolSize poolSize{
       .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -482,14 +497,10 @@ void VulkanTexture::desc_setup() {
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
       .descriptorPool = mDescPool,
       .descriptorSetCount = 1,
-      .pSetLayouts = mDescLayouts.data(),
+      .pSetLayouts = &mDescLayout,
   };
 
-  VkDescriptorSet *descSets =
-      (VkDescriptorSet *)malloc(1 * sizeof(VkDescriptorSet *));
-  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, descSets));
-
-  mDescSets.push_back(descSets[0]);
+  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, &mDescSet));
 
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
@@ -499,7 +510,7 @@ void VulkanTexture::desc_setup() {
 
   VkWriteDescriptorSet descWrite{
       .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-      .dstSet = mDescSets.at(0),
+      .dstSet = mDescSet,
       .dstBinding = 0,
       .dstArrayElement = 0,
       .descriptorCount = 1,

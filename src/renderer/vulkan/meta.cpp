@@ -153,44 +153,14 @@ void VulkanRenderer::resize() {
     this->set_shader(vshader);
   }
 
-  VkFramebufferCreateInfo framebufferInfo{
-      .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-      .renderPass = nullptr,
-      .attachmentCount = 1,
-      .pAttachments = NULL,
-      .width = (uint32_t)0,
-      .height = (uint32_t)0,
-      .layers = 1,
-  };
-
   for (auto tex : mLoadedTextures) {
     auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
-    if (vtexture->mShader == nullptr) {
+    auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
+    if (vshader == nullptr) {
       continue;
     }
-
-    auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
     vshader->reload();
     vtexture->set_shader(vshader);
-
-    framebufferInfo.renderPass = vshader->mRenderPass->inner();
-    framebufferInfo.width = vtexture->width();
-    framebufferInfo.height = vtexture->height();
-
-    for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-      auto img = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
-
-      vkDestroyFramebuffer(device, vtexture->mFramebuffers[i], nullptr);
-      vtexture->mFramebuffers[i] = NULL;
-
-      VkImageView attachments[] = {img->mImageView};
-      framebufferInfo.pAttachments = attachments;
-
-      VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                                 &vtexture->mFramebuffers[i]));
-
-      assert(vtexture->mFramebuffers[i]);
-    }
   }
 }
 

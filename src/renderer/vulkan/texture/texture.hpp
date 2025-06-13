@@ -31,9 +31,9 @@ private:
   TextureWrap mWrap = TextureWrap::Repeat;
   VmaAllocation mAllocation = nullptr;
 
-  std::vector<VkDescriptorSetLayout> mDescLayouts;
+  VkDescriptorSetLayout mDescLayout = nullptr;
   VkDescriptorPool mDescPool = nullptr;
-  std::vector<VkDescriptorSet> mDescSets;
+  VkDescriptorSet mDescSet = nullptr;
 
   VertexBuffer *mBuffer = nullptr;
   std::vector<Vertex> mVertices;

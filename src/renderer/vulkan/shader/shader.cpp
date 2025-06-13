@@ -118,19 +118,7 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
 }
 
 void VulkanShader::reload() {
-  auto device = this->renderer()->setup()->logical_device();
-
-  vkDestroyPipeline(device, mPipeline, nullptr);
-  vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
-
-  vkDestroyShaderModule(device, fragShaderModule, nullptr);
-  vkDestroyShaderModule(device, vertShaderModule, nullptr);
-
-  vkDestroyDescriptorPool(device, mDescPool, nullptr);
-  mDescSets.clear();
-  for (int i = 0; i < mDescLayouts.size(); i++) {
-    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
-  }
+  this->destroy();
 
   this->desc_setup_frametexture();
 
@@ -143,6 +131,10 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
                                   std::vector<uint32_t> fragBuffer,
                                   VkExtent2D extent, VkFormat format) {
   auto device = this->renderer()->setup()->logical_device();
+
+  if (mRenderPass != nullptr) {
+    delete mRenderPass;
+  }
 
   std::vector<VkDynamicState> dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT,
                                                VK_DYNAMIC_STATE_SCISSOR};
@@ -164,17 +156,11 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .pCode = fragBuffer.data(),
   };
 
-  VkShaderModule vertShaderModule = nullptr;
-  VkShaderModule fragShaderModule = nullptr;
-
   VK_CMD(vkCreateShaderModule(device, &vertCreateInfo, nullptr,
-                              &vertShaderModule));
+                              &this->vertShaderModule));
 
   VK_CMD(vkCreateShaderModule(device, &fragCreateInfo, nullptr,
-                              &fragShaderModule));
-
-  this->vertShaderModule = vertShaderModule;
-  this->fragShaderModule = fragShaderModule;
+                              &this->fragShaderModule));
 
   VkPipelineShaderStageCreateInfo vertShaderStageInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
@@ -311,6 +297,9 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   };
   VK_CMD(vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo,
                                    nullptr, &this->mPipeline));
+
+  vkDestroyShaderModule(device, fragShaderModule, nullptr);
+  vkDestroyShaderModule(device, vertShaderModule, nullptr);
 }
 
 void VulkanShader::desc_setup_frametexture() {
@@ -358,13 +347,9 @@ void VulkanShader::desc_setup_frametexture() {
       .pSetLayouts = mDescLayouts.data(),
   };
 
-  VkDescriptorSet *descSets = (VkDescriptorSet *)malloc(
-      MAX_FRAMES_IN_FLIGHT * sizeof(VkDescriptorSet *));
-  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, descSets));
+  mDescSets.resize(MAX_FRAMES_IN_FLIGHT);
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    mDescSets.push_back(descSets[i]);
-  }
+  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, mDescSets.data()));
 
   for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     auto swapImage =
@@ -388,17 +373,17 @@ void VulkanShader::desc_setup_frametexture() {
   }
 }
 
-VulkanShader::~VulkanShader() {
+void VulkanShader::destroy() {
   auto device = this->renderer()->setup()->logical_device();
 
   vkDestroyPipeline(device, mPipeline, nullptr);
   vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
-
-  vkDestroyShaderModule(device, fragShaderModule, nullptr);
-  vkDestroyShaderModule(device, vertShaderModule, nullptr);
 
   vkDestroyDescriptorPool(device, mDescPool, nullptr);
   for (int i = 0; i < mDescLayouts.size(); i++) {
     vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
   }
 }
+VulkanShader::VulkanShader() {}
+
+VulkanShader::~VulkanShader() { this->destroy(); }

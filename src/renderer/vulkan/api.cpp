@@ -84,9 +84,9 @@ void VulkanRenderer::set_shader(Shader *shader) {
   // Recreate the framebuffers.
   auto device = mSetup->logical_device();
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    auto framebuffer = mFramebuffers.at(i);
-
-    vkDestroyFramebuffer(device, framebuffer, nullptr);
+    if (mFramebuffers[i] != NULL) {
+      vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
+    }
 
     auto img = images[i];
     if (!img) {
@@ -113,14 +113,6 @@ void VulkanRenderer::set_shader(Shader *shader) {
 void VulkanRenderer::reset_shader() {
   mShader = nullptr;
   mDrawFunc = draw_framebuffer_as_blit;
-
-  // // destroy the framebuffers.
-  // auto device = mSetup->logical_device();
-  // for (int i = 0; i < mFramebuffers.size(); i++) {
-  //   auto framebuffer = mFramebuffers.at(i);
-
-  //   vkDestroyFramebuffer(device, framebuffer, nullptr);
-  // }
 }
 
 void VulkanRenderer::end_rendering() {

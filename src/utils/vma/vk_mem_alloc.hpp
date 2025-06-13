@@ -16679,11 +16679,6 @@ VMA_CALL_PRE void VMA_CALL_POST vmaDestroyImage(
 {
     VMA_ASSERT(allocator);
 
-    if(image == VK_NULL_HANDLE && allocation == VK_NULL_HANDLE)
-    {
-        return;
-    }
-
     VMA_DEBUG_LOG("vmaDestroyImage");
 
     VMA_DEBUG_GLOBAL_MUTEX_LOCK
