@@ -34,3 +34,5 @@ typedef enum WINDOW_BACKEND_ENUM {
   WIN_BACKEND_WIN32
 } WINDOW_BACKEND_ENUM;
 extern WINDOW_BACKEND_ENUM WINDOW_BACKEND;
+
+int key_to_xkey(KeyboardKey key);

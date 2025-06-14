@@ -62,7 +62,6 @@ public:
   void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   bool is_key_pressed(KeyboardKey key) override;
-  bool is_key_pressed_repeat(KeyboardKey key) override;
   bool is_key_down(KeyboardKey key) override;
   bool is_key_released(KeyboardKey key) override;
   std::string get_key_name(KeyboardKey key) override;

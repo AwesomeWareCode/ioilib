@@ -112,9 +112,6 @@ void X11Window::prepare() {
   }
 };
 void X11Window::finish() {
-  if (mKeyStateMap.empty()) {
-    return;
-  }
   std::vector<unsigned int> toRemove;
   for (auto key : mKeyStateMap) {
     if (key.second == 0b100) {
