@@ -132,16 +132,12 @@ public:
   virtual std::vector<uint8_t> get_clipboard_contents() = 0;
   /// Is this key pressed?
   virtual bool is_key_pressed(KeyboardKey key) = 0;
-  /// Is this key pressed? (repeat)
-  virtual bool is_key_pressed_repeat(KeyboardKey key) = 0;
   /// Is this key held down?
   virtual bool is_key_down(KeyboardKey key) = 0;
   /// Was this key released?
   virtual bool is_key_released(KeyboardKey key) = 0;
   /// Get the name of the key
   virtual std::string get_key_name(KeyboardKey key) = 0;
-  /// Set the key that exits the window
-  virtual void set_exit_key(KeyboardKey key) = 0;
   /// Checks if a gamepad is avaliable
   virtual bool is_gamepad_avaliable(int gamepad) = 0;
   /// Gets the name of this gamepad.
