@@ -6,10 +6,10 @@ Vec2 WaylandWindow::get_window_position() {
 }
 
 void WaylandWindow::set_window_min_size(int width, int height) {
-  panic("set_window_min_size unimplemented on wayland");
+  xdg_toplevel_set_min_size(mXDGTopLevel, width, height);
 }
 void WaylandWindow::set_window_max_size(int width, int height) {
-  panic("set_window_max_size unimplemented on wayland");
+  xdg_toplevel_set_max_size(mXDGTopLevel, width, height);
 }
 void WaylandWindow::set_window_size(int width, int height) {
   mWidth = width;

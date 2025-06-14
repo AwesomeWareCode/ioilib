@@ -22,7 +22,7 @@ class X11Window : public WindowWithVulkan {
   void event_handle(uint8_t ev_type);
 
 public:
-  X11Window(std::string title, WindowFlags flags);
+  X11Window(std::string title, WindowFlags flags, int width, int height);
   ~X11Window();
 
   Renderer *get_renderer(size_t idx) override;

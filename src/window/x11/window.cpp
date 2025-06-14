@@ -14,7 +14,9 @@
 #include <xcb/xcb.h>
 #include <xcb/xproto.h>
 
-X11Window::X11Window(std::string title, WindowFlags flags) : mFlags(flags) {
+X11Window::X11Window(std::string title, WindowFlags flags, int width,
+                     int height)
+    : mFlags(flags), mWidth(width), mHeight(height) {
   mConn = xcb_connect(NULL, NULL);
 
   const xcb_setup_t *setup = xcb_get_setup(mConn);
@@ -111,6 +113,7 @@ void X11Window::event_handle(uint8_t ev_type) {
     mPosition.y = expose->y;
     mWidth = expose->width;
     mHeight = expose->height;
+
     break;
   }
   case XCB_BUTTON_PRESS: {

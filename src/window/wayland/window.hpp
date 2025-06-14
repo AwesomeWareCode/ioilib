@@ -14,8 +14,8 @@ class WaylandWindow : public WindowWithVulkan {
   void *mWaylandLib = nullptr;
 
   WindowFlags mFlags;
-  int mWidth = 1024;
-  int mHeight = 768;
+  int mWidth = 640;
+  int mHeight = 480;
   struct xdg_surface *mXDGSurface = nullptr;
   struct wl_registry *mRegistry = nullptr;
   struct wl_display *mDisplay = nullptr;
@@ -136,7 +136,7 @@ class WaylandWindow : public WindowWithVulkan {
   void *shm_data = nullptr;
 
 public:
-  WaylandWindow(std::string title, WindowFlags flags);
+  WaylandWindow(std::string title, WindowFlags flags, int width, int height);
   ~WaylandWindow();
   WaylandWindow(const WaylandWindow &) = delete;
   WaylandWindow &operator=(const WaylandWindow &) = delete;

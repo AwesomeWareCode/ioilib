@@ -61,8 +61,11 @@ void WaylandWindow::handle_global_remove(void *data,
   // Who cares
 }
 
-WaylandWindow::WaylandWindow(std::string title, WindowFlags flags) {
+WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
+                             int height) {
   mFlags = flags;
+  mWidth = width;
+  mHeight = height;
 
   // Connect to the Wayland compositor
   mDisplay = wl_display_connect(NULL);

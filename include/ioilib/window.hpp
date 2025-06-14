@@ -194,6 +194,8 @@ public:
 class WindowBuilder {
 private:
   WindowFlags mFlags;
+  int mWidth = 1024;
+  int mHeight = 768;
 
 public:
   static WindowBuilder init();
@@ -218,6 +220,9 @@ public:
                                       // mode
   WindowBuilder &msaa_4x_hint();      // try enabling MSAA 4X
   WindowBuilder &interlaced_hint();   // try enabling interlaced
-                                      // video format (for V3D)
+  // video format (for V3D)
+
+  WindowBuilder &width(int width);
+  WindowBuilder &height(int height);
   Window *build(std::string title);
 };
