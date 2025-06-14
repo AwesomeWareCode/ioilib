@@ -19,13 +19,10 @@ void VulkanRenderer::begin_rendering() {
   auto winWidth = window()->width();
   auto winHeight = window()->height();
 
-  // for wayland with love
-  if (WINDOW_BACKEND == WIN_BACKEND_WAYLAND) {
-    if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
-      this->resize();
-      this->mKnownWidth = winWidth;
-      this->mKnownHeight = winHeight;
-    }
+  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+    this->mKnownWidth = winWidth;
+    this->mKnownHeight = winHeight;
+    this->resize();
   }
 
   mCommandPool->set_current(mFrameNumber);
@@ -44,23 +41,13 @@ khr_acquire:
   case VK_SUCCESS:
   case VK_TIMEOUT:
   case VK_NOT_READY:
-  case VK_SUBOPTIMAL_KHR:
     // these are success codes
     break;
-    // this is thrown when we have to resize
+  case VK_SUBOPTIMAL_KHR:
   case VK_ERROR_OUT_OF_DATE_KHR:
-    this->resize();
+    // this is thrown when we have to resize
     this->mKnownWidth = winWidth;
     this->mKnownHeight = winHeight;
-    // we want to put an upper limit on the amount times we can resize, 10 at
-    // most
-    khr_loop_amount += 1;
-    if (khr_loop_amount <= 10) {
-      goto khr_acquire;
-    } else {
-      panic("VK_ERROR_OUT_OF_DATE_KHR thrown 10 times. Resizing is a lost "
-            "cause.");
-    }
     break;
   default:
     panic("Error acquiring next image: {}", string_VkResult(res));

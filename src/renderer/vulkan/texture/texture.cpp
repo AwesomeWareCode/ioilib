@@ -309,10 +309,12 @@ void VulkanTexture::destroy() {
 void VulkanTexture::resize(int width, int height) {
   auto device = mRenderer->setup()->logical_device();
 
-  mImageCreateInfo.extent.width = width;
-  mImageCreateInfo.extent.height = height;
   this->destroy();
 
+  mImageCreateInfo.extent.width = width;
+  mImageCreateInfo.extent.height = height;
+  mGeometry.x = width;
+  mGeometry.y = height;
   VK_CMD(vmaCreateImage(mRenderer->allocator(), &mImageCreateInfo,
                         &mAllocCreateInfo, &mImage, &mAllocation, nullptr));
   this->view_setup();
