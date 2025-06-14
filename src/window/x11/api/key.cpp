@@ -1,226 +1,226 @@
-#include "../keysymdef.h"
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdio>
 #include <xcb/xcb_keysyms.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 
 int key_to_xkey(KeyboardKey key) {
   switch (key) {
   case KeyboardKey::Null:
-    return XK_VoidSymbol;
+    return XKB_KEY_VoidSymbol;
   case KeyboardKey::APOSTROPHE:
-    return XK_apostrophe;
+    return XKB_KEY_apostrophe;
   case KeyboardKey::COMMA:
-    return XK_comma;
+    return XKB_KEY_comma;
   case KeyboardKey::MINUS:
-    return XK_minus;
+    return XKB_KEY_minus;
   case KeyboardKey::PERIOD:
-    return XK_period;
+    return XKB_KEY_period;
   case KeyboardKey::SLASH:
-    return XK_slash;
+    return XKB_KEY_slash;
   case KeyboardKey::ZERO:
-    return XK_0;
+    return XKB_KEY_0;
   case KeyboardKey::ONE:
-    return XK_1;
+    return XKB_KEY_1;
   case KeyboardKey::TWO:
-    return XK_2;
+    return XKB_KEY_2;
   case KeyboardKey::THREE:
-    return XK_3;
+    return XKB_KEY_3;
   case KeyboardKey::FOUR:
-    return XK_4;
+    return XKB_KEY_4;
   case KeyboardKey::FIVE:
-    return XK_5;
+    return XKB_KEY_5;
   case KeyboardKey::SIX:
-    return XK_6;
+    return XKB_KEY_6;
   case KeyboardKey::SEVEN:
-    return XK_7;
+    return XKB_KEY_7;
   case KeyboardKey::EIGHT:
-    return XK_8;
+    return XKB_KEY_8;
   case KeyboardKey::NINE:
-    return XK_9;
+    return XKB_KEY_9;
   case KeyboardKey::SEMICOLON:
-    return XK_semicolon;
+    return XKB_KEY_semicolon;
   case KeyboardKey::EQUAL:
-    return XK_equal;
+    return XKB_KEY_equal;
   case KeyboardKey::A:
-    return XK_A;
+    return XKB_KEY_A;
   case KeyboardKey::B:
-    return XK_B;
+    return XKB_KEY_B;
   case KeyboardKey::C:
-    return XK_C;
+    return XKB_KEY_C;
   case KeyboardKey::D:
-    return XK_D;
+    return XKB_KEY_D;
   case KeyboardKey::E:
-    return XK_E;
+    return XKB_KEY_E;
   case KeyboardKey::F:
-    return XK_F;
+    return XKB_KEY_F;
   case KeyboardKey::G:
-    return XK_G;
+    return XKB_KEY_G;
   case KeyboardKey::H:
-    return XK_H;
+    return XKB_KEY_H;
   case KeyboardKey::I:
-    return XK_I;
+    return XKB_KEY_I;
   case KeyboardKey::J:
-    return XK_J;
+    return XKB_KEY_J;
   case KeyboardKey::K:
-    return XK_K;
+    return XKB_KEY_K;
   case KeyboardKey::L:
-    return XK_L;
+    return XKB_KEY_L;
   case KeyboardKey::M:
-    return XK_M;
+    return XKB_KEY_M;
   case KeyboardKey::N:
-    return XK_N;
+    return XKB_KEY_N;
   case KeyboardKey::O:
-    return XK_O;
+    return XKB_KEY_O;
   case KeyboardKey::P:
-    return XK_P;
+    return XKB_KEY_P;
   case KeyboardKey::Q:
-    return XK_Q;
+    return XKB_KEY_Q;
   case KeyboardKey::R:
-    return XK_R;
+    return XKB_KEY_R;
   case KeyboardKey::S:
-    return XK_S;
+    return XKB_KEY_S;
   case KeyboardKey::T:
-    return XK_T;
+    return XKB_KEY_T;
   case KeyboardKey::U:
-    return XK_U;
+    return XKB_KEY_U;
   case KeyboardKey::V:
-    return XK_V;
+    return XKB_KEY_V;
   case KeyboardKey::W:
-    return XK_W;
+    return XKB_KEY_W;
   case KeyboardKey::X:
-    return XK_X;
+    return XKB_KEY_X;
   case KeyboardKey::Y:
-    return XK_Y;
+    return XKB_KEY_Y;
   case KeyboardKey::Z:
-    return XK_Z;
+    return XKB_KEY_Z;
   case KeyboardKey::LEFT_BRACKET:
-    return XK_bracketleft;
+    return XKB_KEY_bracketleft;
   case KeyboardKey::BACKSLASH:
-    return XK_backslash;
+    return XKB_KEY_backslash;
   case KeyboardKey::RIGHT_BRACKET:
-    return XK_bracketright;
+    return XKB_KEY_bracketright;
   case KeyboardKey::GRAVE:
-    return XK_grave;
+    return XKB_KEY_grave;
   case KeyboardKey::SPACE:
-    return XK_space;
+    return XKB_KEY_space;
   case KeyboardKey::ESCAPE:
-    return XK_Escape;
+    return XKB_KEY_Escape;
   case KeyboardKey::ENTER:
-    return XK_Return;
+    return XKB_KEY_Return;
   case KeyboardKey::TAB:
-    return XK_Tab;
+    return XKB_KEY_Tab;
   case KeyboardKey::BACKSPACE:
-    return XK_BackSpace;
+    return XKB_KEY_BackSpace;
   case KeyboardKey::INSERT:
-    return XK_Insert;
+    return XKB_KEY_Insert;
   case KeyboardKey::DELETE:
-    return XK_Delete;
+    return XKB_KEY_Delete;
   case KeyboardKey::RIGHT:
-    return XK_Right;
+    return XKB_KEY_Right;
   case KeyboardKey::LEFT:
-    return XK_Left;
+    return XKB_KEY_Left;
   case KeyboardKey::DOWN:
-    return XK_Down;
+    return XKB_KEY_Down;
   case KeyboardKey::UP:
-    return XK_Up;
+    return XKB_KEY_Up;
   case KeyboardKey::PAGE_UP:
-    return XK_Page_Up;
+    return XKB_KEY_Page_Up;
   case KeyboardKey::PAGE_DOWN:
-    return XK_Page_Down;
+    return XKB_KEY_Page_Down;
   case KeyboardKey::HOME:
-    return XK_Home;
+    return XKB_KEY_Home;
   case KeyboardKey::END:
-    return XK_End;
+    return XKB_KEY_End;
   case KeyboardKey::CAPS_LOCK:
-    return XK_Caps_Lock;
+    return XKB_KEY_Caps_Lock;
   case KeyboardKey::SCROLL_LOCK:
-    return XK_Scroll_Lock;
+    return XKB_KEY_Scroll_Lock;
   case KeyboardKey::NUM_LOCK:
-    return XK_Num_Lock;
+    return XKB_KEY_Num_Lock;
   case KeyboardKey::PRINT_SCREEN:
-    return XK_3270_PrintScreen;
+    return XKB_KEY_3270_PrintScreen;
   case KeyboardKey::PAUSE:
-    return XK_Pause;
+    return XKB_KEY_Pause;
   case KeyboardKey::F1:
-    return XK_F1;
+    return XKB_KEY_F1;
   case KeyboardKey::F2:
-    return XK_F2;
+    return XKB_KEY_F2;
   case KeyboardKey::F3:
-    return XK_F3;
+    return XKB_KEY_F3;
   case KeyboardKey::F4:
-    return XK_F4;
+    return XKB_KEY_F4;
   case KeyboardKey::F5:
-    return XK_F5;
+    return XKB_KEY_F5;
   case KeyboardKey::F6:
-    return XK_F6;
+    return XKB_KEY_F6;
   case KeyboardKey::F7:
-    return XK_F7;
+    return XKB_KEY_F7;
   case KeyboardKey::F8:
-    return XK_F8;
+    return XKB_KEY_F8;
   case KeyboardKey::F9:
-    return XK_F9;
+    return XKB_KEY_F9;
   case KeyboardKey::F10:
-    return XK_F10;
+    return XKB_KEY_F10;
   case KeyboardKey::F11:
-    return XK_F11;
+    return XKB_KEY_F11;
   case KeyboardKey::F12:
-    return XK_F12;
+    return XKB_KEY_F12;
   case KeyboardKey::LEFT_SHIFT:
-    return XK_Shift_L;
+    return XKB_KEY_Shift_L;
   case KeyboardKey::LEFT_CONTROL:
-    return XK_Control_L;
+    return XKB_KEY_Control_L;
   case KeyboardKey::LEFT_ALT:
-    return XK_Alt_L;
+    return XKB_KEY_Alt_L;
   case KeyboardKey::LEFT_SUPER:
-    return XK_Super_L;
+    return XKB_KEY_Super_L;
   case KeyboardKey::RIGHT_SHIFT:
-    return XK_Shift_R;
+    return XKB_KEY_Shift_R;
   case KeyboardKey::RIGHT_CONTROL:
-    return XK_Control_R;
+    return XKB_KEY_Control_R;
   case KeyboardKey::RIGHT_ALT:
-    return XK_Alt_R;
+    return XKB_KEY_Alt_R;
   case KeyboardKey::RIGHT_SUPER:
-    return XK_Super_R;
+    return XKB_KEY_Super_R;
   case KeyboardKey::KB_MENU:
-    return XK_Menu;
+    return XKB_KEY_Menu;
   case KeyboardKey::KP_0:
-    return XK_KP_0;
+    return XKB_KEY_KP_0;
   case KeyboardKey::KP_1:
-    return XK_KP_1;
+    return XKB_KEY_KP_1;
   case KeyboardKey::KP_2:
-    return XK_KP_2;
+    return XKB_KEY_KP_2;
   case KeyboardKey::KP_3:
-    return XK_KP_3;
+    return XKB_KEY_KP_3;
   case KeyboardKey::KP_4:
-    return XK_KP_4;
+    return XKB_KEY_KP_4;
   case KeyboardKey::KP_5:
-    return XK_KP_5;
+    return XKB_KEY_KP_5;
   case KeyboardKey::KP_6:
-    return XK_KP_6;
+    return XKB_KEY_KP_6;
   case KeyboardKey::KP_7:
-    return XK_KP_7;
+    return XKB_KEY_KP_7;
   case KeyboardKey::KP_8:
-    return XK_KP_8;
+    return XKB_KEY_KP_8;
   case KeyboardKey::KP_9:
-    return XK_KP_9;
+    return XKB_KEY_KP_9;
   case KeyboardKey::KP_DECIMAL:
-    return XK_KP_Decimal;
+    return XKB_KEY_KP_Decimal;
   case KeyboardKey::KP_DIVIDE:
-    return XK_KP_Divide;
+    return XKB_KEY_KP_Divide;
   case KeyboardKey::KP_MULTIPLY:
-    return XK_KP_Multiply;
+    return XKB_KEY_KP_Multiply;
   case KeyboardKey::KP_SUBTRACT:
-    return XK_KP_Subtract;
+    return XKB_KEY_KP_Subtract;
   case KeyboardKey::KP_ADD:
-    return XK_KP_Add;
+    return XKB_KEY_KP_Add;
   case KeyboardKey::KP_ENTER:
-    return XK_KP_Enter;
+    return XKB_KEY_KP_Enter;
   case KeyboardKey::KP_EQUAL:
-    return XK_KP_Equal;
+    return XKB_KEY_KP_Equal;
   default:
-    return XK_VoidSymbol;
+    return XKB_KEY_VoidSymbol;
   }
 }
 
