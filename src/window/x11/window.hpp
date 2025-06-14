@@ -1,10 +1,14 @@
 #include "ioilib/types.hpp"
+#include <cstdint>
+#include <unordered_map>
+#include <vector>
 #ifdef __linux__
 #pragma once
 
 #include "../internal.hpp"
 #include "ioilib/window.hpp"
 #include <xcb/xcb.h>
+#include <xcb/xcb_keysyms.h>
 
 class X11Window : public WindowWithVulkan {
   WindowFlags mFlags;
@@ -18,6 +22,10 @@ class X11Window : public WindowWithVulkan {
   xcb_generic_event_t *mEvent = nullptr;
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
+
+  xcb_key_symbols_t *mSyms;
+
+  std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
 
   void event_handle(uint8_t ev_type);
 
@@ -58,7 +66,6 @@ public:
   bool is_key_down(KeyboardKey key) override;
   bool is_key_released(KeyboardKey key) override;
   std::string get_key_name(KeyboardKey key) override;
-  void set_exit_key(KeyboardKey key) override;
   bool is_gamepad_avaliable(int gamepad) override;
   std::string get_gamepad_name(int gamepad) override;
   bool is_gamepad_button_pressed(int gamepad, GamepadButton button) override;

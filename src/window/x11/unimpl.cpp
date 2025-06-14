@@ -19,16 +19,7 @@ void X11Window::set_window_opacity(float opacity) { panic("unimplemented"); };
 std::vector<uint8_t> X11Window::get_clipboard_contents() {
   panic("unimplemented");
 };
-bool X11Window::is_key_pressed(KeyboardKey key) { panic("unimplemented"); };
-bool X11Window::is_key_pressed_repeat(KeyboardKey key) {
-  panic("unimplemented");
-};
-bool X11Window::is_key_down(KeyboardKey key) { panic("unimplemented"); };
-bool X11Window::is_key_released(KeyboardKey key) { panic("unimplemented"); };
-std::string X11Window::get_key_name(KeyboardKey key) {
-  panic("unimplemented");
-};
-void X11Window::set_exit_key(KeyboardKey key) { panic("unimplemented"); };
+
 bool X11Window::is_gamepad_avaliable(int gamepad) { panic("unimplemented"); };
 std::string X11Window::get_gamepad_name(int gamepad) {
   panic("unimplemented");

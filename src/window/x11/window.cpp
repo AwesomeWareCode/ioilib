@@ -1,3 +1,7 @@
+#include "ioilib/types.hpp"
+#include <iterator>
+#include <utility>
+#include <vector>
 #include <xcb/xcb_icccm.h>
 #ifdef __linux__
 #include "../../renderer/vulkan/vulkan.hpp"
@@ -23,11 +27,14 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
   xcb_screen_t *screen = iter.data;
 
+  mSyms = xcb_key_symbols_alloc(mConn);
+
   mWindow = xcb_generate_id(mConn);
   mFlags = flags;
 
   int mask = XCB_CW_EVENT_MASK;
-  int valwin[] = {XCB_EVENT_MASK_EXPOSURE};
+  int valwin[] = {XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_KEY_PRESS |
+                  XCB_EVENT_MASK_KEY_RELEASE};
   xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, screen->root, 10, 10,
                     mWidth, mHeight, 10, XCB_WINDOW_CLASS_INPUT_OUTPUT,
                     screen->root_visual, mask, valwin);
@@ -85,7 +92,10 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   }
 }
 
-X11Window::~X11Window() { xcb_disconnect(mConn); }
+X11Window::~X11Window() {
+  xcb_key_symbols_free(mSyms);
+  xcb_disconnect(mConn);
+}
 
 int X11Window::width() { return mWidth; };
 int X11Window::height() { return mHeight; };
@@ -101,7 +111,23 @@ void X11Window::prepare() {
     this->event_handle(mEvent->response_type & ~0x80);
   }
 };
-void X11Window::finish() {};
+void X11Window::finish() {
+  if (mKeyStateMap.empty()) {
+    return;
+  }
+  std::vector<unsigned int> toRemove;
+  for (auto key : mKeyStateMap) {
+    if (key.second == 0b100) {
+      toRemove.push_back(key.first);
+    } else {
+      mKeyStateMap.insert_or_assign(key.first, key.second & 0b010);
+    }
+  }
+  for (auto key : toRemove) {
+    auto it = mKeyStateMap.find(key);
+    mKeyStateMap.erase(it, std::next(it));
+  }
+};
 
 void X11Window::event_handle(uint8_t ev_type) {
   int ev = mEvent->response_type & ~0x80;
@@ -119,6 +145,27 @@ void X11Window::event_handle(uint8_t ev_type) {
     xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
     break;
   }
+  case XCB_KEY_PRESS: {
+    xcb_key_press_event_t *ev = (xcb_key_press_event_t *)mEvent;
+    xcb_keysym_t sym = xcb_key_press_lookup_keysym(mSyms, ev, 0);
+    if (!sym) {
+      println("key press: couldn't translate keycode {}", ev->detail);
+    } else {
+      mKeyStateMap.insert_or_assign(sym, 0b011);
+    }
+    break;
+  }
+  case XCB_KEY_RELEASE: {
+    xcb_key_release_event_t *ev = (xcb_key_release_event_t *)mEvent;
+    xcb_keysym_t sym = xcb_key_release_lookup_keysym(mSyms, ev, 0);
+    if (!sym) {
+      println("key release: couldn't translate keycode {}", ev->detail);
+    } else {
+      mKeyStateMap.insert_or_assign(sym, 0b100);
+    }
+    break;
+  }
+
   case XCB_GE_GENERIC: {
     // xcb_ge_generic_event_t *generic = (xcb_ge_generic_event_t *)mEvent;
     // this->event_handle(generic->response_type & 0x80);
