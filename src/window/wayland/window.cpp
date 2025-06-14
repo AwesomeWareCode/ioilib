@@ -88,6 +88,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
   wl_log_set_handler_client(WaylandWindow::logger);
 
+  mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+
   // Create a wl_surface, a xdg_surface and a xdg_toplevel
   mSurface = wl_compositor_create_surface(mCompositor);
   mXDGSurface = xdg_wm_base_get_xdg_surface(mXDGWMBase, mSurface);
@@ -181,5 +183,18 @@ void WaylandWindow::finish() {
   int size = stride * mHeight;
 
   wl_surface_commit(mSurface);
+
+  std::vector<unsigned int> toRemove;
+  for (auto key : mKeyStateMap) {
+    if (key.second == 0b100) {
+      toRemove.push_back(key.first);
+    } else {
+      mKeyStateMap.insert_or_assign(key.first, key.second & 0b010);
+    }
+  }
+  for (auto key : toRemove) {
+    auto it = mKeyStateMap.find(key);
+    mKeyStateMap.erase(it, std::next(it));
+  }
 }
 #endif

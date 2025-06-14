@@ -1,3 +1,4 @@
+#include <xkbcommon/xkbcommon.h>
 #ifdef __linux__
 #include <string>
 
@@ -31,15 +32,25 @@ class WaylandWindow : public WindowWithVulkan {
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
 
+  struct xkb_context *mXKBContext;
+  struct xkb_keymap *mXKBKeymap;
+  struct xkb_state *mXKBState;
+
+  std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
+
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
+
   struct xdg_surface_listener mXDGSurfaceListener = {
       .configure = xdg_surface_handle_configure};
-  struct wl_pointer_listener mPointerListener = {.enter = pointer_enter,
-                                                 .leave = pointer_leave,
-                                                 .motion = pointer_motion,
-                                                 .button = pointer_button,
-                                                 .axis = pointer_axis};
+  struct wl_pointer_listener mPointerListener = {
+      .enter = pointer_enter,
+      .leave = pointer_leave,
+      .motion = pointer_motion,
+      .button = pointer_button,
+      .axis = pointer_axis,
+      .frame = pointer_frame,
+  };
   struct xdg_toplevel_listener mXDGToplevelListener = {
       .configure = xdg_toplevel_configure, .close = xdg_toplevel_handle_close};
   struct xdg_wm_base_listener mXDGWMBaseListener = {
@@ -54,7 +65,8 @@ class WaylandWindow : public WindowWithVulkan {
       .leave = keyboard_handle_leave,
       .key = keyboard_handle_key,
       .modifiers = keyboard_handle_modifiers,
-      .repeat_info = keyboard_handle_repeat_info};
+      .repeat_info = keyboard_handle_repeat_info,
+  };
   struct wl_shell_surface_listener mShellSurfaceListener = {
       .ping = shell_surface_ping,
       .configure = shell_surface_configure,
@@ -95,7 +107,7 @@ class WaylandWindow : public WindowWithVulkan {
                                        uint32_t capabilities);
   static void seat_name(void *data, struct wl_seat *seat, const char *name);
   static void keyboard_handle_keymap(void *data, struct wl_keyboard *keyboard,
-                                     uint32_t format, int fd, uint32_t size) {}
+                                     uint32_t format, int fd, uint32_t size);
   static void keyboard_handle_enter(void *data, struct wl_keyboard *keyboard,
                                     uint32_t serial, struct wl_surface *surface,
                                     struct wl_array *keys);
@@ -123,6 +135,8 @@ class WaylandWindow : public WindowWithVulkan {
                                       int32_t height);
   static void shell_surface_popup_done(void *data,
                                        struct wl_shell_surface *shell_surface);
+
+  static void pointer_frame(void *data, struct wl_pointer *wl_pointer) {};
 
   static void decoration_configure(
       void *data,
@@ -169,11 +183,9 @@ public:
   void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   bool is_key_pressed(KeyboardKey key) override;
-  bool is_key_pressed_repeat(KeyboardKey key) override;
   bool is_key_down(KeyboardKey key) override;
   bool is_key_released(KeyboardKey key) override;
   std::string get_key_name(KeyboardKey key) override;
-  void set_exit_key(KeyboardKey key) override;
   bool is_gamepad_avaliable(int gamepad) override;
   std::string get_gamepad_name(int gamepad) override;
   bool is_gamepad_button_pressed(int gamepad, GamepadButton button) override;

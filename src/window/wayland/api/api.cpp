@@ -42,24 +42,7 @@ void WaylandWindow::set_window_opacity(float opacity) {
 std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {
   panic("get_clipboard_contents unimplemented on wayland");
 }
-bool WaylandWindow::is_key_pressed(KeyboardKey key) {
-  panic("is_key_pressed unimplemented on wayland");
-}
-bool WaylandWindow::is_key_pressed_repeat(KeyboardKey key) {
-  panic("is_key_pressed_repeat unimplemented on wayland");
-}
-bool WaylandWindow::is_key_down(KeyboardKey key) {
-  panic("is_key_down unimplemented on wayland");
-}
-bool WaylandWindow::is_key_released(KeyboardKey key) {
-  panic("is_key_released unimplemented on wayland");
-}
-std::string WaylandWindow::get_key_name(KeyboardKey key) {
-  panic("get_key_name unimplemented on wayland");
-}
-void WaylandWindow::set_exit_key(KeyboardKey key) {
-  panic("set_exit_key unimplemented on wayland");
-}
+
 bool WaylandWindow::is_gamepad_avaliable(int gamepad) {
   panic("is_gamepad_avaliable unimplemented on wayland");
 }
