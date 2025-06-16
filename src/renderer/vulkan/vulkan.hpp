@@ -39,8 +39,10 @@ class VulkanRenderer : public Renderer,
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex = 0;
 
-  // textures to be drawn back to the swap chain
+  // texture to be drawn back to the swap chain
   Texture *mSelTex;
+  // it's actually a reference to a stack of textures, and the latest is used.
+  std::vector<Texture *> mSelTextureStack;
 
   VmaAllocator mAllocator;
 
@@ -50,7 +52,7 @@ class VulkanRenderer : public Renderer,
   int mKnownHeight;
   void resize();
 
-  void start_tex_render_pass(Texture *tex);
+  void start_tex_render_pass(Texture *tex, Texture *destTex);
   void end_tex_render_pass();
 
   void execute_commands();
@@ -116,10 +118,16 @@ public:
   }
   inline int image_index() { return mImageIndex; }
 
+  inline Texture *selected_texture() {
+#ifdef IOILIB_DEBUG
+    assert(mSelTex != nullptr);
+#endif
+    return mSelTex;
+  }
   void begin_rendering() override;
   void end_rendering() override;
 
-  void begin_texture_render(Texture &target) override;
+  void begin_texture_render(Texture *target) override;
   void end_texture_render() override;
 
   void set_shader(Shader *shader) override;

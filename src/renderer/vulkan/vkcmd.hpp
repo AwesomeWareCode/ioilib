@@ -44,6 +44,8 @@ public:
 // Vulkan Renderer Command
 class VRC {
 public:
+  Texture *dstTexture;
+
   enum class Type {
     None,
     ClearBackground,
@@ -58,18 +60,20 @@ public:
   } variant;
 
 private:
-  VRC(Type type, Variant un) : type(type), variant(un) {};
+  VRC(Texture *dstTexture, Type type, Variant un)
+      : dstTexture(dstTexture), type(type), variant(un) {};
 
 public:
   VRC() : type(Type::None), variant(Variant{.none = 0}) {};
 
-  static VRC clear_background_cmd(VRCT::ClearBackground var) {
-    return VRC(Type::ClearBackground, Variant{.a = var});
+  static VRC clear_background_cmd(Texture *dstTexture,
+                                  VRCT::ClearBackground var) {
+    return VRC(dstTexture, Type::ClearBackground, Variant{.a = var});
   };
-  static VRC draw_texture_cmd(VRCT::DrawTexture var) {
-    return VRC(Type::DrawTexture, Variant{.b = var});
+  static VRC draw_texture_cmd(Texture *dstTexture, VRCT::DrawTexture var) {
+    return VRC(dstTexture, Type::DrawTexture, Variant{.b = var});
   };
-  static VRC draw_text_cmd(VRCT::DrawText var) {
-    return VRC(Type::DrawText, Variant{.c = var});
+  static VRC draw_text_cmd(Texture *dstTexture, VRCT::DrawText var) {
+    return VRC(dstTexture, Type::DrawText, Variant{.c = var});
   };
 };

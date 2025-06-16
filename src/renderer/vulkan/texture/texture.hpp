@@ -12,7 +12,7 @@ class VulkanTexture : public Texture {
 private:
   VulkanRenderer *mRenderer;
 
-  VkFramebuffer mFramebuffers[MAX_FRAMES_IN_FLIGHT];
+  VkFramebuffer mAltFramebuffer;
 
   VkSampler mSampler = nullptr;
 

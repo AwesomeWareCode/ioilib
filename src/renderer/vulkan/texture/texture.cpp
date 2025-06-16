@@ -92,26 +92,6 @@ void VulkanTexture::set_shader(Shader *shader) {
   mShader = shader;
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    auto img = reinterpret_cast<VulkanTexture *>(mRenderer->mFrametextures[i]);
-
-    VkImageView attachments[] = {img->mImageView};
-
-    VkFramebufferCreateInfo framebufferInfo{
-        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
-        .attachmentCount = 1,
-        .pAttachments = attachments,
-        .width = (uint32_t)img->width(),
-        .height = (uint32_t)img->height(),
-        .layers = 1,
-    };
-    // if (this->mFramebuffers[i] != NULL) {
-    // vkDestroyFramebuffer(device, this->mFramebuffers[i], nullptr);
-    // }
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                            &this->mFramebuffers[i]) != VK_SUCCESS) {
-      panic("failed to create framebuffer!");
-    }
   }
 
   if (mDescPool != nullptr) {

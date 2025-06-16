@@ -57,7 +57,7 @@ khr_acquire:
   mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
                                      mImageIndex);
 
-  mSelTex = mFrametextures.at(mImageIndex);
+  this->begin_texture_render(mFrametextures.at(mImageIndex));
 
   mCommandPool->transition_image(
       reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
@@ -110,6 +110,8 @@ void VulkanRenderer::end_rendering() {
   // either draw the framebuffer as a quad, or by blitting, based on whether a
   // shader is set
   mDrawFunc(this);
+
+  this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
@@ -180,14 +182,25 @@ void VulkanRenderer::end_rendering() {
 };
 
 void VulkanRenderer::clear_background(Color color) {
-  mCommands.push_back(VRC::clear_background_cmd(VRCT::ClearBackground(color)));
+  mCommands.push_back(
+      VRC::clear_background_cmd(mSelTex, VRCT::ClearBackground(color)));
 };
 
 void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
                                   Rectangle dest, Vec2 origin, float rotation,
                                   Color tint) {
   mCommands.push_back(VRC::draw_texture_cmd(
+      mSelTex,
       VRCT::DrawTexture(texture, source, dest, origin, rotation, tint)));
+};
+
+void VulkanRenderer::begin_texture_render(Texture *target) {
+  mSelTextureStack.push_back(target);
+  mSelTex = mSelTextureStack.back();
+};
+void VulkanRenderer::end_texture_render() {
+  mSelTextureStack.pop_back();
+  mSelTex = mSelTextureStack.back();
 };
 
 void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
@@ -300,7 +313,6 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 
 void VulkanRenderer::execute_commands() {
   auto swapExtent = mSwapchain->extent();
-  auto destImage = reinterpret_cast<VulkanTexture *>(mSelTex);
 
   Shader *curTexShader = nullptr;
 
@@ -318,6 +330,7 @@ void VulkanRenderer::execute_commands() {
     switch (cmd.type) {
     case VRC::Type::ClearBackground: {
       Color color = cmd.variant.a.color;
+      auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
       VkClearColorValue clearValue = {
           (float)color.r / 255.0f,
@@ -346,6 +359,7 @@ void VulkanRenderer::execute_commands() {
       auto origin = cmd.variant.b.origin;
       auto rotation = cmd.variant.b.rotation;
       auto tint = cmd.variant.b.tint;
+      auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
@@ -353,7 +367,7 @@ void VulkanRenderer::execute_commands() {
         if (curTexShader != nullptr) {
           end_tex_render_pass();
         }
-        start_tex_render_pass(vtexture);
+        start_tex_render_pass(vtexture, cmd.dstTexture);
         curTexShader = vtexture->mShader;
       }
 
@@ -376,7 +390,7 @@ void VulkanRenderer::execute_commands() {
   mCommands.resize(0);
 }
 
-void VulkanRenderer::start_tex_render_pass(Texture *tex) {
+void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
   auto extent = swapchain()->extent();
   auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
   auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
@@ -384,10 +398,32 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex) {
   assert(vtexture);
 
   if (vshader != nullptr) {
+    auto device = setup()->logical_device();
+
+    VkFramebuffer framebuffer;
+    auto img = reinterpret_cast<VulkanTexture *>(destTex);
+
+    VkImageView attachments[] = {img->mImageView};
+
+    VkFramebufferCreateInfo framebufferInfo{
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .attachmentCount = 1,
+        .pAttachments = attachments,
+        .width = (uint32_t)img->width(),
+        .height = (uint32_t)img->height(),
+        .layers = 1,
+    };
+
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &framebuffer) !=
+        VK_SUCCESS) {
+      panic("failed to create framebuffer!");
+    }
+
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass->inner(),
-        .framebuffer = vtexture->mFramebuffers[mImageIndex],
+        .framebuffer = framebuffer,
         .renderArea =
             {
                 .offset = {0, 0},
@@ -418,6 +454,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex) {
     };
 
     mCommandPool->set_scissor(0, 1, &scissor);
+
+    vkDestroyFramebuffer(device, framebuffer, nullptr);
   }
 };
 

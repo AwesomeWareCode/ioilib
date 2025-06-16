@@ -13,7 +13,7 @@ public:
   /// End the process of rendering to the window.
   virtual void end_rendering() = 0;
   /// Begin the process of rendering to an off-screen texture.
-  virtual void begin_texture_render(Texture &target) = 0;
+  virtual void begin_texture_render(Texture *target) = 0;
   /// End the process of rendering to an off-screen texture.
   virtual void end_texture_render() = 0;
   /// Set the shader to be used for the rest of the rendering code.
