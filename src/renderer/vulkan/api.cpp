@@ -315,6 +315,7 @@ void VulkanRenderer::execute_commands() {
   auto swapExtent = mSwapchain->extent();
 
   Shader *curTexShader = nullptr;
+  Texture *curDstTexture = nullptr;
 
   // Something, somewhere ,somehow...resets the layout of all our textures.
   // *Every* time we get to this function. Doesn't matter where we set it.
@@ -363,12 +364,18 @@ void VulkanRenderer::execute_commands() {
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
-      if (vtexture->mShader != curTexShader) {
+      if (vtexture->mShader != curTexShader ||
+          cmd.dstTexture != curDstTexture) {
         if (curTexShader != nullptr) {
           end_tex_render_pass();
         }
         start_tex_render_pass(vtexture, cmd.dstTexture);
-        curTexShader = vtexture->mShader;
+        if (vtexture->mShader != curTexShader) {
+          curTexShader = vtexture->mShader;
+        }
+        if (cmd.dstTexture != curDstTexture) {
+          curDstTexture = cmd.dstTexture;
+        }
       }
 
       vtexture->mDrawFunc(vtexture, destImage, source, dest, origin, rotation,
@@ -440,8 +447,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
     VkViewport viewport{
         .x = 0,
         .y = 0,
-        .width = (float)extent.width,
-        .height = (float)extent.height,
+        .width = (float)img->width(),
+        .height = (float)img->height(),
         .minDepth = 0.0f,
         .maxDepth = 1.0f,
     };
