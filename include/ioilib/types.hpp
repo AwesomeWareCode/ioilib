@@ -3,13 +3,15 @@
 // Vector2, 2 components
 #include <cstdint>
 #include <optional>
+#include <string.h>
 #include <string>
 #include <vector>
 
-struct Vec2 {
+class Vec2 {
 public:
   float x; // Vector x component
   float y; // Vector y component
+  Vec2(float x, float y) : x(x), y(y) {};
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Vec2 &) const = default;
@@ -17,11 +19,12 @@ public:
 };
 
 // Vector3, 3 components
-struct Vec3 {
+class Vec3 {
 public:
   float x; // Vector x component
   float y; // Vector y component
   float z; // Vector z component
+  Vec3(float x, float y, float z) : x(x), y(y), z(z) {};
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Vec3 &) const = default;
@@ -29,12 +32,13 @@ public:
 };
 
 // Vector4, 4 components
-struct Vec4 {
+class Vec4 {
 public:
   float x; // Vector x component
   float y; // Vector y component
   float z; // Vector z component
   float w; // Vector w component
+  Vec4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {};
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Vec4 &) const = default;
@@ -46,6 +50,7 @@ typedef Vec4 quaternion;
 
 // Color, 4 components, R8G8B8A8 (32bit)
 class Color {
+  Color(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
 
 public:
   int r; // red value
@@ -54,7 +59,7 @@ public:
   int a; // alpha value
 
   static Color from_rgb(int r, int g, int b, int a) {
-    return Color{r, g, b, a};
+    return Color(r, g, b, a);
   };
   // static Color from_normalized(Vec4 normalized);
   // static Color from_hsv(float hue, float saturation, float value);
@@ -149,6 +154,8 @@ public:
   float y;      // Rectangle top-left corner position y
   float width;  // Rectangle width
   float height; // Rectangle height
+  Rectangle(float x, float y, float width, float height)
+      : x(x), y(y), width(width), height(height) {};
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Rectangle &) const = default;
@@ -634,6 +641,10 @@ class Variable {
     BlendMode blend_mode;
     GamepadButton gamepad_button;
     GamepadAxis gamepad_axis;
+
+    // this is so the stuff above doesn't break. this should always go unused
+    // lmao.
+    value() { memset(this, 0, sizeof(value)); }
   } mUnion;
 
 public:
