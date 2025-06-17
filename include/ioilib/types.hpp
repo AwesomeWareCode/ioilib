@@ -163,7 +163,7 @@ public:
 };
 
 // The format of an image being loaded.
-enum class ImageFormat {
+enum class ImageFormat : uint8_t {
   Png = 0,
   Jpeg,
   Gif,
@@ -365,13 +365,13 @@ public:
 // Texture parameters: filter mode
 // NOTE 1: Filtering considers mipmaps if available in the texture
 // NOTE 2: Filter is accordingly set for minification and magnification
-enum class TextureFilter {
+enum class TextureFilter : uint8_t {
   Point,  // No filter, just pixel approximation
   Linear, // Linear filtering
 };
 
 // Texture parameters: wrap mode
-enum class TextureWrap {
+enum class TextureWrap : uint8_t {
   Repeat = 0,   // Repeats texture in tiled mode
   Clamp,        // Clamps texture to edge pixel in tiled mode
   MirrorRepeat, // Mirrors and repeats the texture in tiled mode
@@ -413,7 +413,7 @@ public:
 // Keyboard keys (US keyboard layout)
 // NOTE: Use GetKeyPressed() to allow redefining
 // required keys for alternative layouts
-enum class KeyboardKey {
+enum class KeyboardKey : uint16_t {
   Null = 0, // Key: NULL, used for no key pressed
   // Alphanumeric keys
   APOSTROPHE = 39,    // Key: '
@@ -531,7 +531,7 @@ enum class KeyboardKey {
 };
 
 // Mouse buttons
-enum class MouseButton {
+enum class MouseButton : uint8_t {
   LEFT = 0,    // Mouse button left
   RIGHT = 1,   // Mouse button right
   MIDDLE = 2,  // Mouse button middle (pressed wheel)
@@ -542,7 +542,7 @@ enum class MouseButton {
 };
 
 // Mouse cursor
-enum class MouseCursor {
+enum class MouseCursor : uint8_t {
   DEFAULT = 0,       // Default pointer shape
   ARROW = 1,         // Arrow shape
   IBEAM = 2,         // Text writing cursor shape
@@ -558,7 +558,7 @@ enum class MouseCursor {
 };
 
 // Color blending modes (pre-defined)
-enum class BlendMode {
+enum class BlendMode : uint8_t {
   ALPHA = 0,         // Blend textures considering alpha (default)
   ADDITIVE,          // Blend textures adding Colors
   MULTIPLIED,        // Blend textures multiplying Colors
@@ -572,10 +572,10 @@ enum class BlendMode {
 };
 
 // gamepad button
-enum class GamepadButton {};
+enum class GamepadButton : uint8_t {};
 
 // gamepad axis
-enum class GamepadAxis {};
+enum class GamepadAxis : uint8_t {};
 
 // Union class representing all the engine's types, + basic C types.
 // This is used in place of function overloading within the engine, both for
