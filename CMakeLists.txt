@@ -1,7 +1,7 @@
 project(ioilib)
 
 set(CMAKE_C_STANDARD 23)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)

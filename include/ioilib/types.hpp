@@ -1,11 +1,9 @@
 #pragma once
 
 // Vector2, 2 components
-#include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <tuple>
 #include <vector>
 
 class Vec2 {
@@ -14,7 +12,9 @@ public:
   float y; // Vector y component
   Vec2(float x, float y) : x(x), y(y) {};
 
+#if __cplusplus >= 202002L
   auto operator<=>(const Vec2 &) const = default;
+#endif
 };
 
 // Vector3, 3 components
@@ -25,7 +25,9 @@ public:
   float z; // Vector z component
   Vec3(float x, float y, float z) : x(x), y(y), z(z) {};
 
+#if __cplusplus >= 202002L
   auto operator<=>(const Vec3 &) const = default;
+#endif
 };
 
 // Vector4, 4 components
@@ -37,7 +39,9 @@ public:
   float w; // Vector w component
   Vec4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {};
 
+#if __cplusplus >= 202002L
   auto operator<=>(const Vec4 &) const = default;
+#endif
 };
 
 // Quaternion, 4 components (Vector4 alias)
@@ -137,7 +141,9 @@ public:
     return Color::from_rgb(255, 0, 255, 255);
   }
 
+#if __cplusplus >= 202002L
   auto operator<=>(const Color &) const = default;
+#endif
 };
 
 // Rectangle, 4 components
@@ -150,7 +156,9 @@ public:
   Rectangle(float x, float y, float width, float height)
       : x(x), y(y), width(width), height(height) {};
 
+#if __cplusplus >= 202002L
   auto operator<=>(const Rectangle &) const = default;
+#endif
 };
 
 // Pixel formats
@@ -669,6 +677,7 @@ public:
   };
 
   /// Get a reference to a single sample.
+#if __cplusplus >= 202002L
   template <float>
   std::optional<float> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
     float *out;
@@ -678,6 +687,7 @@ public:
       return {};
     }
   };
+#endif
 };
 
 // Texture parameters: filter mode
