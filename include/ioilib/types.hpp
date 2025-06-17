@@ -413,121 +413,113 @@ public:
 // Keyboard keys (US keyboard layout)
 // NOTE: Use GetKeyPressed() to allow redefining
 // required keys for alternative layouts
-enum class KeyboardKey : uint16_t {
-  Null = 0, // Key: NULL, used for no key pressed
-  // Alphanumeric keys
-  APOSTROPHE = 39,    // Key: '
-  COMMA = 44,         // Key: ,
-  MINUS = 45,         // Key: -
-  PERIOD = 46,        // Key: .
-  SLASH = 47,         // Key: /
-  ZERO = 48,          // Key: 0
-  ONE = 49,           // Key: 1
-  TWO = 50,           // Key: 2
-  THREE = 51,         // Key: 3
-  FOUR = 52,          // Key: 4
-  FIVE = 53,          // Key: 5
-  SIX = 54,           // Key: 6
-  SEVEN = 55,         // Key: 7
-  EIGHT = 56,         // Key: 8
-  NINE = 57,          // Key: 9
-  SEMICOLON = 59,     // Key: ;
-  EQUAL = 61,         // Key: =
-  A = 65,             // Key: A | a
-  B = 66,             // Key: B | b
-  C = 67,             // Key: C | c
-  D = 68,             // Key: D | d
-  E = 69,             // Key: E | e
-  F = 70,             // Key: F | f
-  G = 71,             // Key: G | g
-  H = 72,             // Key: H | h
-  I = 73,             // Key: I | i
-  J = 74,             // Key: J | j
-  K = 75,             // Key: K | k
-  L = 76,             // Key: L | l
-  M = 77,             // Key: M | m
-  N = 78,             // Key: N | n
-  O = 79,             // Key: O | o
-  P = 80,             // Key: P | p
-  Q = 81,             // Key: Q | q
-  R = 82,             // Key: R | r
-  S = 83,             // Key: S | s
-  T = 84,             // Key: T | t
-  U = 85,             // Key: U | u
-  V = 86,             // Key: V | v
-  W = 87,             // Key: W | w
-  X = 88,             // Key: X | x
-  Y = 89,             // Key: Y | y
-  Z = 90,             // Key: Z | z
-  LEFT_BRACKET = 91,  // Key: [
-  BACKSLASH = 92,     // Key: '\'
-  RIGHT_BRACKET = 93, // Key: ]
-  GRAVE = 96,         // Key: `
-  // Function keys
-  SPACE = 32,          // Key: Space
-  ESCAPE = 256,        // Key: Esc
-  ENTER = 257,         // Key: Enter
-  TAB = 258,           // Key: Tab
-  BACKSPACE = 259,     // Key: Backspace
-  INSERT = 260,        // Key: Ins
-  DELETE = 261,        // Key: Del
-  RIGHT = 262,         // Key: Cursor right
-  LEFT = 263,          // Key: Cursor left
-  DOWN = 264,          // Key: Cursor down
-  UP = 265,            // Key: Cursor up
-  PAGE_UP = 266,       // Key: Page up
-  PAGE_DOWN = 267,     // Key: Page down
-  HOME = 268,          // Key: Home
-  END = 269,           // Key: End
-  CAPS_LOCK = 280,     // Key: Caps lock
-  SCROLL_LOCK = 281,   // Key: Scroll down
-  NUM_LOCK = 282,      // Key: Num lock
-  PRINT_SCREEN = 283,  // Key: Print screen
-  PAUSE = 284,         // Key: Pause
-  F1 = 290,            // Key: F1
-  F2 = 291,            // Key: F2
-  F3 = 292,            // Key: F3
-  F4 = 293,            // Key: F4
-  F5 = 294,            // Key: F5
-  F6 = 295,            // Key: F6
-  F7 = 296,            // Key: F7
-  F8 = 297,            // Key: F8
-  F9 = 298,            // Key: F9
-  F10 = 299,           // Key: F10
-  F11 = 300,           // Key: F11
-  F12 = 301,           // Key: F12
-  LEFT_SHIFT = 340,    // Key: Shift left
-  LEFT_CONTROL = 341,  // Key: Control left
-  LEFT_ALT = 342,      // Key: Alt left
-  LEFT_SUPER = 343,    // Key: Super left
-  RIGHT_SHIFT = 344,   // Key: Shift right
-  RIGHT_CONTROL = 345, // Key: Control right
-  RIGHT_ALT = 346,     // Key: Alt right
-  RIGHT_SUPER = 347,   // Key: Super right
-  KB_MENU = 348,       // Key: KB menu
-  // Keypad keys
-  KP_0 = 320,        // Key: Keypad 0
-  KP_1 = 321,        // Key: Keypad 1
-  KP_2 = 322,        // Key: Keypad 2
-  KP_3 = 323,        // Key: Keypad 3
-  KP_4 = 324,        // Key: Keypad 4
-  KP_5 = 325,        // Key: Keypad 5
-  KP_6 = 326,        // Key: Keypad 6
-  KP_7 = 327,        // Key: Keypad 7
-  KP_8 = 328,        // Key: Keypad 8
-  KP_9 = 329,        // Key: Keypad 9
-  KP_DECIMAL = 330,  // Key: Keypad .
-  KP_DIVIDE = 331,   // Key: Keypad /
-  KP_MULTIPLY = 332, // Key: Keypad *
-  KP_SUBTRACT = 333, // Key: Keypad -
-  KP_ADD = 334,      // Key: Keypad +
-  KP_ENTER = 335,    // Key: Keypad Enter
-  KP_EQUAL = 336,    // Key: Keypad =
-  // Android key buttons
-  BACK = 4,        // Key: Android back button
-  MENU = 5,        // Key: Android menu button
-  VOLUME_UP = 24,  // Key: Android volume up button
-  VOLUME_DOWN = 25 // Key: Android volume down button
+enum class KeyboardKey : uint8_t {
+  Null = 0,      // Key: NULL, used for no key pressed
+  APOSTROPHE,    // Key: '
+  COMMA,         // Key: ,
+  MINUS,         // Key: -
+  PERIOD,        // Key: .
+  SLASH,         // Key: /
+  ZERO,          // Key: 0
+  ONE,           // Key: 1
+  TWO,           // Key: 2
+  THREE,         // Key: 3
+  FOUR,          // Key: 4
+  FIVE,          // Key: 5
+  SIX,           // Key: 6
+  SEVEN,         // Key: 7
+  EIGHT,         // Key: 8
+  NINE,          // Key: 9
+  SEMICOLON,     // Key: ;
+  EQUAL,         // Key: =
+  A,             // Key: A | a
+  B,             // Key: B | b
+  C,             // Key: C | c
+  D,             // Key: D | d
+  E,             // Key: E | e
+  F,             // Key: F | f
+  G,             // Key: G | g
+  H,             // Key: H | h
+  I,             // Key: I | i
+  J,             // Key: J | j
+  K,             // Key: K | k
+  L,             // Key: L | l
+  M,             // Key: M | m
+  N,             // Key: N | n
+  O,             // Key: O | o
+  P,             // Key: P | p
+  Q,             // Key: Q | q
+  R,             // Key: R | r
+  S,             // Key: S | s
+  T,             // Key: T | t
+  U,             // Key: U | u
+  V,             // Key: V | v
+  W,             // Key: W | w
+  X,             // Key: X | x
+  Y,             // Key: Y | y
+  Z,             // Key: Z | z
+  LEFT_BRACKET,  // Key: [
+  BACKSLASH,     // Key: '\'
+  RIGHT_BRACKET, // Key: ]
+  GRAVE,         // Key: `
+  SPACE,         // Key: Space
+  ESCAPE,        // Key: Esc
+  ENTER,         // Key: Enter
+  TAB,           // Key: Tab
+  BACKSPACE,     // Key: Backspace
+  INSERT,        // Key: Ins
+  DELETE,        // Key: Del
+  RIGHT,         // Key: Cursor right
+  LEFT,          // Key: Cursor left
+  DOWN,          // Key: Cursor down
+  UP,            // Key: Cursor up
+  PAGE_UP,       // Key: Page up
+  PAGE_DOWN,     // Key: Page down
+  HOME,          // Key: Home
+  END,           // Key: End
+  CAPS_LOCK,     // Key: Caps lock
+  SCROLL_LOCK,   // Key: Scroll down
+  NUM_LOCK,      // Key: Num lock
+  PRINT_SCREEN,  // Key: Print screen
+  PAUSE,         // Key: Pause
+  F1,            // Key: F1
+  F2,            // Key: F2
+  F3,            // Key: F3
+  F4,            // Key: F4
+  F5,            // Key: F5
+  F6,            // Key: F6
+  F7,            // Key: F7
+  F8,            // Key: F8
+  F9,            // Key: F9
+  F10,           // Key: F10
+  F11,           // Key: F11
+  F12,           // Key: F12
+  LEFT_SHIFT,    // Key: Shift left
+  LEFT_CONTROL,  // Key: Control left
+  LEFT_ALT,      // Key: Alt left
+  LEFT_SUPER,    // Key: Super left
+  RIGHT_SHIFT,   // Key: Shift right
+  RIGHT_CONTROL, // Key: Control right
+  RIGHT_ALT,     // Key: Alt right
+  RIGHT_SUPER,   // Key: Super right
+  KB_MENU,       // Key: KB menu
+  KP_0,          // Key: Keypad 0
+  KP_1,          // Key: Keypad 1
+  KP_2,          // Key: Keypad 2
+  KP_3,          // Key: Keypad 3
+  KP_4,          // Key: Keypad 4
+  KP_5,          // Key: Keypad 5
+  KP_6,          // Key: Keypad 6
+  KP_7,          // Key: Keypad 7
+  KP_8,          // Key: Keypad 8
+  KP_9,          // Key: Keypad 9
+  KP_DECIMAL,    // Key: Keypad .
+  KP_DIVIDE,     // Key: Keypad /
+  KP_MULTIPLY,   // Key: Keypad *
+  KP_SUBTRACT,   // Key: Keypad -
+  KP_ADD,        // Key: Keypad +
+  KP_ENTER,      // Key: Keypad Enter
+  KP_EQUAL,      // Key: Keypad =
 };
 
 // Mouse buttons
