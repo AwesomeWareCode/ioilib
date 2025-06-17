@@ -15,7 +15,7 @@ use alloc::{
 use core::{
     arch::asm,
     cell::LazyCell,
-    ffi::{CStr, c_char},
+    ffi::{c_char, CStr},
     fmt::{Debug, Display, Formatter, FormattingOptions},
     ptr::write,
     slice,
