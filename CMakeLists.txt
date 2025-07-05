@@ -25,7 +25,7 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/glslang/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
 
-add_library(${PROJECT_NAME} ${SOURCES})
+add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 target_link_libraries(${PROJECT_NAME} vulkan internal_rust_print image_rs glslang glslang-default-resource-limits SPIRV)
 

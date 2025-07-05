@@ -30,8 +30,6 @@ void VulkanRenderer::begin_rendering() {
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
-  int khr_loop_amount = 0;
-khr_acquire:
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
   VkResult res = vkAcquireNextImageKHR(
