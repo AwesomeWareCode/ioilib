@@ -1,3 +1,4 @@
+#include <cstddef>
 #ifdef __linux__
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
@@ -35,14 +36,26 @@ void WaylandWindow::keyboard_handle_key(void *data,
                                         uint32_t key, uint32_t state) {
   WaylandWindow *self = (WaylandWindow *)data;
   char buf[128];
+
   uint32_t keycode = key + 8;
-  xkb_keysym_t sym = xkb_state_key_get_one_sym(self->mXKBState, keycode);
-  xkb_keysym_get_name(sym, buf, sizeof(buf));
+  // xkb_keysym_t sym = xkb_state_key_get_one_sym(self->mXKBState, keycode);
+  // xkb_keysym_get_name(sym, buf, sizeof(buf));
+
+  auto level = xkb_keymap_num_levels_for_key(self->mXKBKeymap, keycode, 0);
+  if (level >= 1) {
+    level = 1;
+  }
+  const xkb_keysym_t *syms_out;
+  xkb_keymap_key_get_syms_by_level(self->mXKBKeymap, keycode, 0, level,
+                                   &syms_out);
+  if (syms_out == NULL) {
+    return;
+  }
 
   if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-    self->mKeyStateMap.insert_or_assign(sym, 0b011);
+    self->mKeyStateMap.insert_or_assign(syms_out[0], 0b011);
   } else {
-    self->mKeyStateMap.insert_or_assign(sym, 0b100);
+    self->mKeyStateMap.insert_or_assign(syms_out[0], 0b100);
   }
 };
 
