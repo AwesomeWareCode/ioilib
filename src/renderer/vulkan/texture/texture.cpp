@@ -396,21 +396,38 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
   auto image_index = self->mRenderer->image_index();
 
+  auto srcWidth = self->width();
+  auto srcHeight = self->height();
   auto dstWidth = dstImage->width() / 2.0;
   auto dstHeight = dstImage->height() / 2.0;
-  auto x = (dest.x / dstWidth) - 1.0f;
-  auto y = (dest.y / dstHeight) - 1.0f;
-  auto w = (dest.width / dstWidth);
-  auto h = (dest.height / dstHeight);
 
-  self->mVertices[0].mPos.x = x;
-  self->mVertices[0].mPos.y = y;
-  self->mVertices[1].mPos.x = x + w;
-  self->mVertices[1].mPos.y = y;
-  self->mVertices[2].mPos.x = x + w;
-  self->mVertices[2].mPos.y = y + h;
-  self->mVertices[3].mPos.x = x;
-  self->mVertices[3].mPos.y = y + h;
+  auto sx = (source.x / srcWidth);
+  auto sy = (source.y / srcHeight);
+  auto sw = (source.width / srcWidth);
+  auto sh = (source.height / srcHeight);
+
+  auto dx = (dest.x / dstWidth) - 1.0f;
+  auto dy = (dest.y / dstHeight) - 1.0f;
+  auto dw = (dest.width / dstWidth);
+  auto dh = (dest.height / dstHeight);
+
+  self->mVertices[0].mTexCoord.x = sx;
+  self->mVertices[0].mTexCoord.y = sy;
+  self->mVertices[1].mTexCoord.x = sx + sw;
+  self->mVertices[1].mTexCoord.y = sy;
+  self->mVertices[2].mTexCoord.x = sx + sw;
+  self->mVertices[2].mTexCoord.y = sy + sh;
+  self->mVertices[3].mTexCoord.x = sx;
+  self->mVertices[3].mTexCoord.y = sy + sh;
+
+  self->mVertices[0].mPos.x = dx;
+  self->mVertices[0].mPos.y = dy;
+  self->mVertices[1].mPos.x = dx + dw;
+  self->mVertices[1].mPos.y = dy;
+  self->mVertices[2].mPos.x = dx + dw;
+  self->mVertices[2].mPos.y = dy + dh;
+  self->mVertices[3].mPos.x = dx;
+  self->mVertices[3].mPos.y = dy + dh;
 
   // color
   for (int i = 0; i < 4; i++) {
