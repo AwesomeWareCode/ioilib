@@ -20,7 +20,11 @@ corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 
-set(ENABLE_OPT "0" CACHE STRING "")
+# glslang
+set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
+set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
+set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
+set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/glslang/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
@@ -41,4 +45,4 @@ if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
-target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions)
+target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
