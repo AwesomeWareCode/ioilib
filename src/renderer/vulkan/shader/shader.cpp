@@ -1,7 +1,6 @@
 #include "shader.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
-#include "OGLCompilersDLL/InitializeDll.h"
 #include "ShaderLang.h"
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
@@ -21,14 +20,6 @@ bool procInited = false;
 // compile source to spir-v
 std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
                                            const char *shader_src) {
-  procInitLock.lock();
-  if (!procInited) {
-    glslang::InitProcess();
-    ShInitialize();
-    procInited = true;
-  }
-  procInitLock.unlock();
-
   const glslang_input_t input = {
       .language = GLSLANG_SOURCE_GLSL,
       .stage = stage,
