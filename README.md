@@ -7,7 +7,7 @@ ioilib is:
 - very self-contained, using minimal dependencies, and loading dependencies such as xcb/wayland at runtime.
 - supports
   - Windows 7 and above
-  - Linux (kernel 6.8, glibc 2.35) and above
+  - Linux (kernel 3.2.0, glibc 2.32, glibcxx 3.4.31) and above
   - Mac OS X 10.11 and above
 
 ioilib also has:
