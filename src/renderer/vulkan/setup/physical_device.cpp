@@ -16,7 +16,7 @@ void VSetup::choose_physical_device(size_t idx) {
   VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
 
   if (deviceCount == 0) {
-    throw new std::runtime_error("No Vulkan devices found\n");
+    panic("No Vulkan devices found\n");
   }
   println("Found {} Vulkan devices", deviceCount);
 

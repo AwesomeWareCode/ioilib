@@ -56,6 +56,8 @@ public:
   /// Measure the width of the given text given our font and the font size.
   virtual int measure_text(std::string text, int fontSize) = 0;
 
+  Shader *default_shader();
+
   /// Load a shader from the given strings. Expected to be GLSL. Compiled at
   /// runtime.
   virtual Shader *load_shader(std::string vertShader,

@@ -84,7 +84,7 @@ Image Image::from_file(std::string file) {
   im.inner = ir_open(file.c_str());
   if (!im.inner) {
     println("IMAGE LOADING ERROR: {}", ir_get_error());
-    throw std::runtime_error("");
+    panic("");
   }
   return im;
 };
@@ -149,7 +149,7 @@ Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
   im.inner = ir_load_from_memory_with_format(data.data(), data.size(), fmt);
   if (!im.inner) {
     println("IMAGE LOADING ERROR: {}", ir_get_error());
-    throw std::runtime_error("");
+    panic("");
   }
   return im;
 };
@@ -160,7 +160,7 @@ Image Image::blank(int width, int height) {
   im.inner = ir_image_blank(width, height);
   if (!im.inner) {
     println("IMAGE LOADING ERROR: {}", ir_get_error());
-    throw std::runtime_error("");
+    panic("");
   }
 
   return im;
