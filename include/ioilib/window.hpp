@@ -1,10 +1,8 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include <memory>
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string>
-#include <sys/mman.h>
 #include <unistd.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>

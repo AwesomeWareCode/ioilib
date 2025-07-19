@@ -31,18 +31,19 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} vulkan internal_rust_print image_rs glslang glslang-default-resource-limits SPIRV)
-
-message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
-
-if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-else()
-target_link_libraries(${PROJECT_NAME} xcb xcb-icccm xcb-keysyms xkbcommon)
-endif()
-
+target_link_libraries(${PROJECT_NAME} internal_rust_print image_rs glslang glslang-default-resource-limits SPIRV)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
 target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+
+message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
+
+# why the fuck does mingw randomly rename vulkan to vulkan-1 😭
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+target_link_libraries(${PROJECT_NAME} vulkan-1 ws2_32)
+else()
+target_link_libraries(${PROJECT_NAME} vulkan xcb xcb-icccm xcb-keysyms xkbcommon)
+endif()

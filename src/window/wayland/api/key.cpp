@@ -1,11 +1,11 @@
-#include "ioilib/utils/print.hpp"
 #ifdef __linux__
 #include "../window.hpp"
+#include "ioilib/utils/print.hpp"
 
 bool WaylandWindow::is_key_pressed(KeyboardKey key) {
-  int xkey = key_to_xkey(key);
+  int native_key = key_to_native_key(key);
   for (auto key : mKeyStateMap) {
-    if (key.first == xkey) {
+    if (key.first == native_key) {
       if (key.second == 0b011) {
         return true;
       }
@@ -15,9 +15,9 @@ bool WaylandWindow::is_key_pressed(KeyboardKey key) {
   return false;
 }
 bool WaylandWindow::is_key_down(KeyboardKey key) {
-  int xkey = key_to_xkey(key);
+  int native_key = key_to_native_key(key);
   for (auto key : mKeyStateMap) {
-    if (key.first == xkey) {
+    if (key.first == native_key) {
       if (key.second == 0b010) {
         return true;
       }
@@ -26,9 +26,9 @@ bool WaylandWindow::is_key_down(KeyboardKey key) {
   return false;
 }
 bool WaylandWindow::is_key_released(KeyboardKey key) {
-  int xkey = key_to_xkey(key);
+  int native_key = key_to_native_key(key);
   for (auto key : mKeyStateMap) {
-    if (key.first == xkey) {
+    if (key.first == native_key) {
       if (key.second == 0b100) {
         return true;
       }

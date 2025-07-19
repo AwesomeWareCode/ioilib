@@ -1,3 +1,4 @@
+#ifdef __linux__
 /*
  * Copyright © 2008 Kristian Høgsberg
  *
@@ -1152,4 +1153,5 @@ void setup_wayland_func_table();
 #define wl_display_set_max_buffer_size                                         \
   wayland_func_table->mFuncDisplaySetMaxBufferSize
 
+#endif
 #endif

@@ -241,36 +241,39 @@ void VulkanTexture::sampler_setup() {
     break;
   }
 
-  VkSamplerCreateInfo samplerInfo{
-      .sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
-      .magFilter = filter,
-      .minFilter = filter,
+  // Vulkan's designator layout for VkSamplerCreateInfo in particular is stupid
+  // but gcc based compilers (thanks MinGW) don't like when we mix it up. So
+  // fuck it we just initialize it like this.
+  VkSamplerCreateInfo samplerInfo{};
 
-      .addressModeU = addressMode,
-      .addressModeV = addressMode,
-      .addressModeW = addressMode,
+  samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
+  samplerInfo.magFilter = filter;
+  samplerInfo.minFilter = filter;
 
-      // we wanna enable anistropy based on whether the gpu supports it.
-      // ...which it most likely does. but we can technically live with out it
-      // so fuck it we'll allow it to be optional.
-      .anisotropyEnable = mSupportedFeatures.samplerAnisotropy,
-      .maxAnisotropy = mProps.limits.maxSamplerAnisotropy,
+  samplerInfo.addressModeU = addressMode;
+  samplerInfo.addressModeV = addressMode;
+  samplerInfo.addressModeW = addressMode;
 
-      .borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK,
+  // we wanna enable anistropy based on whether the gpu supports it.
+  // ...which it most likely does. but we can technically live with out it
+  // so fuck it we'll allow it to be optional.
+  samplerInfo.anisotropyEnable = mSupportedFeatures.samplerAnisotropy;
+  samplerInfo.maxAnisotropy = mProps.limits.maxSamplerAnisotropy;
 
-      // false if we want 0..1 for texture coordinates, true if we want
-      // 0..texSize.
-      .unnormalizedCoordinates = VK_FALSE,
+  samplerInfo.borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK;
 
-      // we do not care about shadow maps
-      .compareEnable = VK_FALSE,
+  // false if we want 0..1 for texture coordinates; true if we want
+  // 0..texSize.
+  samplerInfo.unnormalizedCoordinates = VK_FALSE;
 
-      // we do not care about mipmapping
-      .mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR,
-      .mipLodBias = 0.0f,
-      .minLod = 0.0f,
-      .maxLod = 0.0f,
-  };
+  // we do not care about shadow maps
+  samplerInfo.compareEnable = VK_FALSE;
+
+  // we do not care about mipmapping
+  samplerInfo.mipmapMode = VK_SAMPLER_MIPMAP_MODE_LINEAR;
+  samplerInfo.mipLodBias = 0.0f;
+  samplerInfo.minLod = 0.0f;
+  samplerInfo.maxLod = 0.0f;
 
   VK_CMD(vkCreateSampler(device, &samplerInfo, nullptr, &mSampler));
 }

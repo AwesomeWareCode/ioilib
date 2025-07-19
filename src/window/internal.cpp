@@ -1,8 +1,9 @@
 #include "internal.hpp"
 #include "ioilib/types.hpp"
-#include "xkbcommon/xkbcommon-keysyms.h"
 
-int key_to_xkey(KeyboardKey key) {
+#ifdef __linux__
+#include "xkbcommon/xkbcommon-keysyms.h"
+int key_to_native_key(KeyboardKey key) {
   switch (key) {
   case KeyboardKey::Null:
     return XKB_KEY_VoidSymbol;
@@ -221,7 +222,7 @@ int key_to_xkey(KeyboardKey key) {
   }
 }
 
-KeyboardKey xkey_to_key(int key) {
+KeyboardKey native_key_to_key(int key) {
   switch (key) {
   case XKB_KEY_VoidSymbol:
     return KeyboardKey::Null;
@@ -439,3 +440,11 @@ KeyboardKey xkey_to_key(int key) {
     return KeyboardKey::Null;
   }
 }
+#endif
+
+#ifdef __WIN32__
+
+int key_to_native_key(KeyboardKey key) { return 0; };
+KeyboardKey native_key_to_key(int key) { return KeyboardKey::Null; };
+
+#endif

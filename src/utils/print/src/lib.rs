@@ -1,4 +1,3 @@
-#![no_std]
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(static_mut_refs)] // haha weeee :3
 #![feature(formatting_options)]
@@ -22,7 +21,6 @@ use core::{
 };
 use regex::Regex;
 use spin::Mutex;
-use syscalls::syscall;
 use widestring::U16CStr;
 
 #[repr(C)]
@@ -169,14 +167,7 @@ fn printer_go_gen(fmt: String) {
 
     args += &fmt[last_end..];
 
-    let fin = format!("{}", args);
-    let fin = fin.as_str();
-
-    // Since we're choosing not to link against Rust's standard library, we have to print manually.
-    #[cfg(target_os = "linux")]
-    unsafe {
-        syscall!(syscalls::Sysno::write, 1, fin.as_ptr(), fin.len()).unwrap();
-    }
+    print!("{}", args);
 }
 
 #[unsafe(no_mangle)]

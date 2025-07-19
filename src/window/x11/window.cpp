@@ -1,21 +1,20 @@
-#include "ioilib/types.hpp"
-#include <iterator>
-#include <utility>
-#include <vector>
-#include <xcb/xcb_icccm.h>
 #ifdef __linux__
-#include "../../renderer/vulkan/vulkan.hpp"
-#include "ioilib/utils/print.hpp"
 #include "ioilib/window.hpp"
+#include "../../renderer/vulkan/vulkan.hpp"
+#include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cassert>
 #include <climits>
 #include <cstddef>
 #include <cstdint>
-#include <vulkan/vk_enum_string_helper.h>
+#include <iterator>
+#include <utility>
+#include <vector>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_xcb.h>
 #include <xcb/xcb.h>
+#include <xcb/xcb_icccm.h>
 #include <xcb/xproto.h>
 
 X11Window::X11Window(std::string title, WindowFlags flags, int width,

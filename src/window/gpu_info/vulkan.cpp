@@ -3,7 +3,6 @@
 #include "ioilib/utils/print.hpp"
 #include "ioilib/window.hpp"
 #include <cstdlib>
-#include <set>
 #include <vulkan/vulkan_core.h>
 
 std::vector<GPUInfo> WindowWithVulkan::get_gpus() {

@@ -6,8 +6,9 @@ edition = "2024"
 [dependencies]
 regex = { version = "1.11.1", default-features = false }
 spin = "0.10.0"
-syscalls = "0.6.18"
-widestring = { version = "1.2.0", default-features = false, features = ["alloc"] }
+widestring = { version = "1.2.0", default-features = false, features = [
+    "alloc",
+] }
 
 [lib]
 crate-type = ["staticlib"]

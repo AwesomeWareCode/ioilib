@@ -48,7 +48,11 @@ void VulkanRenderer::begin_rendering() {
     this->mKnownHeight = winHeight;
     break;
   default:
+#ifndef __MINGW32__
     panic("Error acquiring next image: {}", string_VkResult(res));
+#else
+    panic("Error acquiring next image: {}", res);
+#endif
   }
 
   mCommandPool->reset_command_buffer();
@@ -114,8 +118,8 @@ void VulkanRenderer::end_rendering() {
   auto dstImage = mSwapchain->images()[mImageIndex];
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-  // the swapchain image's layout has been defined, therefore it is ready to be
-  // rendered to
+  // the swapchain image's layout has been defined, therefore it is ready to
+  // be rendered to
   dstImage->mReady = true;
 
   mCommandPool->end_command_buffer();
@@ -164,7 +168,12 @@ void VulkanRenderer::end_rendering() {
     // we can safely ignore this one.
     break;
   default:
+// thanks mingw
+#ifndef __MINGW32__
     panic("Error presenting queue: {}", string_VkResult(res));
+#else
+    panic("Error presenting queue: {}", res);
+#endif
   }
 
   auto now = std::chrono::high_resolution_clock::now();
@@ -317,8 +326,8 @@ void VulkanRenderer::execute_commands() {
 
   // Something, somewhere ,somehow...resets the layout of all our textures.
   // *Every* time we get to this function. Doesn't matter where we set it.
-  // So before we execute any commands, we have to set the layout of all of them
-  // to general.
+  // So before we execute any commands, we have to set the layout of all of
+  // them to general.
   for (auto tex : mLoadedTextures) {
     mCommandPool->transition_image(
         reinterpret_cast<VulkanTexture *>(tex)->mImage,

@@ -1,9 +1,10 @@
-#include <cstddef>
 #ifdef __linux__
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include "wl_types.hpp"
+#include <cstddef>
 #include <cstdint>
+#include <sys/mman.h>
 #include <xkbcommon/xkbcommon.h>
 
 void WaylandWindow::keyboard_handle_enter(void *data,

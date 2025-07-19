@@ -1,15 +1,11 @@
 #include "command_pool/command_pool.hpp"
-#include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
 #include "vulkan.hpp"
 #include <cassert>
 #include <cstddef>
-#include <fstream>
 #include <memory>
-#include <sys/mman.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 

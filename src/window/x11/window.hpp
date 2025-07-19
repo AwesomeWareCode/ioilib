@@ -1,8 +1,8 @@
+#ifdef __linux__
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
-#ifdef __linux__
 #pragma once
 
 #include "../internal.hpp"

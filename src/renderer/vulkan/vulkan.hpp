@@ -12,8 +12,12 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
+
+// MinGW's copy of vk_enum_string_helper.h is busted.
+#ifndef __MINGW32__
+#include <vulkan/vk_enum_string_helper.h>
+#endif
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
@@ -165,6 +169,9 @@ extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 // #define MAX_FRAMES_IN_FLIGHT 2
 #define MAX_FRAMES_IN_FLIGHT 4
 
+// Since MinGW's copy of vk_enum_string_helper.h is busted, we can't use
+// string_VkResult
+#ifndef __MINGW32__
 #define VK_CMD(cmd)                                                            \
   do {                                                                         \
     VkResult res = cmd;                                                        \
@@ -173,3 +180,12 @@ extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
             string_VkResult(res));                                             \
     }                                                                          \
   } while (0);
+#else
+#define VK_CMD(cmd)                                                            \
+  do {                                                                         \
+    VkResult res = cmd;                                                        \
+    if (res != VK_SUCCESS) {                                                   \
+      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, res);                \
+    }                                                                          \
+  } while (0);
+#endif

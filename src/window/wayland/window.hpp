@@ -1,6 +1,6 @@
-#include <xkbcommon/xkbcommon.h>
 #ifdef __linux__
 #include <string>
+#include <xkbcommon/xkbcommon.h>
 
 #pragma once
 

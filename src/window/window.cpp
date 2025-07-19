@@ -106,6 +106,6 @@ Window *WindowBuilder::build(std::string title) {
 }
 #endif
 
-#ifdef WIN32
+#ifdef __WIN32__
 Window *WindowBuilder::build(std::string title) { panic("no win32 code yet"); }
 #endif

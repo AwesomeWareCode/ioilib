@@ -35,5 +35,5 @@ typedef enum WINDOW_BACKEND_ENUM {
 } WINDOW_BACKEND_ENUM;
 extern WINDOW_BACKEND_ENUM WINDOW_BACKEND;
 
-int key_to_xkey(KeyboardKey key);
-KeyboardKey xkey_to_key(int key);
+int key_to_native_key(KeyboardKey key);
+KeyboardKey native_key_to_key(int key);
