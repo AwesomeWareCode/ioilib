@@ -155,18 +155,24 @@ template <typename... Args> void println(const std::u16string fmt) {
   print(u"{}\n", fmt.c_str());
 };
 
+#ifdef __MINGW32__
+#define __panic_signal SIGSEGV
+#else
+#define __panic_signal SIGTRAP
+#endif
+
 #if defined(_MSC_VER) && !defined(__clang__)
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
   println(args);                                                               \
-  raise(SIGTRAP);                                                              \
-  exit(0);                                                                     \
+  raise(__panic_signal);                                                       \
+  exit(__panic_signal);                                                        \
   __assume(false);
 #else
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
   println(args);                                                               \
-  raise(SIGTRAP);                                                              \
-  exit(0);                                                                     \
+  raise(__panic_signal);                                                       \
+  exit(__panic_signal);                                                        \
   __builtin_unreachable();
 #endif
