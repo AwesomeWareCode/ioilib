@@ -9,6 +9,9 @@
 #include "wayland/wl_types.hpp"
 #include "x11/window.hpp"
 #endif
+#ifdef __WIN32__
+#include "win32/window.hpp"
+#endif
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 
@@ -107,5 +110,7 @@ Window *WindowBuilder::build(std::string title) {
 #endif
 
 #ifdef __WIN32__
-Window *WindowBuilder::build(std::string title) { panic("no win32 code yet"); }
+Window *WindowBuilder::build(std::string title) {
+  return new Win32Window(title, mFlags, mWidth, mHeight);
+}
 #endif
