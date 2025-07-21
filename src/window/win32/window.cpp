@@ -1,4 +1,3 @@
-#ifdef __WIN32__
 #include "../../renderer/vulkan/vulkan.hpp"
 
 #include "ioilib/utils/print.hpp"
@@ -23,9 +22,9 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   SetWindowLongPtr(mHWND, 0, (LONG_PTR)this);
 
-  mWndClass.lpfnWndProc = winProc;
   GetModuleHandleEx(0, NULL, &mWndClass.hInstance);
-  mWndClass.lpszClassName = (std::string("ioilib window - ") + title).c_str();
+  mWndClass.lpfnWndProc = winProc;
+  mWndClass.lpszClassName = "Sample Window Class";
 
   RegisterClass(&mWndClass);
 
@@ -106,7 +105,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
                  .value();
 
   VkWin32SurfaceCreateInfoKHR createInfo = (VkWin32SurfaceCreateInfoKHR){
-      .sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
+      .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
       .pNext = NULL,
       .flags = 0,
       .hinstance = mWndClass.hInstance,
@@ -153,28 +152,36 @@ long long Win32Window::winProc(HWND__ *handle, unsigned int msg,
                                unsigned long long param, long long param1) {
   auto window = (Win32Window *)GetWindowLongPtr(handle, -21);
 
+  println("{}", msg);
   switch (msg) {
   case WM_CREATE: {
     // collected here..
     auto parent = (Win32Window *)((LPCREATESTRUCT)param1)->lpCreateParams;
     // .. and then stored for later lookup
     SetWindowLongPtr(handle, -21, (LONG_PTR)parent);
-    break;
-  }
+  } break;
+  case WM_PAINT: {
+    PAINTSTRUCT ps;
+    HDC hdc = BeginPaint(handle, &ps);
+    FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
+    EndPaint(handle, &ps);
+  } break;
   case WM_CLOSE: {
     window->mShouldClose = true;
     DestroyWindow(handle);
-    return false;
+    return DefWindowProc(handle, msg, param, param1);
   } break;
   case WM_DESTROY: {
     PostQuitMessage(0);
   } break;
+  case WM_SYSKEYDOWN:
   case WM_KEYDOWN: {
-    break;
-  }
+    println("key down {}", param);
+  } break;
+  case WM_SYSKEYUP:
   case WM_KEYUP: {
-    break;
-  }
+    println("key up {}", param);
+  } break;
   default:
     break;
   }
@@ -203,4 +210,3 @@ Renderer *Win32Window::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
-#endif

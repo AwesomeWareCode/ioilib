@@ -98,67 +98,67 @@ fn printer_go_gen(fmt: String) {
         last_end = start + f.end() - f.start();
         args += sec;
 
-        let v = values.get(arr_pos).unwrap();
+        if let Some(v) = values.get(arr_pos) {
+            let f = &mut Formatter::new(&mut args, FormattingOptions::new());
 
-        let f = &mut Formatter::new(&mut args, FormattingOptions::new());
-
-        let val = v.val;
-        match v.ty {
-            PrintType::Bool => {
-                <bool as Display>::fmt(unsafe { &val.a }, f).unwrap();
-            }
-            PrintType::Int8 => {
-                <i8 as Display>::fmt(unsafe { &val.b }, f).unwrap();
-            }
-            PrintType::Int16 => {
-                <i16 as Display>::fmt(unsafe { &val.c }, f).unwrap();
-            }
-            PrintType::Int32 => {
-                <i32 as Display>::fmt(unsafe { &val.d }, f).unwrap();
-            }
-            PrintType::Uint8 => {
-                <u8 as Display>::fmt(unsafe { &val.e }, f).unwrap();
-            }
-            PrintType::Uint16 => {
-                <u16 as Display>::fmt(unsafe { &val.f }, f).unwrap();
-            }
-            PrintType::Uint32 => {
-                <u32 as Display>::fmt(unsafe { &val.g }, f).unwrap();
-            }
-            PrintType::Char => {
-                <c_char as Display>::fmt(unsafe { &val.h }, f).unwrap();
-            }
-            PrintType::CharArray => {
-                let st_raw = unsafe { CStr::from_ptr(val.i) };
-                let h = st_raw.to_str().unwrap().to_string();
-                <String as Display>::fmt(&h, f).unwrap();
-            }
-            PrintType::Int64 => {
-                <i64 as Display>::fmt(unsafe { &val.j }, f).unwrap();
-            }
-            PrintType::Uint64 => {
-                <u64 as Display>::fmt(unsafe { &val.k }, f).unwrap();
-            }
-            PrintType::ConstCharArray => {
-                let st_raw = unsafe { CString::from_raw(val.l) };
-                let h = st_raw.to_str().unwrap().to_string();
-                <String as Display>::fmt(&h, f).unwrap();
-            }
-            PrintType::Float => {
-                <f32 as Display>::fmt(unsafe { &val.m }, f).unwrap();
-            }
-            PrintType::Double => {
-                <f64 as Display>::fmt(unsafe { &val.n }, f).unwrap();
-            }
-            PrintType::WCharArray => {
-                let st_raw = unsafe { U16CStr::from_ptr_str(val.o) };
-                let h = st_raw.to_string().unwrap();
-                <String as Display>::fmt(&h, f).unwrap();
-            }
-            PrintType::ConstWCharArray => {
-                let st_raw = unsafe { U16CStr::from_ptr_str(val.p) };
-                let h = st_raw.to_string().unwrap();
-                <String as Display>::fmt(&h, f).unwrap();
+            let val = v.val;
+            match v.ty {
+                PrintType::Bool => {
+                    <bool as Display>::fmt(unsafe { &val.a }, f).unwrap();
+                }
+                PrintType::Int8 => {
+                    <i8 as Display>::fmt(unsafe { &val.b }, f).unwrap();
+                }
+                PrintType::Int16 => {
+                    <i16 as Display>::fmt(unsafe { &val.c }, f).unwrap();
+                }
+                PrintType::Int32 => {
+                    <i32 as Display>::fmt(unsafe { &val.d }, f).unwrap();
+                }
+                PrintType::Uint8 => {
+                    <u8 as Display>::fmt(unsafe { &val.e }, f).unwrap();
+                }
+                PrintType::Uint16 => {
+                    <u16 as Display>::fmt(unsafe { &val.f }, f).unwrap();
+                }
+                PrintType::Uint32 => {
+                    <u32 as Display>::fmt(unsafe { &val.g }, f).unwrap();
+                }
+                PrintType::Char => {
+                    <c_char as Display>::fmt(unsafe { &val.h }, f).unwrap();
+                }
+                PrintType::CharArray => {
+                    let st_raw = unsafe { CStr::from_ptr(val.i) };
+                    let h = st_raw.to_str().unwrap().to_string();
+                    <String as Display>::fmt(&h, f).unwrap();
+                }
+                PrintType::Int64 => {
+                    <i64 as Display>::fmt(unsafe { &val.j }, f).unwrap();
+                }
+                PrintType::Uint64 => {
+                    <u64 as Display>::fmt(unsafe { &val.k }, f).unwrap();
+                }
+                PrintType::ConstCharArray => {
+                    let st_raw = unsafe { CString::from_raw(val.l) };
+                    let h = st_raw.to_str().unwrap().to_string();
+                    <String as Display>::fmt(&h, f).unwrap();
+                }
+                PrintType::Float => {
+                    <f32 as Display>::fmt(unsafe { &val.m }, f).unwrap();
+                }
+                PrintType::Double => {
+                    <f64 as Display>::fmt(unsafe { &val.n }, f).unwrap();
+                }
+                PrintType::WCharArray => {
+                    let st_raw = unsafe { U16CStr::from_ptr_str(val.o) };
+                    let h = st_raw.to_string().unwrap();
+                    <String as Display>::fmt(&h, f).unwrap();
+                }
+                PrintType::ConstWCharArray => {
+                    let st_raw = unsafe { U16CStr::from_ptr_str(val.p) };
+                    let h = st_raw.to_string().unwrap();
+                    <String as Display>::fmt(&h, f).unwrap();
+                }
             }
         }
 
