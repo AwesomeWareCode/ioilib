@@ -1,3 +1,10 @@
+#include <cassert>
+#include <cstddef>
+#include <minwindef.h>
+#include <windef.h>
+// #include <minwindef.h>
+#ifdef WIN32
+#undef DELETE
 #include "../../renderer/vulkan/vulkan.hpp"
 
 #include "ioilib/utils/print.hpp"
@@ -28,7 +35,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   RegisterClass(&mWndClass);
 
-  DWORD windowStyle;
+  DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 
   if (!flags.borderlessWindowedMode) {
     windowStyle |= WS_OVERLAPPEDWINDOW;
@@ -114,6 +121,8 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   VK_CMD(vkCreateWin32SurfaceKHR(mVKBInst.instance, &createInfo, NULL,
                                  &mVKSurface));
+
+  // ShowWindow(mHWND, true);
 };
 Win32Window::~Win32Window() {
   free((void *)mWndClass.lpszClassName);
@@ -152,37 +161,55 @@ long long Win32Window::winProc(HWND__ *handle, unsigned int msg,
                                unsigned long long param, long long param1) {
   auto window = (Win32Window *)GetWindowLongPtr(handle, -21);
 
-  println("{}", msg);
   switch (msg) {
   case WM_CREATE: {
     // collected here..
     auto parent = (Win32Window *)((LPCREATESTRUCT)param1)->lpCreateParams;
     // .. and then stored for later lookup
     SetWindowLongPtr(handle, -21, (LONG_PTR)parent);
+    return 0;
   } break;
+  case WM_MOVE: {
+    return 0;
+  } break;
+  case WM_SIZE: {
+    int width = LOWORD(param1);
+    int height = HIWORD(param1);
+    println("{} {}", width, height);
+    if (width != 0 && height != 0) {
+      window->mWidth = width;
+      window->mHeight = height;
+    }
+    return 0;
+  };
   case WM_PAINT: {
     PAINTSTRUCT ps;
     HDC hdc = BeginPaint(handle, &ps);
     FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
     EndPaint(handle, &ps);
+    return 0;
   } break;
   case WM_CLOSE: {
-    window->mShouldClose = true;
+    // window->mShouldClose = true;
     DestroyWindow(handle);
-    return DefWindowProc(handle, msg, param, param1);
+    return 0;
   } break;
   case WM_DESTROY: {
     PostQuitMessage(0);
+    return 0;
   } break;
   case WM_SYSKEYDOWN:
   case WM_KEYDOWN: {
-    println("key down {}", param);
+    // println("key down {}", param);
+    return 0;
   } break;
   case WM_SYSKEYUP:
   case WM_KEYUP: {
-    println("key up {}", param);
+    // println("key up {}", param);
+    return 0;
   } break;
   default:
+    // println("{}", msg);
     break;
   }
   return DefWindowProc(handle, msg, param, param1);
@@ -199,9 +226,19 @@ VkInstance Win32Window::vk_instance() { return mVKBInst.instance; }
 VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 
 void Win32Window::prepare() {
-  // panic("unimplemented on win32: prepare");
+  int bRet;
+  MSG msg;
+  if ((bRet = GetMessage(&msg, NULL, 0, 0)) != 0) {
+    if (bRet == -1) {
+      // handle the error and possibly exit
+    } else {
+      TranslateMessage(&msg);
+      DispatchMessage(&msg);
+    }
+  }
 }
 void Win32Window::finish() {
+  UpdateWindow(mHWND);
   // panic("unimplemented on win32: finish");
 }
 
@@ -210,3 +247,4 @@ Renderer *Win32Window::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
+#endif
