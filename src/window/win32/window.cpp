@@ -1,9 +1,8 @@
+#ifdef WIN32
 #include <cassert>
 #include <cstddef>
-#include <minwindef.h>
-#include <windef.h>
 // #include <minwindef.h>
-#ifdef WIN32
+#include <windef.h>
 #undef DELETE
 #include "../../renderer/vulkan/vulkan.hpp"
 

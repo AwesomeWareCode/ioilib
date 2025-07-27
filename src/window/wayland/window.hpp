@@ -1,3 +1,4 @@
+#include <unordered_map>
 #ifdef __linux__
 #include <string>
 #include <xkbcommon/xkbcommon.h>

@@ -7,6 +7,12 @@
 #include <string>
 #include <vector>
 
+#ifdef VEC_AS_C_STRUCT
+extern "C" typedef struct Vec2_t {
+  float x; // Vector x component
+  float y; // Vector y component
+} Vec2;
+#else
 class Vec2 {
 public:
   float x; // Vector x component
@@ -17,7 +23,15 @@ public:
   auto operator<=>(const Vec2 &) const = default;
 #endif
 };
+#endif
 
+#ifdef VEC_AS_C_STRUCT
+extern "C" typedef struct Vec3_t {
+  float x; // Vector x component
+  float y; // Vector y component
+  float z; // Vector z component
+} Vec3;
+#else
 // Vector3, 3 components
 class Vec3 {
 public:
@@ -30,7 +44,16 @@ public:
   auto operator<=>(const Vec3 &) const = default;
 #endif
 };
+#endif
 
+#ifdef VEC_AS_C_STRUCT
+extern "C" typedef struct Vec4_t {
+  float x; // Vector x component
+  float y; // Vector y component
+  float z; // Vector z component
+  float w; // Vector w component
+} Vec4;
+#else
 // Vector4, 4 components
 class Vec4 {
 public:
@@ -44,6 +67,7 @@ public:
   auto operator<=>(const Vec4 &) const = default;
 #endif
 };
+#endif
 
 // Quaternion, 4 components (Vector4 alias)
 typedef Vec4 quaternion;
@@ -410,6 +434,311 @@ public:
   void set_value(Location loc, Vec2 vec);
 };
 
+/**
+    Font Metrics
+*/
+class FontMetrics {
+public: /**
+     The global ascenders for the font.
+ */
+  Vec2 ascender;
+
+  /**
+      The global descenders for the font.
+  */
+  Vec2 descender;
+
+  /**
+      The global line gaps for the font.
+  */
+  Vec2 lineGap;
+
+  /**
+      The global max extents for glyphs.
+  */
+  Vec2 maxExtent;
+
+  /**
+      The global max advances for glyphs.
+  */
+  Vec2 maxAdvance;
+
+  /**
+      Minimum start bearing.
+  */
+  Vec2 minBearingStart;
+
+  /**
+      Minimum end bearing.
+  */
+  Vec2 minBearingEnd;
+};
+
+/**
+    Glyph Metrics
+*/
+class GlyphMetrics {
+public:
+  /**
+      The bounding box of the glyph.
+  */
+  struct rect_t {
+    float xMin;
+    float xMax;
+    float yMin;
+    float yMax;
+  } bounds;
+
+  /**
+      The bearing for the glyph.
+  */
+  Vec2 bearing;
+
+  /**
+      The advance for the glyph.
+  */
+  Vec2 advance;
+
+  /**
+      The overall scale applied to the glyph.
+  */
+  float scale;
+
+  /**
+      Synthetic thickness to apply. (default: 1)
+  */
+  float thickness;
+
+  /**
+      Synthetic shear to apply. (default: 1)
+  */
+  float shear;
+};
+
+enum class GlyphType {
+  None = 0x00,
+  SBIX = 0x01,
+  EBDT = 0x02,
+  CBDT = 0x04,
+  Bitmap = SBIX | EBDT | CBDT,
+  TTF = 0x10,
+  CFF = 0x20,
+  CFF2 = 0x40,
+  Outline = TTF | CFF | CFF2,
+  SVG = 0x100,
+  ANY = Bitmap | Outline | SVG
+};
+
+class FontFile {
+  struct ha_fontfile_t *mFontFile;
+
+public:
+  /**
+    Creates a new font for the given memory slice
+  */
+  static FontFile from_memory(std::vector<uint8_t> data);
+  /**
+    Creates a new font for the given memory slice with a given name.
+  */
+  static FontFile from_memory_with_name(std::vector<uint8_t> data,
+                                        std::string name);
+  /**
+    Creates a new font for the given file path
+  */
+  static FontFile from_file(std::string name);
+
+  /**
+    Gets the type name of the font file, in UTF-8 encoding.
+  */
+  std::string get_type();
+  /**
+    Gets the name of the font file, in UTF-8 encoding.
+  */
+  std::string get_name();
+  /**
+    Gets the list of fonts within the file.
+  */
+  std::vector<class Font> get_fonts();
+};
+
+class Font {
+  struct ha_font_t *mFont;
+
+  friend std::vector<class Font> FontFile::get_fonts();
+
+public:
+  /**
+    Gets the postscript name of the font.
+  */
+  std::string get_name();
+  /**
+    Gets the family name of the font.
+  */
+  std::string get_family();
+  /**
+    Gets the subfamily name of the font.
+  */
+  std::string get_subfamily();
+  /**
+    Gets the type name of the font.
+  */
+  std::string get_type();
+  /**
+    Gets amount of glyphs stored within the font.
+  */
+  uint32_t get_glyph_count();
+  /**
+    Gets Units per EM of the font.
+  */
+  uint32_t get_upem();
+  /**
+    Gets lowest recommended pixels-per-EM of the font.
+  */
+  uint32_t get_lowest_ppem();
+  /**
+    Gets the global metrics of the font.
+  */
+  FontMetrics get_global_metrics();
+  /**
+    Gets the base ID of a glyph within the font associated
+    with the given code point.
+  */
+  uint32_t find_glyph(uint32_t codepoint);
+  /**
+    Gets the metrics for the given glyph ID.
+  */
+  GlyphMetrics glyph_metrics_for(uint32_t glyphID);
+  /**
+    Creates a new face object from the font.
+  */
+  class Face create_face();
+};
+
+/**
+  Bitmap returned by Glyph::rasterize and Glyph::rasterize_aliased
+*/
+class Bitmap {
+public:
+  std::vector<uint8_t> data;
+  uint32_t width;
+  uint32_t height;
+};
+
+class Face {
+  struct ha_face_t *mFace;
+
+  friend Face Font::create_face();
+
+public:
+  /**
+    Gets Units per EM of the font face.
+  */
+  uint32_t get_upem();
+  /**
+    Gets scale of the font face.
+  */
+  uint32_t get_scale();
+  /**
+    Gets pixels-per-EM of the font face.
+  */
+  uint32_t get_ppem();
+  /**
+    Gets amount of glyphs stored within the font face.
+  */
+  uint32_t get_glyph_count();
+  /**
+    Gets the face which is used when the given face does not
+    contain a glyph.
+  */
+  Face get_fallback();
+  /**
+    Sets the face which is used when the given face does not
+    contain a glyph. The face can belong to a different font.
+  */
+  void set_fallback(Face face);
+  /**
+    Gets whether hinting is requested for the face.
+  */
+  bool get_hinting();
+  /**
+    Sets whether hinting is requested for the face.
+  */
+  void set_hinting(bool value);
+  /**
+    Gets the dots-per-inch of the font face, defaults to 96.
+  */
+  float get_dpi();
+  /**
+    Sets the dots-per-inch of the font face.
+  */
+  void set_dpi(float value);
+  /**
+    Gets the point size of the font face.
+  */
+  float get_pt();
+  /**
+    Sets the point size of the font face.
+  */
+  void set_pt(float value);
+  /**
+    Gets the pixel size of the font face.
+  */
+  float get_px();
+  /**
+    Sets the pixel size of the font face.
+  */
+  void set_px(float value);
+  /**
+    Gets the scaled global metrics of the font face.
+  */
+  FontMetrics get_global_metrics();
+  class Glyph get_glyph(uint32_t glyphId, GlyphType type);
+};
+
+class Glyph {
+  struct ha_glyph_t *mGlyph;
+  friend Glyph Face::get_glyph(uint32_t glyphId, GlyphType type);
+
+public:
+  ~Glyph();
+
+  /**
+    Gets the metrics for the glyph.
+  */
+  GlyphMetrics get_metrics();
+
+  /**
+    Gets the ID of the glyph.
+  */
+  uint32_t get_id();
+
+  /**
+    Gets the type of data associated with the glyph.
+  */
+  GlyphType get_type();
+
+  /**
+    Gets whether the glyph has any data associated with it.
+  */
+  bool get_has_data();
+
+  /**
+    Gets the SVG data associated with the glyph (if any)
+  */
+  std::optional<std::wstring> get_svg();
+
+  /**
+    Tries to rasterize the given glyph to the given buffer.
+  */
+  Bitmap rasterize();
+
+  /**
+    Tries to rasterize the given glyph to the given buffer; rasterization
+  happens without anti-aliasing.
+  */
+  Bitmap rasterize_aliased();
+};
+
 // Keyboard keys (US keyboard layout)
 // NOTE: Use GetKeyPressed() to allow redefining
 // required keys for alternative layouts
@@ -603,6 +932,8 @@ class Variable {
     BlendMode,
     GamepadButton,
     GamepadAxis,
+    FontMetrics,
+    GlyphMetrics,
   } mType;
   union value {
     int8_t i8;
@@ -633,6 +964,8 @@ class Variable {
     BlendMode blend_mode;
     GamepadButton gamepad_button;
     GamepadAxis gamepad_axis;
+    FontMetrics font_metrics;
+    GlyphMetrics glyph_metrics;
 
     // this is so the stuff above doesn't break. this should always go unused
     // lmao.
@@ -668,6 +1001,8 @@ public:
   Variable operator=(BlendMode);
   Variable operator=(GamepadButton);
   Variable operator=(GamepadAxis);
+  Variable operator=(GlyphMetrics);
+  Variable operator=(FontMetrics);
 
   Variable(int8_t);
   Variable(uint8_t);
@@ -697,4 +1032,6 @@ public:
   Variable(BlendMode);
   Variable(GamepadButton);
   Variable(GamepadAxis);
+  Variable(GlyphMetrics);
+  Variable(FontMetrics);
 };

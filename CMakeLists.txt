@@ -18,6 +18,8 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 
+set(RUST_LINK_ARGS internal_rust_print image_rs)
+
 include_directories(${PROJECT_NAME} PUBLIC include)
 
 # glslang
@@ -29,9 +31,32 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/glslang/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
 
+set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
+
+# hairetsu
+if (CMAKE_BUILD_TYPE STREQUAL "Debug")
+set(HAIRETSU_BUILD_FLAG debug)
+else()
+set(HAIRETSU_BUILD_FLAG release)
+endif()
+
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=win32-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
+else()
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
+endif()
+set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/out/)
+message(STATUS ${HAIRETSU_BUILD_PATH})
+execute_process(
+    COMMAND dub ${HAIRETSU_COMMAND} ${HAIRETSU_ARGS}
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/
+)
+set(HAIRETSU_LINK_ARGS PUBLIC hairetsu)
+
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
-target_link_libraries(${PROJECT_NAME} internal_rust_print image_rs glslang glslang-default-resource-limits SPIRV)
+target_link_directories(${PROJECT_NAME} PUBLIC ${HAIRETSU_BUILD_PATH})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS} ${HAIRETSU_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)

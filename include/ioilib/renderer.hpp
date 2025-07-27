@@ -2,8 +2,6 @@
 
 #include "types.hpp"
 #include <cstdint>
-#include <functional>
-#include <memory>
 #include <vector>
 
 class Renderer {
