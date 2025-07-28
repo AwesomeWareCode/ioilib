@@ -46,9 +46,8 @@ else()
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
 endif()
 set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/out/)
-message(STATUS ${HAIRETSU_BUILD_PATH})
 execute_process(
-    COMMAND dub ${HAIRETSU_COMMAND} ${HAIRETSU_ARGS}
+    COMMAND dub ${HAIRETSU_ARGS} --force
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/
 )
 set(HAIRETSU_LINK_ARGS PUBLIC hairetsu)
