@@ -9,26 +9,16 @@
 extern "C" {
 #endif
 
-/**
-    Opaque handle to a glyph.
-
-    Glyphs must be deallocated with ha_glyph_free after use!
-*/
-struct ha_glyph_t;
-
-/**
-    Opaque handle to Hairetsru Font File.
-*/
+//
+//              OPAQUE HANDLES
+//
 struct ha_fontfile_t;
-
-/**
-    Opaque handle to Hairetsru Font File.
-*/
 struct ha_font_t;
-/**
-    Opaque handle to Hairetsru Font File.
-*/
 struct ha_face_t;
+struct ha_glyph_t;
+struct ha_collection_t;
+struct ha_family_t;
+struct ha_info_t;
 
 //
 //      LIBRARY INITIALIZATION.
@@ -606,6 +596,283 @@ void ha_glyph_rasterize(ha_glyph_t *obj, uint8_t **data, uint32_t *length,
 void ha_glyph_rasterize_aliased(ha_glyph_t *obj, uint8_t **data,
                                 uint32_t *length, uint32_t *width,
                                 uint32_t *height);
+
+/**
+    Creates an empty font collection.
+
+    Returns:
+        A new font collection on success,
+        $(D null) on failure.
+*/
+ha_collection_t *ha_collection_create();
+
+/**
+    Indexes the system to create a font collection.
+
+    Params:
+        update = Whether to update the font cache.
+
+    Returns:
+        A new font collection on success,
+        $(D null) on failure.
+*/
+ha_collection_t *ha_collection_create_from_system(bool update);
+
+/**
+    Gets the amount of font families loaded for a collection.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        The amount of families in the collection.
+*/
+uint32_t ha_collection_get_family_count(ha_collection_t *obj);
+
+/**
+    Gets the loaded families for the collection
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        An array of font families owned by the collection.
+
+    Note:
+        The families array is owned by the collection, you must
+        NOT free it.
+*/
+ha_family_t **ha_collection_get_families(ha_collection_t *obj);
+
+/**
+    Adds a font family to the font collection.
+
+    Params:
+        obj = The object to query
+        family = The family to add
+
+    Returns:
+        An array of font families owned by the collection.
+
+    Note:
+        The families array is owned by the collection, you must
+        NOT free it.
+*/
+void ha_collection_add_family(ha_collection_t *obj, ha_family_t *family);
+
+/**
+    Gets the name of a font family.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        The anme of the font family.
+*/
+const char *ha_family_get_name(ha_family_t *obj);
+/**
+    Gets the amount of faces within the family.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        The amount of faces in the family.
+*/
+uint32_t ha_family_get_face_info_count(ha_family_t *obj);
+
+/**
+    Gets the faces within the family.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        An array of font face descriptions owned by the family.
+
+    Note:
+        The faces array is owned by the family, you must
+        NOT free it.
+*/
+ha_info_t **ha_family_get_face_infos(ha_family_t *obj);
+
+/**
+    Gets whether a font family contains a face that supports
+    the given Unicode character code point.
+
+    Params:
+        obj = The object to query
+        character = The unicode character to query
+
+    Returns:
+        $(D true) if the family has the given character,
+        $(D false) otherwise.
+*/
+bool ha_family_has_character(ha_family_t *obj, uint32_t character);
+
+/**
+    Gets the first face descriptor that supports a given character.
+
+    Params:
+        obj = The object to query
+        character = The unicode character to query
+
+    Returns:
+        A $(D ha_info_t*) descriptor on success,
+        $(D null) otherwise.
+*/
+ha_info_t *ha_family_get_first_with(ha_family_t *obj, uint32_t character);
+
+/**
+    Gets the first face descriptor that supports a given character.
+
+    Params:
+        obj = The object to query
+        info = The face descriptor to add.
+*/
+void ha_family_add_face_info(ha_family_t *obj, ha_info_t *info);
+
+/**
+    Gets the file path of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_path(ha_info_t *obj);
+
+/**
+    Gets the name of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_name(ha_info_t *obj);
+
+/**
+    Gets the postscript name of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_postscript_name(ha_info_t *obj);
+
+/**
+    Gets the family name of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_family_name(ha_info_t *obj);
+
+/**
+    Gets the sub-family name of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_subfamily_name(ha_info_t *obj);
+
+/**
+    Gets the sample text of the font face described by
+    the descriptor.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        The sample text of the font.
+
+    Note:
+        This memory is owned by the descriptor,
+        do not free it.
+*/
+const char *ha_info_get_sample_text(ha_info_t *obj);
+
+/**
+    Gets the type of outlines the font face described by
+    the descriptor contains.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        The type of outlines the font supports.
+*/
+GlyphType ha_info_get_outline_type(ha_info_t *obj);
+
+/**
+    Gets whether the font face described by
+    the descriptor is a variable font.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        $(D true) if the font is variable,
+        $(D false) otherwise.
+*/
+bool ha_info_get_is_variable(ha_info_t *obj);
+
+/**
+    Gets whether the font face described by
+    the descriptor can be realized to a Hairetsu
+    font face object.
+
+    Params:
+        obj = The object to query
+
+    Returns:
+        $(D true) if the font can be realized,
+        $(D false) otherwise.
+*/
+bool ha_info_get_is_realizable(ha_info_t *obj);
+
+/**
+    Gets whether the font face described by the descriptor
+    supports the given Unicode character code point.
+
+    Params:
+        obj = The object to query
+        character = The unicode character to query
+
+    Returns:
+        $(D true) if the face has the given character,
+        $(D false) otherwise.
+*/
+bool ha_info_get_has_character(ha_info_t *obj, uint32_t character);
+
+/**
+    Realises the font face into a usable font object.
+
+    Returns:
+        A font created from the font info.
+*/
+ha_font_t *ha_info_realize(ha_info_t *obj);
 
 #ifdef __cplusplus
 }

@@ -529,10 +529,59 @@ enum class GlyphType {
   ANY = Bitmap | Outline | SVG
 };
 
+class FontCollection {
+  struct ha_collection_t *mCollection;
+
+public:
+  ~FontCollection();
+  static FontCollection create_from_system(bool update);
+  static FontCollection create();
+  uint32_t family_count();
+  std::vector<class FontFamily *> families();
+  void add_family(class FontFamily fam);
+};
+
+class FontFamily {
+  struct ha_family_t *mFamily;
+  friend std::vector<FontFamily *> FontCollection::families();
+  friend void FontCollection::add_family(FontFamily fam);
+
+public:
+  ~FontFamily();
+  std::string name();
+  uint32_t face_info_count();
+  std::vector<class FontInfo *> face_infos();
+  bool has_character(uint32_t character);
+  class FontInfo first_with(uint32_t character);
+  void add_face_info(FontInfo info);
+};
+
+class FontInfo {
+  struct ha_info_t *mInfo;
+  friend std::vector<FontInfo *> FontFamily::face_infos();
+  friend FontInfo FontFamily::first_with(uint32_t character);
+  friend void FontFamily::add_face_info(FontInfo info);
+
+public:
+  ~FontInfo();
+  std::string path();
+  std::string name();
+  std::string postscript_name();
+  std::string family_name();
+  std::string subfamily_name();
+  std::string sample_text();
+  GlyphType outline_type();
+  bool is_variable();
+  bool is_realizable();
+  bool has_character(char character);
+  class Font realize();
+};
+
 class FontFile {
   struct ha_fontfile_t *mFontFile;
 
 public:
+  ~FontFile();
   /**
     Creates a new font for the given memory slice
   */
@@ -550,55 +599,58 @@ public:
   /**
     Gets the type name of the font file, in UTF-8 encoding.
   */
-  std::string get_type();
+  std::string type();
   /**
     Gets the name of the font file, in UTF-8 encoding.
   */
-  std::string get_name();
+  std::string name();
   /**
     Gets the list of fonts within the file.
   */
-  std::vector<class Font> get_fonts();
+  std::vector<class Font *> fonts();
 };
 
 class Font {
   struct ha_font_t *mFont;
 
-  friend std::vector<class Font> FontFile::get_fonts();
+  friend std::vector<class Font *> FontFile::fonts();
+  friend Font FontInfo::realize();
 
 public:
+  ~Font();
+
   /**
     Gets the postscript name of the font.
   */
-  std::string get_name();
+  std::string name();
   /**
     Gets the family name of the font.
   */
-  std::string get_family();
+  std::string family();
   /**
     Gets the subfamily name of the font.
   */
-  std::string get_subfamily();
+  std::string subfamily();
   /**
     Gets the type name of the font.
   */
-  std::string get_type();
+  std::string type();
   /**
     Gets amount of glyphs stored within the font.
   */
-  uint32_t get_glyph_count();
+  uint32_t glyph_count();
   /**
     Gets Units per EM of the font.
   */
-  uint32_t get_upem();
+  uint32_t upem();
   /**
     Gets lowest recommended pixels-per-EM of the font.
   */
-  uint32_t get_lowest_ppem();
+  uint32_t lowest_ppem();
   /**
     Gets the global metrics of the font.
   */
-  FontMetrics get_global_metrics();
+  FontMetrics global_metrics();
   /**
     Gets the base ID of a glyph within the font associated
     with the given code point.
@@ -611,7 +663,7 @@ public:
   /**
     Creates a new face object from the font.
   */
-  class Face create_face();
+  class FontFace create_face();
 };
 
 /**
@@ -624,42 +676,44 @@ public:
   uint32_t height;
 };
 
-class Face {
+class FontFace {
   struct ha_face_t *mFace;
 
-  friend Face Font::create_face();
+  friend FontFace Font::create_face();
 
 public:
+  ~FontFace();
+
   /**
     Gets Units per EM of the font face.
   */
-  uint32_t get_upem();
+  uint32_t upem();
   /**
     Gets scale of the font face.
   */
-  uint32_t get_scale();
+  uint32_t scale();
   /**
     Gets pixels-per-EM of the font face.
   */
-  uint32_t get_ppem();
+  uint32_t ppem();
   /**
     Gets amount of glyphs stored within the font face.
   */
-  uint32_t get_glyph_count();
+  uint32_t glyph_count();
   /**
     Gets the face which is used when the given face does not
     contain a glyph.
   */
-  Face get_fallback();
+  FontFace fallback();
   /**
     Sets the face which is used when the given face does not
     contain a glyph. The face can belong to a different font.
   */
-  void set_fallback(Face face);
+  void set_fallback(FontFace face);
   /**
     Gets whether hinting is requested for the face.
   */
-  bool get_hinting();
+  bool hinting();
   /**
     Sets whether hinting is requested for the face.
   */
@@ -667,7 +721,7 @@ public:
   /**
     Gets the dots-per-inch of the font face, defaults to 96.
   */
-  float get_dpi();
+  float dpi();
   /**
     Sets the dots-per-inch of the font face.
   */
@@ -675,7 +729,7 @@ public:
   /**
     Gets the point size of the font face.
   */
-  float get_pt();
+  float pt();
   /**
     Sets the point size of the font face.
   */
@@ -683,7 +737,7 @@ public:
   /**
     Gets the pixel size of the font face.
   */
-  float get_px();
+  float px();
   /**
     Sets the pixel size of the font face.
   */
@@ -691,13 +745,13 @@ public:
   /**
     Gets the scaled global metrics of the font face.
   */
-  FontMetrics get_global_metrics();
-  class Glyph get_glyph(uint32_t glyphId, GlyphType type);
+  FontMetrics global_metrics();
+  class Glyph glyph(uint32_t glyphId, GlyphType type);
 };
 
 class Glyph {
   struct ha_glyph_t *mGlyph;
-  friend Glyph Face::get_glyph(uint32_t glyphId, GlyphType type);
+  friend Glyph FontFace::glyph(uint32_t glyphId, GlyphType type);
 
 public:
   ~Glyph();
@@ -705,27 +759,27 @@ public:
   /**
     Gets the metrics for the glyph.
   */
-  GlyphMetrics get_metrics();
+  GlyphMetrics metrics();
 
   /**
     Gets the ID of the glyph.
   */
-  uint32_t get_id();
+  uint32_t id();
 
   /**
     Gets the type of data associated with the glyph.
   */
-  GlyphType get_type();
+  GlyphType type();
 
   /**
     Gets whether the glyph has any data associated with it.
   */
-  bool get_has_data();
+  bool has_data();
 
   /**
     Gets the SVG data associated with the glyph (if any)
   */
-  std::optional<std::wstring> get_svg();
+  std::optional<std::wstring> svg();
 
   /**
     Tries to rasterize the given glyph to the given buffer.

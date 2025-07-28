@@ -1,6 +1,6 @@
-#include <unordered_map>
 #ifdef __linux__
 #include <string>
+#include <unordered_map>
 #include <xkbcommon/xkbcommon.h>
 
 #pragma once
@@ -33,9 +33,9 @@ class WaylandWindow : public WindowWithVulkan {
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
 
-  struct xkb_context *mXKBContext;
-  struct xkb_keymap *mXKBKeymap;
-  struct xkb_state *mXKBState;
+  struct xkb_context *mXKBContext = nullptr;
+  struct xkb_keymap *mXKBKeymap = nullptr;
+  struct xkb_state *mXKBState = nullptr;
 
   std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
 
