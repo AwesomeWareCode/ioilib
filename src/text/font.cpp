@@ -17,10 +17,10 @@ std::vector<Font *> Font::from_file(const char *path) {
   initialized++;
   initLock.unlock();
 
-  char *p = (char *)malloc(512);
-  memset(p, 0, 512);
-  strncpy(p, path, 256);
-  ha_fontfile_t *file = ha_fontfile_from_file(p);
+  // char *p = (char *)malloc(256);
+  // memset(p, 0, 256);
+  // strncpy(p, path, 255);
+  ha_fontfile_t *file = ha_fontfile_from_file(path);
   std::vector<Font *> fonts;
   ha_font_t **data = ha_fontfile_get_fonts(file);
   for (int i = 0; i < ha_fontfile_get_font_count(file); i++) {
