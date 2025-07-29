@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdint>
 #include <format>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -17,12 +18,16 @@ long roundDown(long n, long m) { return (n / m) * m; }
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
+  if (font->mTexture == nullptr) {
+    font->mTexture = load_texture_blank(2048, 2048);
+    // font->mTexture->set_shader(default_shader());
+  }
   auto fontName = ha_font_get_name(font->mFont);
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
-    bool shouldDraw = true;
     auto fontKey = std::format("{}{}{}", fontName, fontSize, ch);
-    if (!font->mTextureMap.contains(fontKey)) {
+    if (!font->mCoordMap.contains(fontKey)) {
+      ha_face_set_px(font->mFace, fontSize);
       // get the font's glyph
       auto glyph_id = ha_font_find_glyph(font->mFont, ch);
       ha_glyph_t *glyph =
@@ -36,6 +41,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       ha_glyph_rasterize(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
+        std::optional<Rectangle> none = {};
+        font->mCoordMap.insert_or_assign(fontKey, none);
         continue;
       }
 
@@ -46,8 +53,12 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       if (proper_width < width) {
         proper_width = width;
       }
-      int proper_height = roundUp(height + 1, 16);
-      double div = (fontSize / 8.0);
+      int proper_height = roundUp(height, 16);
+      // why does this formula correlate to the amount of line doubling needed
+      // per font size? who fucking knows, god has decided that this is how it
+      // works, i guess.
+      double div = (16.0 / fontSize) * 4;
+      println("{}", div);
       size_t y;
       std::vector<uint8_t> data_converted;
 
@@ -59,7 +70,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
-            data_converted.push_back(data[i] > 0 ? 255 : 0);
+            data_converted.push_back(data[i]);
           }
           while ((x & 15) != 0) {
             data_converted.push_back(0);
@@ -79,24 +90,42 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         y++;
       }
 
-      if (width != 0 && height != 0) {
-        auto texture = load_texture_blank(proper_width, proper_height);
-        update_texture(texture, data_converted);
-        texture->set_shader(default_shader());
+      auto texture = load_texture_blank(width, height);
+      update_texture(texture, data_converted);
 
-        font->mTextureMap.insert_or_assign(fontKey, texture);
-      } else {
-        shouldDraw = false;
-        pos.x += fontSize;
+      texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
+
+      if (height > font->mCurHighestHeight) {
+        font->mCurHighestHeight = height;
       }
+
+      font->mCoordMap.insert_or_assign(
+          fontKey, Rectangle(font->mCursor.x, font->mCursor.y, width, height));
+
+      font->mCursor.x += width;
+      if (font->mCursor.x >= 2048) {
+        font->mCursor.x = 0;
+        font->mCursor.y = font->mCurHighestHeight;
+        font->mCurHighestHeight = 0;
+      }
+
+      // todo: trash the texture but only after the render loop has rendered
+      // the texture and everything.
     }
 
-    if (shouldDraw) {
-      auto tex = font->mTextureMap.at(fontKey);
-      this->draw_texture(tex, Rectangle(0, 0, tex->width(), tex->height()),
-                         Rectangle(pos.x, pos.y, tex->width(), tex->height()),
-                         Vec2(0, 0), 0, color);
-      pos.x += tex->width();
+    // don't do else here because if it was false here it might've become true
+    // above
+    if (font->mCoordMap.contains(fontKey)) {
+      auto c = font->mCoordMap.at(fontKey);
+      if (c.has_value()) {
+        auto coord = c.value();
+        this->draw_texture(font->mTexture, coord,
+                           Rectangle(pos.x, pos.y, coord.width, coord.height),
+                           Vec2(0, 0), 0, color);
+        pos.x += coord.width;
+      } else {
+        pos.x += fontSize;
+      }
     }
   }
 }

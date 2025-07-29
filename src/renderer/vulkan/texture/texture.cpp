@@ -601,15 +601,45 @@ void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
 
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
+void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
+  VkImageCopy blitRegion = {
+      .srcSubresource =
+          {
+              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+              .mipLevel = 0,
+              .baseArrayLayer = 0,
+              .layerCount = 1,
+          },
+      .srcOffset = (VkOffset3D){(int)source.x, (int)source.y, 0},
+      .dstSubresource =
+          {
+              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+              .mipLevel = 0,
+              .baseArrayLayer = 0,
+              .layerCount = 1,
+          },
+      .dstOffset = (VkOffset3D){(int)dest.x, (int)dest.y, 0},
+      .extent =
+          (VkExtent3D){(uint32_t)this->width(), (uint32_t)this->height(), 1}};
+
+  auto command_pool = this->mRenderer->command_pool();
+  command_pool->copy_image(this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+                           reinterpret_cast<VulkanTexture *>(dstImage)->mImage,
+                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
+                           &blitRegion);
+}
+
 void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
                               Rectangle source, Rectangle dest, Vec2 origin,
                               float rotation, Color tint) {
+  auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
+
   auto command_pool = self->mRenderer->command_pool();
 
   command_pool->transition_image(self->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
-  command_pool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{.srcSubresource =
@@ -656,14 +686,14 @@ void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
                          }};
 
   command_pool->blit_image(
-      self->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstImage->mImage,
+      self->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
 
   command_pool->transition_image(self->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                  VK_IMAGE_LAYOUT_GENERAL);
 
-  command_pool->transition_image(dstImage->mImage,
+  command_pool->transition_image(vdimage->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };

@@ -618,6 +618,9 @@ public:
 
   /// Get the texture's bounding box
   inline Rectangle bounding_box() { return Rectangle(0, 0, width(), height()); }
+
+  /// Copy this texture to another texture
+  virtual void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) = 0;
 };
 
 // Shader
@@ -638,7 +641,10 @@ class Font {
   struct ha_font *mFont = nullptr;
   struct ha_face *mFace = nullptr;
 
-  std::unordered_map<std::string, Texture *> mTextureMap;
+  Texture *mTexture = nullptr;
+  std::unordered_map<std::string, std::optional<Rectangle>> mCoordMap;
+  Vec2 mCursor = Vec2(0, 0);
+  double mCurHighestHeight = 0;
 
   friend class Renderer;
 
