@@ -9,10 +9,6 @@
 #include <unordered_map>
 #include <vector>
 
-char asciiC[5] = {' ', '.', 'o', 'O', '#'};
-
-Shader *default_shader_font(Renderer *r);
-
 int roundUp(int numToRound, int multiple) {
   return ((numToRound + multiple - 1) / multiple) * multiple;
 }
