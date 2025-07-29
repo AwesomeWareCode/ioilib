@@ -3,7 +3,6 @@
 #include "../../setup/vsetup.hpp"
 #include "buffer.hpp"
 #include <ioilib/types.hpp>
-#include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -31,7 +30,7 @@ public:
 
   static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
 
-  bool operator==(const Vertex &rhs) const = default;
+  bool operator==(const Vertex &rhs) const = delete;
 
   friend class VulkanTexture;
 };

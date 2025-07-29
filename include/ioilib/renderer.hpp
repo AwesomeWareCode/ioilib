@@ -41,20 +41,19 @@ public:
   /// Load a texture from this image.
   virtual Texture *load_texture_from_image(Image image) = 0;
 
-  /// Create a blank texture with the given dimensions.
+  /// Create a blank RGBA8 texture with the given dimensions
   virtual Texture *load_texture_blank(uint32_t width, uint32_t height) = 0;
+
+  /// Create a blank texture with manually specified parameters (width, height,
+  /// length of data, image format)
+  virtual Texture *load_texture_blank_ex(uint32_t width, uint32_t height,
+                                         uint32_t length,
+                                         TextureFormat format) = 0;
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
   /// Draw the given texture to the screen.
   virtual void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                             Vec2 origin, float rotation, Color tint) = 0;
-  /// Draw the given text to the screen.
-  virtual void draw_text(std::string text, int posX, int posY, int fontSize,
-                         Color color) = 0;
-  /// Measure the width of the given text given our font and the font size.
-  virtual int measure_text(std::string text, int fontSize) = 0;
-
-  Shader *default_shader();
 
   /// Load a shader from the given strings. Expected to be GLSL. Compiled at
   /// runtime.
@@ -63,4 +62,20 @@ public:
 
   /// Number of GPUs found on the system.
   virtual size_t gpu_num() = 0;
+
+  /// Load the default shader. The first time this function is called is when
+  /// the shader is actually compiled/loaded; subsequent calls return the same
+  /// shader.
+  //  Note that this is agnostic to the renderer implementation
+  Shader *default_shader();
+
+  /// Draw the given text to the screen.
+  /// Note that this is agnostic to the renderer implementation and requires a
+  /// working implementation of loading/drawing textures.
+  void draw_text(Font *font, std::string text, int posX, int posY, int fontSize,
+                 Color color);
+
+  /// Measure the width of the given text given our font and the font size.
+  /// Note that this is agnostic to the renderer implementation
+  int measure_text(std::string text, int fontSize);
 };

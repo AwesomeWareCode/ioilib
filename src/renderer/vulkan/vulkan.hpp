@@ -76,6 +76,9 @@ class VulkanRenderer : public Renderer,
       0.0f,
   };
 
+  Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
+                                       uint32_t length, VkFormat format);
+
 public:
   std::vector<VkFramebuffer> mFramebuffers;
 
@@ -142,12 +145,12 @@ public:
   void set_target_fps(int64_t fps) override;
   Texture *load_texture_from_image(Image image) override;
   Texture *load_texture_blank(uint32_t width, uint32_t height) override;
+  Texture *load_texture_blank_ex(uint32_t width, uint32_t height,
+                                 uint32_t length,
+                                 TextureFormat format) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                     Vec2 origin, float rotation, Color tint) override;
-  void draw_text(std::string text, int posX, int posY, int fontSize,
-                 Color color) override;
-  int measure_text(std::string text, int fontSize) override;
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
 
   size_t gpu_num() override;

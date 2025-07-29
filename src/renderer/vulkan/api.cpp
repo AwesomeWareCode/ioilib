@@ -389,9 +389,6 @@ void VulkanRenderer::execute_commands() {
                           tint);
       break;
     }
-    case VRC::Type::DrawText: {
-      break;
-    }
     case VRC::Type::None: {
       break;
     }

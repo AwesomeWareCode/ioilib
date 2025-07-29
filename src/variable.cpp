@@ -39,5 +39,3 @@ VAR_FUNC_GEN(Variable::Type::BlendMode, mUnion.blend_mode, BlendMode)
 VAR_FUNC_GEN(Variable::Type::GamepadButton, mUnion.gamepad_button,
              GamepadButton)
 VAR_FUNC_GEN(Variable::Type::GamepadAxis, mUnion.gamepad_axis, GamepadAxis)
-VAR_FUNC_GEN(Variable::Type::FontMetrics, mUnion.font_metrics, FontMetrics)
-VAR_FUNC_GEN(Variable::Type::GlyphMetrics, mUnion.glyph_metrics, GlyphMetrics)

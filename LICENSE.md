@@ -4,5 +4,6 @@ Libraries used directly\* by the code are licensed as follows (important because
 
 - **glslang**: 3-Clause BSD License
 - **hairetsu**: BSL 1.0 License
+- **Wayland**: Copyright © 2008 Kristian Høgsberg
 
 \*statically compiled and linked to it. Libraries such as Wayland, xcb, Vulkan drivers, etc. are loaded at runtime and their licenses do not matter to the project.

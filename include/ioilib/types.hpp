@@ -5,22 +5,34 @@
 #include <optional>
 #include <string.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #ifdef VEC_AS_C_STRUCT
 extern "C" typedef struct Vec2_t {
   float x; // Vector x component
   float y; // Vector y component
+  struct {
+    float x;
+    float y;
+  } data;
 } Vec2;
 #else
 class Vec2 {
 public:
   float x; // Vector x component
   float y; // Vector y component
-  Vec2(float x, float y) : x(x), y(y) {};
+  struct {
+    float x;
+    float y;
+  } data;
+  Vec2(float x, float y) : x(x), y(y) {
+    data.x = x;
+    data.y = y;
+  };
 
 #if __cplusplus >= 202002L
-  auto operator<=>(const Vec2 &) const = default;
+  auto operator<=>(const Vec2 &) const = delete;
 #endif
 };
 #endif
@@ -41,7 +53,7 @@ public:
   Vec3(float x, float y, float z) : x(x), y(y), z(z) {};
 
 #if __cplusplus >= 202002L
-  auto operator<=>(const Vec3 &) const = default;
+  auto operator<=>(const Vec3 &) const = delete;
 #endif
 };
 #endif
@@ -64,7 +76,7 @@ public:
   Vec4(float x, float y, float z, float w) : x(x), y(y), z(z), w(w) {};
 
 #if __cplusplus >= 202002L
-  auto operator<=>(const Vec4 &) const = default;
+  auto operator<=>(const Vec4 &) const = delete;
 #endif
 };
 #endif
@@ -167,7 +179,7 @@ public:
   }
 
 #if __cplusplus >= 202002L
-  auto operator<=>(const Color &) const = default;
+  auto operator<=>(const Color &) const = delete;
 #endif
 };
 
@@ -182,7 +194,7 @@ public:
       : x(x), y(y), width(width), height(height) {};
 
 #if __cplusplus >= 202002L
-  auto operator<=>(const Rectangle &) const = default;
+  auto operator<=>(const Rectangle &) const = delete;
 #endif
 };
 
@@ -386,6 +398,194 @@ public:
 #endif
 };
 
+enum class TextureFormat : uint8_t {
+  Undefined = 0,
+  R4G4_UNORM_PACK8,
+  R4G4B4A4_UNORM_PACK16,
+  B4G4R4A4_UNORM_PACK16,
+  R5G6B5_UNORM_PACK16,
+  B5G6R5_UNORM_PACK16,
+  R5G5B5A1_UNORM_PACK16,
+  B5G5R5A1_UNORM_PACK16,
+  A1R5G5B5_UNORM_PACK16,
+  R8_UNORM,
+  R8_SNORM,
+  R8_USCALED,
+  R8_SSCALED,
+  R8_UINT,
+  R8_SINT,
+  R8_SRGB,
+  R8G8_UNORM,
+  R8G8_SNORM,
+  R8G8_USCALED,
+  R8G8_SSCALED,
+  R8G8_UINT,
+  R8G8_SINT,
+  R8G8_SRGB,
+  R8G8B8_UNORM,
+  R8G8B8_SNORM,
+  R8G8B8_USCALED,
+  R8G8B8_SSCALED,
+  R8G8B8_UINT,
+  R8G8B8_SINT,
+  R8G8B8_SRGB,
+  B8G8R8_UNORM,
+  B8G8R8_SNORM,
+  B8G8R8_USCALED,
+  B8G8R8_SSCALED,
+  B8G8R8_UINT,
+  B8G8R8_SINT,
+  B8G8R8_SRGB,
+  R8G8B8A8_UNORM,
+  R8G8B8A8_SNORM,
+  R8G8B8A8_USCALED,
+  R8G8B8A8_SSCALED,
+  R8G8B8A8_UINT,
+  R8G8B8A8_SINT,
+  R8G8B8A8_SRGB,
+  B8G8R8A8_UNORM,
+  B8G8R8A8_SNORM,
+  B8G8R8A8_USCALED,
+  B8G8R8A8_SSCALED,
+  B8G8R8A8_UINT,
+  B8G8R8A8_SINT,
+  B8G8R8A8_SRGB,
+  A8B8G8R8_UNORM_PACK32,
+  A8B8G8R8_SNORM_PACK32,
+  A8B8G8R8_USCALED_PACK32,
+  A8B8G8R8_SSCALED_PACK32,
+  A8B8G8R8_UINT_PACK32,
+  A8B8G8R8_SINT_PACK32,
+  A8B8G8R8_SRGB_PACK32,
+  A2R10G10B10_UNORM_PACK32,
+  A2R10G10B10_SNORM_PACK32,
+  A2R10G10B10_USCALED_PACK32,
+  A2R10G10B10_SSCALED_PACK32,
+  A2R10G10B10_UINT_PACK32,
+  A2R10G10B10_SINT_PACK32,
+  A2B10G10R10_UNORM_PACK32,
+  A2B10G10R10_SNORM_PACK32,
+  A2B10G10R10_USCALED_PACK32,
+  A2B10G10R10_SSCALED_PACK32,
+  A2B10G10R10_UINT_PACK32,
+  A2B10G10R10_SINT_PACK32,
+  R16_UNORM,
+  R16_SNORM,
+  R16_USCALED,
+  R16_SSCALED,
+  R16_UINT,
+  R16_SINT,
+  R16_SFLOAT,
+  R16G16_UNORM,
+  R16G16_SNORM,
+  R16G16_USCALED,
+  R16G16_SSCALED,
+  R16G16_UINT,
+  R16G16_SINT,
+  R16G16_SFLOAT,
+  R16G16B16_UNORM,
+  R16G16B16_SNORM,
+  R16G16B16_USCALED,
+  R16G16B16_SSCALED,
+  R16G16B16_UINT,
+  R16G16B16_SINT,
+  R16G16B16_SFLOAT,
+  R16G16B16A16_UNORM,
+  R16G16B16A16_SNORM,
+  R16G16B16A16_USCALED,
+  R16G16B16A16_SSCALED,
+  R16G16B16A16_UINT,
+  R16G16B16A16_SINT,
+  R16G16B16A16_SFLOAT,
+  R32_UINT,
+  R32_SINT,
+  R32_SFLOAT,
+  R32G32_UINT,
+  R32G32_SINT,
+  R32G32_SFLOAT,
+  R32G32B32_UINT,
+  R32G32B32_SINT,
+  R32G32B32_SFLOAT,
+  R32G32B32A32_UINT,
+  R32G32B32A32_SINT,
+  R32G32B32A32_SFLOAT,
+  R64_UINT,
+  R64_SINT,
+  R64_SFLOAT,
+  R64G64_UINT,
+  R64G64_SINT,
+  R64G64_SFLOAT,
+  R64G64B64_UINT,
+  R64G64B64_SINT,
+  R64G64B64_SFLOAT,
+  R64G64B64A64_UINT,
+  R64G64B64A64_SINT,
+  R64G64B64A64_SFLOAT,
+  B10G11R11_UFLOAT_PACK32,
+  E5B9G9R9_UFLOAT_PACK32,
+  D16_UNORM,
+  X8_D24_UNORM_PACK32,
+  D32_SFLOAT,
+  S8_UINT,
+  D16_UNORM_S8_UINT,
+  D24_UNORM_S8_UINT,
+  D32_SFLOAT_S8_UINT,
+  BC1_RGB_UNORM_BLOCK,
+  BC1_RGB_SRGB_BLOCK,
+  BC1_RGBA_UNORM_BLOCK,
+  BC1_RGBA_SRGB_BLOCK,
+  BC2_UNORM_BLOCK,
+  BC2_SRGB_BLOCK,
+  BC3_UNORM_BLOCK,
+  BC3_SRGB_BLOCK,
+  BC4_UNORM_BLOCK,
+  BC4_SNORM_BLOCK,
+  BC5_UNORM_BLOCK,
+  BC5_SNORM_BLOCK,
+  BC6H_UFLOAT_BLOCK,
+  BC6H_SFLOAT_BLOCK,
+  BC7_UNORM_BLOCK,
+  BC7_SRGB_BLOCK,
+  ETC2_R8G8B8_UNORM_BLOCK,
+  ETC2_R8G8B8_SRGB_BLOCK,
+  ETC2_R8G8B8A1_UNORM_BLOCK,
+  ETC2_R8G8B8A1_SRGB_BLOCK,
+  ETC2_R8G8B8A8_UNORM_BLOCK,
+  ETC2_R8G8B8A8_SRGB_BLOCK,
+  EAC_R11_UNORM_BLOCK,
+  EAC_R11_SNORM_BLOCK,
+  EAC_R11G11_UNORM_BLOCK,
+  EAC_R11G11_SNORM_BLOCK,
+  ASTC_4x4_UNORM_BLOCK,
+  ASTC_4x4_SRGB_BLOCK,
+  ASTC_5x4_UNORM_BLOCK,
+  ASTC_5x4_SRGB_BLOCK,
+  ASTC_5x5_UNORM_BLOCK,
+  ASTC_5x5_SRGB_BLOCK,
+  ASTC_6x5_UNORM_BLOCK,
+  ASTC_6x5_SRGB_BLOCK,
+  ASTC_6x6_UNORM_BLOCK,
+  ASTC_6x6_SRGB_BLOCK,
+  ASTC_8x5_UNORM_BLOCK,
+  ASTC_8x5_SRGB_BLOCK,
+  ASTC_8x6_UNORM_BLOCK,
+  ASTC_8x6_SRGB_BLOCK,
+  ASTC_8x8_UNORM_BLOCK,
+  ASTC_8x8_SRGB_BLOCK,
+  ASTC_10x5_UNORM_BLOCK,
+  ASTC_10x5_SRGB_BLOCK,
+  ASTC_10x6_UNORM_BLOCK,
+  ASTC_10x6_SRGB_BLOCK,
+  ASTC_10x8_UNORM_BLOCK,
+  ASTC_10x8_SRGB_BLOCK,
+  ASTC_10x10_UNORM_BLOCK,
+  ASTC_10x10_SRGB_BLOCK,
+  ASTC_12x10_UNORM_BLOCK,
+  ASTC_12x10_SRGB_BLOCK,
+  ASTC_12x12_UNORM_BLOCK,
+  ASTC_12x12_SRGB_BLOCK,
+};
+
 // Texture parameters: filter mode
 // NOTE 1: Filtering considers mipmaps if available in the texture
 // NOTE 2: Filter is accordingly set for minification and magnification
@@ -434,363 +634,17 @@ public:
   void set_value(Location loc, Vec2 vec);
 };
 
-/**
-    Font Metrics
-*/
-class FontMetrics {
-public: /**
-     The global ascenders for the font.
- */
-  Vec2 ascender;
-
-  /**
-      The global descenders for the font.
-  */
-  Vec2 descender;
-
-  /**
-      The global line gaps for the font.
-  */
-  Vec2 lineGap;
-
-  /**
-      The global max extents for glyphs.
-  */
-  Vec2 maxExtent;
-
-  /**
-      The global max advances for glyphs.
-  */
-  Vec2 maxAdvance;
-
-  /**
-      Minimum start bearing.
-  */
-  Vec2 minBearingStart;
-
-  /**
-      Minimum end bearing.
-  */
-  Vec2 minBearingEnd;
-};
-
-/**
-    Glyph Metrics
-*/
-class GlyphMetrics {
-public:
-  /**
-      The bounding box of the glyph.
-  */
-  struct rect_t {
-    float xMin;
-    float xMax;
-    float yMin;
-    float yMax;
-  } bounds;
-
-  /**
-      The bearing for the glyph.
-  */
-  Vec2 bearing;
-
-  /**
-      The advance for the glyph.
-  */
-  Vec2 advance;
-
-  /**
-      The overall scale applied to the glyph.
-  */
-  float scale;
-
-  /**
-      Synthetic thickness to apply. (default: 1)
-  */
-  float thickness;
-
-  /**
-      Synthetic shear to apply. (default: 1)
-  */
-  float shear;
-};
-
-enum class GlyphType {
-  None = 0x00,
-  SBIX = 0x01,
-  EBDT = 0x02,
-  CBDT = 0x04,
-  Bitmap = SBIX | EBDT | CBDT,
-  TTF = 0x10,
-  CFF = 0x20,
-  CFF2 = 0x40,
-  Outline = TTF | CFF | CFF2,
-  SVG = 0x100,
-  ANY = Bitmap | Outline | SVG
-};
-
-class FontCollection {
-  struct ha_collection_t *mCollection;
-
-public:
-  ~FontCollection();
-  static FontCollection create_from_system(bool update);
-  static FontCollection create();
-  uint32_t family_count();
-  std::vector<class FontFamily *> families();
-  void add_family(class FontFamily fam);
-};
-
-class FontFamily {
-  struct ha_family_t *mFamily;
-  friend std::vector<FontFamily *> FontCollection::families();
-  friend void FontCollection::add_family(FontFamily fam);
-
-public:
-  ~FontFamily();
-  std::string name();
-  uint32_t face_info_count();
-  std::vector<class FontInfo *> face_infos();
-  bool has_character(uint32_t character);
-  class FontInfo first_with(uint32_t character);
-  void add_face_info(FontInfo info);
-};
-
-class FontInfo {
-  struct ha_info_t *mInfo;
-  friend std::vector<FontInfo *> FontFamily::face_infos();
-  friend FontInfo FontFamily::first_with(uint32_t character);
-  friend void FontFamily::add_face_info(FontInfo info);
-
-public:
-  ~FontInfo();
-  std::string path();
-  std::string name();
-  std::string postscript_name();
-  std::string family_name();
-  std::string subfamily_name();
-  std::string sample_text();
-  GlyphType outline_type();
-  bool is_variable();
-  bool is_realizable();
-  bool has_character(char character);
-  class Font realize();
-};
-
-class FontFile {
-  struct ha_fontfile_t *mFontFile;
-
-public:
-  ~FontFile();
-  /**
-    Creates a new font for the given memory slice
-  */
-  static FontFile from_memory(std::vector<uint8_t> data);
-  /**
-    Creates a new font for the given memory slice with a given name.
-  */
-  static FontFile from_memory_with_name(std::vector<uint8_t> data,
-                                        std::string name);
-  /**
-    Creates a new font for the given file path
-  */
-  static FontFile from_file(std::string name);
-
-  /**
-    Gets the type name of the font file, in UTF-8 encoding.
-  */
-  std::string type();
-  /**
-    Gets the name of the font file, in UTF-8 encoding.
-  */
-  std::string name();
-  /**
-    Gets the list of fonts within the file.
-  */
-  std::vector<class Font *> fonts();
-};
-
 class Font {
-  struct ha_font_t *mFont;
+  struct ha_font *mFont = nullptr;
+  struct ha_face *mFace = nullptr;
 
-  friend std::vector<class Font *> FontFile::fonts();
-  friend Font FontInfo::realize();
+  std::unordered_map<std::string, Texture *> mTextureMap;
+
+  friend class Renderer;
 
 public:
   ~Font();
-
-  /**
-    Gets the postscript name of the font.
-  */
-  std::string name();
-  /**
-    Gets the family name of the font.
-  */
-  std::string family();
-  /**
-    Gets the subfamily name of the font.
-  */
-  std::string subfamily();
-  /**
-    Gets the type name of the font.
-  */
-  std::string type();
-  /**
-    Gets amount of glyphs stored within the font.
-  */
-  uint32_t glyph_count();
-  /**
-    Gets Units per EM of the font.
-  */
-  uint32_t upem();
-  /**
-    Gets lowest recommended pixels-per-EM of the font.
-  */
-  uint32_t lowest_ppem();
-  /**
-    Gets the global metrics of the font.
-  */
-  FontMetrics global_metrics();
-  /**
-    Gets the base ID of a glyph within the font associated
-    with the given code point.
-  */
-  uint32_t find_glyph(uint32_t codepoint);
-  /**
-    Gets the metrics for the given glyph ID.
-  */
-  GlyphMetrics glyph_metrics_for(uint32_t glyphID);
-  /**
-    Creates a new face object from the font.
-  */
-  class FontFace create_face();
-};
-
-/**
-  Bitmap returned by Glyph::rasterize and Glyph::rasterize_aliased
-*/
-class Bitmap {
-public:
-  std::vector<uint8_t> data;
-  uint32_t width;
-  uint32_t height;
-};
-
-class FontFace {
-  struct ha_face_t *mFace;
-
-  friend FontFace Font::create_face();
-
-public:
-  ~FontFace();
-
-  /**
-    Gets Units per EM of the font face.
-  */
-  uint32_t upem();
-  /**
-    Gets scale of the font face.
-  */
-  uint32_t scale();
-  /**
-    Gets pixels-per-EM of the font face.
-  */
-  uint32_t ppem();
-  /**
-    Gets amount of glyphs stored within the font face.
-  */
-  uint32_t glyph_count();
-  /**
-    Gets the face which is used when the given face does not
-    contain a glyph.
-  */
-  FontFace fallback();
-  /**
-    Sets the face which is used when the given face does not
-    contain a glyph. The face can belong to a different font.
-  */
-  void set_fallback(FontFace face);
-  /**
-    Gets whether hinting is requested for the face.
-  */
-  bool hinting();
-  /**
-    Sets whether hinting is requested for the face.
-  */
-  void set_hinting(bool value);
-  /**
-    Gets the dots-per-inch of the font face, defaults to 96.
-  */
-  float dpi();
-  /**
-    Sets the dots-per-inch of the font face.
-  */
-  void set_dpi(float value);
-  /**
-    Gets the point size of the font face.
-  */
-  float pt();
-  /**
-    Sets the point size of the font face.
-  */
-  void set_pt(float value);
-  /**
-    Gets the pixel size of the font face.
-  */
-  float px();
-  /**
-    Sets the pixel size of the font face.
-  */
-  void set_px(float value);
-  /**
-    Gets the scaled global metrics of the font face.
-  */
-  FontMetrics global_metrics();
-  class Glyph glyph(uint32_t glyphId, GlyphType type);
-};
-
-class Glyph {
-  struct ha_glyph_t *mGlyph;
-  friend Glyph FontFace::glyph(uint32_t glyphId, GlyphType type);
-
-public:
-  ~Glyph();
-
-  /**
-    Gets the metrics for the glyph.
-  */
-  GlyphMetrics metrics();
-
-  /**
-    Gets the ID of the glyph.
-  */
-  uint32_t id();
-
-  /**
-    Gets the type of data associated with the glyph.
-  */
-  GlyphType type();
-
-  /**
-    Gets whether the glyph has any data associated with it.
-  */
-  bool has_data();
-
-  /**
-    Gets the SVG data associated with the glyph (if any)
-  */
-  std::optional<std::wstring> svg();
-
-  /**
-    Tries to rasterize the given glyph to the given buffer.
-  */
-  Bitmap rasterize();
-
-  /**
-    Tries to rasterize the given glyph to the given buffer; rasterization
-  happens without anti-aliasing.
-  */
-  Bitmap rasterize_aliased();
+  static std::vector<Font *> from_file(const char *path);
 };
 
 // Keyboard keys (US keyboard layout)
@@ -1018,8 +872,6 @@ class Variable {
     BlendMode blend_mode;
     GamepadButton gamepad_button;
     GamepadAxis gamepad_axis;
-    FontMetrics font_metrics;
-    GlyphMetrics glyph_metrics;
 
     // this is so the stuff above doesn't break. this should always go unused
     // lmao.
@@ -1055,8 +907,6 @@ public:
   Variable operator=(BlendMode);
   Variable operator=(GamepadButton);
   Variable operator=(GamepadAxis);
-  Variable operator=(GlyphMetrics);
-  Variable operator=(FontMetrics);
 
   Variable(int8_t);
   Variable(uint8_t);
@@ -1086,6 +936,4 @@ public:
   Variable(BlendMode);
   Variable(GamepadButton);
   Variable(GamepadAxis);
-  Variable(GlyphMetrics);
-  Variable(FontMetrics);
 };

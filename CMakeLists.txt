@@ -47,6 +47,7 @@ set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=win32-dynamic --
 else()
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
 endif()
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/res/)
 set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/out/)
 execute_process(
     COMMAND dub ${HAIRETSU_ARGS} --force

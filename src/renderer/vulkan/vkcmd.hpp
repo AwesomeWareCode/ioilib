@@ -50,13 +50,11 @@ public:
     None,
     ClearBackground,
     DrawTexture,
-    DrawText,
   } type;
   union Variant {
     uint8_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
-    VRCT::DrawText c;
   } variant;
 
 private:
@@ -72,8 +70,5 @@ public:
   };
   static VRC draw_texture_cmd(Texture *dstTexture, VRCT::DrawTexture var) {
     return VRC(dstTexture, Type::DrawTexture, Variant{.b = var});
-  };
-  static VRC draw_text_cmd(Texture *dstTexture, VRCT::DrawText var) {
-    return VRC(dstTexture, Type::DrawText, Variant{.c = var});
   };
 };
