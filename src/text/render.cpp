@@ -73,7 +73,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
-            data_converted.push_back(data[i] > 0 ? 255 : 0);
+            data_converted.push_back(data[i]);
           }
           while ((x & 15) != 0) {
             data_converted.push_back(0);
