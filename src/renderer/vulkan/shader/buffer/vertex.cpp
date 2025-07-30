@@ -67,7 +67,9 @@ VertexBuffer::~VertexBuffer() {
 }
 
 void VertexBuffer::set_vertices(std::vector<Vertex> vertices) {
-  auto device = mRenderer->setup()->logical_device();
+  auto rend = mRenderer;
+  auto setup = rend->setup();
+  auto device = setup->logical_device();
 
   VkDeviceSize vertBufSize = sizeof(vertices[0]) * vertices.size();
 

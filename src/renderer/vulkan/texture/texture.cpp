@@ -161,6 +161,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
   free(imageData);
 
+  mLoadedTextures.push_back(tex);
+
   return tex;
 };
 
@@ -467,6 +469,8 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
 
   this->view_setup();
   this->sampler_setup();
+
+  memset(mBuffers.data(), 0, sizeof(size_t) * mBuffers.size());
 }
 
 void VulkanTexture::view_setup() {
@@ -747,24 +751,35 @@ void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
     self->mVertices[i].mColor.z = (tint.b / 255.0);
   }
 
-  if (self->mBuffer == NULL) {
-    self->mBuffer = new VertexBuffer(self->mRenderer, self->mVertices);
+  if (self->mBufferIndex < self->mBuffers.size()) {
+    auto buffer = self->mBuffers.at(self->mBufferIndex);
+    //   println("{}: {}", self->mBufferIndex, buffer == nullptr ? "true" :
+    //   "false");
+    if (buffer == nullptr) {
+      buffer = new VertexBuffer(self->mRenderer, self->mVertices);
+    } else {
+      buffer->set_vertices(self->mVertices);
+    }
+    self->mBuffers.at(self->mBufferIndex) = buffer;
+
+    VkBuffer vertexBuffers[] = {buffer->vertex_buffer()->inner()};
+    VkDeviceSize offsets[] = {0};
+    VkBuffer indexBuffer = buffer->indice_buffer()->inner();
+
+    command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+    command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+
+    command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
+                                       vshader->mPipelineLayout, 0, 1,
+                                       &self->mDescSet, 0, nullptr);
+
+    command_pool->draw_indexed(6, 1, 0, 0, 0);
+
+    self->mBufferIndex++;
   } else {
-    self->mBuffer->set_vertices(self->mVertices);
+    println("refusing to draw texture a {}nth time! investigate!",
+            self->mBufferIndex);
   }
-
-  VkBuffer vertexBuffers[] = {self->mBuffer->vertex_buffer()->inner()};
-  VkDeviceSize offsets[] = {0};
-  VkBuffer indexBuffer = self->mBuffer->indice_buffer()->inner();
-
-  command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
-  command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
-
-  command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                     vshader->mPipelineLayout, 0, 1,
-                                     &self->mDescSet, 0, nullptr);
-
-  command_pool->draw_indexed(6, 1, 0, 0, 0);
 };
 
 void VulkanTexture::desc_setup() {

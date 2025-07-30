@@ -115,6 +115,10 @@ void VulkanRenderer::end_rendering() {
 
   this->end_texture_render();
 
+  for (auto tex : mLoadedTextures) {
+    reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
+  }
+
   auto dstImage = mSwapchain->images()[mImageIndex];
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);

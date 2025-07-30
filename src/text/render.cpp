@@ -20,9 +20,12 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(2048, 2048);
-    // font->mTexture->set_shader(default_shader());
+    font->mTexture->set_shader(default_shader());
   }
   auto fontName = ha_font_get_name(font->mFont);
+  if (fontName == nullptr) {
+    fontName = ha_font_get_family(font->mFont);
+  }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
     auto fontKey = std::format("{}{}{}", fontName, fontSize, ch);
@@ -70,7 +73,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
             data_converted.push_back(data[i]);
-            data_converted.push_back(data[i]);
+            data_converted.push_back(data[i] > 0 ? 255 : 0);
           }
           while ((x & 15) != 0) {
             data_converted.push_back(0);

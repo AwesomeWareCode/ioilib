@@ -78,12 +78,13 @@ class VulkanRenderer : public Renderer,
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);
-
-public:
   std::vector<VkFramebuffer> mFramebuffers;
-
   std::vector<Texture *> mFrametextures;
 
+  friend class VulkanTexture;
+  friend class VulkanShader;
+
+public:
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
   void init(size_t idx);

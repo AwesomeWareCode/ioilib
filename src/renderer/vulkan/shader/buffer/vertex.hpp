@@ -2,6 +2,7 @@
 
 #include "../../setup/vsetup.hpp"
 #include "buffer.hpp"
+#include "ioilib/renderer.hpp"
 #include <ioilib/types.hpp>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -36,10 +37,10 @@ public:
 };
 
 class VertexBuffer {
-  VulkanRenderer *mRenderer;
+  VulkanRenderer *mRenderer = nullptr;
 
-  Buffer *mVertexBuffer;
-  Buffer *mIndexBuffer;
+  Buffer *mVertexBuffer = nullptr;
+  Buffer *mIndexBuffer = nullptr;
 
   std::vector<Vertex> mVertices;
   std::vector<uint32_t> mIndices;

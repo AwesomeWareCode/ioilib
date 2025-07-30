@@ -2,6 +2,7 @@
 #include "../shader/buffer/vertex.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -35,7 +36,8 @@ private:
   VkDescriptorPool mDescPool = nullptr;
   VkDescriptorSet mDescSet = nullptr;
 
-  VertexBuffer *mBuffer = nullptr;
+  std::array<VertexBuffer *, 16384> mBuffers;
+  int mBufferIndex = 0;
   std::vector<Vertex> mVertices;
 
   Vec2 mGeometry;
