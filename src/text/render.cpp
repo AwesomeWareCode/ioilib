@@ -11,7 +11,7 @@
 #include <vector>
 
 int roundUp(int numToRound, int multiple) {
-  return ((numToRound + multiple - 1) / multiple) * multiple;
+  return ((numToRound + (multiple - 1)) / multiple) * multiple;
 }
 
 long roundDown(long n, long m) { return (n / m) * m; }
@@ -37,7 +37,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       uint32_t width;
       uint32_t height;
 
-      ha_glyph_rasterize(glyph, &data, &length, &width, &height);
+      ha_glyph_rasterize_aliased(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
         std::optional<Font::IDK> none = {};
@@ -54,10 +54,11 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       }
       int proper_height = roundUp(height, 16);
 
-      // why does this formula correlate to the amount of line doubling needed
-      // per font size? who fucking knows, god has decided that this is how it
-      // works, i guess.
-      double div = (16.0 / fontSize) * 4;
+      // todo: good lord what fucking formula should i be using??? this works on
+      // some glyphs and not others even when those glyphs have the SAME FUCKING
+      // HEIGHT. ON ONE FONT THIS BREAKS ON "l" but not "h" EVEN THOUGH THEY'RE
+      // THE FUCKDSAMINOGSDFUGN;SDFKSDFN ;HGRAAAAAAAAAAAAAAAAAAAAH
+      double div = (proper_height / height) * 4;
 
       std::vector<uint8_t> data_converted;
 
