@@ -20,7 +20,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(2048, 2048);
-    font->mTexture->set_shader(default_shader());
+    // font->mTexture->set_shader(default_shader());
   }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
@@ -37,7 +37,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       uint32_t width;
       uint32_t height;
 
-      ha_glyph_rasterize_aliased(glyph, &data, &length, &width, &height);
+      ha_glyph_rasterize(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
         std::optional<Font::IDK> none = {};
@@ -46,54 +46,19 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       }
 
       // convert it to rgba
-
-      // round the width/height
-      auto proper_width = roundDown(width, 16);
-      if (proper_width < width) {
-        proper_width = width;
-      }
-      int proper_height = roundUp(height, 16);
-
-      // todo: good lord what fucking formula should i be using??? this works on
-      // some glyphs and not others even when those glyphs have the SAME FUCKING
-      // HEIGHT. ON ONE FONT THIS BREAKS ON "l" but not "h" EVEN THOUGH THEY'RE
-      // THE FUCKDSAMINOGSDFUGN;SDFKSDFN ;HGRAAAAAAAAAAAAAAAAAAAAH
-      double div = (proper_height / height) * 4;
-
-      std::vector<uint8_t> data_converted;
-
-      int n = 0;
-      size_t y;
-      for (y = 0; y < height; y++) {
-        for (int _n = 0; _n < div; _n++) {
-          size_t x;
-          for (x = 0; x < width; x++) {
-            size_t i = (width * y) + x;
-            data_converted.push_back(data[i]);
-            data_converted.push_back(data[i]);
-            data_converted.push_back(data[i]);
-            data_converted.push_back(data[i]);
-          }
-          while ((x & 15) != 0) {
-            data_converted.push_back(0);
-            data_converted.push_back(0);
-            data_converted.push_back(0);
-            data_converted.push_back(0);
-            x++;
-          }
+      std::vector<uint8_t> data_rgba;
+      for (size_t y = 0; y < height; y++) {
+        for (size_t x = 0; x < width; x++) {
+          size_t i = (width * y) + x;
+          data_rgba.push_back(data[i]);
+          data_rgba.push_back(data[i]);
+          data_rgba.push_back(data[i]);
+          data_rgba.push_back(data[i]);
         }
       }
 
-      while (y <= proper_width * proper_height * 4) {
-        data_converted.push_back(0);
-        data_converted.push_back(0);
-        data_converted.push_back(0);
-        data_converted.push_back(0);
-        y++;
-      }
-
       auto texture = load_texture_blank(width, height);
-      update_texture(texture, data_converted);
+      update_texture(texture, data_rgba);
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
 

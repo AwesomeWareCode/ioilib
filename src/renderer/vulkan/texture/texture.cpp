@@ -359,10 +359,28 @@ void VulkanTexture::resize(int width, int height) {
 void VulkanRenderer::update_texture(Texture *texture,
                                     std::vector<uint8_t> imageData) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  void *data;
+  char *data;
 
-  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation, &data));
-  memcpy(data, imageData.data(), imageData.size());
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation,
+                      (void *_Nullable *_Nonnull)&data));
+
+  VkImageSubresource subRes = {};
+  subRes.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+  subRes.mipLevel = 0;
+  subRes.arrayLayer = 0;
+  VkSubresourceLayout subResLayout;
+  vkGetImageSubresourceLayout(this->setup()->logical_device(), vtexture->mImage,
+                              &subRes, &subResLayout);
+
+  auto rowPitch = subResLayout.rowPitch;
+  const int bytesPerPixel = 4;
+  std::size_t dataRowSize = bytesPerPixel * texture->width();
+  unsigned char *mapped = imageData.data();
+  for (int i = 0; i < texture->height(); ++i) {
+    std::memcpy(data, mapped, dataRowSize);
+    mapped += rowPitch;
+    data += dataRowSize;
+  }
   vmaUnmapMemory(mAllocator, vtexture->mAllocation);
 };
 
