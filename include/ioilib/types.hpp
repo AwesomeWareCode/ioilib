@@ -219,18 +219,18 @@ enum class ImageFormat : uint8_t {
   Unsupported,
 };
 
+enum class ImageFilterType {
+  Nearest = 0,
+  Triangle,
+  CatmullRom,
+  Gaussian,
+  Lanczos3,
+};
+
 // Image, pixel data stored in CPU memory (RAM)
 class Image {
   struct ir_image *inner; // transparent struct
   Image() {};
-
-  // All of these are functions that are re-handled below, based on what the
-  // template value is
-  void *_as_slice(size_t *);
-  void *_image_slice(size_t *);
-  bool get_sample_u8(uint8_t channel, uint32_t x, uint32_t y, uint8_t *res);
-  bool get_sample_u16(uint8_t channel, uint32_t x, uint32_t y, uint16_t *res);
-  bool get_sample_f32(uint8_t channel, uint32_t x, uint32_t y, float *res);
 
 public:
   ~Image();
@@ -286,8 +286,13 @@ public:
   /// determined from the path’s file extension.
   static Image from_file(std::string file);
 
-  /// Create a new image from the given byte array.
+  /// Create a new image from the given byte array that represents a file
+  /// format.
   static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
+
+  /// Create a new image from the given RGBA8 byte array
+  static Image from_raw(uint32_t width, uint32_t height,
+                        std::vector<uint8_t> data);
 
   /// Creates a blank image with the given dimensions
   static Image blank(int width, int height);
@@ -363,39 +368,10 @@ public:
   std::vector<uint8_t> image_slice();
 
   /// Get a reference to a single sample.
-  template <typename T>
-  std::optional<T> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    uint8_t *out;
-    if (this->get_sample_u8(channel, x, y, out)) {
-      return *out;
-    } else {
-      return {};
-    }
-  };
+  std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y);
 
-  /// Get a reference to a single sample.
-  template <uint16_t>
-  std::optional<uint16_t> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    uint16_t *out;
-    if (this->get_sample_u16(channel, x, y, out)) {
-      return *out;
-    } else {
-      return {};
-    }
-  };
-
-  /// Get a reference to a single sample.
-#if __cplusplus >= 202002L
-  template <float>
-  std::optional<float> get_sample(uint8_t channel, uint32_t x, uint32_t y) {
-    float *out;
-    if (this->get_sample_f32(channel, x, y, out)) {
-      return *out;
-    } else {
-      return {};
-    }
-  };
-#endif
+  /// Return a resized copy of the image
+  Image resize(uint32_t width, uint32_t height, ImageFilterType filter);
 };
 
 enum class TextureFormat : uint8_t {

@@ -69,6 +69,14 @@ typedef enum ir_image_format {
   IR_IMAGE_FORMAT_UNSUPPORTED,
 } ir_image_format;
 
+typedef enum ir_filter_type {
+  IR_FILTER_TYPE_NEAREST = 0,
+  IR_FILTER_TYPE_TRIANGLE,
+  IR_FILTER_TYPE_CATMULL_ROM,
+  IR_FILTER_TYPE_GAUSSIAN,
+  IR_FILTER_TYPE_LANCZOS3,
+} ir_filter_type;
+
 typedef enum ir_color_type {
   IR_COLOR_TYPE_NONE = 0,
   IR_COLOR_TYPE_L8,
@@ -128,26 +136,28 @@ typedef struct ir_image {
 
 // CREATION FUNCTIONS
 
-ir_image_format ir_guess_format(unsigned char *buf, size_t buf_size);
+ir_image_format ir_guess_format(uint8_t *buf, size_t buf_size);
 
 ir_image *ir_open(const char *path);
 
 void ir_free(ir_image *);
 
-ir_image *ir_load_from_memory_with_format(unsigned char *buf, size_t buf_size,
+ir_image *ir_load_from_memory_with_format(uint8_t *buf, size_t buf_size,
                                           ir_image_format fmt);
 
 ir_image *ir_image_blank(int width, int height);
 
-void ir_save_buffer(const char *path, unsigned char *buf, size_t buf_size,
+void ir_save_buffer(const char *path, uint8_t *buf, size_t buf_size,
                     uint32_t width, uint32_t height,
                     ir_extended_color_type color_type);
 
-void ir_save_buffer_with_format(const char *path, unsigned char *buf,
-                                size_t buf_size, uint32_t width,
-                                uint32_t height,
+void ir_save_buffer_with_format(const char *path, uint8_t *buf, size_t buf_size,
+                                uint32_t width, uint32_t height,
                                 ir_extended_color_type color_type,
                                 ir_image_format fmt);
+
+ir_image *ir_load_from_raw(uint32_t width, uint32_t height, uint8_t *buf,
+                           size_t buf_size);
 
 const char *ir_get_error();
 
@@ -169,6 +179,8 @@ bool ir_image_get_sample_u8(ir_image *, uint8_t, uint32_t, uint32_t, uint8_t *);
 bool ir_image_get_sample_u16(ir_image *, uint8_t, uint32_t, uint32_t,
                              uint16_t *);
 bool ir_image_get_sample_f32(ir_image *, uint8_t, uint32_t, uint32_t, float *);
+
+ir_image *ir_image_resize(ir_image *, uint32_t, uint32_t, ir_filter_type);
 
 #ifdef __cplusplus
 }

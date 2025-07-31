@@ -1,6 +1,8 @@
 use std::{os::raw::c_void, ptr::null_mut};
 
-use crate::{ir_color_type, ir_image};
+use image::{DynamicImage, ImageBuffer, Rgba, imageops::FilterType};
+
+use crate::{ir_color_type, ir_filter_type, ir_image, utils::image_to_ffi};
 
 #[repr(C)]
 pub struct ir_image_extents {
@@ -391,6 +393,32 @@ pub extern "C" fn ir_image_get_sample_f32(
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn ir_image_resize(ir: *mut ir_image) {
+pub extern "C" fn ir_image_resize(
+    ir: *mut ir_image,
+    width: u32,
+    height: u32,
+    filter: ir_filter_type,
+) -> *mut ir_image {
     let r = unsafe { ir.as_mut().unwrap() };
+    let layout = r.layout;
+    let data = r.to_real_u8();
+    let img = DynamicImage::ImageRgba8(
+        ImageBuffer::<Rgba<u8>, Vec<u8>>::from_raw(
+            layout.width,
+            layout.height,
+            data.as_slice().to_vec(),
+        )
+        .unwrap(),
+    );
+    let filter = match filter {
+        ir_filter_type::IR_FILTER_TYPE_NEAREST => FilterType::Nearest,
+        ir_filter_type::IR_FILTER_TYPE_TRIANGLE => FilterType::Triangle,
+        ir_filter_type::IR_FILTER_TYPE_CATMULL_ROM => FilterType::CatmullRom,
+        ir_filter_type::IR_FILTER_TYPE_GAUSSIAN => FilterType::Gaussian,
+        ir_filter_type::IR_FILTER_TYPE_LANCZOS3 => FilterType::Lanczos3,
+    };
+
+    let resized = img.resize(width, height, filter);
+    // println!("{:?}", resized.as_bytes());
+    return image_to_ffi(Ok(resized));
 }

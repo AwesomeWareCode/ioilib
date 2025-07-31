@@ -3,6 +3,8 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "ir.h"
+#include <cstdint>
+#include <optional>
 #include <stdexcept>
 
 uint8_t Image::channels() { return this->inner->layout.channels; };
@@ -11,33 +13,6 @@ uint32_t Image::width() { return this->inner->layout.width; };
 size_t Image::width_stride() { return this->inner->layout.width_stride; };
 uint32_t Image::height() { return this->inner->layout.height; };
 size_t Image::height_stride() { return this->inner->layout.height_stride; };
-
-// PixelFormat Image::format() {
-//   switch (this->inner->ty) {
-//   case IR_COLOR_TYPE_NONE:
-//   case IR_COLOR_TYPE_L8:
-//     return PixelFormat::R8_UINT;
-//   case IR_COLOR_TYPE_RGB8:
-//     return PixelFormat::R8G8B8_UINT;
-//   case IR_COLOR_TYPE_RGBA8:
-//     return PixelFormat::R8G8B8A8_SRGB;
-//   case IR_COLOR_TYPE_L16:
-//     return PixelFormat::R16_UINT;
-//   case IR_COLOR_TYPE_RGB16:
-//     return PixelFormat::R16G16B16_UINT;
-//   case IR_COLOR_TYPE_RGBA16:
-//     return PixelFormat::R16G16B16A16_UINT;
-//   case IR_COLOR_TYPE_RGB32F:
-//     return PixelFormat::R32G32B32_SFLOAT;
-//   case IR_COLOR_TYPE_RGBA32F:
-//     return PixelFormat::R32G32B32A32_SFLOAT;
-//   case IR_COLOR_TYPE_LA8:
-//   case IR_COLOR_TYPE_LA16:
-//     panic("Greyscale with alpha not supported");
-//   default:
-//     panic("Image has unknown format");
-//   };
-// };
 
 ImageFormat Image::guess_format(std::vector<uint8_t> data) {
   ir_image_format format = ir_guess_format(data.data(), data.size());
@@ -83,8 +58,7 @@ Image Image::from_file(std::string file) {
   Image im = Image();
   im.inner = ir_open(file.c_str());
   if (!im.inner) {
-    println("IMAGE LOADING ERROR: {}", ir_get_error());
-    panic("");
+    panic("IMAGE LOADING ERROR: {}", ir_get_error());
   }
   return im;
 };
@@ -148,19 +122,27 @@ Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
 
   im.inner = ir_load_from_memory_with_format(data.data(), data.size(), fmt);
   if (!im.inner) {
-    println("IMAGE LOADING ERROR: {}", ir_get_error());
-    panic("");
+    panic("IMAGE LOADING ERROR: {}", ir_get_error());
   }
   return im;
 };
+
+Image Image::from_raw(uint32_t width, uint32_t height,
+                      std::vector<uint8_t> data) {
+  Image im;
+  im.inner = ir_load_from_raw(width, height, data.data(), data.size());
+  if (!im.inner) {
+    panic("IMAGE LOADING ERROR: Buffer not big enough");
+  }
+  return im;
+}
 
 Image Image::blank(int width, int height) {
   Image im = Image();
 
   im.inner = ir_image_blank(width, height);
   if (!im.inner) {
-    println("IMAGE LOADING ERROR: {}", ir_get_error());
-    panic("");
+    panic("IMAGE LOADING ERROR: {}", ir_get_error());
   }
 
   return im;
@@ -192,29 +174,21 @@ Image::Strides Image::strides_cwh() {
   auto strides = ir_image_strides_cwh(this->inner);
   return (Image::Strides){.a = strides.a, .b = strides.b, .c = strides.c};
 };
-void *Image::_as_slice(size_t *len) {
-  return ir_image_as_slice(this->inner, len);
-};
-void *Image::_image_slice(size_t *len) {
-  return ir_image_image_slice(this->inner, len);
-};
 
-bool Image::get_sample_u8(uint8_t channel, uint32_t x, uint32_t y,
-                          uint8_t *res) {
-  return ir_image_get_sample_u8(this->inner, channel, x, y, res);
-};
-bool Image::get_sample_u16(uint8_t channel, uint32_t x, uint32_t y,
-                           uint16_t *res) {
-  return ir_image_get_sample_u16(this->inner, channel, x, y, res);
-};
-bool Image::get_sample_f32(uint8_t channel, uint32_t x, uint32_t y,
-                           float *res) {
-  return ir_image_get_sample_f32(this->inner, channel, x, y, res);
+std::optional<uint8_t> Image::get_sample(uint8_t channel, uint32_t x,
+                                         uint32_t y) {
+
+  uint8_t res = 0;
+  if (ir_image_get_sample_u8(this->inner, channel, x, y, &res)) {
+    return res;
+  } else {
+    return {};
+  };
 };
 
 std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
-  auto arr = this->_as_slice(&out);
+  auto arr = ir_image_as_slice(this->inner, &out);
   return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
 }
 
@@ -225,8 +199,14 @@ std::vector<uint8_t> Image::as_slice() {
 // it.
 std::vector<uint8_t> Image::image_slice() {
   size_t out = 0;
-  auto arr = this->_image_slice(&out);
+  auto arr = ir_image_image_slice(this->inner, &out);
   return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
 };
+Image Image::resize(uint32_t width, uint32_t height, ImageFilterType filter) {
+  Image im;
+  im.inner =
+      ir_image_resize(this->inner, width, height, (ir_filter_type)filter);
+  return im;
+}
 
 Image::~Image() { ir_free(this->inner); }

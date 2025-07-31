@@ -8,6 +8,7 @@ use image::flat::SampleLayout as ir_layout;
 use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
 use parking_lot::Mutex;
 use std::ffi::CStr;
+use std::ptr::null_mut;
 use utils::{
     ext_col_type_ffi_to_real, image_format_ffi_to_real, image_to_ffi, ir_color_type_to_real,
 };
@@ -80,6 +81,15 @@ pub enum ir_extended_color_type {
     IR_EXTENDED_COLOR_TYPE_RGB32F,
     IR_EXTENDED_COLOR_TYPE_RGBA32F,
     IR_EXTENDED_COLOR_TYPE_CMYK8,
+}
+
+#[repr(C)]
+pub enum ir_filter_type {
+    IR_FILTER_TYPE_NEAREST,
+    IR_FILTER_TYPE_TRIANGLE,
+    IR_FILTER_TYPE_CATMULL_ROM,
+    IR_FILTER_TYPE_GAUSSIAN,
+    IR_FILTER_TYPE_LANCZOS3,
 }
 
 #[repr(C)]
@@ -176,6 +186,21 @@ pub extern "C" fn ir_load_from_memory_with_format(
     let fmt = image_format_ffi_to_real(fmt);
     let buf = unsafe { std::slice::from_raw_parts(buf, buf_size) };
     image_to_ffi(image::load_from_memory_with_format(buf, fmt))
+}
+#[unsafe(no_mangle)]
+pub extern "C" fn ir_load_from_raw(
+    width: u32,
+    height: u32,
+    buf: *mut u8,
+    buf_size: usize,
+) -> *mut ir_image {
+    let buf = unsafe { std::slice::from_raw_parts(buf, buf_size) };
+    if let Some(ib) = ImageBuffer::<Rgba<u8>, Vec<u8>>::from_raw(width, height, buf.to_vec()) {
+        let im = DynamicImage::ImageRgba8(ib);
+        return image_to_ffi(Ok(im));
+    } else {
+        return null_mut();
+    };
 }
 
 #[unsafe(no_mangle)]
