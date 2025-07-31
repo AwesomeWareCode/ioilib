@@ -61,9 +61,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       // per font size? who fucking knows, god has decided that this is how it
       // works, i guess.
       double div = (16.0 / fontSize) * 4;
-      println("{}", div);
       size_t y;
-      std::vector<uint8_t> data_converted;
+      std::vector<uint8_t> data_converted = std::vector<uint8_t>();
 
       for (y = 0; y < height; y++) {
         for (int _n = 0; _n < div; _n++) {

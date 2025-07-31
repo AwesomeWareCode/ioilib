@@ -1,3 +1,7 @@
+if("${CMAKE_CURRENT_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
+   message(FATAL_ERROR "In-source builds are not allowed.")
+endif()
+
 project(ioilib)
 
 set(CMAKE_C_STANDARD 23)
@@ -5,6 +9,7 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
+
 
 FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)
 
