@@ -77,7 +77,7 @@ public:
   // PixelFormat format() override;
   void set_filter(TextureFilter filter) override;
   void set_wrap(TextureWrap wrap) override;
-  ~VulkanTexture();
+  ~VulkanTexture() override;
 
   void set_shader(Shader *shader) override;
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;

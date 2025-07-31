@@ -82,6 +82,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
     tex->mReady = true;
   }
 
+  tex->set_shader(default_shader());
+
   return tex;
 };
 

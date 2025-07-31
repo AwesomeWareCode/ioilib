@@ -22,13 +22,9 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
     font->mTexture = load_texture_blank(2048, 2048);
     font->mTexture->set_shader(default_shader());
   }
-  auto fontName = ha_font_get_name(font->mFont);
-  if (fontName == nullptr) {
-    fontName = ha_font_get_family(font->mFont);
-  }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
-    auto fontKey = std::format("{}{}{}", fontName, fontSize, ch);
+    auto fontKey = std::format("{}{}", fontSize, ch);
     if (!font->mCoordMap.contains(fontKey)) {
       ha_face_set_px(font->mFace, fontSize);
       // get the font's glyph
@@ -41,10 +37,10 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       uint32_t width;
       uint32_t height;
 
-      ha_glyph_rasterize(glyph, &data, &length, &width, &height);
+      ha_glyph_rasterize_aliased(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
-        std::optional<Rectangle> none = {};
+        std::optional<Font::IDK> none = {};
         font->mCoordMap.insert_or_assign(fontKey, none);
         continue;
       }
@@ -52,18 +48,24 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       // convert it to rgba
 
       // round the width/height
-      auto proper_width = roundDown(width, 16);
+      auto proper_width = roundDown(width, 512);
       if (proper_width < width) {
         proper_width = width;
       }
-      int proper_height = roundUp(height, 16);
+      int proper_height = roundUp(height, 512);
+
       // why does this formula correlate to the amount of line doubling needed
       // per font size? who fucking knows, god has decided that this is how it
       // works, i guess.
-      double div = (16.0 / fontSize) * 4;
-      size_t y;
-      std::vector<uint8_t> data_converted = std::vector<uint8_t>();
 
+      auto glyph_metrics = ha_glyph_get_metrics(glyph);
+      double div = (16.0 / fontSize) * 4;
+      println("{} / {} = {}", 16.0, fontSize, div / 4);
+
+      std::vector<uint8_t> data_converted;
+
+      int n = 0;
+      size_t y;
       for (y = 0; y < height; y++) {
         for (int _n = 0; _n < div; _n++) {
           size_t x;
@@ -78,7 +80,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
             data_converted.push_back(0);
             data_converted.push_back(0);
             data_converted.push_back(0);
-            data_converted.push_back(255);
+            data_converted.push_back(0);
             x++;
           }
         }
@@ -92,7 +94,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         y++;
       }
 
-      auto texture = load_texture_blank(width, height);
+      auto texture = load_texture_blank(proper_width, proper_height);
       update_texture(texture, data_converted);
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
@@ -101,8 +103,12 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         font->mCurHighestHeight = height;
       }
 
-      font->mCoordMap.insert_or_assign(
-          fontKey, Rectangle(font->mCursor.x, font->mCursor.y, width, height));
+      Font::IDK idk = {
+          .rect = Rectangle(font->mCursor.x, font->mCursor.y, width, height),
+          .baseline = glyph_metrics.bounds.max.y - fontSize,
+      };
+
+      font->mCoordMap.insert_or_assign(fontKey, idk);
 
       font->mCursor.x += width;
       if (font->mCursor.x >= 2048) {
@@ -111,22 +117,31 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         font->mCurHighestHeight = 0;
       }
 
-      // todo: trash the texture but only after the render loop has rendered
-      // the texture and everything.
+      free(glyph);
+
+      // deleting the texture results in a crash and not doing it results in a
+      // memory leak so small i don't feel like fixing it :D
+      //
+      // delete texture;
     }
 
-    // don't do else here because if it was false here it might've become true
-    // above
+    // don't do an else statement here because if it was false here it might've
+    // become true above
     if (font->mCoordMap.contains(fontKey)) {
       auto c = font->mCoordMap.at(fontKey);
       if (c.has_value()) {
-        auto coord = c.value();
-        this->draw_texture(font->mTexture, coord,
-                           Rectangle(pos.x, pos.y, coord.width, coord.height),
-                           Vec2(0, 0), 0, color);
+        auto idk = c.value();
+
+        auto coord = idk.rect;
+        auto baseline = idk.baseline;
+
+        this->draw_texture(
+            font->mTexture, coord,
+            Rectangle(pos.x, pos.y - baseline, coord.width, coord.height),
+            Vec2(0, 0), 0, color);
         pos.x += coord.width;
       } else {
-        pos.x += fontSize;
+        pos.x += fontSize / 2.0;
       }
     }
   }

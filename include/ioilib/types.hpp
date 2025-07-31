@@ -442,6 +442,7 @@ enum class TextureWrap : uint8_t {
 // Texture, tex data stored in GPU memory (VRAM)
 class Texture {
 public:
+  virtual ~Texture() {};
   virtual int width() = 0;
   virtual int height() = 0;
   // virtual PixelFormat format() = 0;
@@ -477,8 +478,13 @@ class Font {
   struct ha_font *mFont = nullptr;
   struct ha_face *mFace = nullptr;
 
+  struct IDK { // :3
+    Rectangle rect;
+    double baseline;
+  };
+
   Texture *mTexture = nullptr;
-  std::unordered_map<std::string, std::optional<Rectangle>> mCoordMap;
+  std::unordered_map<std::string, std::optional<IDK>> mCoordMap;
   Vec2 mCursor = Vec2(0, 0);
   double mCurHighestHeight = 0;
 
