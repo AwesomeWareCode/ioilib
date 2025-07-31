@@ -4,6 +4,7 @@
 #include "ioilib/utils/print.hpp"
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <format>
 #include <optional>
 #include <string>
@@ -20,7 +21,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(2048, 2048);
-    // font->mTexture->set_shader(default_shader());
+    font->mTexture->set_shader(default_shader());
   }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
@@ -31,6 +32,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       auto glyph_id = ha_font_find_glyph(font->mFont, ch);
       ha_glyph_t *glyph =
           ha_face_get_glyph(font->mFace, glyph_id, HA_GLYPH_TYPE_ANY);
+      auto glyph_metrics = ha_glyph_get_metrics(glyph);
 
       uint8_t *data;
       uint32_t length;
@@ -46,36 +48,46 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       }
 
       // convert it to rgba
-      std::vector<uint8_t> data_rgba;
-      for (size_t y = 0; y < height; y++) {
-        for (size_t x = 0; x < width; x++) {
-          size_t i = (width * y) + x;
-          data_rgba.push_back(data[i]);
-          data_rgba.push_back(data[i]);
-          data_rgba.push_back(data[i]);
-          data_rgba.push_back(data[i]);
-        }
+      std::vector<uint8_t> data_converted;
+
+      int n = 0;
+      for (n = 0; n < length; n++) {
+        data_converted.push_back(data[n]);
+        data_converted.push_back(data[n]);
+        data_converted.push_back(data[n]);
+        data_converted.push_back(data[n]);
       }
 
-      auto texture = load_texture_blank(width, height);
-      update_texture(texture, data_rgba);
+      // idc if this is next part is more inefficient i've spent a combined 24
+      // hours trying to get this right and can't do it. create an image object
+      // and resize it.
+      auto img = Image::from_raw(width, height, data_converted);
+      println("{}", glyph_metrics.bounds.max.x);
+      // round the width/height
+      auto proper_width = roundUp(width, fontSize);
+      int proper_height = roundUp(height, fontSize * 2);
+      auto img_resized =
+          img.resize(proper_width, proper_height, ImageFilterType::Nearest);
+
+      auto texture = load_texture_blank(proper_width, proper_height);
+      update_texture(texture, img_resized.image_slice());
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
 
-      if (height > font->mCurHighestHeight) {
-        font->mCurHighestHeight = height;
+      if (proper_height > font->mCurHighestHeight) {
+        font->mCurHighestHeight = proper_height;
       }
 
-      auto glyph_metrics = ha_glyph_get_metrics(glyph);
       // auto font_metrics = ha_font_get_global_metrics(font->mFont);
       Font::IDK idk = {
-          .rect = Rectangle(font->mCursor.x, font->mCursor.y, width, height),
+          .rect = Rectangle(font->mCursor.x, font->mCursor.y, proper_width,
+                            proper_height),
           .baseline = glyph_metrics.bounds.max.y - fontSize,
       };
 
       font->mCoordMap.insert_or_assign(fontKey, idk);
 
-      font->mCursor.x += width;
+      font->mCursor.x += proper_width;
       if (font->mCursor.x >= 2048) {
         font->mCursor.x = 0;
         font->mCursor.y = font->mCurHighestHeight;
