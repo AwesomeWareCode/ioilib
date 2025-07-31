@@ -37,7 +37,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       uint32_t width;
       uint32_t height;
 
-      ha_glyph_rasterize_aliased(glyph, &data, &length, &width, &height);
+      ha_glyph_rasterize(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
         std::optional<Font::IDK> none = {};
@@ -48,19 +48,16 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       // convert it to rgba
 
       // round the width/height
-      auto proper_width = roundDown(width, 512);
+      auto proper_width = roundDown(width, 16);
       if (proper_width < width) {
         proper_width = width;
       }
-      int proper_height = roundUp(height, 512);
+      int proper_height = roundUp(height, 16);
 
       // why does this formula correlate to the amount of line doubling needed
       // per font size? who fucking knows, god has decided that this is how it
       // works, i guess.
-
-      auto glyph_metrics = ha_glyph_get_metrics(glyph);
       double div = (16.0 / fontSize) * 4;
-      println("{} / {} = {}", 16.0, fontSize, div / 4);
 
       std::vector<uint8_t> data_converted;
 
@@ -94,7 +91,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         y++;
       }
 
-      auto texture = load_texture_blank(proper_width, proper_height);
+      auto texture = load_texture_blank(width, height);
       update_texture(texture, data_converted);
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
@@ -103,6 +100,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         font->mCurHighestHeight = height;
       }
 
+      auto glyph_metrics = ha_glyph_get_metrics(glyph);
+      // auto font_metrics = ha_font_get_global_metrics(font->mFont);
       Font::IDK idk = {
           .rect = Rectangle(font->mCursor.x, font->mCursor.y, width, height),
           .baseline = glyph_metrics.bounds.max.y - fontSize,
