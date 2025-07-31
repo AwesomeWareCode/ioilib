@@ -11,16 +11,10 @@
 #include <unordered_map>
 #include <vector>
 
-int roundUp(int numToRound, int multiple) {
-  return ((numToRound + (multiple - 1)) / multiple) * multiple;
-}
-
-long roundDown(long n, long m) { return (n / m) * m; }
-
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
   if (font->mTexture == nullptr) {
-    font->mTexture = load_texture_blank(2048, 2048);
+    font->mTexture = load_texture_blank(4096, 4096);
     font->mTexture->set_shader(default_shader());
   }
   Vec2 pos = Vec2(posX, posY);
@@ -28,17 +22,15 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
     auto fontKey = std::format("{}{}", fontSize, ch);
     if (!font->mCoordMap.contains(fontKey)) {
       ha_face_set_px(font->mFace, fontSize);
-      // get the font's glyph
+
       auto glyph_id = ha_font_find_glyph(font->mFont, ch);
       ha_glyph_t *glyph =
           ha_face_get_glyph(font->mFace, glyph_id, HA_GLYPH_TYPE_ANY);
-      auto glyph_metrics = ha_glyph_get_metrics(glyph);
 
-      uint8_t *data;
       uint32_t length;
       uint32_t width;
       uint32_t height;
-
+      uint8_t *data;
       ha_glyph_rasterize(glyph, &data, &length, &width, &height);
 
       if (width == 0 || height == 0) {
@@ -58,37 +50,25 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         data_converted.push_back(data[n]);
       }
 
-      // idc if this is next part is more inefficient i've spent a combined 24
-      // hours trying to get this right and can't do it. create an image object
-      // and resize it.
-      auto img = Image::from_raw(width, height, data_converted);
-      println("{}", glyph_metrics.bounds.max.x);
-      // round the width/height
-      auto proper_width = roundUp(width, fontSize);
-      int proper_height = roundUp(height, fontSize * 2);
-      auto img_resized =
-          img.resize(proper_width, proper_height, ImageFilterType::Nearest);
-
-      auto texture = load_texture_blank(proper_width, proper_height);
-      update_texture(texture, img_resized.image_slice());
+      auto texture = load_texture_blank(width, height);
+      update_texture(texture, data_converted);
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
 
-      if (proper_height > font->mCurHighestHeight) {
-        font->mCurHighestHeight = proper_height;
+      if (height > font->mCurHighestHeight) {
+        font->mCurHighestHeight = height;
       }
 
-      // auto font_metrics = ha_font_get_global_metrics(font->mFont);
+      auto glyph_metrics = ha_glyph_get_metrics(glyph);
       Font::IDK idk = {
-          .rect = Rectangle(font->mCursor.x, font->mCursor.y, proper_width,
-                            proper_height),
+          .rect = Rectangle(font->mCursor.x, font->mCursor.y, width, height),
           .baseline = glyph_metrics.bounds.max.y - fontSize,
       };
 
       font->mCoordMap.insert_or_assign(fontKey, idk);
 
-      font->mCursor.x += proper_width;
-      if (font->mCursor.x >= 2048) {
+      font->mCursor.x += width;
+      if (font->mCursor.x >= 4096) {
         font->mCursor.x = 0;
         font->mCursor.y = font->mCurHighestHeight;
         font->mCurHighestHeight = 0;
