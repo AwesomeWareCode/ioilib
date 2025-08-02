@@ -61,6 +61,7 @@ private:
   void destroy();
   void view_setup();
   void sampler_setup();
+  void sampler_destroy();
   void resize(int width, int height);
 
   int width_quad_friendly();

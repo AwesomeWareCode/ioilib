@@ -72,7 +72,7 @@ if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
-target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+#target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
 
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 

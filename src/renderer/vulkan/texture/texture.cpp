@@ -330,14 +330,21 @@ void VulkanTexture::sampler_setup() {
   VK_CMD(vkCreateSampler(device, &samplerInfo, nullptr, &mSampler));
 }
 
+void VulkanTexture::sampler_destroy() {
+  auto device = mRenderer->setup()->logical_device();
+  vkDestroySampler(device, mSampler, nullptr);
+};
+
 void VulkanTexture::destroy() {
   auto device = mRenderer->setup()->logical_device();
 
   // vkDestroyPipeline(device, mPipeline, nullptr);
   // vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
 
+  sampler_destroy();
+
   vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
-  vkDestroySampler(device, mSampler, nullptr);
+
   vkDestroyImageView(device, mImageView, nullptr);
 }
 
@@ -388,8 +395,18 @@ void VulkanRenderer::update_texture(Texture *texture,
 int VulkanTexture::width() { return mGeometry.x; };
 int VulkanTexture::height() { return mGeometry.y; };
 // PixelFormat VulkanTexture::format() { return *(PixelFormat *)&mFormat; };
-void VulkanTexture::set_filter(TextureFilter filter) { mFilter = filter; };
-void VulkanTexture::set_wrap(TextureWrap wrap) { mWrap = wrap; };
+void VulkanTexture::set_filter(TextureFilter filter) {
+  mFilter = filter;
+  sampler_destroy();
+  sampler_setup();
+  set_shader(this->mShader);
+};
+void VulkanTexture::set_wrap(TextureWrap wrap) {
+  mWrap = wrap;
+  sampler_destroy();
+  sampler_setup();
+  set_shader(this->mShader);
+};
 
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
