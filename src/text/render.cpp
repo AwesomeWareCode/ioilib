@@ -13,13 +13,15 @@
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
+
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(4096, 4096);
     font->mTexture->set_shader(default_shader());
   }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
-    auto fontKey = std::format("{}{}", fontSize, ch);
+    auto fontKey =
+        std::format("{}{}{}{}{}", fontSize, ch, color.r, color.g, color.b);
     if (!font->mCoordMap.contains(fontKey)) {
       ha_face_set_px(font->mFace, fontSize);
 
@@ -44,13 +46,14 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
 
       int n = 0;
       for (n = 0; n < length; n++) {
-        data_converted.push_back(data[n]);
-        data_converted.push_back(data[n]);
-        data_converted.push_back(data[n]);
+        data_converted.push_back(color.b);
+        data_converted.push_back(color.g);
+        data_converted.push_back(color.r);
         data_converted.push_back(data[n]);
       }
 
-      auto texture = load_texture_blank(width, height);
+      auto texture = load_texture_blank_ex(width, height, width * height * 4,
+                                           TextureFormat::R8G8B8A8_UNORM);
       update_texture(texture, data_converted);
 
       texture->copy_texture(font->mTexture, Vec2(0, 0), font->mCursor);
@@ -95,7 +98,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         this->draw_texture(
             font->mTexture, coord,
             Rectangle(pos.x, pos.y - baseline, coord.width, coord.height),
-            Vec2(0, 0), 0, color);
+            Vec2(0, 0), 0, Color::white());
         pos.x += coord.width;
       } else {
         pos.x += fontSize / 2.0;

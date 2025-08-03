@@ -114,69 +114,35 @@ public:
   // Color get_Color(unsigned int hexValue);
 
   // credit to raylib for existing for me to steal these rgb constants from
-  static const inline Color lightgray() {
+  static inline Color lightgray() {
     return Color::from_rgb(200, 200, 200, 255);
   }
-  static const inline Color gray() {
-    return Color::from_rgb(130, 130, 130, 255);
-  }
-  static const inline Color darkgray() {
-    return Color::from_rgb(80, 80, 80, 255);
-  }
-  static const inline Color yellow() {
-    return Color::from_rgb(253, 249, 0, 255);
-  }
-  static const inline Color gold() { return Color::from_rgb(255, 203, 0, 255); }
-  static const inline Color orange() {
-    return Color::from_rgb(255, 161, 0, 255);
-  }
-  static const inline Color pink() {
-    return Color::from_rgb(255, 109, 194, 255);
-  }
-  static const inline Color red() { return Color::from_rgb(230, 41, 55, 255); }
-  static const inline Color maroon() {
-    return Color::from_rgb(190, 33, 55, 255);
-  }
-  static const inline Color green() { return Color::from_rgb(0, 228, 48, 255); }
-  static const inline Color lime() { return Color::from_rgb(0, 158, 47, 255); }
-  static const inline Color darkgreen() {
-    return Color::from_rgb(0, 117, 44, 255);
-  }
-  static const inline Color skyblue() {
-    return Color::from_rgb(102, 191, 255, 255);
-  }
-  static const inline Color blue() { return Color::from_rgb(0, 121, 241, 255); }
-  static const inline Color darkblue() {
-    return Color::from_rgb(0, 82, 172, 255);
-  }
-  static const inline Color purple() {
-    return Color::from_rgb(200, 122, 255, 255);
-  }
-  static const inline Color violet() {
-    return Color::from_rgb(135, 60, 190, 255);
-  }
-  static const inline Color darkpurple() {
+  static inline Color gray() { return Color::from_rgb(130, 130, 130, 255); }
+  static inline Color darkgray() { return Color::from_rgb(80, 80, 80, 255); }
+  static inline Color yellow() { return Color::from_rgb(253, 249, 0, 255); }
+  static inline Color gold() { return Color::from_rgb(255, 203, 0, 255); }
+  static inline Color orange() { return Color::from_rgb(255, 161, 0, 255); }
+  static inline Color pink() { return Color::from_rgb(255, 109, 194, 255); }
+  static inline Color red() { return Color::from_rgb(230, 41, 55, 255); }
+  static inline Color maroon() { return Color::from_rgb(190, 33, 55, 255); }
+  static inline Color green() { return Color::from_rgb(0, 228, 48, 255); }
+  static inline Color lime() { return Color::from_rgb(0, 158, 47, 255); }
+  static inline Color darkgreen() { return Color::from_rgb(0, 117, 44, 255); }
+  static inline Color skyblue() { return Color::from_rgb(102, 191, 255, 255); }
+  static inline Color blue() { return Color::from_rgb(0, 121, 241, 255); }
+  static inline Color darkblue() { return Color::from_rgb(0, 82, 172, 255); }
+  static inline Color purple() { return Color::from_rgb(200, 122, 255, 255); }
+  static inline Color violet() { return Color::from_rgb(135, 60, 190, 255); }
+  static inline Color darkpurple() {
     return Color::from_rgb(112, 31, 126, 255);
   }
-  static const inline Color beige() {
-    return Color::from_rgb(211, 176, 131, 255);
-  }
-  static const inline Color brown() {
-    return Color::from_rgb(127, 106, 79, 255);
-  }
-  static const inline Color darkbrown() {
-    return Color::from_rgb(76, 63, 47, 255);
-  }
-  static const inline Color white() {
-    return Color::from_rgb(255, 255, 255, 255);
-  }
-  static const inline Color black() { return Color::from_rgb(0, 0, 0, 255); }
-  static const inline Color transparent() {
-    return Color::from_rgb(0, 0, 0, 0);
-  }
-  static const inline Color magenta() {
-    return Color::from_rgb(255, 0, 255, 255);
-  }
+  static inline Color beige() { return Color::from_rgb(211, 176, 131, 255); }
+  static inline Color brown() { return Color::from_rgb(127, 106, 79, 255); }
+  static inline Color darkbrown() { return Color::from_rgb(76, 63, 47, 255); }
+  static inline Color white() { return Color::from_rgb(255, 255, 255, 255); }
+  static inline Color black() { return Color::from_rgb(0, 0, 0, 255); }
+  static inline Color transparent() { return Color::from_rgb(0, 0, 0, 0); }
+  static inline Color magenta() { return Color::from_rgb(255, 0, 255, 255); }
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Color &) const = delete;
