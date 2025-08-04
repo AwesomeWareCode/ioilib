@@ -34,9 +34,9 @@ set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
 set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
 set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
 set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/glslang/)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Include)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/glslang/glslang/Public)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
 set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 
@@ -48,19 +48,23 @@ set(HAIRETSU_BUILD_FLAG release)
 endif()
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=win32-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=win32-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 else()
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/)
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 endif()
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/res/)
-set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/out/)
-execute_process(
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
+set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/)
+add_custom_command(
+    OUTPUT ${CMAKE_CURRENT_BUILD_DIR}/submodules/hairetsu/out/libhairetsu.so
     COMMAND dub ${HAIRETSU_ARGS} --force
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/src/text/hairetsu/
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
+add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_CURRENT_BUILD_DIR}/submodules/hairetsu/out/libhairetsu.so)
 set(HAIRETSU_LINK_ARGS PUBLIC hairetsu)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
+
+add_dependencies(${PROJECT_NAME} hairetsu_build)
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${HAIRETSU_BUILD_PATH})
 target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS} ${HAIRETSU_LINK_ARGS})
