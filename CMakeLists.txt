@@ -1,4 +1,4 @@
-if("${CMAKE_CURRENT_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
+if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
    message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
@@ -47,26 +47,26 @@ else()
 set(HAIRETSU_BUILD_FLAG release)
 endif()
 
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=win32-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
+set(HAIRETSU_OUTPUT libhairetsu.dll)
 else()
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=posix-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
+set(HAIRETSU_OUTPUT libhairetsu.so)
 endif()
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
-set(HAIRETSU_BUILD_PATH ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/)
 add_custom_command(
-    OUTPUT ${CMAKE_CURRENT_BUILD_DIR}/submodules/hairetsu/out/libhairetsu.so
-    COMMAND dub ${HAIRETSU_ARGS} --force
+    OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
+    COMMAND dub ${HAIRETSU_ARGS} --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
-add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_CURRENT_BUILD_DIR}/submodules/hairetsu/out/libhairetsu.so)
+add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
 set(HAIRETSU_LINK_ARGS PUBLIC hairetsu)
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 add_dependencies(${PROJECT_NAME} hairetsu_build)
 
-target_link_directories(${PROJECT_NAME} PUBLIC ${HAIRETSU_BUILD_PATH})
+target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS} ${HAIRETSU_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
