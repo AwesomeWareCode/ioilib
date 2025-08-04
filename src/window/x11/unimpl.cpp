@@ -53,7 +53,9 @@ bool X11Window::is_mouse_button_released(MouseButton button) {
 Vec2 X11Window::get_mouse_position() { panic("unimplemented"); };
 Vec2 X11Window::get_mouse_delta() { panic("unimplemented"); };
 Vec2 X11Window::get_mouse_wheel_move() { panic("unimplemented"); };
-void X11Window::set_mouse_cursor(int cursor) { panic("unimplemented"); };
+void X11Window::set_mouse_cursor(MouseCursor cursor) {
+  panic("unimplemented");
+};
 Vec2 X11Window::get_touch_position(int index) { panic("unimplemented"); };
 int X11Window::get_touch_point_id(int index) { panic("unimplemented"); };
 int X11Window::get_touch_point_count() { panic("unimplemented"); };

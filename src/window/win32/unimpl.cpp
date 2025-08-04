@@ -97,7 +97,7 @@ Vec2 Win32Window::get_mouse_delta() {
 Vec2 Win32Window::get_mouse_wheel_move() {
   panic("unimplemented on win32: get_mouse_wheel_move");
 }
-void Win32Window::set_mouse_cursor(int cursor) {
+void Win32Window::set_mouse_cursor(MouseCursor cursor) {
   panic("unimplemented on win32: set_mouse_cursor");
 }
 Vec2 Win32Window::get_touch_position(int index) {

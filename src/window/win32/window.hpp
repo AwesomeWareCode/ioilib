@@ -77,7 +77,7 @@ public:
   Vec2 get_mouse_position() override;
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;
-  void set_mouse_cursor(int cursor) override;
+  void set_mouse_cursor(MouseCursor cursor) override;
   Vec2 get_touch_position(int index) override;
   int get_touch_point_id(int index) override;
   int get_touch_point_count() override;
