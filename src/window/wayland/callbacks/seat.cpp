@@ -1,6 +1,6 @@
 #ifdef __linux__
+#include "../window.hpp"
 #include "ioilib/utils/print.hpp"
-#include "window.hpp"
 #include <cstdio>
 
 void WaylandWindow::seat_handle_capabilities(void *data, struct wl_seat *seat,

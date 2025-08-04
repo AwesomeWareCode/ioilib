@@ -1,10 +1,12 @@
+#include "ioilib/types.hpp"
+#include <cstdint>
 #ifdef __linux__
-#include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
+#include "window.hpp"
 #include "wl_types.hpp"
 #include <cstddef>
 #include <cstdio>
@@ -19,47 +21,6 @@ Renderer *WaylandWindow::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
-
-void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
-                                  uint32_t name, const char *interface,
-                                  uint32_t version) {
-  WaylandWindow *self = (WaylandWindow *)data;
-
-  std::string inter = std::string(interface);
-
-  if (inter == wl_shm_interface.name) {
-    self->mShm =
-        (struct wl_shm *)wl_registry_bind(registry, name, &wl_shm_interface, 1);
-  } else if (inter == wl_seat_interface.name) {
-    self->mSeat = (struct wl_seat *)wl_registry_bind(registry, name,
-                                                     &wl_seat_interface, 1);
-    wl_seat_add_listener(self->mSeat, &self->mSeatListener, self);
-  } else if (inter == wl_compositor_interface.name) {
-    self->mCompositor = (struct wl_compositor *)wl_registry_bind(
-        registry, name, &wl_compositor_interface, 1);
-  } else if (inter == xdg_wm_base_interface.name) {
-    self->mXDGWMBase = (struct xdg_wm_base *)wl_registry_bind(
-        registry, name, &xdg_wm_base_interface, 1);
-    xdg_wm_base_add_listener(self->mXDGWMBase, &self->mXDGWMBaseListener, self);
-  } else if (inter == wl_shell_surface_interface.name) {
-    self->mShellSurface = (struct wl_shell_surface *)wl_registry_bind(
-        registry, name, &wl_shell_surface_interface, 1);
-    wl_shell_surface_add_listener(self->mShellSurface,
-                                  &self->mShellSurfaceListener, self);
-  } else if (inter == zxdg_decoration_manager_v1_interface.name) {
-    self->mDecorationManager =
-        (struct zxdg_decoration_manager_v1 *)wl_registry_bind(
-            registry, name, &zxdg_decoration_manager_v1_interface, 1);
-  } else {
-    // println("unhandled interface: {}\n", inter.c_str());
-  }
-}
-
-void WaylandWindow::handle_global_remove(void *data,
-                                         struct wl_registry *registry,
-                                         uint32_t name) {
-  // Who cares
-}
 
 WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
                              int height) {
@@ -196,5 +157,16 @@ void WaylandWindow::finish() {
     auto it = mKeyStateMap.find(key);
     mKeyStateMap.erase(it, std::next(it));
   }
+
+  // for each button in the mouse map, reset the bitmask, but preserve
+  // BITWISE_BUTTON_DOWN if it's set.
+  for (auto mouse : mMouseButtonMap) {
+    uint8_t bitMask = 0;
+    if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
+      bitMask |= BITWISE_BUTTON_DOWN;
+    }
+    mMouseButtonMap[mouse] = bitMask;
+  }
+  mMouseWheelMove = Vec2(0, 0);
 }
 #endif

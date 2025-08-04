@@ -1,16 +1,18 @@
-#ifdef __linux__
-#include <string>
-#include <unordered_map>
-#include <xkbcommon/xkbcommon.h>
-
 #pragma once
 
+#ifdef __linux__
 #include "../internal.hpp"
+#include "ioilib/types.hpp"
+#include "protocol/cursor-shape-v1.hpp"
 #include "protocol/wayland-protocol.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
+#include <cstdint>
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
+#include <string>
+#include <unordered_map>
+#include <xkbcommon/xkbcommon.h>
 
 class WaylandWindow : public WindowWithVulkan {
   void *mWaylandLib = nullptr;
@@ -32,12 +34,20 @@ class WaylandWindow : public WindowWithVulkan {
   struct wl_keyboard *mKeyboard = nullptr;
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
+  struct wp_cursor_shape_manager_v1 *mCursorShape = nullptr;
 
   struct xkb_context *mXKBContext = nullptr;
   struct xkb_keymap *mXKBKeymap = nullptr;
   struct xkb_state *mXKBState = nullptr;
 
   std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
+
+  uint8_t mMouseButtonMap[7] = {0};
+  Vec2 mMousePosition = Vec2(0, 0);
+  Vec2 mMouseDelta = Vec2(0, 0);
+  Vec2 mMouseWheelMove = Vec2(0, 0);
+
+  int mMouseEnterSerial = 0;
 
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
@@ -202,7 +212,7 @@ public:
   Vec2 get_mouse_position() override;
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;
-  void set_mouse_cursor(int cursor) override;
+  void set_mouse_cursor(MouseCursor cursor) override;
   Vec2 get_touch_position(int index) override;
   int get_touch_point_id(int index) override;
   int get_touch_point_count() override;

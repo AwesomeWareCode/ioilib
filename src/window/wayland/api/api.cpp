@@ -70,27 +70,6 @@ void WaylandWindow::set_gamepad_vibration(int gamepad, float leftMotor,
                                           float rightMotor, float duration) {
   panic("set_gamepad_vibration unimplemented on wayland");
 };
-bool WaylandWindow::is_mouse_button_pressed(MouseButton button) {
-  panic("is_mouse_button_pressed unimplemented on wayland");
-}
-bool WaylandWindow::is_mouse_button_down(MouseButton button) {
-  panic("is_mouse_button_down unimplemented on wayland");
-}
-bool WaylandWindow::is_mouse_button_released(MouseButton button) {
-  panic("is_mouse_button_released unimplemented on wayland");
-}
-Vec2 WaylandWindow::get_mouse_position() {
-  panic("get_mouse_position unimplemented on wayland");
-}
-Vec2 WaylandWindow::get_mouse_delta() {
-  panic("get_mouse_delta unimplemented on wayland");
-}
-Vec2 WaylandWindow::get_mouse_wheel_move() {
-  panic("get_mouse_wheel_move unimplemented on wayland");
-}
-void WaylandWindow::set_mouse_cursor(int cursor) {
-  panic("set_mouse_cursor unimplemented on wayland");
-}
 Vec2 WaylandWindow::get_touch_position(int index) {
   panic("get_touch_position unimplemented on wayland");
 }

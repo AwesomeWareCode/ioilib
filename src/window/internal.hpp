@@ -37,3 +37,10 @@ extern WINDOW_BACKEND_ENUM WINDOW_BACKEND;
 
 int key_to_native_key(KeyboardKey key);
 KeyboardKey native_key_to_key(int key);
+
+// Common enum for setting/testing the state of keyboard/mouse
+enum {
+  BITWISE_BUTTON_DOWN = 0b001,
+  BITWISE_BUTTON_PRESSED = 0b010,
+  BITWISE_BUTTON_RELEASED = 0b100,
+};

@@ -1,6 +1,5 @@
 #ifdef __linux__
-#include "window.hpp"
-#include "wl_types.hpp"
+#include "../window.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <ioilib/utils/print.hpp>
