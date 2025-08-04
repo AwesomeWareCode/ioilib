@@ -1,8 +1,8 @@
 [submodule "glslang"]
-	path = glslang
+	path = submodules/glslang
 	url = https://github.com/KhronosGroup/glslang
 [submodule "src/text/hairetsu"]
-	path = src/text/hairetsu
+	path = submodules/hairetsu
 	url = https://github.com/Inochi2D/hairetsu
 [submodule "src/text/nurt"]
 	path = src/text/nurt
