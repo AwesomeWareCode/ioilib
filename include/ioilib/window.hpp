@@ -168,7 +168,7 @@ public:
   /// Get the mouse wheel's movement.
   virtual Vec2 get_mouse_wheel_move() = 0;
   /// Set the mouse cursor
-  virtual void set_mouse_cursor(int cursor) = 0;
+  virtual void set_mouse_cursor(MouseCursor cursor) = 0;
   /// Get the position of the user's finger
   virtual Vec2 get_touch_position(int index) = 0;
   /// Get touch point identifier for given index.

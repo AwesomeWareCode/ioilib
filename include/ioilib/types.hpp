@@ -523,29 +523,29 @@ enum class KeyboardKey : uint8_t {
 
 // Mouse buttons
 enum class MouseButton : uint8_t {
-  LEFT = 0,    // Mouse button left
-  RIGHT = 1,   // Mouse button right
-  MIDDLE = 2,  // Mouse button middle (pressed wheel)
-  SIDE = 3,    // Mouse button side (advanced mouse device)
-  EXTRA = 4,   // Mouse button extra (advanced mouse device)
-  FORWARD = 5, // Mouse button forward (advanced mouse device)
-  BACK = 6,    // Mouse button back (advanced mouse device)
+  Left = 0,    // Mouse button left
+  Right = 1,   // Mouse button right
+  Middle = 2,  // Mouse button middle (pressed wheel)
+  Side = 3,    // Mouse button side (advanced mouse device)
+  Extra = 4,   // Mouse button extra (advanced mouse device)
+  Forward = 5, // Mouse button forward (advanced mouse device)
+  Back = 6,    // Mouse button back (advanced mouse device)
 };
 
 // Mouse cursor
 enum class MouseCursor : uint8_t {
-  DEFAULT = 0,       // Default pointer shape
-  ARROW = 1,         // Arrow shape
-  IBEAM = 2,         // Text writing cursor shape
-  CROSSHAIR = 3,     // Cross shape
-  POINTING_HAND = 4, // Pointing hand cursor
-  RESIZE_EW = 5,     // Horizontal resize/move arrow shape
-  RESIZE_NS = 6,     // Vertical resize/move arrow shape
-  RESIZE_NWSE = 7, // Top-left to bottom-right diagonal resize/move arrow shape
-  RESIZE_NESW =
+  Default = 0,      // Default pointer shape
+  Arrow = 1,        // Arrow shape
+  IBeam = 2,        // Text writing cursor shape
+  Crosshair = 3,    // Cross shape
+  PointingHand = 4, // Pointing hand cursor
+  ResizeEW = 5,     // Horizontal resize/move arrow shape
+  ResizeNS = 6,     // Vertical resize/move arrow shape
+  ResizeNWSE = 7,   // Top-left to bottom-right diagonal resize/move arrow shape
+  ResizeNESW =
       8, // The top-right to bottom-left diagonal resize/move arrow shape
-  RESIZE_ALL = 9,  // The omnidirectional resize/move cursor shape
-  NOT_ALLOWED = 10 // The operation-not-allowed shape
+  ResizeAll = 9,  // The omnidirectional resize/move cursor shape
+  NotAllowed = 10 // The operation-not-allowed shape
 };
 
 // Color blending modes (pre-defined)
