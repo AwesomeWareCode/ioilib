@@ -8,16 +8,6 @@
 #include <unordered_map>
 #include <vector>
 
-#ifdef VEC_AS_C_STRUCT
-extern "C" typedef struct Vec2_t {
-  float x; // Vector x component
-  float y; // Vector y component
-  struct {
-    float x;
-    float y;
-  } data;
-} Vec2;
-#else
 class Vec2 {
 public:
   float x; // Vector x component
@@ -35,15 +25,7 @@ public:
   auto operator<=>(const Vec2 &) const = delete;
 #endif
 };
-#endif
 
-#ifdef VEC_AS_C_STRUCT
-extern "C" typedef struct Vec3_t {
-  float x; // Vector x component
-  float y; // Vector y component
-  float z; // Vector z component
-} Vec3;
-#else
 // Vector3, 3 components
 class Vec3 {
 public:
@@ -56,16 +38,7 @@ public:
   auto operator<=>(const Vec3 &) const = delete;
 #endif
 };
-#endif
 
-#ifdef VEC_AS_C_STRUCT
-extern "C" typedef struct Vec4_t {
-  float x; // Vector x component
-  float y; // Vector y component
-  float z; // Vector z component
-  float w; // Vector w component
-} Vec4;
-#else
 // Vector4, 4 components
 class Vec4 {
 public:
@@ -79,7 +52,6 @@ public:
   auto operator<=>(const Vec4 &) const = delete;
 #endif
 };
-#endif
 
 // Quaternion, 4 components (Vector4 alias)
 typedef Vec4 quaternion;
