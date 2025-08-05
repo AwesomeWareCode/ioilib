@@ -18,6 +18,7 @@ class X11Window : public WindowWithVulkan {
   int mHeight = 768;
 
   xcb_connection_t *mConn;
+  xcb_screen_t *mScreen;
   xcb_window_t mWindow = -1;
   xcb_generic_event_t *mEvent = nullptr;
   vkb::Instance mVKBInst;
@@ -28,6 +29,10 @@ class X11Window : public WindowWithVulkan {
   std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
 
   void event_handle(uint8_t ev_type);
+  uint8_t mMouseButtonMap[7] = {0};
+  Vec2 mMousePosition = Vec2(0, 0);
+  Vec2 mMouseDelta = Vec2(0, 0);
+  Vec2 mMouseWheelMove = Vec2(0, 0);
 
 public:
   X11Window(std::string title, WindowFlags flags, int width, int height);

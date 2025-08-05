@@ -24,7 +24,7 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
 
   const xcb_setup_t *setup = xcb_get_setup(mConn);
   xcb_screen_iterator_t iter = xcb_setup_roots_iterator(setup);
-  xcb_screen_t *screen = iter.data;
+  mScreen = iter.data;
 
   mSyms = xcb_key_symbols_alloc(mConn);
 
@@ -33,10 +33,12 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
 
   int mask = XCB_CW_EVENT_MASK;
   int valwin[] = {XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_KEY_PRESS |
+                  XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_BUTTON_RELEASE |
+                  XCB_EVENT_MASK_BUTTON_MOTION | XCB_EVENT_MASK_POINTER_MOTION |
                   XCB_EVENT_MASK_KEY_RELEASE};
-  xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, screen->root, 10, 10,
+  xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, mScreen->root, 10, 10,
                     mWidth, mHeight, 10, XCB_WINDOW_CLASS_INPUT_OUTPUT,
-                    screen->root_visual, mask, valwin);
+                    mScreen->root_visual, mask, valwin);
 
   xcb_map_window(mConn, mWindow);
 
@@ -123,6 +125,17 @@ void X11Window::finish() {
     auto it = mKeyStateMap.find(key);
     mKeyStateMap.erase(it, std::next(it));
   }
+
+  // for each button in the mouse map, reset the bitmask, but preserve
+  // BITWISE_BUTTON_DOWN if it's set.
+  for (auto mouse : mMouseButtonMap) {
+    uint8_t bitMask = 0;
+    if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
+      bitMask |= BITWISE_BUTTON_DOWN;
+    }
+    mMouseButtonMap[mouse] = bitMask;
+  }
+  mMouseWheelMove = Vec2(0, 0);
 };
 
 void X11Window::event_handle(uint8_t ev_type) {
@@ -139,6 +152,59 @@ void X11Window::event_handle(uint8_t ev_type) {
   }
   case XCB_BUTTON_PRESS: {
     xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
+    switch (press->detail) {
+    case XCB_BUTTON_INDEX_1:
+      mMouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_PRESSED;
+      mMouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_DOWN;
+      break;
+    case XCB_BUTTON_INDEX_2:
+      mMouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_PRESSED;
+      mMouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_DOWN;
+      break;
+    case XCB_BUTTON_INDEX_3:
+      mMouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_PRESSED;
+      mMouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_DOWN;
+      break;
+    case XCB_BUTTON_INDEX_4:
+      mMouseWheelMove.x = -10;
+      break;
+    case XCB_BUTTON_INDEX_5:
+      mMouseWheelMove.x = 10;
+      break;
+    }
+    break;
+  }
+  case XCB_BUTTON_RELEASE: {
+    xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
+    switch (press->detail) {
+    case XCB_BUTTON_INDEX_1:
+      mMouseButtonMap[(uint32_t)MouseButton::Left] = BITWISE_BUTTON_RELEASED;
+      break;
+    case XCB_BUTTON_INDEX_2:
+      mMouseButtonMap[(uint32_t)MouseButton::Middle] = BITWISE_BUTTON_RELEASED;
+      break;
+    case XCB_BUTTON_INDEX_3:
+      mMouseButtonMap[(uint32_t)MouseButton::Right] = BITWISE_BUTTON_RELEASED;
+      break;
+    case XCB_BUTTON_INDEX_4:
+      // mMouseWheelMove.x = 0;
+      break;
+    case XCB_BUTTON_INDEX_5:
+      // mMouseWheelMove.x = 0;
+      break;
+    }
+    break;
+  }
+  case XCB_MOTION_NOTIFY: {
+    xcb_motion_notify_event_t *motion = (xcb_motion_notify_event_t *)mEvent;
+    {
+      auto mx = motion->event_x;
+      auto my = motion->event_y;
+      this->mMouseDelta.x = this->mMousePosition.x - mx;
+      this->mMouseDelta.y = this->mMousePosition.y - my;
+      this->mMousePosition.x = mx;
+      this->mMousePosition.y = my;
+    }
     break;
   }
   case XCB_KEY_PRESS: {
