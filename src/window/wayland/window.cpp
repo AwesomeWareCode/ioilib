@@ -128,7 +128,7 @@ WaylandWindow::~WaylandWindow() {
 
 bool WaylandWindow::should_close() {
   // return running;
-  return !(wl_display_dispatch(mDisplay) != -1 && running);
+  return running;
 }
 
 vkb::Instance WaylandWindow::vkb() { return this->mVKBInst; }
@@ -168,5 +168,9 @@ void WaylandWindow::finish() {
     mMouseButtonMap[mouse] = bitMask;
   }
   mMouseWheelMove = Vec2(0, 0);
+
+  if (wl_display_dispatch_pending(mDisplay) == -1) {
+    running = false;
+  }
 }
 #endif
