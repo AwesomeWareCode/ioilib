@@ -435,6 +435,18 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
       panic("failed to create framebuffer!");
     }
 
+// We don't care about this for release mode, but for debug mode we want the
+// "extent out of bounds" errors to begone so we can see the stuff the
+// matters.
+#ifdef IOILIB_DEBUG
+    if (extent.width > img->width()) {
+      extent.width = img->width();
+    }
+    if (extent.height > img->height()) {
+      extent.height = img->height();
+    }
+#endif
+
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass->inner(),
@@ -444,8 +456,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
                 .offset = {0, 0},
                 .extent = extent,
             },
-      .clearValueCount = 1,
-      .pClearValues = &this->mClearColor,
+        .clearValueCount = 1,
+        .pClearValues = &this->mClearColor,
     };
 
     mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
