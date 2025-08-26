@@ -444,7 +444,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
                 .offset = {0, 0},
                 .extent = extent,
             },
-        .clearValueCount = 0,
+      .clearValueCount = 1,
+      .pClearValues = &this->mClearColor,
     };
 
     mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);

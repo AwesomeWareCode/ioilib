@@ -56,7 +56,7 @@ endif()
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
@@ -76,7 +76,7 @@ if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
-#target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
 
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 

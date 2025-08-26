@@ -41,4 +41,9 @@ Shader *init_and_get(Renderer *r) {
   gMutex.unlock();
   return gShader;
 };
-Shader *get(Renderer *r) { return gShader; };
+Shader *get(Renderer *r) { 
+  gMutex.lock();
+  Shader * s = gShader;
+  gMutex.unlock();
+  return s; 
+};

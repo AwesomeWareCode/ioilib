@@ -76,6 +76,7 @@ void VulkanRenderer::init(size_t idx) {
 
   this->mKnownWidth = win->width();
   this->mKnownHeight = win->height();
+  this->mFullySetup = true;
 }
 
 VulkanRenderer::~VulkanRenderer() {

@@ -34,6 +34,8 @@ class VulkanRenderer : public Renderer,
   Shader *mShader = nullptr;
   CommandPool *mCommandPool = nullptr;
 
+  bool mFullySetup = false;
+
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -73,7 +75,7 @@ class VulkanRenderer : public Renderer,
       1.0f,
       0.0f,
       0.0f,
-      0.0f,
+      1.0f,
   };
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
