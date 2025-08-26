@@ -128,7 +128,7 @@ WaylandWindow::~WaylandWindow() {
 
 bool WaylandWindow::should_close() {
   // return running;
-  return running;
+  return !running;
 }
 
 vkb::Instance WaylandWindow::vkb() { return this->mVKBInst; }
