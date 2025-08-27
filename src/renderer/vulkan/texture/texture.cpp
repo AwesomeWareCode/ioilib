@@ -163,10 +163,10 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
   free(imageData);
 
-  if(this->mFullySetup) {
-    tex->set_shader(default_shader());
-  }
-  
+  // if(this->mFullySetup) {
+  // tex->set_shader(default_shader());
+  // }
+
   mLoadedTextures.push_back(tex);
 
   return tex;
@@ -403,13 +403,17 @@ void VulkanTexture::set_filter(TextureFilter filter) {
   mFilter = filter;
   sampler_destroy();
   sampler_setup();
-  set_shader(this->mShader);
+  if (this->mShader) {
+    set_shader(this->mShader);
+  }
 };
 void VulkanTexture::set_wrap(TextureWrap wrap) {
   mWrap = wrap;
   sampler_destroy();
   sampler_setup();
-  set_shader(this->mShader);
+  if (this->mShader) {
+    set_shader(this->mShader);
+  }
 };
 
 VulkanTexture::~VulkanTexture() { this->destroy(); }
