@@ -1,22 +1,43 @@
 #include "hairetsu.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
-#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <format>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+static char vertShader[] = "#version 450\n"
+                           "layout(location = 0) in vec2 inPosition;\n"
+                           "layout(location = 1) in vec3 inColor;\n"
+                           "layout(location = 2) in vec2 inTexCoord;\n"
+                           "layout(location = 0) out vec3 fragColor;\n"
+                           "layout(location = 1) out vec2 fragTexCoord;\n"
+                           "void main() {\n"
+                           "  gl_Position = vec4(inPosition, 0.0, 1.0);\n"
+                           "  fragColor = inColor;\n"
+                           "  fragTexCoord = inTexCoord;\n"
+                           "}";
+
+static char fragShader[] = "#version 450\n"
+                           "layout(location = 0) out vec4 outColor;\n"
+                           "layout(location = 0) in vec3 fragColor;\n"
+                           "layout(location = 1) in vec2 fragTexCoord;\n"
+                           "layout(binding = 0) uniform sampler2D texSampler;\n"
+                           "void main() {\n"
+                           "  vec2 texCoord = fragTexCoord;\n"
+                           "  outColor = texture(texSampler, texCoord);\n"
+                           "}\n";
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
 
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(4096, 4096);
-    font->mTexture->set_shader(default_shader());
+    font->mTexture->set_shader(this->load_shader(vertShader, fragShader));
   }
   Vec2 pos = Vec2(posX, posY);
   for (char ch : text) {
