@@ -2,15 +2,21 @@
 #include "ioilib/utils/print.hpp"
 #include "pipewire.hpp"
 #include "pipewire/context.h"
-#include "pipewire/main-loop.h"
 #include "pipewire/thread-loop.h"
 #include "spa/utils/defs.h"
 #include <cerrno>
 #include <cstddef>
 #include <cstring>
+#include <dlfcn.h>
 #include <pipewire/pipewire.h>
 
 PipewireAudioContext::PipewireAudioContext() {
+  PW_FUNC_TABLE = PipewireFuncTable();
+  if (!PW_FUNC_TABLE.pipewireLoaded) {
+    this->mPipewireLoaded = false;
+    return;
+  }
+
   pw_init(0, NULL);
 
   mLoop = pw_thread_loop_new("d", NULL);
@@ -46,6 +52,9 @@ PipewireAudioContext::PipewireAudioContext() {
 }
 
 PipewireAudioContext::~PipewireAudioContext() {
+  if (!this->mPipewireLoaded) {
+    return;
+  }
   int res;
 
   pw_proxy_destroy((struct pw_proxy *)mRegistry);
@@ -65,7 +74,6 @@ void PipewireAudioContext::registry_event_global(void *data, uint32_t id,
                                                  const char *type,
                                                  uint32_t version,
                                                  const struct spa_dict *props) {
-  printf("object: id:%u type:%s/%d\n", id, type, version);
 }
 
 void PipewireAudioContext::roundtrip(struct pw_core *core,

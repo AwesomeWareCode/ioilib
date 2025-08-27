@@ -9,15 +9,20 @@
 #include <spa/param/audio/format-utils.h>
 #include <vector>
 
-PipewireAudioStream::PipewireAudioStream(struct pw_core *core,
+PipewireAudioStream::PipewireAudioStream(PipewireAudioContext *ctx,
                                          uint32_t channels, uint32_t rate,
                                          double volume)
     : mAudioStreams(channels), mRate(rate), mVolume(volume) {
+
+  if (!ctx->mPipewireLoaded) {
+    return;
+  }
+
   uint8_t buffer[1024];
   struct spa_pod_builder b = SPA_POD_BUILDER_INIT(buffer, sizeof(buffer));
 
   this->mStream = pw_stream_new(
-      core, "",
+      ctx->mCore, "",
       pw_properties_new(PW_KEY_MEDIA_TYPE, "Audio", PW_KEY_MEDIA_CATEGORY,
                         "Playback", PW_KEY_MEDIA_ROLE, "Music", NULL));
 
@@ -39,7 +44,7 @@ PipewireAudioStream::PipewireAudioStream(struct pw_core *core,
 
 AudioStream *PipewireAudioContext::new_stream(uint32_t channels, uint32_t rate,
                                               double volume) {
-  return new PipewireAudioStream(mCore, channels, rate, volume);
+  return new PipewireAudioStream(this, channels, rate, volume);
 }
 
 void PipewireAudioStream::on_process(void *userdata) {
