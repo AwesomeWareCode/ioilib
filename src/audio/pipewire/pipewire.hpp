@@ -31,14 +31,8 @@ class PipewireAudioContext : public AudioContext {
   static void on_core_error(void *data, uint32_t id, int seq, int res,
                             const char *message);
 
-  static constexpr struct pw_registry_events mRegistryEvents = {
-      .version = PW_VERSION_REGISTRY_EVENTS,
-      .global = registry_event_global,
-  };
-
   static constexpr struct pw_core_events mCoreEvents = {
       .version = PW_VERSION_CORE_EVENTS,
-      .done = on_core_done,
       .error = on_core_error,
   };
   friend class PipewireAudioStream;
@@ -49,6 +43,8 @@ public:
 
   AudioStream *new_stream(uint32_t channels, uint32_t rate,
                           double volume) override;
+
+  bool loaded() override;
 };
 
 class PipewireAudioStream : public AudioStream {

@@ -42,4 +42,9 @@ public:
   // Create a new stream to upload audio into.
   virtual AudioStream *new_stream(uint32_t channels, uint32_t rate,
                                   double volume);
+
+  // Whether the audio context has actually been loaded. The AudioContext
+  // functions don't throw errors, so this returns false if the OS's audio
+  // library is missing.
+  virtual bool loaded();
 };

@@ -40,13 +40,13 @@ PipewireAudioContext::PipewireAudioContext() {
 
   spa_zero(mRegistryListener);
 
-  int res;
+  // int res;
 
-  res = pw_registry_add_listener(mRegistry, &mRegistryListener,
-                                 &mRegistryEvents, NULL);
-  if (res < 0) {
-    panic("Failed to add listener to registry: {}", strerror(res));
-  }
+  // res = pw_registry_add_listener(mRegistry, &mRegistryListener,
+  //                                &mRegistryEvents, NULL);
+  // if (res < 0) {
+  //   panic("Failed to add listener to registry: {}", strerror(res));
+  // }
 
   pw_thread_loop_start(mLoop);
 }
@@ -69,24 +69,6 @@ PipewireAudioContext::~PipewireAudioContext() {
   pw_deinit();
 }
 
-void PipewireAudioContext::registry_event_global(void *data, uint32_t id,
-                                                 uint32_t permissions,
-                                                 const char *type,
-                                                 uint32_t version,
-                                                 const struct spa_dict *props) {
-}
-
-void PipewireAudioContext::roundtrip(struct pw_core *core,
-                                     struct pw_thread_loop *loop) {};
-
+bool PipewireAudioContext::loaded() { return this->mPipewireLoaded; }
 void PipewireAudioContext::on_core_error(void *data, uint32_t id, int seq,
                                          int res, const char *message) {}
-
-void PipewireAudioContext::on_core_done(void *data, uint32_t id, int seq) {
-  //   PipewireAudioContext *d = reinterpret_cast<PipewireAudioContext *>(data);
-
-  //   if (id == PW_ID_CORE && seq == d->mRoundtripData.pending) {
-  //     println("quitting pipewire");
-  //     // pw_thread_loop_quit(d->mRoundtripData.loop);
-  //   }
-};
