@@ -2,6 +2,7 @@
 #include "ioilib/audio.hpp"
 #include "ioilib/utils/print.hpp"
 #include "pipewire.hpp"
+#include "pipewire/thread-loop.h"
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
@@ -20,6 +21,8 @@ PipewireAudioStream::PipewireAudioStream(PipewireAudioContext *ctx,
 
   uint8_t buffer[1024];
   struct spa_pod_builder b = SPA_POD_BUILDER_INIT(buffer, sizeof(buffer));
+
+  pw_thread_loop_lock(ctx->mLoop);
 
   this->mStream = pw_stream_new(
       ctx->mCore, "",
@@ -40,6 +43,7 @@ PipewireAudioStream::PipewireAudioStream(PipewireAudioContext *ctx,
                                            PW_STREAM_FLAG_MAP_BUFFERS |
                                            PW_STREAM_FLAG_RT_PROCESS),
                     mParams, 1);
+  pw_thread_loop_unlock(ctx->mLoop);
 }
 
 AudioStream *PipewireAudioContext::new_stream(uint32_t channels, uint32_t rate,

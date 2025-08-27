@@ -43,4 +43,9 @@ PipewireFuncTable::PipewireFuncTable() {
   this->pw_stream_new = (typeof(pw_stream_new))dlsym(mLibrary, "pw_stream_new");
   this->pw_stream_queue_buffer =
       (typeof(pw_stream_queue_buffer))dlsym(mLibrary, "pw_stream_queue_buffer");
+
+  this->pw_thread_loop_lock =
+      (typeof(pw_thread_loop_lock))dlsym(mLibrary, "pw_thread_loop_lock");
+  this->pw_thread_loop_unlock =
+      (typeof(pw_thread_loop_unlock))dlsym(mLibrary, "pw_thread_loop_unlock");
 }

@@ -118,6 +118,8 @@ public:
                                      struct pw_properties *props);
   int (*pw_stream_queue_buffer)(struct pw_stream *stream,
                                 struct pw_buffer *buffer);
+  void (*pw_thread_loop_lock)(struct pw_thread_loop *loop);
+  void (*pw_thread_loop_unlock)(struct pw_thread_loop *loop);
 };
 
 extern PipewireFuncTable PW_FUNC_TABLE;
@@ -140,4 +142,6 @@ extern PipewireFuncTable PW_FUNC_TABLE;
 #define pw_stream_new PW_FUNC_TABLE.pw_stream_new
 #define pw_context_destroy PW_FUNC_TABLE.pw_context_destroy
 #define pw_stream_queue_buffer PW_FUNC_TABLE.pw_stream_queue_buffer
+#define pw_thread_loop_lock PW_FUNC_TABLE.pw_thread_loop_lock
+#define pw_thread_loop_unlock PW_FUNC_TABLE.pw_thread_loop_unlock
 #endif
