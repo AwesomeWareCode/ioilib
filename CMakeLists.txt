@@ -10,7 +10,6 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
 
-
 FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)
 
 set(Rust_TOOLCHAIN nightly)
@@ -84,5 +83,7 @@ message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
 target_link_libraries(${PROJECT_NAME} vulkan-1 ws2_32)
 else()
-target_link_libraries(${PROJECT_NAME} vulkan xcb xcb-icccm xcb-keysyms xkbcommon xcb-cursor)
+include_directories(/usr/include/pipewire-0.3)
+include_directories(/usr/include/spa-0.2)
+target_link_libraries(${PROJECT_NAME} vulkan xcb xcb-icccm xcb-keysyms xkbcommon xcb-cursor pipewire-0.3)
 endif()

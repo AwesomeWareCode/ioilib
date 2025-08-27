@@ -1,3 +1,4 @@
+#include "ioilib/audio.hpp"
 #include <ioilib/renderer.hpp>
 #include <ioilib/types.hpp>
 #include <stdbool.h>
@@ -214,7 +215,6 @@ public:
                                       // mode
   WindowBuilder &msaa_4x_hint();      // try enabling MSAA 4X
   WindowBuilder &interlaced_hint();   // try enabling interlaced
-  // video format (for V3D)
 
   WindowBuilder &width(int width);
   WindowBuilder &height(int height);
