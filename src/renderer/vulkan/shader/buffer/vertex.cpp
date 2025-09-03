@@ -42,28 +42,28 @@ VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
   // create the vertex buffer.
   VkDeviceSize vertBufSize = sizeof(Vertex) * vertices.size();
 
-  mVertexBuffer = mRenderer->create_buffer(
+  vertexBuffer = mRenderer->create_buffer(
       vertBufSize,
       VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT,
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-  mVertexBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
-                        vertBufSize);
+  vertexBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
+                       vertBufSize);
 
   // create the indices buffer
-  mIndexBuffer = mRenderer->create_buffer(
+  indexBuffer = mRenderer->create_buffer(
       indSize,
       VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-  mIndexBuffer->update(device, indices.data(), indSize);
+  indexBuffer->update(device, indices.data(), indSize);
 }
 
 VertexBuffer::~VertexBuffer() {
-  delete mVertexBuffer;
-  delete mIndexBuffer;
+  delete vertexBuffer;
+  delete indexBuffer;
 }
 
 void VertexBuffer::set_vertices(std::vector<Vertex> *vertices) {
@@ -73,6 +73,6 @@ void VertexBuffer::set_vertices(std::vector<Vertex> *vertices) {
 
   VkDeviceSize vertBufSize = sizeof(Vertex) * vertices->size();
 
-  mVertexBuffer->update(mRenderer->setup()->logical_device(), vertices->data(),
-                        vertBufSize);
+  vertexBuffer->update(mRenderer->setup()->logical_device(), vertices->data(),
+                       vertBufSize);
 }

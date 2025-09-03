@@ -39,18 +39,15 @@ public:
 class VertexBuffer {
   VulkanRenderer *mRenderer = nullptr;
 
-  Buffer *mVertexBuffer = nullptr;
-  Buffer *mIndexBuffer = nullptr;
-
   std::vector<Vertex> mVertices;
   std::vector<uint32_t> mIndices;
 
 public:
+  Buffer *vertexBuffer = nullptr;
+  Buffer *indexBuffer = nullptr;
+
   VertexBuffer(VulkanRenderer *mRenderer, std::vector<Vertex> vertices);
   ~VertexBuffer();
-
-  Buffer *vertex_buffer() { return this->mVertexBuffer; }
-  Buffer *indice_buffer() { return this->mIndexBuffer; }
 
   std::vector<Vertex> vertices() { return mVertices; }
   void set_vertices(std::vector<Vertex> *vertices);

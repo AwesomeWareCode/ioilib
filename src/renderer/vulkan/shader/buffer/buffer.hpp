@@ -5,7 +5,6 @@
 
 class Buffer {
   VulkanRenderer *mRenderer;
-  VkBuffer mBuffer;
   VmaAllocation mAllocation;
   VkDeviceMemory mBufferMemory;
   VkCommandBuffer mCommandBuffer;
@@ -23,6 +22,5 @@ public:
 
   void update(VkDevice device, const void *buf, size_t size);
   // void copy_to(Buffer *dstBuffer, VkDeviceSize size);
-
-  VkBuffer inner() { return this->mBuffer; }
+  VkBuffer buffer;
 };

@@ -519,6 +519,8 @@ void VulkanTexture::draw_blip(Renderer::TextureOptions *opts,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
+static VkDeviceSize offsets[] = {0};
+
 void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
                               VulkanTexture *dstImage) {
   auto self = reinterpret_cast<VulkanTexture *>(opts->texture);
@@ -572,22 +574,18 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   }
 
   if (self->mBufferIndex < self->mBuffers.size()) {
-    auto buffer = self->mBuffers.at(self->mBufferIndex);
-    //   println("{}: {}", self->mBufferIndex, buffer == nullptr ? "true" :
-    //   "false");
-    if (buffer == nullptr) {
-      buffer = new VertexBuffer(self->mRenderer, self->mVertices);
-    } else {
-      buffer->set_vertices(&self->mVertices);
+    if (self->mBuffers.at(self->mBufferIndex) == nullptr) {
+      self->mBuffers.at(self->mBufferIndex) =
+          new VertexBuffer(self->mRenderer, self->mVertices);
     }
-    self->mBuffers.at(self->mBufferIndex) = buffer;
 
-    VkBuffer vertexBuffer = buffer->vertex_buffer()->inner();
-    VkBuffer indexBuffer = buffer->indice_buffer()->inner();
-    VkDeviceSize offsets[] = {0};
+    auto buffer = self->mBuffers.at(self->mBufferIndex);
+    buffer->set_vertices(&self->mVertices);
 
-    command_pool->bind_vertex_buffers(0, 1, &vertexBuffer, offsets);
-    command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+    command_pool->bind_vertex_buffers(0, 1, &buffer->vertexBuffer->buffer,
+                                      offsets);
+    command_pool->bind_index_buffer(buffer->indexBuffer->buffer, 0,
+                                    VK_INDEX_TYPE_UINT16);
 
     command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                        vshader->mPipelineLayout, 0, 1,
@@ -595,7 +593,7 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
 
     command_pool->draw_indexed(6, 1, 0, 0, 0);
 
-    self->mBufferIndex++;
+    ++self->mBufferIndex;
   } else {
     println("refusing to draw texture a {}nth time! investigate!",
             self->mBufferIndex);
