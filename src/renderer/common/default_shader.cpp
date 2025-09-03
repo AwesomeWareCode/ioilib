@@ -15,15 +15,16 @@ static char vertShader[] = "#version 450\n"
                            "  fragTexCoord = inTexCoord;\n"
                            "}";
 
-static char fragShader[] = "#version 450\n"
-                           "layout(location = 0) out vec4 outColor;\n"
-                           "layout(location = 0) in vec3 fragColor;\n"
-                           "layout(location = 1) in vec2 fragTexCoord;\n"
-                           "layout(binding = 0) uniform sampler2D texSampler;\n"
-                           "void main() {\n"
-                           "  vec2 texCoord = fragTexCoord;\n"
-                           "  outColor = texture(texSampler, texCoord);\n"
-                           "}\n";
+static char fragShader[] =
+    "#version 450\n"
+    "layout(location = 0) out vec4 outColor;\n"
+    "layout(location = 0) in vec3 fragColor;\n"
+    "layout(location = 1) in vec2 fragTexCoord;\n"
+    "layout(binding = 0) uniform sampler2D texSampler;\n"
+    "void main() {\n"
+    "  vec2 texCoord = fragTexCoord;\n"
+    "  outColor = texture(texSampler, texCoord) * vec4(fragColor, 1.0); \n"
+    "}\n";
 
 static Shader *gShader;
 static std::mutex gMutex;

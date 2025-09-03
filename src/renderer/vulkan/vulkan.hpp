@@ -1,7 +1,7 @@
 #pragma once
 
+#include "../../platform/shared/window.hpp"
 #include "../../utils/vma/vk_mem_alloc.hpp"
-#include "../../window/internal.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "vkcmd.hpp"

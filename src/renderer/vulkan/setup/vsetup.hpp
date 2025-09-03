@@ -1,4 +1,4 @@
-#include "../../../window/internal.hpp"
+#include "../../../platform/shared/window.hpp"
 #include "../vulkan.hpp"
 #include <optional>
 #include <string>

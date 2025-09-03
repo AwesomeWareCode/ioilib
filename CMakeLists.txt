@@ -10,7 +10,16 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
 
-FILE(GLOB_RECURSE SOURCES src/*.cpp src/*.hpp src/*.c src/*.h)
+# because we are so lazy that it starts to take effort: get a glob of every file in the src directory, and then filter out the platform directory and add it back later based on the platform.
+FILE(GLOB_RECURSE _SOURCES src/*.cpp src/*.c)
+list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
+
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/windows/*.cpp src/*.c)
+endif()
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
+endif()
 
 set(Rust_TOOLCHAIN nightly)
 include(FetchContent)
