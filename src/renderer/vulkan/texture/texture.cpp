@@ -528,7 +528,6 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
 
   auto command_pool = self->mRenderer->command_pool();
 
-  auto extent = self->mRenderer->swapchain()->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
   auto image_index = self->mRenderer->image_index();
 
@@ -579,15 +578,15 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
     if (buffer == nullptr) {
       buffer = new VertexBuffer(self->mRenderer, self->mVertices);
     } else {
-      buffer->set_vertices(self->mVertices);
+      buffer->set_vertices(&self->mVertices);
     }
     self->mBuffers.at(self->mBufferIndex) = buffer;
 
-    VkBuffer vertexBuffers[] = {buffer->vertex_buffer()->inner()};
-    VkDeviceSize offsets[] = {0};
+    VkBuffer vertexBuffer = buffer->vertex_buffer()->inner();
     VkBuffer indexBuffer = buffer->indice_buffer()->inner();
+    VkDeviceSize offsets[] = {0};
 
-    command_pool->bind_vertex_buffers(0, 1, vertexBuffers, offsets);
+    command_pool->bind_vertex_buffers(0, 1, &vertexBuffer, offsets);
     command_pool->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
 
     command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,

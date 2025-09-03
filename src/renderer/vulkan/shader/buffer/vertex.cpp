@@ -40,7 +40,7 @@ VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
   auto device = mRenderer->setup()->logical_device();
 
   // create the vertex buffer.
-  VkDeviceSize vertBufSize = sizeof(vertices[0]) * vertices.size();
+  VkDeviceSize vertBufSize = sizeof(Vertex) * vertices.size();
 
   mVertexBuffer = mRenderer->create_buffer(
       vertBufSize,
@@ -66,13 +66,13 @@ VertexBuffer::~VertexBuffer() {
   delete mIndexBuffer;
 }
 
-void VertexBuffer::set_vertices(std::vector<Vertex> vertices) {
+void VertexBuffer::set_vertices(std::vector<Vertex> *vertices) {
   auto rend = mRenderer;
   auto setup = rend->setup();
   auto device = setup->logical_device();
 
-  VkDeviceSize vertBufSize = sizeof(vertices[0]) * vertices.size();
+  VkDeviceSize vertBufSize = sizeof(Vertex) * vertices->size();
 
-  mVertexBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
+  mVertexBuffer->update(mRenderer->setup()->logical_device(), vertices->data(),
                         vertBufSize);
 }

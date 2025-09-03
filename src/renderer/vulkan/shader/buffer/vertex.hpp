@@ -53,5 +53,5 @@ public:
   Buffer *indice_buffer() { return this->mIndexBuffer; }
 
   std::vector<Vertex> vertices() { return mVertices; }
-  void set_vertices(std::vector<Vertex> vertices);
+  void set_vertices(std::vector<Vertex> *vertices);
 };
