@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <string>
 
@@ -13,18 +14,11 @@ public:
   };
 
   class DrawTexture {
-  public:
-    Texture *texture;
-    Rectangle source;
-    Rectangle dest;
-    Vec2 origin;
-    float rotation;
-    Color tint;
 
-    DrawTexture(Texture *texture, Rectangle source, Rectangle dest, Vec2 origin,
-                float rotation, Color tint)
-        : texture(texture), source(source), dest(dest), origin(origin),
-          rotation(rotation), tint(tint) {};
+  public:
+    Renderer::TextureOptions *opts;
+
+    DrawTexture(Renderer::TextureOptions *opts) : opts(opts) {};
   };
 
   class DrawText {

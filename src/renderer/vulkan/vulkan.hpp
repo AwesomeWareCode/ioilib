@@ -152,8 +152,7 @@ public:
                                  uint32_t length,
                                  TextureFormat format) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
-  void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
-                    Vec2 origin, float rotation, Color tint) override;
+  void draw_texture_opt(TextureOptions *options) override;
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
 
   size_t gpu_num() override;

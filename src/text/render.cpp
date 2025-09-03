@@ -119,7 +119,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         this->draw_texture(
             font->mTexture, coord,
             Rectangle(pos.x, pos.y - baseline, coord.width, coord.height),
-            Vec2(0, 0), 0, Color::white());
+            Color::white());
         pos.x += coord.width;
       } else {
         pos.x += fontSize / 2.0;

@@ -197,12 +197,9 @@ void VulkanRenderer::clear_background(Color color) {
       VRC::clear_background_cmd(mSelTex, VRCT::ClearBackground(color)));
 };
 
-void VulkanRenderer::draw_texture(Texture *texture, Rectangle source,
-                                  Rectangle dest, Vec2 origin, float rotation,
-                                  Color tint) {
-  mCommands.push_back(VRC::draw_texture_cmd(
-      mSelTex,
-      VRCT::DrawTexture(texture, source, dest, origin, rotation, tint)));
+void VulkanRenderer::draw_texture_opt(TextureOptions *options) {
+  mCommands.push_back(
+      VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
 };
 
 void VulkanRenderer::begin_texture_render(Texture *target) {
@@ -365,12 +362,7 @@ void VulkanRenderer::execute_commands() {
       break;
     }
     case VRC::Type::DrawTexture: {
-      auto texture = cmd.variant.b.texture;
-      auto source = cmd.variant.b.source;
-      auto dest = cmd.variant.b.dest;
-      auto origin = cmd.variant.b.origin;
-      auto rotation = cmd.variant.b.rotation;
-      auto tint = cmd.variant.b.tint;
+      auto texture = cmd.variant.b.opts->texture;
       auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
@@ -389,8 +381,10 @@ void VulkanRenderer::execute_commands() {
         }
       }
 
-      vtexture->mDrawFunc(vtexture, destImage, source, dest, origin, rotation,
-                          tint);
+      vtexture->mDrawFunc(cmd.variant.b.opts, destImage);
+      if (cmd.variant.b.opts->mTemporary) {
+        delete cmd.variant.b.opts;
+      }
       break;
     }
     case VRC::Type::None: {

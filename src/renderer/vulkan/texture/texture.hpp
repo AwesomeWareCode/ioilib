@@ -1,6 +1,7 @@
 #include "../setup/vsetup.hpp"
 #include "../shader/buffer/vertex.hpp"
 #include "../vulkan.hpp"
+#include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
@@ -46,16 +47,13 @@ private:
 
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
-  static void draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
-                        Rectangle source, Rectangle dest, Vec2 origin,
-                        float rotation, Color tint);
-  static void draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
-                        Rectangle source, Rectangle dest, Vec2 origin,
-                        float rotation, Color tint);
+  static void draw_blip(Renderer::TextureOptions *self,
+                        VulkanTexture *dstImage);
+  static void draw_quad(Renderer::TextureOptions *self,
+                        VulkanTexture *dstImage);
 
-  void (*mDrawFunc)(VulkanTexture *self, VulkanTexture *dstImage,
-                    Rectangle source, Rectangle dest, Vec2 origin,
-                    float rotation, Color tint) = draw_blip;
+  void (*mDrawFunc)(Renderer::TextureOptions *self,
+                    VulkanTexture *dstImage) = draw_blip;
 
   void desc_setup();
   void destroy();

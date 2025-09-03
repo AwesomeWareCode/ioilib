@@ -51,9 +51,36 @@ public:
                                          TextureFormat format) = 0;
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
-  /// Draw the given texture to the screen.
-  virtual void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
-                            Vec2 origin, float rotation, Color tint) = 0;
+
+  /// Options that can be passed to the texture when drawing it
+  class TextureOptions {
+    // Internal stuff to allow the standard draw_texture function to work.
+    bool mTemporary = false;
+    TextureOptions(Texture *texture, Rectangle source, Rectangle dest,
+                   Color tint)
+        : texture(texture), source(source), dest(dest), tint(tint),
+          mTemporary(true) {};
+    friend class Renderer;
+    friend class VulkanRenderer;
+
+  public:
+    Texture *texture;
+    Rectangle source;
+    Rectangle dest;
+    Color tint;
+    bool flipped;
+    // note: origin unimplemented
+    Vec2 origin = Vec2(0, 0);
+    // note: rotation unimplemented
+    double rotation;
+  };
+
+  /// Draw the given texture to the screen (multiple options version).
+  virtual void draw_texture_opt(TextureOptions *options) = 0;
+
+  /// Draw the given texture to the screen (standard version).
+  void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
+                    Color tint);
 
   /// Load a shader from the given strings. Expected to be GLSL. Compiled at
   /// runtime.

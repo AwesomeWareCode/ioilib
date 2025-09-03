@@ -3,6 +3,7 @@
 #include "../setup/vsetup.hpp"
 #include "../shader/shader.hpp"
 #include "../vulkan.hpp"
+#include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cassert>
@@ -446,9 +447,12 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
                            &blitRegion);
 }
 
-void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
-                              Rectangle source, Rectangle dest, Vec2 origin,
-                              float rotation, Color tint) {
+void VulkanTexture::draw_blip(Renderer::TextureOptions *opts,
+                              VulkanTexture *dstImage) {
+  auto self = reinterpret_cast<VulkanTexture *>(opts->texture);
+  auto source = opts->source;
+  auto dest = opts->dest;
+
   auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
 
   auto command_pool = self->mRenderer->command_pool();
@@ -515,9 +519,13 @@ void VulkanTexture::draw_blip(VulkanTexture *self, VulkanTexture *dstImage,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
-void VulkanTexture::draw_quad(VulkanTexture *self, VulkanTexture *dstImage,
-                              Rectangle source, Rectangle dest, Vec2 origin,
-                              float rotation, Color tint) {
+void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
+                              VulkanTexture *dstImage) {
+  auto self = reinterpret_cast<VulkanTexture *>(opts->texture);
+  auto source = opts->source;
+  auto dest = opts->dest;
+  auto tint = opts->tint;
+
   auto command_pool = self->mRenderer->command_pool();
 
   auto extent = self->mRenderer->swapchain()->extent();
