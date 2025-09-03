@@ -44,12 +44,11 @@ void WaylandWindow::keyboard_handle_key(void *data,
   // xkb_keysym_t sym = xkb_state_key_get_one_sym(self->mXKBState, keycode);
   // xkb_keysym_get_name(sym, buf, sizeof(buf));
 
-  auto level = xkb_keymap_num_levels_for_key(self->mXKBKeymap, keycode, 0);
-  if (level >= 1) {
-    level = 1;
-  }
+  auto layout = xkb_state_key_get_layout(self->mXKBState, keycode);
+  auto level =
+      xkb_keymap_num_levels_for_key(self->mXKBKeymap, keycode, layout) - 1;
   const xkb_keysym_t *syms_out;
-  xkb_keymap_key_get_syms_by_level(self->mXKBKeymap, keycode, 0, level,
+  xkb_keymap_key_get_syms_by_level(self->mXKBKeymap, keycode, layout, level,
                                    &syms_out);
   if (syms_out == NULL) {
     return;
