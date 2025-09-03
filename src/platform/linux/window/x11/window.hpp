@@ -1,13 +1,13 @@
-#ifdef __linux__
-#include "ioilib/types.hpp"
-#include <cstdint>
-#include <unordered_map>
-#include <vector>
 #pragma once
 
 #include "../../../shared/window.hpp"
+#include "ioilib/types.hpp"
 #include "ioilib/window.hpp"
+#include <cstdint>
+#include <unordered_map>
+#include <vector>
 #include <xcb/xcb.h>
+#include <xcb/xcb_errors.h>
 #include <xcb/xcb_keysyms.h>
 
 class X11Window : public WindowWithVulkan {
@@ -25,6 +25,7 @@ class X11Window : public WindowWithVulkan {
   VkSurfaceKHR mVKSurface;
 
   xcb_key_symbols_t *mSyms;
+  xcb_errors_context_t *mXcbError;
 
   std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
 
@@ -33,6 +34,10 @@ class X11Window : public WindowWithVulkan {
   Vec2 mMousePosition = Vec2(0, 0);
   Vec2 mMouseDelta = Vec2(0, 0);
   Vec2 mMouseWheelMove = Vec2(0, 0);
+
+  struct xkb_context *mXKBContext = nullptr;
+  struct xkb_keymap *mXKBKeymap = nullptr;
+  struct xkb_state *mXKBState = nullptr;
 
 public:
   X11Window(std::string title, WindowFlags flags, int width, int height);
@@ -96,4 +101,3 @@ public:
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };
-#endif

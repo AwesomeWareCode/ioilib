@@ -1,13 +1,14 @@
-#ifdef __linux__
 #include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cassert>
-#include <climits>
+#include <cerrno>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstring>
 #include <iterator>
 #include <utility>
 #include <vector>
@@ -16,6 +17,8 @@
 #include <xcb/xcb.h>
 #include <xcb/xcb_icccm.h>
 #include <xcb/xproto.h>
+#include <xkbcommon/xkbcommon-x11.h>
+#include <xkbcommon/xkbcommon.h>
 
 X11Window::X11Window(std::string title, WindowFlags flags, int width,
                      int height)
@@ -35,7 +38,7 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   int valwin[] = {XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_KEY_PRESS |
                   XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_BUTTON_RELEASE |
                   XCB_EVENT_MASK_BUTTON_MOTION | XCB_EVENT_MASK_POINTER_MOTION |
-                  XCB_EVENT_MASK_KEY_RELEASE};
+                  XCB_EVENT_MASK_KEY_RELEASE | XCB_EVENT_MASK_KEYMAP_STATE};
   xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, mScreen->root, 10, 10,
                     mWidth, mHeight, 10, XCB_WINDOW_CLASS_INPUT_OUTPUT,
                     mScreen->root_visual, mask, valwin);
@@ -55,6 +58,25 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
 
     xcb_flush(mConn);
   }
+
+  errno = 0;
+  mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+  if (mXKBContext == nullptr) {
+    panic("failure getting xkb context: {}", strerror(errno));
+  }
+
+  xkb_x11_setup_xkb_extension(
+      mConn, XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION,
+      XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS, NULL, NULL, NULL, NULL);
+
+  int32_t key_dev_id = xkb_x11_get_core_keyboard_device_id(mConn);
+  if (key_dev_id == -1) {
+    panic("failure getting keyboard device id: {}", strerror(errno));
+  }
+
+  mXKBKeymap = xkb_x11_keymap_new_from_device(mXKBContext, mConn, key_dev_id,
+                                              XKB_KEYMAP_COMPILE_NO_FLAGS);
+  mXKBState = xkb_x11_state_new_from_device(mXKBKeymap, mConn, key_dev_id);
 
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
@@ -207,9 +229,25 @@ void X11Window::event_handle(uint8_t ev_type) {
     }
     break;
   }
+  case XCB_KEYMAP_NOTIFY: {
+    xcb_keymap_notify_event_t *ev = (xcb_keymap_notify_event_t *)mEvent;
+  }
   case XCB_KEY_PRESS: {
     xcb_key_press_event_t *ev = (xcb_key_press_event_t *)mEvent;
-    xcb_keysym_t sym = xcb_key_press_lookup_keysym(mSyms, ev, 0);
+
+    auto keycode = ev->detail;
+
+    auto layout = xkb_state_key_get_layout(this->mXKBState, keycode);
+    auto level =
+        xkb_keymap_num_levels_for_key(this->mXKBKeymap, keycode, layout) - 1;
+    const xkb_keysym_t *syms_out;
+    xkb_keymap_key_get_syms_by_level(this->mXKBKeymap, keycode, layout, level,
+                                     &syms_out);
+    if (syms_out == NULL) {
+      return;
+    }
+
+    xcb_keysym_t sym = syms_out[0];
     if (!sym) {
       println("key press: couldn't translate keycode {}", ev->detail);
     } else {
@@ -219,7 +257,19 @@ void X11Window::event_handle(uint8_t ev_type) {
   }
   case XCB_KEY_RELEASE: {
     xcb_key_release_event_t *ev = (xcb_key_release_event_t *)mEvent;
-    xcb_keysym_t sym = xcb_key_release_lookup_keysym(mSyms, ev, 0);
+    auto keycode = ev->detail;
+
+    auto layout = xkb_state_key_get_layout(this->mXKBState, keycode);
+    auto level =
+        xkb_keymap_num_levels_for_key(this->mXKBKeymap, keycode, layout) - 1;
+    const xkb_keysym_t *syms_out;
+    xkb_keymap_key_get_syms_by_level(this->mXKBKeymap, keycode, layout, level,
+                                     &syms_out);
+    if (syms_out == NULL) {
+      return;
+    }
+
+    xcb_keysym_t sym = syms_out[0];
     if (!sym) {
       println("key release: couldn't translate keycode {}", ev->detail);
     } else {
@@ -251,4 +301,3 @@ Renderer *X11Window::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
-#endif
