@@ -58,7 +58,6 @@ void WaylandWindow::keyboard_handle_key(void *data,
     self->mKeyStateMap.insert_or_assign(
         syms_out[0], BITWISE_BUTTON_DOWN | BITWISE_BUTTON_PRESSED);
   } else {
-    println("release");
     self->mKeyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_RELEASED);
   }
 };
