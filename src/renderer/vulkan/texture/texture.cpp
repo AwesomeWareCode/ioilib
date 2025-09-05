@@ -235,10 +235,10 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   mWrap = TextureWrap::Clamp;
 
   mVertices = {
-      Vertex(Vec2(0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-      Vertex(Vec2(0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-      Vertex(Vec2(0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      Vertex(Vec2(0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+      Vertex(Vec3(0, 0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+      Vertex(Vec3(0, 0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
   };
 
   this->view_setup();
@@ -527,6 +527,7 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   auto source = opts->source;
   auto dest = opts->dest;
   auto tint = opts->tint;
+  auto origin = opts->origin;
 
   auto command_pool = self->mRenderer->command_pool();
 
@@ -543,11 +544,6 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   auto sw = (source.width / srcWidth);
   auto sh = (source.height / srcHeight);
 
-  auto dx = (dest.x / dstWidth) - 1.0f;
-  auto dy = (dest.y / dstHeight) - 1.0f;
-  auto dw = (dest.width / dstWidth);
-  auto dh = (dest.height / dstHeight);
-
   self->mVertices[0].mTexCoord.x = sx;
   self->mVertices[0].mTexCoord.y = sy;
   self->mVertices[1].mTexCoord.x = sx + sw;
@@ -557,14 +553,45 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   self->mVertices[3].mTexCoord.x = sx;
   self->mVertices[3].mTexCoord.y = sy + sh;
 
-  self->mVertices[0].mPos.x = dx;
-  self->mVertices[0].mPos.y = dy;
-  self->mVertices[1].mPos.x = dx + dw;
-  self->mVertices[1].mPos.y = dy;
-  self->mVertices[2].mPos.x = dx + dw;
-  self->mVertices[2].mPos.y = dy + dh;
-  self->mVertices[3].mPos.x = dx;
-  self->mVertices[3].mPos.y = dy + dh;
+  auto dx = (dest.x / dstWidth) - 1.0f;
+  auto dy = (dest.y / dstHeight) - 1.0f;
+
+  auto dw = (dest.width / dstWidth);
+  auto dh = (dest.height / dstHeight);
+
+  auto ox = (origin.x / dstWidth);
+  auto oy = (origin.y / dstHeight);
+
+  if (opts->rotation == 0) {
+    self->mVertices[0].mPos.x = dx - ox;
+    self->mVertices[0].mPos.y = dy - oy;
+    self->mVertices[1].mPos.x = (dx + dw) - ox;
+    self->mVertices[1].mPos.y = dy - oy;
+    self->mVertices[3].mPos.x = dx - ox;
+    self->mVertices[3].mPos.y = (dy + dh) - oy;
+    self->mVertices[2].mPos.x = (dx + dw) - ox;
+    self->mVertices[2].mPos.y = (dy + dh) - oy;
+  } else {
+    float sinRotation = sinf(opts->rotation);
+    float cosRotation = cosf(opts->rotation);
+    self->mVertices[0].mPos.x = dx + -ox * cosRotation - -oy * sinRotation;
+    self->mVertices[0].mPos.y = dy + -ox * sinRotation + -oy * cosRotation;
+
+    self->mVertices[1].mPos.x =
+        dx + (-ox + dw) * cosRotation - -oy * sinRotation;
+    self->mVertices[1].mPos.y =
+        dy + (-ox + dw) * sinRotation + -oy * cosRotation;
+
+    self->mVertices[2].mPos.x =
+        dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
+    self->mVertices[2].mPos.y =
+        dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
+
+    self->mVertices[3].mPos.x =
+        dx + -ox * cosRotation - (-oy + dh) * sinRotation;
+    self->mVertices[3].mPos.y =
+        dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+  }
 
   // color
   for (int i = 0; i < 4; i++) {

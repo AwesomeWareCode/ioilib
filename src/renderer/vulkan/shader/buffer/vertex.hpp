@@ -16,15 +16,15 @@ class VulkanRenderer;
 // Since our engine doesn't do 3D, and we only need it for shaders, we define it
 // here.
 class Vertex {
-  alignas(16) Vec2 mPos;
+  alignas(16) Vec3 mPos;
   alignas(16) Vec3 mColor;
   alignas(16) Vec2 mTexCoord;
 
 public:
-  Vertex(Vec2 pos, Vec3 color, Vec2 texCoord)
+  Vertex(Vec3 pos, Vec3 color, Vec2 texCoord)
       : mPos(pos), mColor(color), mTexCoord(texCoord) {};
 
-  Vec2 pos() { return mPos; }
+  Vec3 pos() { return mPos; }
   Vec3 color() { return mColor; }
 
   static VkVertexInputBindingDescription binding_desc();

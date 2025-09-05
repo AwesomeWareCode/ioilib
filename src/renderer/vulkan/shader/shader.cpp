@@ -110,13 +110,16 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
                           swapchain->extent(), swapchain->format());
 
   vshader->mVertexBuffer = new VertexBuffer(
-      this,
-      {
-          Vertex(Vec2(-1.0f, -1.0f), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-          Vertex(Vec2(1.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-          Vertex(Vec2(1.0f, 1.0f), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-          Vertex(Vec2(-1.0f, 1.0f), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-      });
+      this, {
+                Vertex(Vec3(-1.0f, -1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f),
+                       Vec2(0.0f, 0.0f)),
+                Vertex(Vec3(1.0f, -1.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f),
+                       Vec2(1.0f, 0.0f)),
+                Vertex(Vec3(1.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f),
+                       Vec2(1.0f, 1.0f)),
+                Vertex(Vec3(-1.0f, 1.0f, 0.0f), Vec3(1.0f, 1.0f, 1.0f),
+                       Vec2(0.0f, 1.0f)),
+            });
 
   return vshader;
 }
@@ -227,7 +230,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .depthClampEnable = VK_FALSE,
       .rasterizerDiscardEnable = VK_FALSE,
       .polygonMode = VK_POLYGON_MODE_FILL,
-      .cullMode = VK_CULL_MODE_BACK_BIT,
+      .cullMode = VK_CULL_MODE_NONE,
       .frontFace = VK_FRONT_FACE_CLOCKWISE,
       .depthBiasEnable = false,
       .lineWidth = 1.0f,

@@ -18,7 +18,7 @@ std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
 
   attr_desc[0].binding = 0;
   attr_desc[0].location = 0;
-  attr_desc[0].format = VK_FORMAT_R32G32_SFLOAT;
+  attr_desc[0].format = VK_FORMAT_R32G32B32_SFLOAT;
   attr_desc[0].offset = offsetof(Vertex, mPos);
 
   attr_desc[1].binding = 0;

@@ -69,10 +69,8 @@ public:
     Rectangle dest;
     Color tint;
     bool flipped;
-    // note: origin unimplemented
     Vec2 origin = Vec2(0, 0);
-    // note: rotation unimplemented
-    double rotation;
+    double rotation = 0.0;
   };
 
   /// Draw the given texture to the screen (multiple options version).

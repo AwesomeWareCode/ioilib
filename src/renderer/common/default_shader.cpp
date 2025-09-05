@@ -4,13 +4,13 @@
 #include <mutex>
 
 static char vertShader[] = "#version 450\n"
-                           "layout(location = 0) in vec2 inPosition;\n"
+                           "layout(location = 0) in vec3 inPosition;\n"
                            "layout(location = 1) in vec3 inColor;\n"
                            "layout(location = 2) in vec2 inTexCoord;\n"
                            "layout(location = 0) out vec3 fragColor;\n"
                            "layout(location = 1) out vec2 fragTexCoord;\n"
                            "void main() {\n"
-                           "  gl_Position = vec4(inPosition, 0.0, 1.0);\n"
+                           "  gl_Position = vec4(inPosition, 1.0);\n"
                            "  fragColor = inColor;\n"
                            "  fragTexCoord = inTexCoord;\n"
                            "}";
