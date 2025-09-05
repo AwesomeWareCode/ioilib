@@ -40,7 +40,8 @@ KeyboardKey native_key_to_key(int key);
 
 // Common enum for setting/testing the state of keyboard/mouse
 enum {
-  BITWISE_BUTTON_DOWN = 0b001,
-  BITWISE_BUTTON_PRESSED = 0b010,
-  BITWISE_BUTTON_RELEASED = 0b100,
+  BITWISE_BUTTON_DOWN = 0b0001,
+  BITWISE_BUTTON_PRESSED = 0b0010,
+  BITWISE_BUTTON_RELEASED = 0b0100,
+  BITWISE_BUTTON_READY_REMOVE = 0b1000,
 };

@@ -147,10 +147,11 @@ void WaylandWindow::finish() {
 
   std::vector<unsigned int> toRemove;
   for (auto key : mKeyStateMap) {
-    if (key.second == 0b100) {
+    if (key.second == BITWISE_BUTTON_READY_REMOVE) {
       toRemove.push_back(key.first);
     } else {
-      mKeyStateMap.insert_or_assign(key.first, key.second & 0b010);
+      mKeyStateMap.insert_or_assign(key.first,
+                                    key.second ^ !BITWISE_BUTTON_PRESSED);
     }
   }
   for (auto key : toRemove) {
