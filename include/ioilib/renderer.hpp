@@ -64,10 +64,10 @@ public:
     friend class VulkanRenderer;
 
   public:
-    Texture *texture;
-    Rectangle source;
-    Rectangle dest;
-    Color tint;
+    Texture *texture = nullptr;
+    Rectangle source = Rectangle(0, 0, 0, 0);
+    Rectangle dest = Rectangle(0, 0, 0, 0);
+    Color tint = Color::white();
     bool flippedX = false;
     bool flippedY = false;
     Vec2 origin = Vec2(0, 0);
