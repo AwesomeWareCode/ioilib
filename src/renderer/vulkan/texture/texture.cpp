@@ -562,35 +562,57 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   auto ox = (origin.x / dstWidth);
   auto oy = (origin.y / dstHeight);
 
+  Vec3 pos[4] = {
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+  };
+
   if (opts->rotation == 0) {
-    self->mVertices[0].mPos.x = dx - ox;
-    self->mVertices[0].mPos.y = dy - oy;
-    self->mVertices[1].mPos.x = (dx + dw) - ox;
-    self->mVertices[1].mPos.y = dy - oy;
-    self->mVertices[3].mPos.x = dx - ox;
-    self->mVertices[3].mPos.y = (dy + dh) - oy;
-    self->mVertices[2].mPos.x = (dx + dw) - ox;
-    self->mVertices[2].mPos.y = (dy + dh) - oy;
+    pos[0].x = dx - ox;
+    pos[0].y = dy - oy;
+    pos[1].x = (dx + dw) - ox;
+    pos[1].y = dy - oy;
+    pos[3].x = dx - ox;
+    pos[3].y = (dy + dh) - oy;
+    pos[2].x = (dx + dw) - ox;
+    pos[2].y = (dy + dh) - oy;
   } else {
     float sinRotation = sinf(opts->rotation);
     float cosRotation = cosf(opts->rotation);
-    self->mVertices[0].mPos.x = dx + -ox * cosRotation - -oy * sinRotation;
-    self->mVertices[0].mPos.y = dy + -ox * sinRotation + -oy * cosRotation;
+    pos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
+    pos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
 
-    self->mVertices[1].mPos.x =
-        dx + (-ox + dw) * cosRotation - -oy * sinRotation;
-    self->mVertices[1].mPos.y =
-        dy + (-ox + dw) * sinRotation + -oy * cosRotation;
+    pos[1].x = dx + (-ox + dw) * cosRotation - -oy * sinRotation;
+    pos[1].y = dy + (-ox + dw) * sinRotation + -oy * cosRotation;
 
-    self->mVertices[2].mPos.x =
-        dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
-    self->mVertices[2].mPos.y =
-        dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
+    pos[2].x = dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
+    pos[2].y = dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
 
-    self->mVertices[3].mPos.x =
-        dx + -ox * cosRotation - (-oy + dh) * sinRotation;
-    self->mVertices[3].mPos.y =
-        dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+    pos[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
+    pos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+  }
+  if (opts->flippedX && !opts->flippedY) {
+    self->mVertices[0].mPos = pos[1];
+    self->mVertices[1].mPos = pos[0];
+    self->mVertices[2].mPos = pos[3];
+    self->mVertices[3].mPos = pos[2];
+  } else if (!opts->flippedX && opts->flippedY) {
+    self->mVertices[0].mPos = pos[3];
+    self->mVertices[1].mPos = pos[2];
+    self->mVertices[2].mPos = pos[1];
+    self->mVertices[3].mPos = pos[0];
+  } else if (opts->flippedX && opts->flippedY) {
+    self->mVertices[0].mPos = pos[2];
+    self->mVertices[1].mPos = pos[3];
+    self->mVertices[2].mPos = pos[0];
+    self->mVertices[3].mPos = pos[1];
+  } else {
+    self->mVertices[0].mPos = pos[0];
+    self->mVertices[1].mPos = pos[1];
+    self->mVertices[2].mPos = pos[2];
+    self->mVertices[3].mPos = pos[3];
   }
 
   // color

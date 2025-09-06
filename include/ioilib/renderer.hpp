@@ -68,7 +68,8 @@ public:
     Rectangle source;
     Rectangle dest;
     Color tint;
-    bool flipped;
+    bool flippedX = false;
+    bool flippedY = false;
     Vec2 origin = Vec2(0, 0);
     double rotation = 0.0;
   };
