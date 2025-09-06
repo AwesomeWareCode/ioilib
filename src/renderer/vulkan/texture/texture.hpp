@@ -39,7 +39,10 @@ private:
 
   std::array<VertexBuffer *, 16384> mBuffers;
   int mBufferIndex = 0;
+
   std::vector<Vertex> mVertices;
+  std::vector<uint16_t> mIndices;
+  size_t mVertLength = 0;
 
   Vec2 mGeometry;
 
@@ -47,13 +50,12 @@ private:
 
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
-  static void draw_blip(Renderer::TextureOptions *self,
-                        VulkanTexture *dstImage);
-  static void draw_quad(Renderer::TextureOptions *self,
-                        VulkanTexture *dstImage);
+  // Draw using the blit functions
+  void draw_blit(Renderer::TextureOptions *opts, VulkanTexture *dstImage);
 
-  void (*mDrawFunc)(Renderer::TextureOptions *self,
-                    VulkanTexture *dstImage) = draw_blip;
+  void reset_quads();
+  void push_quads(Renderer::TextureOptions *opts, VulkanTexture *dstImage);
+  void draw_quads();
 
   void desc_setup();
   void destroy();

@@ -6,6 +6,7 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include <array>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
@@ -92,11 +93,7 @@ void VulkanTexture::set_shader(Shader *shader) {
   auto device = mRenderer->setup()->logical_device();
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
 
-  this->mDrawFunc = draw_quad;
   mShader = shader;
-
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-  }
 
   if (mDescPool != nullptr) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);
@@ -447,17 +444,16 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
                            &blitRegion);
 }
 
-void VulkanTexture::draw_blip(Renderer::TextureOptions *opts,
+void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
                               VulkanTexture *dstImage) {
-  auto self = reinterpret_cast<VulkanTexture *>(opts->texture);
   auto source = opts->source;
   auto dest = opts->dest;
 
   auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
 
-  auto command_pool = self->mRenderer->command_pool();
+  auto command_pool = mRenderer->command_pool();
 
-  command_pool->transition_image(self->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
   command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_GENERAL,
@@ -507,11 +503,10 @@ void VulkanTexture::draw_blip(Renderer::TextureOptions *opts,
                          }};
 
   command_pool->blit_image(
-      self->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
+      mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
 
-  command_pool->transition_image(self->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                  VK_IMAGE_LAYOUT_GENERAL);
 
   command_pool->transition_image(vdimage->mImage,
@@ -519,23 +514,25 @@ void VulkanTexture::draw_blip(Renderer::TextureOptions *opts,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
-static VkDeviceSize offsets[] = {0};
+void VulkanTexture::reset_quads() {
+  mVertices.erase(mVertices.begin(), mVertices.end());
+  mIndices.erase(mIndices.begin(), mIndices.end());
+  mVertLength = 0;
+};
 
-void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
-                              VulkanTexture *dstImage) {
-  auto self = reinterpret_cast<VulkanTexture *>(opts->texture);
+int what = 0;
+
+void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
+                               VulkanTexture *dstImage) {
   auto source = opts->source;
   auto dest = opts->dest;
   auto tint = opts->tint;
   auto origin = opts->origin;
 
-  auto command_pool = self->mRenderer->command_pool();
+  auto image_index = mRenderer->image_index();
 
-  auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
-  auto image_index = self->mRenderer->image_index();
-
-  auto srcWidth = self->width();
-  auto srcHeight = self->height();
+  auto srcWidth = width();
+  auto srcHeight = height();
   auto dstWidth = dstImage->width() / 2.0;
   auto dstHeight = dstImage->height() / 2.0;
 
@@ -543,15 +540,6 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
   auto sy = (source.y / srcHeight);
   auto sw = (source.width / srcWidth);
   auto sh = (source.height / srcHeight);
-
-  self->mVertices[0].mTexCoord.x = sx;
-  self->mVertices[0].mTexCoord.y = sy;
-  self->mVertices[1].mTexCoord.x = sx + sw;
-  self->mVertices[1].mTexCoord.y = sy;
-  self->mVertices[2].mTexCoord.x = sx + sw;
-  self->mVertices[2].mTexCoord.y = sy + sh;
-  self->mVertices[3].mTexCoord.x = sx;
-  self->mVertices[3].mTexCoord.y = sy + sh;
 
   auto dx = (dest.x / dstWidth) - 1.0f;
   auto dy = (dest.y / dstHeight) - 1.0f;
@@ -561,6 +549,22 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
 
   auto ox = (origin.x / dstWidth);
   auto oy = (origin.y / dstHeight);
+
+  std::array<Vertex, 4> verts = {
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx, sy)),
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx + sw, sy)),
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx + sw, sy + sh)),
+      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx, sy + sh)),
+  };
+
+  verts[0].mTexCoord.x = sx;
+  verts[0].mTexCoord.y = sy;
+  verts[1].mTexCoord.x = sx + sw;
+  verts[1].mTexCoord.y = sy;
+  verts[2].mTexCoord.x = sx + sw;
+  verts[2].mTexCoord.y = sy + sh;
+  verts[3].mTexCoord.x = sx;
+  verts[3].mTexCoord.y = sy + sh;
 
   Vec3 pos[4] = {
       Vec3(0, 0, 0),
@@ -593,43 +597,72 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
     pos[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
     pos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
   }
+
   if (opts->flippedX && !opts->flippedY) {
-    self->mVertices[0].mPos = pos[1];
-    self->mVertices[1].mPos = pos[0];
-    self->mVertices[2].mPos = pos[3];
-    self->mVertices[3].mPos = pos[2];
+    verts[0].mPos = pos[1];
+    verts[1].mPos = pos[0];
+    verts[2].mPos = pos[3];
+    verts[3].mPos = pos[2];
   } else if (!opts->flippedX && opts->flippedY) {
-    self->mVertices[0].mPos = pos[3];
-    self->mVertices[1].mPos = pos[2];
-    self->mVertices[2].mPos = pos[1];
-    self->mVertices[3].mPos = pos[0];
+    verts[0].mPos = pos[3];
+    verts[1].mPos = pos[2];
+    verts[2].mPos = pos[1];
+    verts[3].mPos = pos[0];
   } else if (opts->flippedX && opts->flippedY) {
-    self->mVertices[0].mPos = pos[2];
-    self->mVertices[1].mPos = pos[3];
-    self->mVertices[2].mPos = pos[0];
-    self->mVertices[3].mPos = pos[1];
+    verts[0].mPos = pos[2];
+    verts[1].mPos = pos[3];
+    verts[2].mPos = pos[0];
+    verts[3].mPos = pos[1];
   } else {
-    self->mVertices[0].mPos = pos[0];
-    self->mVertices[1].mPos = pos[1];
-    self->mVertices[2].mPos = pos[2];
-    self->mVertices[3].mPos = pos[3];
+    verts[0].mPos = pos[0];
+    verts[1].mPos = pos[1];
+    verts[2].mPos = pos[2];
+    verts[3].mPos = pos[3];
   }
 
   // color
   for (int i = 0; i < 4; i++) {
-    self->mVertices[i].mColor.x = (tint.r / 255.0);
-    self->mVertices[i].mColor.y = (tint.g / 255.0);
-    self->mVertices[i].mColor.z = (tint.b / 255.0);
+    verts[i].mColor.x = (tint.r / 255.0);
+    verts[i].mColor.y = (tint.g / 255.0);
+    verts[i].mColor.z = (tint.b / 255.0);
   }
+  size_t vertLength = mVertices.size();
 
-  if (self->mBufferIndex < self->mBuffers.size()) {
-    if (self->mBuffers.at(self->mBufferIndex) == nullptr) {
-      self->mBuffers.at(self->mBufferIndex) =
-          new VertexBuffer(self->mRenderer, self->mVertices);
+  std::vector<uint16_t> indices = {
+      uint16_t(vertLength + 0), //
+      uint16_t(vertLength + 1), //
+      uint16_t(vertLength + 2), //
+      uint16_t(vertLength + 2), //
+      uint16_t(vertLength + 3), //
+      uint16_t(vertLength + 0), //
+  };
+
+  mVertices.insert(mVertices.end(), verts.begin(), verts.end());
+  mIndices.insert(mIndices.end(), indices.begin(), indices.end());
+}
+
+// For some reason we need an array that starts with NULL, this tells Vulkan
+// that we have no offsets.
+static VkDeviceSize offsets[] = {0};
+
+void VulkanTexture::draw_quads() {
+  auto command_pool = mRenderer->command_pool();
+  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+
+  if (mBufferIndex < mBuffers.size()) {
+    if (mVertices.size() == 0) {
+      return;
     }
 
-    auto buffer = self->mBuffers.at(self->mBufferIndex);
-    buffer->set_vertices(&self->mVertices);
+    if (mBuffers.at(mBufferIndex) == nullptr) {
+      mBuffers.at(mBufferIndex) =
+          new VertexBuffer(mRenderer, mVertices, mIndices);
+    } else {
+      mBuffers.at(mBufferIndex)->set_vertices(&mVertices);
+      mBuffers.at(mBufferIndex)->set_indices(&mIndices);
+    }
+
+    auto buffer = mBuffers.at(mBufferIndex);
 
     command_pool->bind_vertex_buffers(0, 1, &buffer->vertexBuffer->buffer,
                                       offsets);
@@ -638,14 +671,14 @@ void VulkanTexture::draw_quad(Renderer::TextureOptions *opts,
 
     command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                        vshader->mPipelineLayout, 0, 1,
-                                       &self->mDescSet, 0, nullptr);
+                                       &mDescSet, 0, nullptr);
 
-    command_pool->draw_indexed(6, 1, 0, 0, 0);
+    command_pool->draw_indexed(mIndices.size(), 1, 0, 0, 0);
 
-    ++self->mBufferIndex;
+    ++mBufferIndex;
   } else {
     println("refusing to draw texture a {}nth time! investigate!",
-            self->mBufferIndex);
+            mBufferIndex);
   }
 };
 
@@ -697,7 +730,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+      .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
   };
 
   VkWriteDescriptorSet descWrite{

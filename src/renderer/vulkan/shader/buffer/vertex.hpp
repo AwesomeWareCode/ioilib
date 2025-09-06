@@ -7,9 +7,6 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-const std::vector<uint16_t> indices = {0, 1, 2, 2, 3, 0};
-const VkDeviceSize indSize = sizeof(indices[0]) * indices.size();
-
 class VulkanRenderer;
 
 // A Vertex is exactly what you think it is.
@@ -46,9 +43,12 @@ public:
   Buffer *vertexBuffer = nullptr;
   Buffer *indexBuffer = nullptr;
 
-  VertexBuffer(VulkanRenderer *mRenderer, std::vector<Vertex> vertices);
+  VertexBuffer() {};
+  VertexBuffer(VulkanRenderer *mRenderer, std::vector<Vertex> vertices,
+               std::vector<uint16_t> indices);
   ~VertexBuffer();
 
   std::vector<Vertex> vertices() { return mVertices; }
   void set_vertices(std::vector<Vertex> *vertices);
+  void set_indices(std::vector<uint16_t> *indices);
 };

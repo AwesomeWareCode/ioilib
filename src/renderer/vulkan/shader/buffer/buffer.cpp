@@ -26,9 +26,6 @@ Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,
   VK_CMD(vmaCreateBuffer(mAllocator, &bufferInfo, &allocInfo, &th->buffer,
                          &th->mAllocation, nullptr));
 
-  th->mRenderer->command_pool()->alloc_buffers(VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-                                               &th->mCommandBuffer, 1);
-
   VK_CMD(vmaMapMemory(th->mRenderer->allocator(), th->mAllocation,
                       &th->mMappedMemory));
 
@@ -53,42 +50,12 @@ void Buffer::update(VkDevice device, const void *buf, size_t size) {
   memcpy(mMappedMemory, buf, static_cast<size_t>(size));
 }
 
-// void Buffer::copy_to(Buffer *dstBuffer, VkDeviceSize size) {
-//   vkBeginCommandBuffer(mCommandBuffer, &COMMON_COMMAND_BUFFER_BEGIN_INFO);
-
-//   VkBufferCopy copyRegion{
-//       .srcOffset = 0,
-//       .dstOffset = 0,
-//       .size = size,
-//   };
-
-//   vkCmdCopyBuffer(mCommandBuffer, this->mBuffer, dstBuffer->mBuffer, 1,
-//                   &copyRegion);
-
-//   vkEndCommandBuffer(mCommandBuffer);
-
-//   VkSubmitInfo submitInfo{
-//       .sType = VK_STRUCTURE_TYPE_SUBMIT_INFO,
-//       .commandBufferCount = 1,
-//       .pCommandBuffers = &mCommandBuffer,
-//   };
-
-//   auto graphicsQueue = mRenderer->setup()->graphics_queue();
-
-//   if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, VK_NULL_HANDLE) !=
-//       VK_SUCCESS) {
-//     panic("failed to submit draw command buffer!");
-//   }
-//   vkQueueWaitIdle(graphicsQueue);
-// }
-
 Buffer::~Buffer() {
   auto device = mRenderer->setup()->logical_device();
   auto allocator = mRenderer->allocator();
-
-  mRenderer->command_pool()->free_buffers(&mCommandBuffer, 1);
-
-  vmaFreeMemory(allocator, mAllocation);
-  vmaDestroyBuffer(allocator, buffer, nullptr);
+  vmaFlushAllocation(allocator, mAllocation, 0, VK_WHOLE_SIZE);
+  vmaInvalidateAllocation(allocator, mAllocation, 0, VK_WHOLE_SIZE);
+  // vmaFreeMemory(allocator, mAllocation);
+  vmaDestroyBuffer(allocator, buffer, mAllocation);
   vmaUnmapMemory(allocator, mAllocation);
 }

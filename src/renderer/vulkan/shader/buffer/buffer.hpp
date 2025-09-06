@@ -7,13 +7,13 @@ class Buffer {
   VulkanRenderer *mRenderer;
   VmaAllocation mAllocation;
   VkDeviceMemory mBufferMemory;
-  VkCommandBuffer mCommandBuffer;
 
   void *mMappedMemory;
 
   Buffer(VulkanRenderer *r) : mRenderer(r) {};
 
   friend class VulkanRenderer;
+  friend class VertexBuffer;
 
 public:
   // Buffer() : mRenderer(nullptr) {};

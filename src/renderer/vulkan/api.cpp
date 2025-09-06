@@ -108,16 +108,19 @@ void VulkanRenderer::reset_shader() {
 
 void VulkanRenderer::end_rendering() {
   execute_commands();
-
-  // either draw the framebuffer as a quad, or by blitting, based on whether a
-  // shader is set
   mDrawFunc(this);
 
-  this->end_texture_render();
-
-  for (auto tex : mLoadedTextures) {
-    reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
+  for (auto tex : mDrawnTextures) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    if (vtex->mShader != nullptr) {
+      vtex->draw_quads();
+      vtex->reset_quads();
+    }
+    vtex->mBufferIndex = 0;
   }
+  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
+
+  this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
@@ -365,21 +368,26 @@ void VulkanRenderer::execute_commands() {
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
-      if (vtexture->mShader != curTexShader ||
-          cmd.dstTexture != curDstTexture) {
-        if (curTexShader != nullptr) {
-          end_tex_render_pass();
+      if (vtexture->mShader == nullptr) {
+        vtexture->draw_blit(cmd.variant.b.opts, destImage);
+      } else {
+        if (vtexture->mShader != curTexShader ||
+            cmd.dstTexture != curDstTexture) {
+          if (curTexShader != nullptr) {
+            end_tex_render_pass();
+          }
+          start_tex_render_pass(vtexture, cmd.dstTexture);
+          if (vtexture->mShader != curTexShader) {
+            curTexShader = vtexture->mShader;
+          }
+          if (cmd.dstTexture != curDstTexture) {
+            curDstTexture = cmd.dstTexture;
+          }
         }
-        start_tex_render_pass(vtexture, cmd.dstTexture);
-        if (vtexture->mShader != curTexShader) {
-          curTexShader = vtexture->mShader;
-        }
-        if (cmd.dstTexture != curDstTexture) {
-          curDstTexture = cmd.dstTexture;
-        }
+        vtexture->push_quads(cmd.variant.b.opts, destImage);
+        mDrawnTextures.push_back(texture);
       }
 
-      vtexture->mDrawFunc(cmd.variant.b.opts, destImage);
       if (cmd.variant.b.opts->mTemporary) {
         delete cmd.variant.b.opts;
       }

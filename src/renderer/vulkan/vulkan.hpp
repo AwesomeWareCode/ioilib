@@ -9,6 +9,7 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <list>
 #include <memory>
 #include <string>
 #include <vector>
@@ -70,6 +71,7 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
+  std::list<Texture *> mDrawnTextures;
 
   VkClearValue mClearColor = {
       1.0f,

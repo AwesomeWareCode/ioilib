@@ -109,17 +109,19 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
   vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
                           swapchain->extent(), swapchain->format());
 
-  vshader->mVertexBuffer = new VertexBuffer(
-      this, {
-                Vertex(Vec3(-1.0f, -1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f),
-                       Vec2(0.0f, 0.0f)),
-                Vertex(Vec3(1.0f, -1.0f, 0.0f), Vec3(0.0f, 1.0f, 0.0f),
-                       Vec2(1.0f, 0.0f)),
-                Vertex(Vec3(1.0f, 1.0f, 0.0f), Vec3(0.0f, 0.0f, 1.0f),
-                       Vec2(1.0f, 1.0f)),
-                Vertex(Vec3(-1.0f, 1.0f, 0.0f), Vec3(1.0f, 1.0f, 1.0f),
-                       Vec2(0.0f, 1.0f)),
-            });
+  vshader->mVertexBuffer =
+      new VertexBuffer(this,
+                       {
+                           Vertex(Vec3(-1.0f, -1.0f, 0.0f),
+                                  Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+                           Vertex(Vec3(1.0f, -1.0f, 0.0f),
+                                  Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+                           Vertex(Vec3(1.0f, 1.0f, 0.0f),
+                                  Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+                           Vertex(Vec3(-1.0f, 1.0f, 0.0f),
+                                  Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+                       },
+                       {0, 1, 2, 2, 3, 0});
 
   return vshader;
 }

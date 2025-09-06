@@ -1,5 +1,7 @@
 #include "vertex.hpp"
+#include <cstdint>
 #include <cstring>
+#include <print>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -35,12 +37,11 @@ std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
 }
 
 VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
-                           std::vector<Vertex> vertices)
+                           std::vector<Vertex> vertices,
+                           std::vector<uint16_t> indices)
     : mRenderer(mRenderer), mVertices(vertices) {
-  auto device = mRenderer->setup()->logical_device();
 
-  // create the vertex buffer.
-  VkDeviceSize vertBufSize = sizeof(Vertex) * vertices.size();
+  VkDeviceSize vertBufSize = sizeof(Vertex) * 16384 * 4;
 
   vertexBuffer = mRenderer->create_buffer(
       vertBufSize,
@@ -48,17 +49,13 @@ VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-  vertexBuffer->update(mRenderer->setup()->logical_device(), vertices.data(),
-                       vertBufSize);
+  auto indSize = sizeof(uint16_t) * 16384 * 4;
 
-  // create the indices buffer
   indexBuffer = mRenderer->create_buffer(
       indSize,
       VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_INDEX_BUFFER_BIT,
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
-
-  indexBuffer->update(device, indices.data(), indSize);
 }
 
 VertexBuffer::~VertexBuffer() {
@@ -70,9 +67,21 @@ void VertexBuffer::set_vertices(std::vector<Vertex> *vertices) {
   auto rend = mRenderer;
   auto setup = rend->setup();
   auto device = setup->logical_device();
+  auto allocator = mRenderer->allocator();
 
   VkDeviceSize vertBufSize = sizeof(Vertex) * vertices->size();
 
   vertexBuffer->update(mRenderer->setup()->logical_device(), vertices->data(),
                        vertBufSize);
 }
+
+void VertexBuffer::set_indices(std::vector<uint16_t> *indices) {
+  auto rend = mRenderer;
+  auto setup = rend->setup();
+  auto device = setup->logical_device();
+  auto allocator = mRenderer->allocator();
+
+  auto indSize = sizeof(uint16_t) * indices->size();
+
+  indexBuffer->update(device, indices->data(), indSize);
+};
