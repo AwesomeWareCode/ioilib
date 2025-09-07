@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+#include <array>
 
 #pragma once
 

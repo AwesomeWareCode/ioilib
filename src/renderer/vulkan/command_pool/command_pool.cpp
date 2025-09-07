@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <memory>
 #include <vulkan/vulkan_core.h>
+#include "ioilib/utils/print.hpp"
 
 CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
   CommandPool *th = new CommandPool();

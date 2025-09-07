@@ -9,13 +9,15 @@ set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
 set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
+set(LIBRARY_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
+set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
 
 # because we are so lazy that it starts to take effort: get a glob of every file in the src directory, and then filter out the platform directory and add it back later based on the platform.
 FILE(GLOB_RECURSE _SOURCES src/*.cpp src/*.c)
 list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/windows/*.cpp src/*.c)
+FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
@@ -55,27 +57,27 @@ else()
 set(HAIRETSU_BUILD_FLAG release)
 endif()
 
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
-if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-set(HAIRETSU_OUTPUT libhairetsu.dll)
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-static --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
+if(MSVC)
+set(HAIRETSU_OUTPUT hairetsu.lib)
 else()
-set(HAIRETSU_OUTPUT libhairetsu.so)
+set(HAIRETSU_OUTPUT libhairetsu.a)
 endif()
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} .
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
-set(HAIRETSU_LINK_ARGS PUBLIC hairetsu)
 
+# vulkan
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 add_dependencies(${PROJECT_NAME} hairetsu_build)
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS} ${HAIRETSU_LINK_ARGS})
+target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
@@ -84,15 +86,24 @@ if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
-target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
-
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
-# why the fuck does mingw randomly rename vulkan to vulkan-1 😭
-if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-target_link_libraries(${PROJECT_NAME} vulkan-1 ws2_32)
+if(MSVC)
+find_package(Vulkan REQUIRED)
+target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
+target_compile_options(${PROJECT_NAME} PUBLIC /wd4244 /wd4267)
+target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} ws2_32)
+elseif(MINGW)
+link_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/bin/)
+include_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/include/)
+target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+target_link_libraries(${PROJECT_NAME} PUBLIC vulkan-1 ws2_32)
 else()
+find_package(Vulkan REQUIRED)
+target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
+target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+include_directories(${Vulkan_INCLUDE_DIRS})
 include_directories(/usr/include/pipewire-0.3)
 include_directories(/usr/include/spa-0.2)
-target_link_libraries(${PROJECT_NAME} vulkan xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11)
+target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11)
 endif()

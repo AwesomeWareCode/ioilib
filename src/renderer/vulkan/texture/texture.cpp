@@ -29,11 +29,11 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .imageType = VK_IMAGE_TYPE_2D,
       .format = VK_FORMAT_R8G8B8A8_SRGB,
       .extent =
-          (VkExtent3D){
+          VkExtent3D({
               .width = imWidth,
               .height = imHeight,
               .depth = 1,
-          },
+          }),
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
@@ -115,13 +115,13 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .imageType = VK_IMAGE_TYPE_2D,
       .format = format,
       .extent =
-          (VkExtent3D){
+          VkExtent3D({
               .width = width,   // These are set when the load_texture_blank
                                 // function actually activates.
               .height = height, // These are set when the load_texture_blank
                                 // function actually activates.
               .depth = 1,
-          },
+          }),
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
@@ -170,35 +170,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   return tex;
 };
 
-static VkFormat format_translation[] = {
-    [(uint8_t)TextureFormat::Undefined] = VK_FORMAT_UNDEFINED,
-    [(uint8_t)TextureFormat::R8G8B8A8_UNORM] = VK_FORMAT_R8G8B8A8_UNORM,
-    [(uint8_t)TextureFormat::R8G8B8A8_SNORM] = VK_FORMAT_R8G8B8A8_SNORM,
-    [(uint8_t)TextureFormat::R8G8B8A8_UINT] = VK_FORMAT_R8G8B8A8_UINT,
-    [(uint8_t)TextureFormat::R8G8B8A8_SINT] = VK_FORMAT_R8G8B8A8_SINT,
-    [(uint8_t)TextureFormat::A8B8G8R8_UNORM_PACK32] =
-        VK_FORMAT_A8B8G8R8_UNORM_PACK32,
-    [(uint8_t)TextureFormat::A8B8G8R8_SNORM_PACK32] =
-        VK_FORMAT_A8B8G8R8_SNORM_PACK32,
-    [(uint8_t)TextureFormat::A8B8G8R8_UINT_PACK32] =
-        VK_FORMAT_A8B8G8R8_UINT_PACK32,
-    [(uint8_t)TextureFormat::A8B8G8R8_SINT_PACK32] =
-        VK_FORMAT_A8B8G8R8_SINT_PACK32,
-    [(uint8_t)TextureFormat::R16G16B16A16_UINT] = VK_FORMAT_R16G16B16A16_UINT,
-    [(uint8_t)TextureFormat::R16G16B16A16_SINT] = VK_FORMAT_R16G16B16A16_SINT,
-    [(uint8_t)TextureFormat::R16G16B16A16_SFLOAT] =
-        VK_FORMAT_R16G16B16A16_SFLOAT,
-    [(uint8_t)TextureFormat::R32_UINT] = VK_FORMAT_R32_UINT,
-    [(uint8_t)TextureFormat::R32_SINT] = VK_FORMAT_R32_SINT,
-    [(uint8_t)TextureFormat::R32_SFLOAT] = VK_FORMAT_R32_SFLOAT,
-    [(uint8_t)TextureFormat::R32G32_UINT] = VK_FORMAT_R32G32_UINT,
-    [(uint8_t)TextureFormat::R32G32_SINT] = VK_FORMAT_R32G32_SINT,
-    [(uint8_t)TextureFormat::R32G32_SFLOAT] = VK_FORMAT_R32G32_SFLOAT,
-    [(uint8_t)TextureFormat::R32G32B32A32_UINT] = VK_FORMAT_R32G32B32A32_UINT,
-    [(uint8_t)TextureFormat::R32G32B32A32_SINT] = VK_FORMAT_R32G32B32A32_SINT,
-    [(uint8_t)TextureFormat::R32G32B32A32_SFLOAT] =
-        VK_FORMAT_R32G32B32A32_SFLOAT,
-};
+
 
 Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   int imageSize = width * height * 4 * sizeof(uint8_t);
@@ -210,8 +182,38 @@ Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
 Texture *VulkanRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
                                                uint32_t length,
                                                TextureFormat format) {
-  return internal_load_texture_blank(width, height, length,
-                                     format_translation[(uint8_t)format]);
+  VkFormat f;
+  switch(format) {
+    case TextureFormat::Undefined: f = VK_FORMAT_UNDEFINED; break;
+    case TextureFormat::R8G8B8A8_UNORM: f = VK_FORMAT_R8G8B8A8_UNORM; break;
+    case TextureFormat::R8G8B8A8_SNORM: f = VK_FORMAT_R8G8B8A8_SNORM; break;
+    case TextureFormat::R8G8B8A8_UINT: f = VK_FORMAT_R8G8B8A8_UINT; break;
+    case TextureFormat::R8G8B8A8_SINT: f = VK_FORMAT_R8G8B8A8_SINT; break;
+    case TextureFormat::A8B8G8R8_UNORM_PACK32:
+        f = VK_FORMAT_A8B8G8R8_UNORM_PACK32; break;
+    case TextureFormat::A8B8G8R8_SNORM_PACK32:
+        f = VK_FORMAT_A8B8G8R8_SNORM_PACK32; break;
+    case TextureFormat::A8B8G8R8_UINT_PACK32:
+        f = VK_FORMAT_A8B8G8R8_UINT_PACK32; break;
+    case TextureFormat::A8B8G8R8_SINT_PACK32:
+        f = VK_FORMAT_A8B8G8R8_SINT_PACK32; break;
+    case TextureFormat::R16G16B16A16_UINT: f = VK_FORMAT_R16G16B16A16_UINT; break;
+    case TextureFormat::R16G16B16A16_SINT: f = VK_FORMAT_R16G16B16A16_SINT; break;
+    case TextureFormat::R16G16B16A16_SFLOAT:
+        f = VK_FORMAT_R16G16B16A16_SFLOAT; break;
+    case TextureFormat::R32_UINT: f = VK_FORMAT_R32_UINT; break;
+    case TextureFormat::R32_SINT: f = VK_FORMAT_R32_SINT; break;
+    case TextureFormat::R32_SFLOAT: f = VK_FORMAT_R32_SFLOAT; break;
+    case TextureFormat::R32G32_UINT: f = VK_FORMAT_R32G32_UINT; break;
+    case TextureFormat::R32G32_SINT: f = VK_FORMAT_R32G32_SINT; break;
+    case TextureFormat::R32G32_SFLOAT: f = VK_FORMAT_R32G32_SFLOAT; break;
+    case TextureFormat::R32G32B32A32_UINT: f = VK_FORMAT_R32G32B32A32_UINT; break;
+    case TextureFormat::R32G32B32A32_SINT: f = VK_FORMAT_R32G32B32A32_SINT; break;
+    case TextureFormat::R32G32B32A32_SFLOAT:
+        f = VK_FORMAT_R32G32B32A32_SFLOAT; break;
+  };
+
+  return internal_load_texture_blank(width, height, length, f);
 }
 
 VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
@@ -368,10 +370,9 @@ void VulkanTexture::resize(int width, int height) {
 void VulkanRenderer::update_texture(Texture *texture,
                                     std::vector<uint8_t> imageData) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
-  char *data;
+  void *data;
 
-  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation,
-                      (void *_Nullable *_Nonnull)&data));
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation, &data));
 
   VkImageSubresource subRes = {
       .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -386,9 +387,10 @@ void VulkanRenderer::update_texture(Texture *texture,
   const int bytesPerPixel = 4;
   std::size_t dataRowSize = bytesPerPixel * texture->width();
   unsigned char *mapped = imageData.data();
+  char * d = (char*)data;
   for (int i = 0; i < texture->height(); ++i) {
-    std::memcpy(data, mapped, dataRowSize);
-    data += rowPitch;
+    std::memcpy(d, mapped, dataRowSize);
+    d += rowPitch;
     mapped += dataRowSize;
   }
   vmaUnmapMemory(mAllocator, vtexture->mAllocation);
@@ -425,7 +427,7 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
               .baseArrayLayer = 0,
               .layerCount = 1,
           },
-      .srcOffset = (VkOffset3D){(int)source.x, (int)source.y, 0},
+      .srcOffset = VkOffset3D({(int)source.x, (int)source.y, 0}),
       .dstSubresource =
           {
               .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -433,9 +435,9 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
               .baseArrayLayer = 0,
               .layerCount = 1,
           },
-      .dstOffset = (VkOffset3D){(int)dest.x, (int)dest.y, 0},
+      .dstOffset = VkOffset3D({(int)dest.x, (int)dest.y, 0}),
       .extent =
-          (VkExtent3D){(uint32_t)this->width(), (uint32_t)this->height(), 1}};
+          VkExtent3D({(uint32_t)this->width(), (uint32_t)this->height(), 1})};
 
   auto command_pool = this->mRenderer->command_pool();
   command_pool->copy_image(this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
@@ -574,14 +576,14 @@ void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
   };
 
   if (opts->rotation == 0) {
-    pos[0].x = dx - ox;
-    pos[0].y = dy - oy;
-    pos[1].x = (dx + dw) - ox;
-    pos[1].y = dy - oy;
-    pos[3].x = dx - ox;
-    pos[3].y = (dy + dh) - oy;
-    pos[2].x = (dx + dw) - ox;
-    pos[2].y = (dy + dh) - oy;
+    pos[0].x = (float)(dx - ox);
+    pos[0].y = (float)(dy - oy);
+    pos[1].x = (float)((dx + dw) - ox);
+    pos[1].y = (float)(dy - oy);
+    pos[3].x = (float)(dx - ox);
+    pos[3].y = (float)((dy + dh) - oy);
+    pos[2].x = (float)((dx + dw) - ox);
+    pos[2].y = (float)((dy + dh) - oy);
   } else {
     float sinRotation = sinf(opts->rotation);
     float cosRotation = cosf(opts->rotation);

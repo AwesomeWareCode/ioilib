@@ -1,5 +1,5 @@
-#ifdef __linux__
 #include "window.hpp"
+#include "ioilib/utils/print.hpp"
 
 bool X11Window::is_fullscreen() { panic("unimplemented"); };
 bool X11Window::is_hidden() { panic("unimplemented"); };
@@ -48,4 +48,3 @@ void X11Window::take_screenshot(std::string fileName) {
   panic("unimplemented");
 };
 void X11Window::open_url(std::string url) { panic("unimplemented"); };
-#endif

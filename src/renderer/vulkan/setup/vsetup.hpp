@@ -4,6 +4,8 @@
 #include <string>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+#include <cstdint>
+#include <array>
 
 #pragma once
 
@@ -60,9 +62,7 @@ public:
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
-  static ssize_t physical_device_suitability(WindowWithVulkan *win,
-                                             VkSurfaceKHR vk_surface,
-                                             VkPhysicalDevice device);
+  static signed int physical_device_suitability(WindowWithVulkan *win, VkSurfaceKHR vk_surface, VkPhysicalDevice device);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 

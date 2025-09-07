@@ -1,5 +1,11 @@
 #pragma once
 
+#ifdef _WIN32
+#define IOILIB_EXPORT __declspec(dllexport)
+#else 
+#define IOILIB_EXPORT __attribute__((visibility("default")))
+#endif
+
 // Vector2, 2 components
 #include <cstdint>
 #include <optional>
@@ -168,10 +174,10 @@ enum class ImageFilterType {
 // Image, pixel data stored in CPU memory (RAM)
 class Image {
   struct ir_image *inner; // transparent struct
-  Image() {};
+  IOILIB_EXPORT Image() {};
 
 public:
-  ~Image();
+  IOILIB_EXPORT ~Image();
 
   // Extents, as returned by Image::extents
   struct Extents {
@@ -195,22 +201,22 @@ public:
   };
 
   /// The width of the represented image.
-  uint32_t width();
+  IOILIB_EXPORT uint32_t width();
 
   /// The height of the represented image.
-  uint32_t height();
+  IOILIB_EXPORT uint32_t height();
 
   /// The number of channels in the color representation of the image.
-  uint8_t channels();
+  IOILIB_EXPORT uint8_t channels();
 
   /// Add this to an index to get to the sample in the next channel.
-  size_t channel_stride();
+  IOILIB_EXPORT size_t channel_stride();
 
   /// Add this to an index to get to the next sample in x-direction.
-  size_t width_stride();
+  IOILIB_EXPORT size_t width_stride();
 
   /// Add this to an index to get to the next sample in y-direction.
-  size_t height_stride();
+  IOILIB_EXPORT size_t height_stride();
 
   /// The PixelFormat of the image
   // PixelFormat format();
@@ -218,55 +224,55 @@ public:
   /// Makes an educated guess about the image format based on the Magic Bytes at
   /// the beginning. TGA is not supported by this function. This is not to be
   /// trusted on the validity of the whole memory block
-  static ImageFormat guess_format(std::vector<uint8_t> data);
+  IOILIB_EXPORT static ImageFormat guess_format(std::vector<uint8_t> data);
 
   /// Open the image located at the path specified. The image’s format is
   /// determined from the path’s file extension.
-  static Image from_file(std::string file);
+  IOILIB_EXPORT static Image from_file(std::string file);
 
   /// Create a new image from the given byte array that represents a file
   /// format.
-  static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
+  IOILIB_EXPORT static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
 
   /// Create a new image from the given RGBA8 byte array
-  static Image from_raw(uint32_t width, uint32_t height,
+  IOILIB_EXPORT static Image from_raw(uint32_t width, uint32_t height,
                         std::vector<uint8_t> data);
 
   /// Creates a blank image with the given dimensions
-  static Image blank(int width, int height);
+  IOILIB_EXPORT static Image blank(int width, int height);
 
   // Get bounds in the order of coordinate inputs.
   // This function should be used whenever working with image coordinates
   // opposed to buffer coordinates .The only difference compared to extents is
   // the output type.
-  Bounds bounds();
+  IOILIB_EXPORT Bounds bounds();
 
   // Get the dimensions (channels, width, height).
   // The interface is optimized for use with strides_cwh instead. The channel
   // extent will be before width and height.
-  Extents extents();
+  IOILIB_EXPORT Extents extents();
 
   // Check if a buffer of length len is large enough.
-  bool fits(size_t len);
+  IOILIB_EXPORT bool fits(size_t len);
 
   // If there are any samples aliasing each other.
   // If this is not the case, it would always be safe to allow mutable access to
   // two different samples at the same time. Otherwise, this operation would
   // need additional checks. When one dimension overflows usize with its stride
   // we also consider this aliasing.
-  bool has_aliased_samples();
+  IOILIB_EXPORT bool has_aliased_samples();
 
   // Check that the pixel and the channel index are in bounds.
   // An in-bound coordinate does not yet guarantee that the corresponding
   // calculation of a buffer index does not overflow. However, if such a buffer
   // large enough to hold all samples actually exists in memory, this property
   // of course follows.
-  bool in_bounds(uint8_t channels, uint32_t width, uint32_t height);
+  IOILIB_EXPORT bool in_bounds(uint8_t channels, uint32_t width, uint32_t height);
 
   // Resolve the index of a particular sample.
   // returns SIZE_MAX if the index is outside the bounds or does not fit into a
   // usize.
-  size_t index(uint8_t channels, uint32_t width, uint32_t height);
+  IOILIB_EXPORT size_t index(uint8_t channels, uint32_t width, uint32_t height);
 
   // Get the minimum length of a buffer such that all in-bounds samples have
   // valid indices.
@@ -276,16 +282,16 @@ public:
   // check_alias_invariants. For compact images (no aliasing and no unindexed
   // samples) this is width*height*channels. But for both of the other cases,
   // the reasoning is slightly more involved.
-  size_t min_length();
+  IOILIB_EXPORT size_t min_length();
 
   // Shrink the image to the minimum of current and given extents.
-  void shrink_to(uint8_t channels, uint32_t width, uint32_t height);
+  IOILIB_EXPORT void shrink_to(uint8_t channels, uint32_t width, uint32_t height);
 
   // Get the strides for indexing matrix-like [(c, w, h)].
   //
   // For a row-major layout with grouped samples, the result is strictly
   // increasing.
-  Strides strides_cwh();
+  IOILIB_EXPORT Strides strides_cwh();
 
   // View the samples as a slice.
   //
@@ -296,20 +302,20 @@ public:
   // The slice is not limited to the region of the image and not all sample
   // indices are valid indices into this buffer. See image_mut_slice as an
   // alternative.
-  std::vector<uint8_t> as_slice();
+  IOILIB_EXPORT std::vector<uint8_t> as_slice();
 
   // Return the portion of the buffer that holds sample values.
   // This may fail when the coordinates in this image are either out-of-bounds
   // of the underlying buffer or can not be represented. Note that the slice may
   // have holes that do not correspond to any sample in the image represented by
   // it.
-  std::vector<uint8_t> image_slice();
+  IOILIB_EXPORT std::vector<uint8_t> image_slice();
 
   /// Get a reference to a single sample.
-  std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y);
+  IOILIB_EXPORT std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y);
 
   /// Return a resized copy of the image
-  Image resize(uint32_t width, uint32_t height, ImageFilterType filter);
+  IOILIB_EXPORT Image resize(uint32_t width, uint32_t height, ImageFilterType filter);
 };
 
 enum class TextureFormat : uint8_t {
@@ -406,7 +412,7 @@ class Font {
 
 public:
   ~Font();
-  static std::vector<Font *> from_file(const char *path);
+  IOILIB_EXPORT static std::vector<Font *> from_file(const char *path);
 };
 
 // Keyboard keys (US keyboard layout)

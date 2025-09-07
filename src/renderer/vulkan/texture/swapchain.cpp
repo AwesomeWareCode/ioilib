@@ -35,10 +35,10 @@ void Swapchain::setup() {
   }
   auto capabilities = support.capabilities();
 
-  mSwapExtent = (VkExtent2D){
+  mSwapExtent = VkExtent2D({
       .width = (uint32_t)width,
       .height = (uint32_t)height,
-  };
+  });
 
   mTempImages = (VkImage *)malloc(MAX_FRAMES_IN_FLIGHT * sizeof(VkImage));
   // Go through the available formats and select the one that's SRGB.
@@ -124,10 +124,10 @@ void Swapchain::create() {
   auto window = mRenderer->window();
   auto logical_device = setup->logical_device();
 
-  mSwapExtent = (VkExtent2D){
+  mSwapExtent = VkExtent2D({
       .width = (uint32_t)window->width(),
       .height = (uint32_t)window->height(),
-  };
+  });
   mCreateInfo.imageExtent = mSwapExtent;
 
   VkResult result;

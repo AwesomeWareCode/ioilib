@@ -3,9 +3,8 @@
 #include "../../shared/window.hpp"
 #include "ioilib/window.hpp"
 #include <cstddef>
-#include <minwindef.h>
-#include <windef.h>
 #include <windows.h>
+#include <windowsx.h>
 
 class Win32Window : public WindowWithVulkan {
   WNDCLASS mWndClass = {};
@@ -24,6 +23,8 @@ class Win32Window : public WindowWithVulkan {
 
   static long long winProc(HWND__ *, unsigned int, unsigned long long,
                            long long);
+
+  Vec2 mMousePos = Vec2(0,0);
 
 public:
   Win32Window(std::string title, WindowFlags flags, int width, int height);

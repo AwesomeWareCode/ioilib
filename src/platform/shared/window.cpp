@@ -7,7 +7,6 @@
 #ifdef __linux__
 #endif
 #ifdef __WIN32__
-#include "win32/window.hpp"
 #endif
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
@@ -93,7 +92,5 @@ WindowBuilder &WindowBuilder::height(int height) {
 #endif
 
 #ifdef __WIN32__
-Window *WindowBuilder::build(std::string title) {
-  return new Win32Window(title, mFlags, mWidth, mHeight);
-}
+
 #endif

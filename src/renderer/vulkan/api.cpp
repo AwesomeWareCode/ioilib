@@ -210,6 +210,9 @@ void VulkanRenderer::begin_texture_render(Texture *target) {
   mSelTex = mSelTextureStack.back();
 };
 void VulkanRenderer::end_texture_render() {
+  if(mSelTextureStack.size() <= 1) {
+    return;
+  }
   mSelTextureStack.pop_back();
   mSelTex = mSelTextureStack.back();
 };
@@ -349,13 +352,13 @@ void VulkanRenderer::execute_commands() {
           (float)color.a / 255.0f,
       };
 
-      VkImageSubresourceRange clearRange = (VkImageSubresourceRange){
+      VkImageSubresourceRange clearRange = VkImageSubresourceRange({
           .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
           .baseMipLevel = 0,
           .levelCount = VK_REMAINING_MIP_LEVELS,
           .baseArrayLayer = 0,
           .layerCount = VK_REMAINING_ARRAY_LAYERS,
-      };
+      });
 
       this->mCommandPool->clear_color_image(destImage->mImage,
                                             VK_IMAGE_LAYOUT_GENERAL,

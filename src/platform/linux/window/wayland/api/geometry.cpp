@@ -1,4 +1,4 @@
-#ifdef __linux__
+#include "ioilib/utils/print.hpp"
 #include "../window.hpp"
 
 Vec2 WaylandWindow::get_window_position() {
@@ -21,5 +21,3 @@ void WaylandWindow::set_window_position(Vec2 pos) {
   // But it could be, once this protocol reaches unstable!
   // https://gitlab.freedesktop.org/wayland/wayland-protocols/-/merge_requests/264
 }
-
-#endif

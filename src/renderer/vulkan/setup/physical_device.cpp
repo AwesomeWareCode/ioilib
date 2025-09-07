@@ -5,6 +5,7 @@
 #include <functional>
 #include <set>
 #include <tuple>
+#include <array>
 #include <vulkan/vulkan_core.h>
 
 void VSetup::choose_physical_device(size_t idx) {
@@ -69,9 +70,7 @@ void VSetup::choose_physical_device(size_t idx) {
   }
 }
 
-ssize_t VSetup::physical_device_suitability(WindowWithVulkan *win,
-                                            VkSurfaceKHR vk_surface,
-                                            VkPhysicalDevice device) {
+signed int VSetup::physical_device_suitability(WindowWithVulkan *win, VkSurfaceKHR vk_surface, VkPhysicalDevice device) {
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -128,7 +127,7 @@ bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   std::set<std::string> requiredExtensions(deviceExtensions.begin(),
                                            deviceExtensions.end());
 
-  for (int i = 0; i < extensionCount; i++) {
+  for (unsigned int i = 0; i < extensionCount; i++) {
     requiredExtensions.erase(exts[i].extensionName);
   }
 
@@ -183,8 +182,7 @@ VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
   return indices;
 }
 
-VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(
-    VkPhysicalDevice device, WindowWithVulkan *win, QueueFamilies familes) {
+VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(VkPhysicalDevice device, WindowWithVulkan *win, QueueFamilies familes) {
 
   // we have to "make sure the surface is supported by the physical device"
   VkBool32 gFamilySupported = false;
@@ -224,7 +222,7 @@ VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(
         (VkSurfaceFormatKHR *)malloc(formatCount * sizeof(VkSurfaceFormatKHR));
     if (vkGetPhysicalDeviceSurfaceFormatsKHR(
             device, win->vk_surface(), &formatCount, formats) == VK_SUCCESS) {
-      for (int i = 0; i < formatCount; i++) {
+      for (unsigned int i = 0; i < formatCount; i++) {
         swap.mFormats.push_back(formats[i]);
       }
     };
@@ -243,7 +241,7 @@ VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(
     VK_CMD(vkGetPhysicalDeviceSurfacePresentModesKHR(device, win->vk_surface(),
                                                      &presentModeCount, modes));
 
-    for (int i = 0; i < presentModeCount; i++) {
+    for (unsigned int i = 0; i < presentModeCount; i++) {
       swap.mPresentModes.push_back(modes[i]);
     }
 

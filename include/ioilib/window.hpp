@@ -4,29 +4,20 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include <string>
-#include <unistd.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-#ifdef __linux__
-// #include <linux/input-event-codes.h>
-
-// #include <wayland-client-protocol.h>
-// #include <wayland-client.h>
-// #include <wayland-egl.h>
-#endif
-
 #pragma once
 
-int get_monitor_count();
-int get_current_monitor();
-Vec2 get_monitor_position(int monitor);
-int get_monitor_width(int monitor);
-int get_monitor_height(int monitor);
-int get_monitor_physical_width(int monitor);
-int get_monitor_physical_height(int monitor);
-int get_monitor_refresh_rate(int monitor);
-std::string get_monitor_name(int monitor);
+// int get_monitor_count();
+// int get_current_monitor();
+// Vec2 get_monitor_position(int monitor);
+// int get_monitor_width(int monitor);
+// int get_monitor_height(int monitor);
+// int get_monitor_physical_width(int monitor);
+// int get_monitor_physical_height(int monitor);
+// int get_monitor_refresh_rate(int monitor);
+// std::string get_monitor_name(int monitor);
 
 class WindowFlags {
 public:
@@ -193,30 +184,30 @@ private:
   int mHeight = 768;
 
 public:
-  static WindowBuilder init();
+  IOILIB_EXPORT static WindowBuilder init();
 
-  WindowBuilder &vsync_hint();        // try enabling V-Sync on GPU
-  WindowBuilder &fullscreen_mode();   // run program in fullscreen
-  WindowBuilder &resizable();         // allow resizable window
-  WindowBuilder &undecorated();       // disable window decoration
+  IOILIB_EXPORT WindowBuilder &vsync_hint();        // try enabling V-Sync on GPU
+  IOILIB_EXPORT WindowBuilder &fullscreen_mode();   // run program in fullscreen
+  IOILIB_EXPORT WindowBuilder &resizable();         // allow resizable window
+  IOILIB_EXPORT WindowBuilder &undecorated();       // disable window decoration
                                       // (frame and buttons)
-  WindowBuilder &hidden();            // hide window
-  WindowBuilder &minimized();         // minimize window (iconify)
-  WindowBuilder &maximized();         // maximize window (expanded to monitor)
-  WindowBuilder &unfocused();         // window non focused
-  WindowBuilder &topmost();           // window always on top
-  WindowBuilder &always_run();        // allow windows running while minimized
-  WindowBuilder &transparent();       // allow transparent framebuffer
-  WindowBuilder &high_dpi();          // support HighDPI
-  WindowBuilder &mouse_passthrough(); // support mouse passthrough: 1;
+  IOILIB_EXPORT WindowBuilder &hidden();            // hide window
+  IOILIB_EXPORT WindowBuilder &minimized();         // minimize window (iconify)
+  IOILIB_EXPORT WindowBuilder &maximized();         // maximize window (expanded to monitor)
+  IOILIB_EXPORT WindowBuilder &unfocused();         // window non focused
+  IOILIB_EXPORT WindowBuilder &topmost();           // window always on top
+  IOILIB_EXPORT WindowBuilder &always_run();        // allow windows running while minimized
+  IOILIB_EXPORT WindowBuilder &transparent();       // allow transparent framebuffer
+  IOILIB_EXPORT WindowBuilder &high_dpi();          // support HighDPI
+  IOILIB_EXPORT WindowBuilder &mouse_passthrough(); // support mouse passthrough: 1;
                                       // only supported when WindowUNDECORATED
-  WindowBuilder &borderless();        // run program in borderless
+  IOILIB_EXPORT WindowBuilder &borderless();        // run program in borderless
                                       // windowed
                                       // mode
-  WindowBuilder &msaa_4x_hint();      // try enabling MSAA 4X
-  WindowBuilder &interlaced_hint();   // try enabling interlaced
+  IOILIB_EXPORT WindowBuilder &msaa_4x_hint();      // try enabling MSAA 4X
+  IOILIB_EXPORT WindowBuilder &interlaced_hint();   // try enabling interlaced
 
-  WindowBuilder &width(int width);
-  WindowBuilder &height(int height);
-  Window *build(std::string title);
+  IOILIB_EXPORT WindowBuilder &width(int width);
+  IOILIB_EXPORT WindowBuilder &height(int height);
+  IOILIB_EXPORT Window *build(std::string title);
 };

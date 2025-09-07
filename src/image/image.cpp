@@ -150,11 +150,11 @@ Image Image::blank(int width, int height) {
 
 Image::Bounds Image::bounds() {
   auto bounds = ir_image_get_bounds(this->inner);
-  return (Image::Bounds){.a = bounds.a, .b = bounds.b, .c = bounds.c};
+  return Image::Bounds({.a = bounds.a, .b = bounds.b, .c = bounds.c});
 };
 Image::Extents Image::extents() {
   auto extents = ir_image_get_extents(this->inner);
-  return (Image::Extents){.a = extents.a, .b = extents.b, .c = extents.c};
+  return Image::Extents({.a = extents.a, .b = extents.b, .c = extents.c});
 };
 bool Image::fits(size_t len) { return ir_image_fits(this->inner, len); };
 bool Image::has_aliased_samples() {
@@ -172,7 +172,7 @@ void Image::shrink_to(uint8_t channel, uint32_t x, uint32_t y) {
 };
 Image::Strides Image::strides_cwh() {
   auto strides = ir_image_strides_cwh(this->inner);
-  return (Image::Strides){.a = strides.a, .b = strides.b, .c = strides.c};
+  return Image::Strides({.a = strides.a, .b = strides.b, .c = strides.c});
 };
 
 std::optional<uint8_t> Image::get_sample(uint8_t channel, uint32_t x,

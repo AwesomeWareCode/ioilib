@@ -1,4 +1,4 @@
-#ifdef __linux__
+#include "ioilib/utils/print.hpp"
 
 #include "../window.hpp"
 #include <xcb/xcb.h>
@@ -31,5 +31,3 @@ void X11Window::set_window_size(int width, int height) {
 };
 Vec2 X11Window::get_window_position() { return mPosition; };
 void X11Window::set_window_position(Vec2 pos) { panic("unimplemented"); };
-
-#endif

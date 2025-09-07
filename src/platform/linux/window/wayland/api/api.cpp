@@ -1,7 +1,7 @@
-#ifdef __linux__
 #include "../window.hpp"
 #include <stdexcept>
 #include <vector>
+#include "ioilib/utils/print.hpp"
 
 bool WaylandWindow::is_fullscreen() {
   panic("is_fullscreen unimplemented on wayland");
@@ -85,4 +85,3 @@ void WaylandWindow::take_screenshot(std::string fileName) {
 void WaylandWindow::open_url(std::string url) {
   panic("vulkan renderer doesn't implement open_url");
 };
-#endif

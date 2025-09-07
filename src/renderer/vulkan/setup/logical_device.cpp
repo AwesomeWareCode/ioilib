@@ -3,6 +3,7 @@
 #include <set>
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
+#include "ioilib/utils/print.hpp"
 
 void VSetup::setup_logical_device() {
   float queuePriority = 1.0f;

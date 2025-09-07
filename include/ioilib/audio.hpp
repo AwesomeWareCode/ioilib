@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <functional>
+#include "types.hpp"
+
 
 /**
   Callback for audio streams. Return bytes here accordingly.

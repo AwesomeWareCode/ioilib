@@ -35,7 +35,7 @@ public:
   virtual void set_target_fps(int64_t fps) = 0;
 
   /// Load a texture from this file name.
-  Texture *load_texture(std::string fileName) {
+  IOILIB_EXPORT Texture *load_texture(std::string fileName) {
     return this->load_texture_from_image(Image::from_file(fileName));
   };
   /// Load a texture from this image.
@@ -71,7 +71,7 @@ public:
   };
 
   /// Draw the given texture to the screen (standard version).
-  void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
+  IOILIB_EXPORT void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                     Color tint);
 
   /// Draw the given texture to the screen (multiple options version).
@@ -89,15 +89,15 @@ public:
   /// the shader is actually compiled/loaded; subsequent calls return the same
   /// shader.
   //  Note that this is agnostic to the renderer implementation
-  Shader *default_shader();
+  IOILIB_EXPORT Shader *default_shader();
 
   /// Draw the given text to the screen.
   /// Note that this is agnostic to the renderer implementation and requires a
   /// working implementation of loading/drawing textures.
-  void draw_text(Font *font, std::string text, int posX, int posY, int fontSize,
+  IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY, int fontSize,
                  Color color);
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation
-  int measure_text(std::string text, int fontSize);
+  // int measure_text(std::string text, int fontSize);
 };

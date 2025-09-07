@@ -2,6 +2,7 @@
 #include "../../shared/window.hpp"
 #include "wayland/window.hpp"
 #include "x11/window.hpp"
+#include "ioilib/utils/print.hpp"
 
 Window *WindowBuilder::build(std::string title) {
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));

@@ -3,9 +3,7 @@
 // #include <minwindef.h>
 #include "../../../renderer/vulkan/vulkan.hpp"
 
-#include <windef.h>
-#undef DELETE
-
+#include "ioilib/window.hpp"
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <errhandlingapi.h>
@@ -13,8 +11,7 @@
 #include <string>
 #include <vulkan/vulkan_win32.h>
 #include <windows.h>
-#include <winerror.h>
-#include <winnt.h>
+#include <winuser.h>
 
 #define VK_USE_PLATFORM_WIN32_KHR
 #include <vulkan/vulkan.h>
@@ -110,7 +107,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
                  .build()
                  .value();
 
-  VkWin32SurfaceCreateInfoKHR createInfo = (VkWin32SurfaceCreateInfoKHR){
+  VkWin32SurfaceCreateInfoKHR createInfo {
       .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
       .pNext = NULL,
       .flags = 0,
@@ -170,6 +167,10 @@ long long Win32Window::winProc(HWND__ *handle, unsigned int msg,
   } break;
   case WM_MOVE: {
     return 0;
+  } break;
+  case WM_MOUSEMOVE: {
+    window->mMousePos.x = GET_X_LPARAM(param); 
+    window->mMousePos.y = GET_Y_LPARAM(param); 
   } break;
   case WM_SIZE: {
     int width = LOWORD(param1);
@@ -246,3 +247,7 @@ Renderer *Win32Window::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
+
+Window *WindowBuilder::build(std::string title) {
+  return new Win32Window(title, mFlags, mWidth, mHeight);
+}

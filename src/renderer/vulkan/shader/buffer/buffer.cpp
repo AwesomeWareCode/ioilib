@@ -3,6 +3,8 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../setup/vsetup.hpp"
 #include <vulkan/vulkan_core.h>
+#include "ioilib/utils/print.hpp"
+
 VmaAllocationCreateInfo allocInfo{
     .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
     .usage = VMA_MEMORY_USAGE_AUTO,

@@ -2,12 +2,11 @@
 
 #include <hairetsu.h>
 
-#ifdef WIN32
-__declspec(dllexport)
+#ifdef _WIN32
+__declspec(dllexport) ha_collection_t*
 #else
-__attribute__((visibility("default")))
+__attribute__((visibility("default"))) ha_collection_t*
 #endif
-ha_collection_t *
 _ha_fontcollection_from_system(bool update) {
   return NULL;
 }

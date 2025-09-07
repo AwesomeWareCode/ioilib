@@ -1,6 +1,7 @@
 #include "hairetsu.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <cstdlib>
 #include <format>
@@ -34,7 +35,6 @@ static char fragShader[] = "#version 450\n"
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
-
   if (font->mTexture == nullptr) {
     font->mTexture = load_texture_blank(4096, 4096);
     font->mTexture->set_shader(this->load_shader(vertShader, fragShader));
@@ -49,6 +49,9 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       auto glyph_id = ha_font_find_glyph(font->mFont, ch);
       ha_glyph_t *glyph =
           ha_face_get_glyph(font->mFace, glyph_id, HA_GLYPH_TYPE_ANY);
+      if (glyph == NULL) {
+          continue;
+      }
 
       uint32_t length;
       uint32_t width;

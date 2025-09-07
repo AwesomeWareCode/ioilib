@@ -78,27 +78,6 @@ void Win32Window::set_gamepad_vibration(int gamepad, float leftMotor,
                                         float rightMotor, float duration) {
   panic("unimplemented on win32: set_gamepad_vibration");
 };
-bool Win32Window::is_mouse_button_pressed(MouseButton button) {
-  panic("unimplemented on win32: is_mouse_button_pressed");
-}
-bool Win32Window::is_mouse_button_down(MouseButton button) {
-  panic("unimplemented on win32: is_mouse_button_down");
-}
-bool Win32Window::is_mouse_button_released(MouseButton button) {
-  panic("unimplemented on win32: is_mouse_button_released");
-}
-Vec2 Win32Window::get_mouse_position() {
-  panic("unimplemented on win32: get_mouse_position");
-}
-Vec2 Win32Window::get_mouse_delta() {
-  panic("unimplemented on win32: get_mouse_delta");
-}
-Vec2 Win32Window::get_mouse_wheel_move() {
-  panic("unimplemented on win32: get_mouse_wheel_move");
-}
-void Win32Window::set_mouse_cursor(MouseCursor cursor) {
-  panic("unimplemented on win32: set_mouse_cursor");
-}
 Vec2 Win32Window::get_touch_position(int index) {
   panic("unimplemented on win32: get_touch_position");
 }

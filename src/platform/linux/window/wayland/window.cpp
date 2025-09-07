@@ -1,6 +1,5 @@
 #include "ioilib/types.hpp"
 #include <cstdint>
-#ifdef __linux__
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/utils/print.hpp"
@@ -174,4 +173,3 @@ void WaylandWindow::finish() {
     running = false;
   }
 }
-#endif

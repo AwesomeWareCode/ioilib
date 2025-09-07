@@ -4,6 +4,7 @@
 #include <print>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+#include <array>
 
 VkVertexInputBindingDescription Vertex::binding_desc() {
   VkVertexInputBindingDescription desc{
