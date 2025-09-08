@@ -50,7 +50,6 @@ class VulkanRenderer : public Renderer,
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
   std::vector<Texture *> mSelTextureStack;
-  Texture *mRenderPassTex;
 
   bool mInCommandBuffer = false;
 
