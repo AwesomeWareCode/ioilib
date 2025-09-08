@@ -472,10 +472,17 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
           VkExtent3D({(uint32_t)this->width(), (uint32_t)this->height(), 1})};
 
   auto command_pool = this->mRenderer->command_pool();
-  command_pool->copy_image(this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                           reinterpret_cast<VulkanTexture *>(dstImage)->mImage,
-                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
-                           &blitRegion);
+
+  auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
+
+  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  command_pool->copy_image(
+      this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
+      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion);
+
+  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
@@ -490,7 +497,7 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
   command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
-  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{.srcSubresource =
@@ -764,7 +771,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
+      .imageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
   };
 
   VkWriteDescriptorSet descWrite{

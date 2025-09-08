@@ -1,12 +1,12 @@
 #include "command_pool.hpp"
 #include "../setup/vsetup.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cassert>
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
 #include <vulkan/vulkan_core.h>
-#include "ioilib/utils/print.hpp"
 
 CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
   CommandPool *th = new CommandPool();

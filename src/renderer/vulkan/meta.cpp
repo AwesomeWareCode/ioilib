@@ -57,8 +57,6 @@ void VulkanRenderer::init(size_t idx) {
   for (auto tex : this->mLoadedTextures) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
     if (!vtex->mReady) {
-      this->mCommandPool->transition_image(
-          vtex->mImage, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
       vtex->mReady = true;
     }
   }
@@ -71,7 +69,10 @@ void VulkanRenderer::init(size_t idx) {
     VK_CMD(vkCreateSemaphore(device, &semaphoreInfo, nullptr,
                              &mRenderFinishedSemaphores[i]));
     VK_CMD(vkCreateFence(device, &fenceInfo, nullptr, &mInFlightFences[i]));
-    mFrametextures.push_back(load_texture_blank(win->width(), win->height()));
+    auto vtex = reinterpret_cast<VulkanTexture *>(
+        load_texture_blank(win->width(), win->height()));
+    vtex->mReady = true;
+    mFrametextures.push_back(vtex);
   }
 
   this->mKnownWidth = win->width();

@@ -113,11 +113,18 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
-  mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+
   // the swapchain image's layout has been defined, therefore it is ready to
   // be rendered to
   dstImage->mReady = true;
+
+  for (auto tex : mLoadedTextures) {
+    mCommandPool->transition_image(
+        reinterpret_cast<VulkanTexture *>(tex)->mImage,
+        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  }
 
   mCommandPool->end_command_buffer();
 
@@ -205,7 +212,7 @@ void VulkanRenderer::begin_texture_render(Texture *target) {
 void VulkanRenderer::end_texture_render() {
   mCommandPool->transition_image(
       reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
-      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
   if (mSelTextureStack.size() <= 1) {
     return;
   }
@@ -280,7 +287,7 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 
   command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{
@@ -312,7 +319,7 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
   command_pool->blit_image(
       vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destImage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
-  command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   command_pool->transition_image(destImage->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
@@ -324,16 +331,6 @@ void VulkanRenderer::execute_commands() {
 
   Shader *curTexShader = nullptr;
   Texture *curDstTexture = nullptr;
-
-  // Something, somewhere ,somehow...resets the layout of all our textures.
-  // *Every* time we get to this function. Doesn't matter where we set it.
-  // So before we execute any commands, we have to set the layout of all of
-  // them to general.
-  for (auto tex : mLoadedTextures) {
-    mCommandPool->transition_image(
-        reinterpret_cast<VulkanTexture *>(tex)->mImage,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
-  }
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
@@ -356,9 +353,15 @@ void VulkanRenderer::execute_commands() {
           .layerCount = VK_REMAINING_ARRAY_LAYERS,
       });
 
-      this->mCommandPool->clear_color_image(destImage->mImage,
-                                            VK_IMAGE_LAYOUT_GENERAL,
-                                            &clearValue, 1, &clearRange);
+      mCommandPool->transition_image(destImage->mImage,
+                                     VK_IMAGE_LAYOUT_UNDEFINED,
+                                     VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+      mCommandPool->clear_color_image(destImage->mImage,
+                                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                      &clearValue, 1, &clearRange);
+      mCommandPool->transition_image(destImage->mImage,
+                                     VK_IMAGE_LAYOUT_UNDEFINED,
+                                     VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -383,6 +386,7 @@ void VulkanRenderer::execute_commands() {
             curDstTexture = cmd.dstTexture;
           }
         }
+
         vtexture->push_quads(cmd.variant.b.opts, destImage);
       }
 
