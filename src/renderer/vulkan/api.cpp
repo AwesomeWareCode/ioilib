@@ -330,6 +330,7 @@ void VulkanRenderer::execute_commands() {
 
   Shader *curTexShader = nullptr;
   Texture *curDstTexture = nullptr;
+  Texture *curTexture = nullptr;
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
@@ -369,7 +370,6 @@ void VulkanRenderer::execute_commands() {
         if (vtexture->mShader != curTexShader ||
             cmd.dstTexture != curDstTexture) {
           if (curTexShader != nullptr) {
-            mDrawnTextures.push_back(texture);
             end_tex_render_pass();
           }
           start_tex_render_pass(vtexture, cmd.dstTexture);
@@ -381,16 +381,11 @@ void VulkanRenderer::execute_commands() {
           }
         }
         vtexture->push_quads(cmd.variant.b.opts, destImage);
+      }
 
-        bool dontPush = false;
-        for (auto tex : mDrawnTextures) {
-          if (tex == texture) {
-            dontPush = true;
-          }
-        }
-        if (!dontPush) {
-          mDrawnTextures.push_back(texture);
-        }
+      if (texture != curTexture) {
+        mDrawnTextures.push_back(texture);
+        curTexture = texture;
       }
 
       if (cmd.variant.b.opts->mTemporary) {
@@ -414,8 +409,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
   auto extent = swapchain()->extent();
   auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
   auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
-
-  assert(vtexture);
 
   if (vshader != nullptr) {
     auto device = setup()->logical_device();
