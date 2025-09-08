@@ -51,6 +51,8 @@ class VulkanRenderer : public Renderer,
   // it's actually a reference to a stack of textures, and the latest is used.
   std::vector<Texture *> mSelTextureStack;
 
+  Texture *mRenderPassTex;
+
   VmaAllocator mAllocator;
 
   struct SwapchainCapabilitiesDetails {};

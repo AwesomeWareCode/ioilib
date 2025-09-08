@@ -110,16 +110,6 @@ void VulkanRenderer::end_rendering() {
   execute_commands();
   mDrawFunc(this);
 
-  for (auto tex : mDrawnTextures) {
-    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    if (vtex->mShader != nullptr) {
-      vtex->draw_quads();
-      vtex->reset_quads();
-    }
-    vtex->mBufferIndex = 0;
-  }
-  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
-
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
@@ -206,11 +196,17 @@ void VulkanRenderer::draw_texture_opt(TextureOptions *options) {
 };
 
 void VulkanRenderer::begin_texture_render(Texture *target) {
+  mCommandPool->transition_image(
+      reinterpret_cast<VulkanTexture *>(target)->mImage,
+      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
   mSelTextureStack.push_back(target);
   mSelTex = mSelTextureStack.back();
 };
 void VulkanRenderer::end_texture_render() {
-  if(mSelTextureStack.size() <= 1) {
+  mCommandPool->transition_image(
+      reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
+      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+  if (mSelTextureStack.size() <= 1) {
     return;
   }
   mSelTextureStack.pop_back();
@@ -388,7 +384,6 @@ void VulkanRenderer::execute_commands() {
           }
         }
         vtexture->push_quads(cmd.variant.b.opts, destImage);
-        mDrawnTextures.push_back(texture);
       }
 
       if (cmd.variant.b.opts->mTemporary) {
@@ -412,8 +407,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
   auto extent = swapchain()->extent();
   auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
   auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
-
-  assert(vtexture);
 
   if (vshader != nullptr) {
     auto device = setup()->logical_device();
@@ -486,12 +479,15 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
 
     mCommandPool->set_scissor(0, 1, &scissor);
 
-    vkDestroyFramebuffer(device, framebuffer, nullptr);
+    mRenderPassTex = tex;
   }
 };
 
 void VulkanRenderer::end_tex_render_pass() {
   if (mShader != nullptr) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(mRenderPassTex);
+    vtex->draw_quads();
+    vtex->reset_quads();
     mCommandPool->end_render_pass();
   }
 };

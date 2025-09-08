@@ -59,14 +59,14 @@ endif()
 
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-static --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 if(MSVC)
-set(HAIRETSU_OUTPUT hairetsu.lib)
+set(HAIRETSU_OUTPUT hairetsu.dll)
 else()
-set(HAIRETSU_OUTPUT libhairetsu.a)
+set(HAIRETSU_OUTPUT libhairetsu.so)
 endif()
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} .
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
@@ -77,7 +77,7 @@ add_library(${PROJECT_NAME} SHARED ${SOURCES})
 add_dependencies(${PROJECT_NAME} hairetsu_build)
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-target_link_libraries(${PROJECT_NAME} PUBLIC ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS})
+target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
 target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)

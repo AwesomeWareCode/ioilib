@@ -28,12 +28,11 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
       .imageType = VK_IMAGE_TYPE_2D,
       .format = VK_FORMAT_R8G8B8A8_SRGB,
-      .extent =
-          VkExtent3D({
-              .width = imWidth,
-              .height = imHeight,
-              .depth = 1,
-          }),
+      .extent = VkExtent3D({
+          .width = imWidth,
+          .height = imHeight,
+          .depth = 1,
+      }),
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
@@ -114,14 +113,13 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
       .imageType = VK_IMAGE_TYPE_2D,
       .format = format,
-      .extent =
-          VkExtent3D({
-              .width = width,   // These are set when the load_texture_blank
-                                // function actually activates.
-              .height = height, // These are set when the load_texture_blank
-                                // function actually activates.
-              .depth = 1,
-          }),
+      .extent = VkExtent3D({
+          .width = width,   // These are set when the load_texture_blank
+                            // function actually activates.
+          .height = height, // These are set when the load_texture_blank
+                            // function actually activates.
+          .depth = 1,
+      }),
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
@@ -170,8 +168,6 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   return tex;
 };
 
-
-
 Texture *VulkanRenderer::load_texture_blank(uint32_t width, uint32_t height) {
   int imageSize = width * height * 4 * sizeof(uint8_t);
 
@@ -183,34 +179,70 @@ Texture *VulkanRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
                                                uint32_t length,
                                                TextureFormat format) {
   VkFormat f;
-  switch(format) {
-    case TextureFormat::Undefined: f = VK_FORMAT_UNDEFINED; break;
-    case TextureFormat::R8G8B8A8_UNORM: f = VK_FORMAT_R8G8B8A8_UNORM; break;
-    case TextureFormat::R8G8B8A8_SNORM: f = VK_FORMAT_R8G8B8A8_SNORM; break;
-    case TextureFormat::R8G8B8A8_UINT: f = VK_FORMAT_R8G8B8A8_UINT; break;
-    case TextureFormat::R8G8B8A8_SINT: f = VK_FORMAT_R8G8B8A8_SINT; break;
-    case TextureFormat::A8B8G8R8_UNORM_PACK32:
-        f = VK_FORMAT_A8B8G8R8_UNORM_PACK32; break;
-    case TextureFormat::A8B8G8R8_SNORM_PACK32:
-        f = VK_FORMAT_A8B8G8R8_SNORM_PACK32; break;
-    case TextureFormat::A8B8G8R8_UINT_PACK32:
-        f = VK_FORMAT_A8B8G8R8_UINT_PACK32; break;
-    case TextureFormat::A8B8G8R8_SINT_PACK32:
-        f = VK_FORMAT_A8B8G8R8_SINT_PACK32; break;
-    case TextureFormat::R16G16B16A16_UINT: f = VK_FORMAT_R16G16B16A16_UINT; break;
-    case TextureFormat::R16G16B16A16_SINT: f = VK_FORMAT_R16G16B16A16_SINT; break;
-    case TextureFormat::R16G16B16A16_SFLOAT:
-        f = VK_FORMAT_R16G16B16A16_SFLOAT; break;
-    case TextureFormat::R32_UINT: f = VK_FORMAT_R32_UINT; break;
-    case TextureFormat::R32_SINT: f = VK_FORMAT_R32_SINT; break;
-    case TextureFormat::R32_SFLOAT: f = VK_FORMAT_R32_SFLOAT; break;
-    case TextureFormat::R32G32_UINT: f = VK_FORMAT_R32G32_UINT; break;
-    case TextureFormat::R32G32_SINT: f = VK_FORMAT_R32G32_SINT; break;
-    case TextureFormat::R32G32_SFLOAT: f = VK_FORMAT_R32G32_SFLOAT; break;
-    case TextureFormat::R32G32B32A32_UINT: f = VK_FORMAT_R32G32B32A32_UINT; break;
-    case TextureFormat::R32G32B32A32_SINT: f = VK_FORMAT_R32G32B32A32_SINT; break;
-    case TextureFormat::R32G32B32A32_SFLOAT:
-        f = VK_FORMAT_R32G32B32A32_SFLOAT; break;
+  switch (format) {
+  case TextureFormat::Undefined:
+    f = VK_FORMAT_UNDEFINED;
+    break;
+  case TextureFormat::R8G8B8A8_UNORM:
+    f = VK_FORMAT_R8G8B8A8_UNORM;
+    break;
+  case TextureFormat::R8G8B8A8_SNORM:
+    f = VK_FORMAT_R8G8B8A8_SNORM;
+    break;
+  case TextureFormat::R8G8B8A8_UINT:
+    f = VK_FORMAT_R8G8B8A8_UINT;
+    break;
+  case TextureFormat::R8G8B8A8_SINT:
+    f = VK_FORMAT_R8G8B8A8_SINT;
+    break;
+  case TextureFormat::A8B8G8R8_UNORM_PACK32:
+    f = VK_FORMAT_A8B8G8R8_UNORM_PACK32;
+    break;
+  case TextureFormat::A8B8G8R8_SNORM_PACK32:
+    f = VK_FORMAT_A8B8G8R8_SNORM_PACK32;
+    break;
+  case TextureFormat::A8B8G8R8_UINT_PACK32:
+    f = VK_FORMAT_A8B8G8R8_UINT_PACK32;
+    break;
+  case TextureFormat::A8B8G8R8_SINT_PACK32:
+    f = VK_FORMAT_A8B8G8R8_SINT_PACK32;
+    break;
+  case TextureFormat::R16G16B16A16_UINT:
+    f = VK_FORMAT_R16G16B16A16_UINT;
+    break;
+  case TextureFormat::R16G16B16A16_SINT:
+    f = VK_FORMAT_R16G16B16A16_SINT;
+    break;
+  case TextureFormat::R16G16B16A16_SFLOAT:
+    f = VK_FORMAT_R16G16B16A16_SFLOAT;
+    break;
+  case TextureFormat::R32_UINT:
+    f = VK_FORMAT_R32_UINT;
+    break;
+  case TextureFormat::R32_SINT:
+    f = VK_FORMAT_R32_SINT;
+    break;
+  case TextureFormat::R32_SFLOAT:
+    f = VK_FORMAT_R32_SFLOAT;
+    break;
+  case TextureFormat::R32G32_UINT:
+    f = VK_FORMAT_R32G32_UINT;
+    break;
+  case TextureFormat::R32G32_SINT:
+    f = VK_FORMAT_R32G32_SINT;
+    break;
+  case TextureFormat::R32G32_SFLOAT:
+    f = VK_FORMAT_R32G32_SFLOAT;
+    break;
+  case TextureFormat::R32G32B32A32_UINT:
+    f = VK_FORMAT_R32G32B32A32_UINT;
+    break;
+  case TextureFormat::R32G32B32A32_SINT:
+    f = VK_FORMAT_R32G32B32A32_SINT;
+    break;
+  case TextureFormat::R32G32B32A32_SFLOAT:
+    f = VK_FORMAT_R32G32B32A32_SFLOAT;
+    break;
   };
 
   return internal_load_texture_blank(width, height, length, f);
@@ -387,7 +419,7 @@ void VulkanRenderer::update_texture(Texture *texture,
   const int bytesPerPixel = 4;
   std::size_t dataRowSize = bytesPerPixel * texture->width();
   unsigned char *mapped = imageData.data();
-  char * d = (char*)data;
+  char *d = (char *)data;
   for (int i = 0; i < texture->height(); ++i) {
     std::memcpy(d, mapped, dataRowSize);
     d += rowPitch;
@@ -732,7 +764,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+      .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
   VkWriteDescriptorSet descWrite{
