@@ -74,6 +74,7 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
+  std::list<Texture *> mDrawnTextures;
 
   VkFramebuffer mRenderpassFramebuffer;
 
