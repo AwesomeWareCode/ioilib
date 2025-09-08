@@ -13,6 +13,8 @@
 #include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::begin_rendering() {
+  this->mFrameTimer = std::chrono::high_resolution_clock::now();
+
   auto device = mSetup->logical_device();
   auto swapExtent = mSwapchain->extent();
 
@@ -186,7 +188,13 @@ void VulkanRenderer::end_rendering() {
   }
 
   auto now = std::chrono::high_resolution_clock::now();
-  const std::chrono::duration<double> diff = now - mFrameTimer;
+  std::chrono::duration<double> diff = now - mFrameTimer;
+
+  while (diff.count() <= mMaxTime) {
+    now = std::chrono::high_resolution_clock::now();
+    diff = now - mFrameTimer;
+  }
+
   this->mFPS = roundf((1.0 / diff.count()) * 10.0) / 10.0;
 
   this->mFrameTimer = std::chrono::high_resolution_clock::now();

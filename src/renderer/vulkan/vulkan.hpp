@@ -43,6 +43,8 @@ class VulkanRenderer : public Renderer,
 
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
+  double mMaxTime = 0;
+
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex = 0;
 
