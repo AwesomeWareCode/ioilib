@@ -476,7 +476,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
 
     mCommandPool->set_scissor(0, 1, &scissor);
 
-    // vkDestroyFramebuffer(device, framebuffer, nullptr);
+    vkDestroyFramebuffer(device, framebuffer, nullptr);
   }
 };
 
