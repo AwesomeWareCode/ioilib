@@ -39,7 +39,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
       .tiling = VK_IMAGE_TILING_LINEAR,
       // .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
       // VK_IMAGE_USAGE_SAMPLED_BIT,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+               VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
@@ -69,6 +70,11 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   tex->mAllocCreateInfo = allocInfo;
 
   update_texture(tex, imageData);
+
+  if (mInCommandBuffer) {
+    mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  }
 
   mLoadedTextures.push_back(tex);
 
@@ -124,7 +130,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_LINEAR,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+               VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
                VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
@@ -162,6 +169,11 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   // if(this->mFullySetup) {
   // tex->set_shader(default_shader());
   // }
+
+  if (mInCommandBuffer) {
+    mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  }
 
   mLoadedTextures.push_back(tex);
 
@@ -451,6 +463,8 @@ void VulkanTexture::set_wrap(TextureWrap wrap) {
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
 void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
+  auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
+
   VkImageCopy blitRegion = {
       .srcSubresource =
           {
@@ -473,7 +487,8 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
 
   auto command_pool = this->mRenderer->command_pool();
 
-  auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
+  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
 
   command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
@@ -482,7 +497,10 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion);
 
   command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+                                 VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+
+  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
@@ -771,7 +789,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+      .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
   };
 
   VkWriteDescriptorSet descWrite{

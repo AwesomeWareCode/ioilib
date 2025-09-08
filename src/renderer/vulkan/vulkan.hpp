@@ -50,8 +50,9 @@ class VulkanRenderer : public Renderer,
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
   std::vector<Texture *> mSelTextureStack;
-
   Texture *mRenderPassTex;
+
+  bool mInCommandBuffer = false;
 
   VmaAllocator mAllocator;
 
@@ -73,7 +74,8 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
-  std::list<Texture *> mDrawnTextures;
+
+  VkFramebuffer mRenderpassFramebuffer;
 
   VkClearValue mClearColor = {
       1.0f,

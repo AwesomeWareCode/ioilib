@@ -55,6 +55,8 @@ void VulkanRenderer::begin_rendering() {
 #endif
   }
 
+  mInCommandBuffer = true;
+
   mCommandPool->reset_command_buffer();
   mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
                                      mImageIndex);
@@ -63,7 +65,7 @@ void VulkanRenderer::begin_rendering() {
 
   mCommandPool->transition_image(
       reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
-      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
@@ -113,18 +115,21 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
+
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+
+  // for (auto tex : mLoadedTextures) {
+  //   mCommandPool->transition_image(
+  //       reinterpret_cast<VulkanTexture *>(tex)->mImage,
+  //       VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+  // }
 
   // the swapchain image's layout has been defined, therefore it is ready to
   // be rendered to
   dstImage->mReady = true;
 
-  for (auto tex : mLoadedTextures) {
-    mCommandPool->transition_image(
-        reinterpret_cast<VulkanTexture *>(tex)->mImage,
-        VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-  }
+  mInCommandBuffer = false;
 
   mCommandPool->end_command_buffer();
 
@@ -323,7 +328,7 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   command_pool->transition_image(destImage->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_GENERAL);
+                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
 
 void VulkanRenderer::execute_commands() {
@@ -359,9 +364,6 @@ void VulkanRenderer::execute_commands() {
       mCommandPool->clear_color_image(destImage->mImage,
                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                       &clearValue, 1, &clearRange);
-      mCommandPool->transition_image(destImage->mImage,
-                                     VK_IMAGE_LAYOUT_UNDEFINED,
-                                     VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -415,7 +417,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
   if (vshader != nullptr) {
     auto device = setup()->logical_device();
 
-    VkFramebuffer framebuffer;
     auto img = reinterpret_cast<VulkanTexture *>(destTex);
 
     VkImageView attachments[] = {img->mImageView};
@@ -430,8 +431,11 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &framebuffer) !=
-        VK_SUCCESS) {
+    // And believe it or not, we don't have to destroy this framebuffer later.
+    // Something, somewhere, frees it at the right spot. So we can just keep
+    // creating it without worry of a memory leak.
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                            &mRenderpassFramebuffer) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
 
@@ -450,7 +454,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass->inner(),
-        .framebuffer = framebuffer,
+        .framebuffer = mRenderpassFramebuffer,
         .renderArea =
             {
                 .offset = {0, 0},
@@ -489,6 +493,10 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
 
 void VulkanRenderer::end_tex_render_pass() {
   if (mShader != nullptr) {
+    auto device = setup()->logical_device();
+
+    // vkDestroyFramebuffer(device, mRenderpassFramebuffer, nullptr);
+
     auto vtex = reinterpret_cast<VulkanTexture *>(mRenderPassTex);
     vtex->draw_quads();
     vtex->reset_quads();
