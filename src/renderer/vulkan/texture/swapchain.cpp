@@ -127,7 +127,7 @@ void Swapchain::create() {
 
   mSwapExtent = VkExtent2D({
       .width = (uint32_t)window->width(),
-      .height = (uint32_t)window->height(),
+      .height = (uint32_t)window->height() - 1,
   });
   mCreateInfo.imageExtent = mSwapExtent;
 
@@ -143,9 +143,9 @@ void Swapchain::create() {
                                  mTempImages));
 
   for (int i = 0; i < imageCount; i++) {
-    mImages[i] = new VulkanTexture(mRenderer, mTempImages[i],
-                                   Vec2(mSwapExtent.width, mSwapExtent.height),
-                                   mFormat.format);
+    mImages[i] = new VulkanTexture(
+        mRenderer, mTempImages[i],
+        Vec2(mSwapExtent.width - 1, mSwapExtent.height - 1), mFormat.format);
 
     if (i >= MAX_FRAMES_IN_FLIGHT) {
       break;

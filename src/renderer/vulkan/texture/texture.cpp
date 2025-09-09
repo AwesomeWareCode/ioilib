@@ -52,8 +52,10 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   };
 
   VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
+               VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
       .usage = VMA_MEMORY_USAGE_AUTO,
+      .priority = 0.5f,
   };
 
   VkImage vk_img;
@@ -143,8 +145,10 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   };
 
   VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
+               VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
       .usage = VMA_MEMORY_USAGE_AUTO,
+      .priority = 0.5f,
   };
 
   VkImage vk_img;
@@ -498,7 +502,8 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
       this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion);
 
-  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+  command_pool->transition_image(vdimage->mImage,
+                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
   command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,

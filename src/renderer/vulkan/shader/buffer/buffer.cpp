@@ -2,12 +2,14 @@
 #include "../../../../utils/vma/vk_mem_alloc.hpp"
 #include "../../command_pool/command_pool.hpp"
 #include "../../setup/vsetup.hpp"
-#include <vulkan/vulkan_core.h>
 #include "ioilib/utils/print.hpp"
+#include <vulkan/vulkan_core.h>
 
 VmaAllocationCreateInfo allocInfo{
-    .flags = VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+    .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
+             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
     .usage = VMA_MEMORY_USAGE_AUTO,
+    .priority = 0.5f,
 };
 
 Buffer *VulkanRenderer::create_buffer(VkDeviceSize size,

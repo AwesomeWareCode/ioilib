@@ -113,8 +113,9 @@ void VulkanRenderer::end_rendering() {
 
   for (auto tex : mDrawnTextures) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+
     if (vtex->mShader != nullptr) {
-      start_tex_render_pass(tex, mSelTex);
+      start_tex_render_pass(tex, mSwapchain->images()[mImageIndex]);
       vtex->draw_quads();
       vtex->reset_quads();
       end_tex_render_pass();
@@ -123,7 +124,8 @@ void VulkanRenderer::end_rendering() {
   }
   mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
 
-  draw_framebuffer_as_blit(this);
+  mDrawFunc(this);
+
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
@@ -245,8 +247,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
               .extent = swapExtent,
           },
 
-      .clearValueCount = 1,
-      .pClearValues = &self->mClearColor,
+      .clearValueCount = 0,
   };
   auto command_pool = self->mCommandPool;
 
@@ -477,8 +478,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
                 .offset = {0, 0},
                 .extent = extent,
             },
-        .clearValueCount = 1,
-        .pClearValues = &this->mClearColor,
+        .clearValueCount = 0,
     };
 
     mCommandPool->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
