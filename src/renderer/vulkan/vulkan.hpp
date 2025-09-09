@@ -77,7 +77,7 @@ class VulkanRenderer : public Renderer,
   std::vector<Texture *> mLoadedTextures;
   std::list<Texture *> mDrawnTextures;
 
-  VkFramebuffer mRenderpassFramebuffer;
+  std::list<VkFramebuffer> mFramebufferTrash;
 
   VkClearValue mClearColor = {
       1.0f,

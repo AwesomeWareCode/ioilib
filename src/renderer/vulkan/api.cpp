@@ -127,7 +127,7 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
-  mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   // the swapchain image's layout has been defined, therefore it is ready to
   // be rendered to
@@ -155,6 +155,11 @@ void VulkanRenderer::end_rendering() {
 
   VK_CMD(vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
                        mInFlightFences[mFrameNumber]));
+
+  for (auto framebuffer : mFramebufferTrash) {
+    vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
+  }
+  mFramebufferTrash.erase(mFramebufferTrash.begin(), mFramebufferTrash.end());
 
   VkPresentInfoKHR presentInfo{};
   presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
@@ -294,7 +299,7 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 
   command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{
@@ -306,10 +311,15 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
               .layerCount = 1,
           },
       .srcOffsets = {{
-          self->mKnownWidth,
-          self->mKnownHeight,
-          0,
-      }},
+                         self->mKnownWidth,
+                         self->mKnownHeight,
+                         0,
+                     },
+                     {
+                         0,
+                         0,
+                         1,
+                     }},
       .dstSubresource =
           {
               .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -318,18 +328,22 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
               .layerCount = 1,
           },
       .dstOffsets = {{
-          self->mKnownWidth,
-          self->mKnownHeight,
-          0,
-      }},
+                         self->mKnownWidth,
+                         self->mKnownHeight,
+                         0,
+                     },
+                     {
+                         0,
+                         0,
+                         1,
+                     }},
   };
   command_pool->blit_image(
       vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destImage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
-  command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_GENERAL,
+  command_pool->transition_image(vtexture->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-  command_pool->transition_image(destImage->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+  command_pool->transition_image(destImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_GENERAL);
 };
 
@@ -421,7 +435,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
   if (vshader != nullptr) {
     auto device = setup()->logical_device();
 
-    VkFramebuffer framebuffer;
     auto img = reinterpret_cast<VulkanTexture *>(destTex);
 
     VkImageView attachments[] = {img->mImageView};
@@ -436,8 +449,10 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
         .layers = 1,
     };
 
-    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &framebuffer) !=
-        VK_SUCCESS) {
+    mFramebufferTrash.push_back(nullptr);
+
+    if (vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                            &mFramebufferTrash.back()) != VK_SUCCESS) {
       panic("failed to create framebuffer!");
     }
 
@@ -456,7 +471,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass->inner(),
-        .framebuffer = framebuffer,
+        .framebuffer = mFramebufferTrash.back(),
         .renderArea =
             {
                 .offset = {0, 0},
@@ -488,8 +503,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
     };
 
     mCommandPool->set_scissor(0, 1, &scissor);
-
-    vkDestroyFramebuffer(device, framebuffer, nullptr);
   }
 };
 
