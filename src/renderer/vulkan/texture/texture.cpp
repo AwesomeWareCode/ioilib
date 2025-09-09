@@ -488,8 +488,8 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
               .layerCount = 1,
           },
       .dstOffset = VkOffset3D({(int)dest.x, (int)dest.y, 0}),
-      .extent =
-          VkExtent3D({(uint32_t)this->width(), (uint32_t)this->height(), 1})};
+      .extent = VkExtent3D(
+          {(uint32_t)this->width() - 1, (uint32_t)this->height() - 1, 1})};
 
   auto command_pool = this->mRenderer->command_pool();
 

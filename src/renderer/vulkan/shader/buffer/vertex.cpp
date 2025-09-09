@@ -1,10 +1,10 @@
 #include "vertex.hpp"
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <print>
 #include <vector>
 #include <vulkan/vulkan_core.h>
-#include <array>
 
 VkVertexInputBindingDescription Vertex::binding_desc() {
   VkVertexInputBindingDescription desc{
@@ -50,7 +50,7 @@ VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-  auto indSize = sizeof(uint16_t) * 16384 * 4;
+  auto indSize = sizeof(uint16_t) * 16384;
 
   indexBuffer = mRenderer->create_buffer(
       indSize,

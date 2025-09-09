@@ -362,7 +362,7 @@ void VulkanShader::desc_setup_frametexture() {
 
   for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     auto swapImage =
-        reinterpret_cast<VulkanTexture *>(renderer()->mFrametextures.at(i));
+        reinterpret_cast<VulkanTexture *>(renderer()->mFrametextures[i]);
     VkDescriptorImageInfo imgInfo{
         .sampler = swapImage->mSampler,
         .imageView = swapImage->mImageView,
@@ -371,7 +371,7 @@ void VulkanShader::desc_setup_frametexture() {
 
     VkWriteDescriptorSet descWrite{
         .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-        .dstSet = mDescSets.at(i),
+        .dstSet = mDescSets[i],
         .dstBinding = 0,
         .dstArrayElement = 0,
         .descriptorCount = 1,

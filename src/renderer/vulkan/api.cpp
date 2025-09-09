@@ -125,6 +125,7 @@ void VulkanRenderer::end_rendering() {
   mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
 
   mDrawFunc(this);
+
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
@@ -238,11 +239,10 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   auto swapExtent = self->mSwapchain->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
 
-  self->mSelTex->copy_texture(self->mSwapchain->images()[self->mImageIndex],
-                              Vec2(0, 0), Vec2(0, 0));
-
   auto selTex = reinterpret_cast<VulkanTexture *>(self->mSelTex);
-  auto selTexShader = reinterpret_cast<VulkanShader *>(selTex->mShader);
+
+  selTex->copy_texture(self->mSwapchain->images()[self->mImageIndex],
+                       Vec2(0, 0), Vec2(0, 0));
 
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
