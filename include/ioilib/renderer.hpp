@@ -71,8 +71,8 @@ public:
   };
 
   /// Draw the given texture to the screen (standard version).
-  IOILIB_EXPORT void draw_texture(Texture *texture, Rectangle source, Rectangle dest,
-                    Color tint);
+  IOILIB_EXPORT void draw_texture(Texture *texture, Rectangle source,
+                                  Rectangle dest, Color tint);
 
   /// Draw the given texture to the screen (multiple options version).
   virtual void draw_texture_opt(TextureOptions *options) = 0;
@@ -94,8 +94,8 @@ public:
   /// Draw the given text to the screen.
   /// Note that this is agnostic to the renderer implementation and requires a
   /// working implementation of loading/drawing textures.
-  IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY, int fontSize,
-                 Color color);
+  IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY,
+                               int fontSize, Color color);
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation

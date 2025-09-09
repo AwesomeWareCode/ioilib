@@ -115,7 +115,7 @@ void VulkanRenderer::end_rendering() {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
 
     if (vtex->mShader != nullptr) {
-      start_tex_render_pass(tex, mSwapchain->images()[mImageIndex]);
+      start_tex_render_pass(tex, mSelTex);
       vtex->draw_quads();
       vtex->reset_quads();
       end_tex_render_pass();
@@ -125,10 +125,10 @@ void VulkanRenderer::end_rendering() {
   mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
 
   mDrawFunc(this);
-
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
+
   mCommandPool->transition_image(dstImage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   // the swapchain image's layout has been defined, therefore it is ready to
@@ -237,6 +237,13 @@ void VulkanRenderer::end_texture_render() {
 void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   auto swapExtent = self->mSwapchain->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
+
+  self->mSelTex->copy_texture(self->mSwapchain->images()[self->mImageIndex],
+                              Vec2(0, 0), Vec2(0, 0));
+
+  auto selTex = reinterpret_cast<VulkanTexture *>(self->mSelTex);
+  auto selTexShader = reinterpret_cast<VulkanShader *>(selTex->mShader);
+
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
       .renderPass = vshader->mRenderPass->inner(),
