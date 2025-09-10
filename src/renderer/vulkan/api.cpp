@@ -140,18 +140,16 @@ void VulkanRenderer::end_rendering() {
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkSemaphore waitSemaphores[] = {mImageAvaliableSemaphores[mFrameNumber]};
   VkPipelineStageFlags waitStages[] = {
       VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
   submitInfo.waitSemaphoreCount = 1;
-  submitInfo.pWaitSemaphores = waitSemaphores;
+  submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
   submitInfo.pWaitDstStageMask = waitStages;
   submitInfo.commandBufferCount = 1;
   submitInfo.pCommandBuffers = &commandBuffer;
 
-  VkSemaphore signalSemaphores[] = {mRenderFinishedSemaphores[mImageIndex]};
   submitInfo.signalSemaphoreCount = 1;
-  submitInfo.pSignalSemaphores = signalSemaphores;
+  submitInfo.pSignalSemaphores = &mRenderFinishedSemaphores[mImageIndex];
 
   VK_CMD(vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
                        mInFlightFences[mFrameNumber]));
@@ -159,12 +157,12 @@ void VulkanRenderer::end_rendering() {
   VkPresentInfoKHR presentInfo{};
   presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
 
-  presentInfo.waitSemaphoreCount = 1;
-  presentInfo.pWaitSemaphores = signalSemaphores;
+  VkSwapchainKHR swapChains = mSwapchain->swapchain();
 
-  VkSwapchainKHR swapChains[] = {mSwapchain->swapchain()};
+  presentInfo.waitSemaphoreCount = 1;
+  presentInfo.pWaitSemaphores = &mRenderFinishedSemaphores[mImageIndex];
   presentInfo.swapchainCount = 1;
-  presentInfo.pSwapchains = swapChains;
+  presentInfo.pSwapchains = &swapChains;
   presentInfo.pImageIndices = &mImageIndex;
 
   presentInfo.pResults = nullptr; // Optional
@@ -199,10 +197,7 @@ void VulkanRenderer::end_rendering() {
 
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
-  mFrameNumber += 1;
-  if (mFrameNumber >= MAX_FRAMES_IN_FLIGHT) {
-    mFrameNumber = 0;
-  }
+  mFrameNumber = (mFrameNumber + 1) % MAX_FRAMES_IN_FLIGHT;
 };
 
 void VulkanRenderer::clear_background(Color color) {
