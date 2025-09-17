@@ -37,9 +37,11 @@ void VulkanRenderer::begin_rendering() {
                                      command_pool()->framebuffers.end());
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
+swapchainGetRetry:
   VkResult res = vkAcquireNextImageKHR(
-      device, mSwapchain->swapchain(), (18446744073709551615UL),
+      device, mSwapchain->swapchain(), UINT64_MAX - 1,
       mImageAvaliableSemaphores[mFrameNumber], nullptr, &mImageIndex);
+
   switch (res) {
   case VK_SUCCESS:
   case VK_TIMEOUT:
@@ -47,10 +49,14 @@ void VulkanRenderer::begin_rendering() {
     // these are success codes
     break;
   case VK_SUBOPTIMAL_KHR:
-  case VK_ERROR_OUT_OF_DATE_KHR:
-    // this is thrown when we have to resize
     this->mKnownWidth = winWidth;
     this->mKnownHeight = winHeight;
+    break;
+  case VK_ERROR_OUT_OF_DATE_KHR:
+    this->mKnownWidth = winWidth;
+    this->mKnownHeight = winHeight;
+    mSwapchain->recreate();
+    goto swapchainGetRetry;
     break;
   default:
 #ifndef __MINGW32__
@@ -201,6 +207,8 @@ void VulkanRenderer::end_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   mFrameNumber = (mFrameNumber + 1) % MAX_FRAMES_IN_FLIGHT;
+  // println("image index was: {}", mImageIndex);
+  // println("frame number: {}", mFrameNumber);
 };
 
 void VulkanRenderer::clear_background(Color color) {
