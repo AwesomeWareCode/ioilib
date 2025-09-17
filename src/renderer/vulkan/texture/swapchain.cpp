@@ -3,6 +3,7 @@
 #include "texture.hpp"
 #include <cstddef>
 #include <cstdint>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 Swapchain *Swapchain::create(VulkanRenderer *renderer) {
@@ -45,6 +46,8 @@ void Swapchain::setup() {
   mFormat = formats->at(0);
   bool formatSet = false;
   for (auto f : *formats) {
+    println("{} {}", string_VkFormat(f.format),
+            string_VkColorSpaceKHR(f.colorSpace));
     if (f.format == VK_FORMAT_B8G8R8A8_SRGB &&
         f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
       mFormat = f;
@@ -80,7 +83,9 @@ void Swapchain::setup() {
       .imageColorSpace = mFormat.colorSpace,
       .imageExtent = mSwapExtent,
       .imageArrayLayers = 1,
-      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
+      .imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+                    VK_IMAGE_USAGE_TRANSFER_DST_BIT |
+                    VK_IMAGE_USAGE_SAMPLED_BIT,
       // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,

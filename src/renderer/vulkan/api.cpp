@@ -149,8 +149,7 @@ void VulkanRenderer::end_rendering() {
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkPipelineStageFlags waitStages[] = {
-      VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
+  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_NONE};
   submitInfo.waitSemaphoreCount = 1;
   submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
   submitInfo.pWaitDstStageMask = waitStages;
