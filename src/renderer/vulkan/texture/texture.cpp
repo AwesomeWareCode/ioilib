@@ -24,71 +24,13 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   std::vector<uint8_t> imageData = image.as_slice();
 
-  VkImageCreateInfo imgInfo = {
-      .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
-      .imageType = VK_IMAGE_TYPE_2D,
-      .format = VK_FORMAT_R8G8B8A8_SRGB,
-      .extent = VkExtent3D({
-          .width = imWidth,
-          .height = imHeight,
-          .depth = 1,
-      }),
-      .mipLevels = 1,
-      .arrayLayers = 1,
-      .samples = VK_SAMPLE_COUNT_1_BIT,
-      .tiling = VK_IMAGE_TILING_LINEAR,
-      // .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
-      // VK_IMAGE_USAGE_SAMPLED_BIT,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
-               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
-      .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
-
-      // ignored because sharing mode isn't set to concurrent.
-      .queueFamilyIndexCount = 0,
-      .pQueueFamilyIndices = nullptr,
-
-      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-  };
-
-  VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
-               VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
-      .usage = VMA_MEMORY_USAGE_AUTO,
-      .priority = 0.5f,
-  };
-
-  VkImage vk_img;
-  VmaAllocation alloc;
-
-  VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
-                        nullptr));
-
-  VulkanTexture *tex = new VulkanTexture(this, vk_img, Vec2(imWidth, imHeight),
-                                         VK_FORMAT_R8G8B8A8_SRGB);
-
-  tex->mAllocation = alloc;
-  tex->mImageCreateInfo = imgInfo;
-  tex->mAllocCreateInfo = allocInfo;
+  auto tex = internal_load_texture_blank(
+      imWidth, imHeight, imWidth * imHeight * 4 * sizeof(uint8_t),
+      VK_FORMAT_R8G8B8A8_SRGB);
 
   update_texture(tex, imageData);
 
-  if (mInCommandBuffer) {
-    command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-  }
-
   mLoadedTextures.push_back(tex);
-
-  // If this image is loaded after the command pool exists, take the
-  // opprutunity to define its image layout.
-  if (command_pool() != nullptr) {
-    // mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
-    //                                    mImageIndex);
-    // mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-    //                                VK_IMAGE_LAYOUT_GENERAL);
-    // mCommandPool->end_command_buffer();
-    tex->mReady = true;
-  }
 
   tex->set_shader(default_shader());
 
