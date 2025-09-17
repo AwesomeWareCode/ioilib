@@ -52,8 +52,6 @@ void VulkanRenderer::init(size_t idx) {
   this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
   this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
-  this->mCommandPool = CommandPool::create(th);
-
   for (auto tex : this->mLoadedTextures) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
     if (!vtex->mReady) {
@@ -73,6 +71,8 @@ void VulkanRenderer::init(size_t idx) {
         load_texture_blank(win->width(), win->height()));
     vtex->mReady = true;
     mFrametextures.push_back(vtex);
+
+    mCommandPools[i] = CommandPool::create(th);
   }
 
   this->mKnownWidth = win->width();

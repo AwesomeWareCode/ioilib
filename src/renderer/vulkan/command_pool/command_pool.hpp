@@ -6,21 +6,22 @@
 
 class CommandPool : public HasVulkanRenderer {
   VkCommandPool mPool;
-  std::vector<VkCommandBuffer> mBuffers;
+  VkCommandBuffer mBuffer;
   size_t mIndex;
 
 protected:
   CommandPool() {};
 
 public:
+  std::list<VkFramebuffer> framebuffers;
+
   static CommandPool *create(std::shared_ptr<VulkanRenderer> r);
   void alloc_buffers(VkCommandBufferLevel level, VkCommandBuffer *buffers,
                      uint32_t num);
   void free_buffers(VkCommandBuffer *buffers, uint32_t num);
   ~CommandPool();
 
-  void set_current(size_t idx) { mIndex = idx; };
-  VkCommandBuffer buffer() { return mBuffers[mIndex]; }
+  VkCommandBuffer buffer() { return mBuffer; }
   void begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,
                             uint32_t imageIndex);
   void end_command_buffer();

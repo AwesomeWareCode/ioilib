@@ -73,15 +73,15 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
   update_texture(tex, imageData);
 
   if (mInCommandBuffer) {
-    mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   }
 
   mLoadedTextures.push_back(tex);
 
   // If this image is loaded after the command pool exists, take the
   // opprutunity to define its image layout.
-  if (mCommandPool != nullptr) {
+  if (command_pool() != nullptr) {
     // mCommandPool->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
     //                                    mImageIndex);
     // mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
@@ -173,8 +173,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   // }
 
   if (mInCommandBuffer) {
-    mCommandPool->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
+                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
   }
 
   mLoadedTextures.push_back(tex);

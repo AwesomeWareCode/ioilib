@@ -4,18 +4,16 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include <array>
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan_core.h>
-#include <array>
 
 #pragma once
 
 class VulkanTexture : public Texture {
 private:
   VulkanRenderer *mRenderer;
-
-  VkFramebuffer mAltFramebuffer;
 
   VkSampler mSampler = nullptr;
 
