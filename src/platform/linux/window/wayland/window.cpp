@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
+#include <poll.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_wayland.h>
 
@@ -138,13 +139,59 @@ VkSurfaceKHR WaylandWindow::vk_surface() { return this->mVKSurface; }
 int WaylandWindow::width() { return this->mWidth; }
 int WaylandWindow::height() { return this->mHeight; }
 
-void WaylandWindow::prepare() {}
+bool WaylandWindow::flush_display() {
+  while (wl_display_flush(mDisplay) == -1) {
+    if (errno != EAGAIN) {
+      return false;
+    }
+
+    struct pollfd fd = {wl_display_get_fd(mDisplay), POLL_OUT};
+
+    while (poll(&fd, 1, -1) == -1) {
+      if (errno != EINTR && errno != EAGAIN)
+        return false;
+    }
+  }
+  return true;
+}
+
+void WaylandWindow::prepare() {
+  enum { DISPLAY_FD, KEYREPEAT_FD, CURSOR_FD, LIBDECOR_FD };
+  struct pollfd fd{wl_display_get_fd(mDisplay), POLLIN};
+  int timeout = 500;
+
+  while (wl_display_prepare_read(mDisplay) != 0) {
+    if (wl_display_dispatch_pending(mDisplay) > 0) {
+      return;
+    }
+  }
+
+  // If an error other than EAGAIN happens, we have likely been disconnected
+  // from the Wayland session
+  if (!flush_display()) {
+    wl_display_cancel_read(mDisplay);
+
+    running = false;
+    return;
+  }
+
+  if (!poll(&fd, 1, timeout)) {
+    wl_display_cancel_read(mDisplay);
+    return;
+  }
+
+  if (fd.revents & POLLIN) {
+    wl_display_read_events(mDisplay);
+    if (wl_display_dispatch_pending(mDisplay) > 0) {
+    }
+  } else {
+    wl_display_cancel_read(mDisplay);
+  }
+}
 
 void WaylandWindow::finish() {
   int stride = mWidth * 4;
   int size = stride * mHeight;
-
-  wl_surface_commit(mSurface);
 
   std::vector<unsigned int> toRemove;
   for (auto key : mKeyStateMap) {
@@ -170,8 +217,4 @@ void WaylandWindow::finish() {
     mMouseButtonMap[mouse] = bitMask;
   }
   mMouseWheelMove = Vec2(0, 0);
-
-  if (wl_display_dispatch_pending(mDisplay) == -1) {
-    running = false;
-  }
 }

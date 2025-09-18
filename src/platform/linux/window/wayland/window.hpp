@@ -159,6 +159,8 @@ class WaylandWindow : public WindowWithVulkan {
   bool running = true;
   void *shm_data = nullptr;
 
+  bool flush_display();
+
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);
   ~WaylandWindow();

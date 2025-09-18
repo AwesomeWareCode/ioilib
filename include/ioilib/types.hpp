@@ -2,7 +2,7 @@
 
 #ifdef _WIN32
 #define IOILIB_EXPORT __declspec(dllexport)
-#else 
+#else
 #define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
 
@@ -18,14 +18,7 @@ class Vec2 {
 public:
   float x; // Vector x component
   float y; // Vector y component
-  struct {
-    float x;
-    float y;
-  } data;
-  Vec2(float x, float y) : x(x), y(y) {
-    data.x = x;
-    data.y = y;
-  };
+  Vec2(float x, float y) : x(x), y(y) {};
 
 #if __cplusplus >= 202002L
   auto operator<=>(const Vec2 &) const = delete;
@@ -232,11 +225,12 @@ public:
 
   /// Create a new image from the given byte array that represents a file
   /// format.
-  IOILIB_EXPORT static Image from_mem(std::vector<uint8_t> data, ImageFormat fmt);
+  IOILIB_EXPORT static Image from_mem(std::vector<uint8_t> data,
+                                      ImageFormat fmt);
 
   /// Create a new image from the given RGBA8 byte array
   IOILIB_EXPORT static Image from_raw(uint32_t width, uint32_t height,
-                        std::vector<uint8_t> data);
+                                      std::vector<uint8_t> data);
 
   /// Creates a blank image with the given dimensions
   IOILIB_EXPORT static Image blank(int width, int height);
@@ -267,7 +261,8 @@ public:
   // calculation of a buffer index does not overflow. However, if such a buffer
   // large enough to hold all samples actually exists in memory, this property
   // of course follows.
-  IOILIB_EXPORT bool in_bounds(uint8_t channels, uint32_t width, uint32_t height);
+  IOILIB_EXPORT bool in_bounds(uint8_t channels, uint32_t width,
+                               uint32_t height);
 
   // Resolve the index of a particular sample.
   // returns SIZE_MAX if the index is outside the bounds or does not fit into a
@@ -285,7 +280,8 @@ public:
   IOILIB_EXPORT size_t min_length();
 
   // Shrink the image to the minimum of current and given extents.
-  IOILIB_EXPORT void shrink_to(uint8_t channels, uint32_t width, uint32_t height);
+  IOILIB_EXPORT void shrink_to(uint8_t channels, uint32_t width,
+                               uint32_t height);
 
   // Get the strides for indexing matrix-like [(c, w, h)].
   //
@@ -312,10 +308,12 @@ public:
   IOILIB_EXPORT std::vector<uint8_t> image_slice();
 
   /// Get a reference to a single sample.
-  IOILIB_EXPORT std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x, uint32_t y);
+  IOILIB_EXPORT std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x,
+                                                  uint32_t y);
 
   /// Return a resized copy of the image
-  IOILIB_EXPORT Image resize(uint32_t width, uint32_t height, ImageFilterType filter);
+  IOILIB_EXPORT Image resize(uint32_t width, uint32_t height,
+                             ImageFilterType filter);
 };
 
 enum class TextureFormat : uint8_t {

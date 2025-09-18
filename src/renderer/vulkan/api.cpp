@@ -59,6 +59,7 @@ swapchainGetRetry:
   case VK_ERROR_OUT_OF_DATE_KHR:
     this->mKnownWidth = winWidth;
     this->mKnownHeight = winHeight;
+    // this->resize();
     mSwapchain->recreate();
     goto swapchainGetRetry;
     break;
