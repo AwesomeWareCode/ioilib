@@ -1,13 +1,13 @@
-#include "ioilib/types.hpp"
-#include <cstdint>
+#include "window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
+#include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
-#include "window.hpp"
 #include "wl_types.hpp"
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -89,6 +89,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 #else
 #define ENABLE_VALIDATION false
 #endif
+
+  println("debug build: {}", ENABLE_VALIDATION ? "true" : "false");
   // make the vulkan instance, with basic debug features
   mVKBInst = vkb::InstanceBuilder()
                  .set_app_name(title.c_str())

@@ -1,9 +1,8 @@
 #pragma once
 
+#include "types.hpp"
 #include <cstdint>
 #include <functional>
-#include "types.hpp"
-
 
 /**
   Callback for audio streams. Return bytes here accordingly.
@@ -21,16 +20,16 @@ public:
   /**
     Set the callback for the audio stream
   */
-  virtual void set_callback(AudioCallback callback, void *userdata);
+  virtual void set_callback(AudioCallback callback, void *userdata) = 0;
 
   /**
     Get the stream's volume
   */
-  virtual double volume();
+  virtual double volume() = 0;
   /**
     Set the stream's volume
   */
-  virtual void set_volume(double vol);
+  virtual void set_volume(double vol) = 0;
 };
 
 /**
@@ -43,10 +42,10 @@ public:
 
   // Create a new stream to upload audio into.
   virtual AudioStream *new_stream(uint32_t channels, uint32_t rate,
-                                  double volume);
+                                  double volume) = 0;
 
   // Whether the audio context has actually been loaded. The AudioContext
   // functions don't throw errors, so this returns false if the OS's audio
   // library is missing.
-  virtual bool loaded();
+  virtual bool loaded() = 0;
 };

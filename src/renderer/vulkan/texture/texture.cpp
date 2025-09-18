@@ -221,12 +221,12 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   mFilter = TextureFilter::Linear;
   mWrap = TextureWrap::Clamp;
 
-  mVertices = {
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-      Vertex(Vec3(0, 0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-      Vertex(Vec3(0, 0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-  };
+  // mVertices = {
+  //     Vertex(Vec3(0, 0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
+  //     Vertex(Vec3(0, 0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
+  //     Vertex(Vec3(0, 0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
+  //     Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
+  // };
 
   this->view_setup();
   this->sampler_setup();
@@ -521,9 +521,10 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
 };
 
 void VulkanTexture::reset_quads() {
-  mVertices.erase(mVertices.begin(), mVertices.end());
-  mIndices.erase(mIndices.begin(), mIndices.end());
-  mVertLength = 0;
+  memset(mVertices, 0, mVertCursor);
+  memset(mIndices, 0, mIndCursor);
+  mVertCursor = 0;
+  mIndCursor = 0;
 };
 
 int what = 0;
@@ -632,19 +633,39 @@ void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
     verts[i].mColor.y = (tint.g / 255.0);
     verts[i].mColor.z = (tint.b / 255.0);
   }
-  size_t vertLength = mVertices.size();
 
   std::vector<uint16_t> indices = {
-      uint16_t(vertLength + 0), //
-      uint16_t(vertLength + 1), //
-      uint16_t(vertLength + 2), //
-      uint16_t(vertLength + 2), //
-      uint16_t(vertLength + 3), //
-      uint16_t(vertLength + 0), //
+      uint16_t(mVertCursor + 0), //
+      uint16_t(mVertCursor + 1), //
+      uint16_t(mVertCursor + 2), //
+      uint16_t(mVertCursor + 2), //
+      uint16_t(mVertCursor + 3), //
+      uint16_t(mVertCursor + 0), //
   };
 
-  mVertices.insert(mVertices.end(), verts.begin(), verts.end());
-  mIndices.insert(mIndices.end(), indices.begin(), indices.end());
+  for (auto ind : {
+           uint16_t(mVertCursor + 0), //
+           uint16_t(mVertCursor + 1), //
+           uint16_t(mVertCursor + 2), //
+           uint16_t(mVertCursor + 2), //
+           uint16_t(mVertCursor + 3), //
+           uint16_t(mVertCursor + 0), //
+       }) {
+    mIndices[mIndCursor++] = ind;
+  }
+
+  for (auto vert : verts) {
+    mVertices[mVertCursor++] = vert;
+  }
+
+  // safety: if we are about to overflow, then overflow safely instead of doing
+  // things that would cause a segfault or memory overflow
+  if (mVertCursor >= INT16_MAX) {
+    mVertCursor = 0;
+  }
+  if (mIndCursor >= INT16_MAX) {
+    mIndCursor = 0;
+  }
 }
 
 // For some reason we need an array that starts with NULL, this tells Vulkan
@@ -656,17 +677,15 @@ void VulkanTexture::draw_quads() {
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
   if (mBufferIndex < mBuffers.size()) {
-    if (mVertices.size() == 0) {
+    if (mVertCursor == 0) {
       return;
     }
 
     if (mBuffers.at(mBufferIndex) == nullptr) {
-      mBuffers.at(mBufferIndex) =
-          new VertexBuffer(mRenderer, mVertices, mIndices);
-    } else {
-      mBuffers.at(mBufferIndex)->set_vertices(&mVertices);
-      mBuffers.at(mBufferIndex)->set_indices(&mIndices);
+      mBuffers.at(mBufferIndex) = new VertexBuffer(mRenderer);
     }
+    mBuffers.at(mBufferIndex)->set_vertices(mVertices, mVertCursor);
+    mBuffers.at(mBufferIndex)->set_indices(mIndices, mIndCursor);
 
     auto buffer = mBuffers.at(mBufferIndex);
 
@@ -679,7 +698,7 @@ void VulkanTexture::draw_quads() {
                                        vshader->mPipelineLayout, 0, 1,
                                        &mDescSet, 0, nullptr);
 
-    command_pool->draw_indexed(mIndices.size(), 1, 0, 0, 0);
+    command_pool->draw_indexed(mIndCursor, 1, 0, 0, 0);
 
     ++mBufferIndex;
   } else {

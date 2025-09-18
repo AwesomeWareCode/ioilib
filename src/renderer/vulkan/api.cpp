@@ -33,8 +33,12 @@ void VulkanRenderer::begin_rendering() {
   for (auto framebuffer : command_pool()->framebuffers) {
     vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
   }
+
+  // other stuff that needs to be waited on the fence
+
   command_pool()->framebuffers.erase(command_pool()->framebuffers.begin(),
                                      command_pool()->framebuffers.end());
+
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
 swapchainGetRetry:

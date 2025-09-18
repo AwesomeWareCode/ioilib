@@ -148,7 +148,7 @@ public:
   }
   inline CommandPool *command_pool() {
 #ifdef IOILIB_DEBUG
-    assert(mCommandPool != nullptr);
+    assert(mCommandPools[mFrameNumber] != nullptr);
 #endif
     return mCommandPools[mFrameNumber];
   }

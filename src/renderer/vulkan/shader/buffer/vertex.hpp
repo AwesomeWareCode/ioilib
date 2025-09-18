@@ -18,6 +18,9 @@ class Vertex {
   alignas(16) Vec2 mTexCoord;
 
 public:
+  Vertex()
+      : mPos(Vec3(0, 0, 0)), mColor(Vec3(0, 0, 0)), mTexCoord(Vec2(0, 0)) {};
+
   Vertex(Vec3 pos, Vec3 color, Vec2 texCoord)
       : mPos(pos), mColor(color), mTexCoord(texCoord) {};
 
@@ -36,19 +39,17 @@ public:
 class VertexBuffer {
   VulkanRenderer *mRenderer = nullptr;
 
-  std::vector<Vertex> mVertices;
-  std::vector<uint32_t> mIndices;
-
 public:
+  // const Vertex vertices[4096];
+  // const uint16_t indices[4096];
+
   Buffer *vertexBuffer = nullptr;
   Buffer *indexBuffer = nullptr;
 
   VertexBuffer() {};
-  VertexBuffer(VulkanRenderer *mRenderer, std::vector<Vertex> vertices,
-               std::vector<uint16_t> indices);
+  VertexBuffer(VulkanRenderer *mRenderer);
   ~VertexBuffer();
 
-  std::vector<Vertex> vertices() { return mVertices; }
-  void set_vertices(std::vector<Vertex> *vertices);
-  void set_indices(std::vector<uint16_t> *indices);
+  void set_vertices(Vertex *vertices, size_t count);
+  void set_indices(uint16_t *indices, size_t count);
 };

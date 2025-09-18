@@ -37,10 +37,7 @@ std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
   return attr_desc;
 }
 
-VertexBuffer::VertexBuffer(VulkanRenderer *mRenderer,
-                           std::vector<Vertex> vertices,
-                           std::vector<uint16_t> indices)
-    : mRenderer(mRenderer), mVertices(vertices) {
+VertexBuffer::VertexBuffer(VulkanRenderer *renderer) : mRenderer(renderer) {
 
   VkDeviceSize vertBufSize = sizeof(Vertex) * 16384 * 4;
 
@@ -64,25 +61,24 @@ VertexBuffer::~VertexBuffer() {
   delete indexBuffer;
 }
 
-void VertexBuffer::set_vertices(std::vector<Vertex> *vertices) {
+void VertexBuffer::set_vertices(Vertex *vertices, size_t count) {
   auto rend = mRenderer;
   auto setup = rend->setup();
   auto device = setup->logical_device();
   auto allocator = mRenderer->allocator();
 
-  VkDeviceSize vertBufSize = sizeof(Vertex) * vertices->size();
+  VkDeviceSize vertBufSize = sizeof(Vertex) * count;
 
-  vertexBuffer->update(mRenderer->setup()->logical_device(), vertices->data(),
-                       vertBufSize);
+  vertexBuffer->update(device, vertices, vertBufSize);
 }
 
-void VertexBuffer::set_indices(std::vector<uint16_t> *indices) {
+void VertexBuffer::set_indices(uint16_t *indices, size_t count) {
   auto rend = mRenderer;
   auto setup = rend->setup();
   auto device = setup->logical_device();
   auto allocator = mRenderer->allocator();
 
-  auto indSize = sizeof(uint16_t) * indices->size();
+  auto indSize = sizeof(uint16_t) * count;
 
-  indexBuffer->update(device, indices->data(), indSize);
+  indexBuffer->update(device, indices, indSize);
 };

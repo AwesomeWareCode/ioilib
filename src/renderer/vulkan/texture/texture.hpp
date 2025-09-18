@@ -39,9 +39,10 @@ private:
   std::array<VertexBuffer *, 16384> mBuffers;
   int mBufferIndex = 0;
 
-  std::vector<Vertex> mVertices;
-  std::vector<uint16_t> mIndices;
-  size_t mVertLength = 0;
+  Vertex mVertices[INT16_MAX];
+  uint16_t mIndices[INT16_MAX];
+  size_t mVertCursor = 0;
+  size_t mIndCursor = 0;
 
   Vec2 mGeometry;
 
