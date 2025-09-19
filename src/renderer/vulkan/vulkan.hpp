@@ -30,24 +30,6 @@ class Swapchain;
 class CommandPool;
 class Buffer;
 
-// make
-struct FramebufferPair {
-  Texture *top;
-  Texture *bottom;
-
-  bool operator==(const FramebufferPair &other) const {
-    return (top == other.top && bottom == other.bottom);
-  }
-};
-namespace std {
-template <> struct hash<FramebufferPair> {
-  size_t operator()(const FramebufferPair &k) const {
-    return ((std::hash<size_t>()((size_t)k.top) ^
-             (std::hash<size_t>()((size_t)k.bottom) << 1)));
-  }
-};
-} // namespace std
-
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
   WindowWithVulkan *mWindow;
@@ -75,8 +57,6 @@ class VulkanRenderer : public Renderer,
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
   std::vector<Texture *> mSelTextureStack;
-
-  std::unordered_map<FramebufferPair, VkFramebuffer> mFramebufferMap;
 
   bool mInCommandBuffer = false;
 

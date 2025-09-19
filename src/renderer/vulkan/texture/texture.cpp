@@ -110,9 +110,9 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
   free(imageData);
 
-  // if(this->mFullySetup) {
-  // tex->set_shader(default_shader());
-  // }
+  if (this->mFullySetup) {
+    tex->set_shader(default_shader());
+  }
 
   if (mInCommandBuffer) {
     command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
@@ -388,7 +388,6 @@ void VulkanRenderer::update_texture(Texture *texture,
 
 int VulkanTexture::width() { return mGeometry.x; };
 int VulkanTexture::height() { return mGeometry.y; };
-// PixelFormat VulkanTexture::format() { return *(PixelFormat *)&mFormat; };
 void VulkanTexture::set_filter(TextureFilter filter) {
   mFilter = filter;
   sampler_destroy();

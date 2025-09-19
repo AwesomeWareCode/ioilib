@@ -154,7 +154,7 @@ void VulkanRenderer::end_rendering() {
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_NONE};
+  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT};
   submitInfo.waitSemaphoreCount = 1;
   submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
   submitInfo.pWaitDstStageMask = waitStages;
@@ -238,10 +238,11 @@ void VulkanRenderer::end_texture_render() {
 };
 
 void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
-  return;
-
   auto swapExtent = self->mSwapchain->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(self->mShader);
+
+  auto destTexture = reinterpret_cast<VulkanTexture *>(self->mSelTex);
+
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
       .renderPass = vshader->mRenderPass->inner(),
@@ -258,6 +259,18 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 
   self->command_pool()->begin_render_pass(&renderInfo,
                                           VK_SUBPASS_CONTENTS_INLINE);
+
+  if (destTexture->mShader != nullptr) {
+    Renderer::TextureOptions opts;
+    opts.texture = destTexture;
+
+    destTexture->reset_quads();
+    destTexture->push_quads(&opts, destTexture);
+    destTexture->draw_quads();
+  } else {
+    println("setting shader");
+    destTexture->set_shader(self->default_shader());
+  }
 
   self->command_pool()->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                       vshader->mPipeline);
