@@ -62,15 +62,12 @@ class VulkanRenderer : public Renderer,
 
   VmaAllocator mAllocator;
 
-  struct SwapchainCapabilitiesDetails {};
-
   int mKnownWidth;
   int mKnownHeight;
-  void resize();
 
+  void resize();
   void start_tex_render_pass(Texture *tex, Texture *destTex);
   void end_tex_render_pass();
-
   void execute_commands();
 
   static void draw_framebuffer_as_quad(VulkanRenderer *self);
@@ -81,15 +78,6 @@ class VulkanRenderer : public Renderer,
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
   std::list<Texture *> mDrawnTextures;
-
-  std::list<VkFramebuffer> mFramebufferTrash;
-
-  VkClearValue mClearColor = {
-      1.0f,
-      0.0f,
-      0.0f,
-      1.0f,
-  };
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);

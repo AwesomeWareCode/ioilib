@@ -253,8 +253,8 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
               .extent = swapExtent,
           },
 
-      .clearValueCount = 1,
-      .pClearValues = &self->mClearColor,
+      .clearValueCount = 0,
+      .pClearValues = nullptr,
   };
 
   self->command_pool()->begin_render_pass(&renderInfo,
@@ -501,8 +501,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
                 .offset = {0, 0},
                 .extent = extent,
             },
-        .clearValueCount = 1,
-        .pClearValues = &this->mClearColor,
+        .clearValueCount = 0,
+        .pClearValues = nullptr,
     };
 
     command_pool()->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
