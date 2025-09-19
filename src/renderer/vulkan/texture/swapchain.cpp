@@ -1,4 +1,3 @@
-#include "../command_pool/command_pool.hpp"
 #include "ioilib/utils/print.hpp"
 #include "texture.hpp"
 #include <cstddef>
@@ -45,9 +44,12 @@ void Swapchain::setup() {
   // Go through the available formats and select the one that's SRGB.
   mFormat = formats->at(0);
   bool formatSet = false;
+  bool knownNVProblem = false;
   for (auto f : *formats) {
-    println("{} {}", string_VkFormat(f.format),
-            string_VkColorSpaceKHR(f.colorSpace));
+    if (f.format == VK_FORMAT_B8G8R8A8_UNORM &&
+        f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+      knownNVProblem = true;
+    }
     if (f.format == VK_FORMAT_B8G8R8A8_SRGB &&
         f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
       mFormat = f;
@@ -56,8 +58,15 @@ void Swapchain::setup() {
     }
   };
   if (!formatSet) {
-    panic("No avaliable swapchain format with VK_FORMAT_B8G8R8A8_SRGB and "
-          "VK_COLOR_SPACE_SRGB_NONLINEAR_KHR. ")
+    std::string errMsg = "";
+    if (knownNVProblem) {
+      errMsg += "\n\n!! The below message is a issue reproducable by using old "
+                "NVIDIA "
+                "drivers. Please upgrade your drivers !! \n\n";
+    }
+    errMsg += "No avaliable swapchain format with VK_FORMAT_B8G8R8A8_SRGB "
+              "and VK_COLOR_SPACE_SRGB_NONLINEAR_KHR. ";
+    panic("{}", errMsg.c_str());
   }
 
   // handle vsync.
