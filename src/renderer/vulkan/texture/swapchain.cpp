@@ -1,3 +1,4 @@
+#include "../setup/vsetup.hpp"
 #include "ioilib/utils/print.hpp"
 #include "texture.hpp"
 #include <cstddef>

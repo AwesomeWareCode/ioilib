@@ -35,10 +35,11 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   mFlags = flags;
 
   int mask = XCB_CW_EVENT_MASK;
-  int valwin[] = {XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_KEY_PRESS |
-                  XCB_EVENT_MASK_BUTTON_PRESS | XCB_EVENT_MASK_BUTTON_RELEASE |
-                  XCB_EVENT_MASK_BUTTON_MOTION | XCB_EVENT_MASK_POINTER_MOTION |
-                  XCB_EVENT_MASK_KEY_RELEASE | XCB_EVENT_MASK_KEYMAP_STATE};
+  int valwin[] = {XCB_EVENT_MASK_EXPOSURE | XCB_EVENT_MASK_STRUCTURE_NOTIFY |
+                  XCB_EVENT_MASK_KEY_PRESS | XCB_EVENT_MASK_BUTTON_PRESS |
+                  XCB_EVENT_MASK_BUTTON_RELEASE | XCB_EVENT_MASK_BUTTON_MOTION |
+                  XCB_EVENT_MASK_POINTER_MOTION | XCB_EVENT_MASK_KEY_RELEASE |
+                  XCB_EVENT_MASK_KEYMAP_STATE};
   xcb_create_window(mConn, XCB_COPY_FROM_PARENT, mWindow, mScreen->root, 10, 10,
                     mWidth, mHeight, 10, XCB_WINDOW_CLASS_INPUT_OUTPUT,
                     mScreen->root_visual, mask, valwin);
@@ -133,6 +134,8 @@ void X11Window::prepare() {
   while ((mEvent = xcb_poll_for_event(mConn))) {
     this->event_handle(mEvent->response_type & ~0x80);
   }
+
+  xcb_flush(mConn);
 };
 void X11Window::finish() {
   std::vector<unsigned int> toRemove;
@@ -159,6 +162,7 @@ void X11Window::finish() {
     mMouseButtonMap[mouse] = bitMask;
   }
   mMouseWheelMove = Vec2(0, 0);
+  xcb_flush(mConn);
 };
 
 void X11Window::event_handle(uint8_t ev_type) {
@@ -218,6 +222,9 @@ void X11Window::event_handle(uint8_t ev_type) {
     }
     break;
   }
+  case XCB_CLIENT_MESSAGE:
+
+    break;
   case XCB_MOTION_NOTIFY: {
     xcb_motion_notify_event_t *motion = (xcb_motion_notify_event_t *)mEvent;
     {
@@ -278,7 +285,14 @@ void X11Window::event_handle(uint8_t ev_type) {
     }
     break;
   }
+  case XCB_CONFIGURE_NOTIFY: {
+    const xcb_configure_notify_event_t *config =
+        (const xcb_configure_notify_event_t *)mEvent;
 
+    mWidth = config->width;
+    mHeight = config->height;
+    println("CONFIGURE {}, {}", config->width, config->height);
+  } break;
   case XCB_GE_GENERIC: {
     // xcb_ge_generic_event_t *generic = (xcb_ge_generic_event_t *)mEvent;
     // this->event_handle(generic->response_type & 0x80);

@@ -1,10 +1,8 @@
 #pragma once
 
-#include "../../setup/vsetup.hpp"
 #include "buffer.hpp"
 #include "ioilib/renderer.hpp"
 #include <ioilib/types.hpp>
-#include <vector>
 #include <vulkan/vulkan_core.h>
 
 class VulkanRenderer;

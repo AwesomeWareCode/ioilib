@@ -220,7 +220,7 @@ void VulkanRenderer::clear_background(Color color) {
       VRC::clear_background_cmd(mSelTex, VRCT::ClearBackground(color)));
 };
 
-void VulkanRenderer::draw_texture_opt(TextureOptions *options) {
+void VulkanRenderer::draw_texture_opt(TextureOptions options) {
   mCommands.push_back(
       VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
 };
@@ -265,7 +265,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
     opts.texture = destTexture;
 
     destTexture->reset_quads();
-    destTexture->push_quads(&opts, destTexture);
+    destTexture->push_quads(opts, destTexture);
     destTexture->draw_quads();
   } else {
     println("setting shader");
@@ -413,7 +413,7 @@ void VulkanRenderer::execute_commands() {
       break;
     }
     case VRC::Type::DrawTexture: {
-      auto texture = cmd.variant.b.opts->texture;
+      auto texture = cmd.variant.b.opts.texture;
       auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
@@ -440,10 +440,6 @@ void VulkanRenderer::execute_commands() {
       if (texture != curTexture) {
         mDrawnTextures.push_back(texture);
         curTexture = texture;
-      }
-
-      if (cmd.variant.b.opts->mTemporary) {
-        delete cmd.variant.b.opts;
       }
       break;
     }

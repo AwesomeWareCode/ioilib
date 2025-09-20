@@ -3,12 +3,11 @@
 
 void Renderer::draw_texture(Texture *texture, Rectangle source, Rectangle dest,
                             Color tint) {
-  TextureOptions *opts = new TextureOptions();
-  opts->texture = texture;
-  opts->source = source;
-  opts->dest = dest;
-  opts->tint = tint;
-  opts->mTemporary = true;
+  TextureOptions opts = TextureOptions();
+  opts.texture = texture;
+  opts.source = source;
+  opts.dest = dest;
+  opts.tint = tint;
 
   draw_texture_opt(opts);
 }

@@ -36,7 +36,7 @@ Font::~Font() {
   initLock.lock();
   initialized--;
   if (initialized <= 0) {
-    ha_try_shutdown();
+    // ha_try_shutdown();
   }
   initLock.unlock();
 }

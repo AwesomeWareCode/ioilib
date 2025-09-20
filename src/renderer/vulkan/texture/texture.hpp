@@ -1,12 +1,9 @@
-#include "../setup/vsetup.hpp"
 #include "../shader/buffer/vertex.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
 #include <array>
 #include <cstdint>
-#include <vector>
 #include <vulkan/vulkan_core.h>
 
 #pragma once
@@ -14,14 +11,13 @@
 class VulkanTexture : public Texture {
 private:
   VulkanRenderer *mRenderer;
-
-  VkSampler mSampler = nullptr;
-
   Shader *mShader = nullptr;
 
   VkFormat mFormat;
   VkPhysicalDeviceFeatures mSupportedFeatures;
   VkPhysicalDeviceProperties mProps;
+
+  VkSampler mSampler = nullptr;
 
   VkImageCreateInfo mImageCreateInfo;
   VmaAllocationCreateInfo mAllocCreateInfo;
@@ -39,8 +35,8 @@ private:
   std::array<VertexBuffer *, 16384> mBuffers;
   int mBufferIndex = 0;
 
-  Vertex mVertices[INT16_MAX];
-  uint16_t mIndices[INT16_MAX];
+  Vertex mVertices[16384];
+  uint16_t mIndices[16384];
   size_t mVertCursor = 0;
   size_t mIndCursor = 0;
 
@@ -51,10 +47,10 @@ private:
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   // Draw using the blit functions
-  void draw_blit(Renderer::TextureOptions *opts, VulkanTexture *dstImage);
+  void draw_blit(Renderer::TextureOptions opts, VulkanTexture *dstImage);
 
   void reset_quads();
-  void push_quads(Renderer::TextureOptions *opts, VulkanTexture *dstImage);
+  void push_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
   void draw_quads();
 
   void desc_setup();

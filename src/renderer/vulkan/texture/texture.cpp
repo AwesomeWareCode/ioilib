@@ -449,10 +449,10 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 }
 
-void VulkanTexture::draw_blit(Renderer::TextureOptions *opts,
+void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
                               VulkanTexture *dstImage) {
-  auto source = opts->source;
-  auto dest = opts->dest;
+  auto source = opts.source;
+  auto dest = opts.dest;
 
   auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
 
@@ -528,12 +528,12 @@ void VulkanTexture::reset_quads() {
 
 int what = 0;
 
-void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
+void VulkanTexture::push_quads(Renderer::TextureOptions opts,
                                VulkanTexture *dstImage) {
-  auto source = opts->source;
-  auto dest = opts->dest;
-  auto tint = opts->tint;
-  auto origin = opts->origin;
+  auto source = opts.source;
+  auto dest = opts.dest;
+  auto tint = opts.tint;
+  auto origin = opts.origin;
 
   auto image_index = mRenderer->image_index();
 
@@ -579,7 +579,7 @@ void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
       Vec3(0, 0, 0),
   };
 
-  if (opts->rotation == 0) {
+  if (opts.rotation == 0) {
     pos[0].x = (float)(dx - ox);
     pos[0].y = (float)(dy - oy);
     pos[1].x = (float)((dx + dw) - ox);
@@ -589,8 +589,8 @@ void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
     pos[2].x = (float)((dx + dw) - ox);
     pos[2].y = (float)((dy + dh) - oy);
   } else {
-    float sinRotation = sinf(opts->rotation);
-    float cosRotation = cosf(opts->rotation);
+    float sinRotation = sinf(opts.rotation);
+    float cosRotation = cosf(opts.rotation);
     pos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
     pos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
 
@@ -604,17 +604,17 @@ void VulkanTexture::push_quads(Renderer::TextureOptions *opts,
     pos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
   }
 
-  if (opts->flippedX && !opts->flippedY) {
+  if (opts.flippedX && !opts.flippedY) {
     verts[0].mPos = pos[1];
     verts[1].mPos = pos[0];
     verts[2].mPos = pos[3];
     verts[3].mPos = pos[2];
-  } else if (!opts->flippedX && opts->flippedY) {
+  } else if (!opts.flippedX && opts.flippedY) {
     verts[0].mPos = pos[3];
     verts[1].mPos = pos[2];
     verts[2].mPos = pos[1];
     verts[3].mPos = pos[0];
-  } else if (opts->flippedX && opts->flippedY) {
+  } else if (opts.flippedX && opts.flippedY) {
     verts[0].mPos = pos[2];
     verts[1].mPos = pos[3];
     verts[2].mPos = pos[0];

@@ -4,6 +4,7 @@
 #include "../../utils/vma/vk_mem_alloc.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include "vkcmd.hpp"
 #include <cassert>
 #include <chrono>
@@ -12,8 +13,6 @@
 #include <list>
 #include <memory>
 #include <string>
-#include <unordered_map>
-#include <utility>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -152,7 +151,7 @@ public:
                                  uint32_t length,
                                  TextureFormat format) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
-  void draw_texture_opt(TextureOptions *options) override;
+  void draw_texture_opt(TextureOptions options) override;
   Shader *load_shader(std::string fragShader, std::string vertShader) override;
 
   size_t gpu_num() override;

@@ -1,9 +1,8 @@
 #include "vertex.hpp"
+#include "../../setup/vsetup.hpp"
 #include <array>
 #include <cstdint>
 #include <cstring>
-#include <print>
-#include <vector>
 #include <vulkan/vulkan_core.h>
 
 VkVertexInputBindingDescription Vertex::binding_desc() {

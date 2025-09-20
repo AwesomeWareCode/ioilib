@@ -53,13 +53,7 @@ public:
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
 
   /// Options that can be passed to the texture when drawing it
-  class TextureOptions {
-    // Internal stuff to allow the standard draw_texture function to work.
-    bool mTemporary = false;
-    friend class Renderer;
-    friend class VulkanRenderer;
-
-  public:
+  struct TextureOptions {
     Texture *texture = nullptr;
     Rectangle source = Rectangle(0, 0, 0, 0);
     Rectangle dest = Rectangle(0, 0, 0, 0);
@@ -75,7 +69,7 @@ public:
                                   Rectangle dest, Color tint);
 
   /// Draw the given texture to the screen (multiple options version).
-  virtual void draw_texture_opt(TextureOptions *options) = 0;
+  virtual void draw_texture_opt(TextureOptions options) = 0;
 
   /// Load a shader from the given strings. Expected to be GLSL. Compiled at
   /// runtime.

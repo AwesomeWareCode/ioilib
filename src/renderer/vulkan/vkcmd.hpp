@@ -16,9 +16,9 @@ public:
   class DrawTexture {
 
   public:
-    Renderer::TextureOptions *opts;
+    Renderer::TextureOptions opts;
 
-    DrawTexture(Renderer::TextureOptions *opts) : opts(opts) {};
+    DrawTexture(Renderer::TextureOptions opts) : opts(opts) {};
   };
 
   class DrawText {
