@@ -13,6 +13,8 @@ private:
   VulkanRenderer *mRenderer;
   Shader *mShader = nullptr;
 
+  bool mDoDestroy = true;
+
   VkFormat mFormat;
   VkPhysicalDeviceFeatures mSupportedFeatures;
   VkPhysicalDeviceProperties mProps;

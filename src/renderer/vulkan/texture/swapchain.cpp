@@ -159,6 +159,7 @@ void Swapchain::create() {
     mImages[i] = new VulkanTexture(
         mRenderer, mTempImages[i],
         Vec2(mSwapExtent.width - 1, mSwapExtent.height - 1), mFormat.format);
+    mImages[i]->mDoDestroy = false;
 
     if (i >= MAX_FRAMES_IN_FLIGHT) {
       break;

@@ -329,6 +329,10 @@ void VulkanTexture::sampler_destroy() {
 };
 
 void VulkanTexture::destroy() {
+  if (!mDoDestroy) {
+    return;
+  }
+
   auto device = mRenderer->setup()->logical_device();
 
   vkDeviceWaitIdle(device);
@@ -336,7 +340,6 @@ void VulkanTexture::destroy() {
   vkDestroySampler(device, mSampler, nullptr);
 
   vkDestroyImageView(device, mImageView, nullptr);
-
   vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
 
   if (mDescPool != nullptr) {
