@@ -60,6 +60,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       texture->copy_texture(font->mInternel->texture, Vec2(0, 0),
                             font->mInternel->cursor);
 
+      font->mInternel->scratchTextures.push_back(texture);
+
       if (height > font->mInternel->curHighestHeight) {
         font->mInternel->curHighestHeight = height;
       }

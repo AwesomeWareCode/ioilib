@@ -1,5 +1,6 @@
 #include "hairetsu.h"
 #include "ioilib/types.hpp"
+#include <list>
 
 typedef struct {
   Rectangle rect;
@@ -21,10 +22,14 @@ public:
   double curHighestHeight = 0;
 
   std::unordered_map<std::string, std::optional<IDK>> coordMap;
+  std::list<Texture *> scratchTextures;
 
   ~FontInternal() {
     ha_release(face);
     ha_release(font);
+    for (auto tex : scratchTextures) {
+      delete tex;
+    }
     delete texture;
   }
 };

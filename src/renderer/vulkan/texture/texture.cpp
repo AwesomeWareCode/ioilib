@@ -333,17 +333,11 @@ void VulkanTexture::destroy() {
 
   vkDeviceWaitIdle(device);
 
-  // vkDestroyPipeline(device, mPipeline, nullptr);
-  // vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
-
   vkDestroySampler(device, mSampler, nullptr);
 
   vkDestroyImageView(device, mImageView, nullptr);
 
   vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
-
-  // delete mAllocation;
-  // free(mAllocation);
 
   if (mDescPool != nullptr) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);
