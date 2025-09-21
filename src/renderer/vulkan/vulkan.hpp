@@ -45,6 +45,8 @@ class VulkanRenderer : public Renderer,
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
 
+  std::list<class VertexBuffer *> mBuffersForDestroying;
+
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
   double mMaxTime = 0;
@@ -158,14 +160,14 @@ public:
 };
 
 class HasVulkanRenderer {
-  std::shared_ptr<VulkanRenderer> mRenderer;
+  VulkanRenderer *mRenderer;
 
 public:
-  std::shared_ptr<VulkanRenderer> renderer() {
+  VulkanRenderer *renderer() {
     assert(mRenderer != nullptr);
     return mRenderer;
   }
-  void set_renderer(std::shared_ptr<VulkanRenderer> ptr) { mRenderer = ptr; };
+  void set_renderer(VulkanRenderer *ptr) { mRenderer = ptr; };
 };
 
 extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;

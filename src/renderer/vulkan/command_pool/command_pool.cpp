@@ -8,7 +8,7 @@
 #include <memory>
 #include <vulkan/vulkan_core.h>
 
-CommandPool *CommandPool::create(std::shared_ptr<VulkanRenderer> r) {
+CommandPool *CommandPool::create(VulkanRenderer *r) {
   CommandPool *th = new CommandPool();
 
   th->set_renderer(r);

@@ -140,7 +140,7 @@ ir_image_format ir_guess_format(uint8_t *buf, size_t buf_size);
 
 ir_image *ir_open(const char *path);
 
-void ir_free(ir_image *);
+void ir_free(void *);
 
 ir_image *ir_load_from_memory_with_format(uint8_t *buf, size_t buf_size,
                                           ir_image_format fmt);

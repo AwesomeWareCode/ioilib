@@ -189,7 +189,9 @@ std::optional<uint8_t> Image::get_sample(uint8_t channel, uint32_t x,
 std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = ir_image_as_slice(this->inner, &out);
-  return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+  auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+  free(arr);
+  return vec;
 }
 
 // Return the portion of the buffer that holds sample values.
@@ -200,7 +202,9 @@ std::vector<uint8_t> Image::as_slice() {
 std::vector<uint8_t> Image::image_slice() {
   size_t out = 0;
   auto arr = ir_image_image_slice(this->inner, &out);
-  return std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+  auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+  ir_free(arr);
+  return vec;
 };
 Image Image::resize(uint32_t width, uint32_t height, ImageFilterType filter) {
   Image im;

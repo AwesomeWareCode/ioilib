@@ -4,8 +4,7 @@
 #include "../../texture/texture.hpp"
 #include <vulkan/vulkan_core.h>
 
-RenderPass *RenderPass::create(std::shared_ptr<VulkanRenderer> r,
-                               VkFormat format) {
+RenderPass *RenderPass::create(VulkanRenderer *r, VkFormat format) {
   auto pass = new RenderPass();
 
   pass->set_renderer(r);

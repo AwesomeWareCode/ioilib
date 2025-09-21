@@ -21,9 +21,7 @@ VkFenceCreateInfo fenceInfo{
 VulkanRenderer::VulkanRenderer(WindowWithVulkan *win) { this->mWindow = win; }
 
 void VulkanRenderer::init(size_t idx) {
-  std::shared_ptr<VulkanRenderer> th = std::shared_ptr<VulkanRenderer>(this);
-
-  this->mSetup = VSetup::create(th, idx);
+  this->mSetup = VSetup::create(this, idx);
 
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
@@ -35,8 +33,6 @@ void VulkanRenderer::init(size_t idx) {
   };
 
   VK_CMD(vmaCreateAllocator(&vmaInfo, &mAllocator));
-
-  th->mAllocator = this->mAllocator;
 
   this->mSwapchain = Swapchain::create(this);
 
@@ -72,7 +68,7 @@ void VulkanRenderer::init(size_t idx) {
     vtex->mReady = true;
     mFrametextures.push_back(vtex);
 
-    mCommandPools[i] = CommandPool::create(th);
+    mCommandPools[i] = CommandPool::create(this);
   }
 
   this->mKnownWidth = win->width();
@@ -124,12 +120,11 @@ void VulkanRenderer::resize() {
 
   for (auto tex : mLoadedTextures) {
     auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
-    auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
-    if (vshader == nullptr) {
-      continue;
+    if (vtexture->mShader != nullptr) {
+      auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
+      vshader->reload();
+      vtexture->set_shader(vshader);
     }
-    vshader->reload();
-    vtexture->set_shader(vshader);
   }
 }
 

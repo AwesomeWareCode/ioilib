@@ -15,7 +15,7 @@ protected:
 public:
   std::list<VkFramebuffer> framebuffers;
 
-  static CommandPool *create(std::shared_ptr<VulkanRenderer> r);
+  static CommandPool *create(VulkanRenderer *r);
   void alloc_buffers(VkCommandBufferLevel level, VkCommandBuffer *buffers,
                      uint32_t num);
   void free_buffers(VkCommandBuffer *buffers, uint32_t num);

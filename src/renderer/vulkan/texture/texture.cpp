@@ -326,20 +326,39 @@ void VulkanTexture::sampler_setup() {
 
 void VulkanTexture::sampler_destroy() {
   auto device = mRenderer->setup()->logical_device();
-  vkDestroySampler(device, mSampler, nullptr);
 };
 
 void VulkanTexture::destroy() {
   auto device = mRenderer->setup()->logical_device();
 
+  vkDeviceWaitIdle(device);
+
   // vkDestroyPipeline(device, mPipeline, nullptr);
   // vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
 
-  sampler_destroy();
+  vkDestroySampler(device, mSampler, nullptr);
+
+  vkDestroyImageView(device, mImageView, nullptr);
 
   vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
 
-  vkDestroyImageView(device, mImageView, nullptr);
+  // delete mAllocation;
+  // free(mAllocation);
+
+  if (mDescPool != nullptr) {
+    vkDestroyDescriptorPool(device, mDescPool, nullptr);
+    mDescPool = nullptr;
+  }
+  if (mDescLayout != nullptr) {
+    vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
+  }
+
+  for (auto buf : mBuffers) {
+    if (buf == nullptr) {
+      break;
+    }
+    delete buf;
+  }
 }
 
 void VulkanTexture::resize(int width, int height) {

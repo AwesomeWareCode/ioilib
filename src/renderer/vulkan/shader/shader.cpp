@@ -85,7 +85,10 @@ std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
   glslang_program_delete(program);
   glslang_shader_delete(shader);
 
-  return std::vector<uint32_t>(bin.bytes, bin.bytes + bin.size);
+  auto vec = std::vector<uint32_t>(bin.bytes, bin.bytes + bin.size);
+  free(bin.bytes);
+
+  return vec;
 }
 
 Shader *VulkanRenderer::load_shader(std::string vertShader,
@@ -99,9 +102,7 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
   vshader->fragBuffer =
       glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, fragShader.c_str());
 
-  auto th = std::shared_ptr<VulkanRenderer>(this);
-
-  vshader->set_renderer(th);
+  vshader->set_renderer(this);
 
   vshader->desc_setup_frametexture();
 

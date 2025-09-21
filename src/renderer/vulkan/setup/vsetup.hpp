@@ -55,7 +55,7 @@ protected:
   VSetup() {};
 
 public:
-  static VSetup *create(std::shared_ptr<VulkanRenderer>, size_t idx);
+  static VSetup *create(VulkanRenderer *, size_t idx);
 
   // Initialize the adequate GPUs then set on based on the given idx.
   void choose_physical_device(size_t idx);

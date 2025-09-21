@@ -60,6 +60,6 @@ Buffer::~Buffer() {
   vmaFlushAllocation(allocator, mAllocation, 0, VK_WHOLE_SIZE);
   vmaInvalidateAllocation(allocator, mAllocation, 0, VK_WHOLE_SIZE);
   // vmaFreeMemory(allocator, mAllocation);
-  vmaDestroyBuffer(allocator, buffer, mAllocation);
   vmaUnmapMemory(allocator, mAllocation);
+  vmaDestroyBuffer(allocator, buffer, mAllocation);
 }

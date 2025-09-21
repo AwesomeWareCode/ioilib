@@ -8,6 +8,7 @@ use image::flat::SampleLayout as ir_layout;
 use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
 use parking_lot::Mutex;
 use std::ffi::CStr;
+use std::os::raw::c_void;
 use std::ptr::null_mut;
 use utils::{
     ext_col_type_ffi_to_real, image_format_ffi_to_real, image_to_ffi, ir_color_type_to_real,
@@ -258,6 +259,6 @@ pub extern "C" fn ir_get_error() -> *const u8 {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn ir_free(img: *mut ir_image) {
-    let _ = unsafe { Box::from_raw((*img).samples.a) };
+pub extern "C" fn ir_free(mem: *mut c_void) {
+    let _ = unsafe { Box::from_raw(mem) };
 }

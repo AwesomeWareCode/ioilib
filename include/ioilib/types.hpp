@@ -393,18 +393,8 @@ public:
 };
 
 class Font {
-  struct ha_font *mFont = nullptr;
-  struct ha_face *mFace = nullptr;
-
-  struct IDK { // :3
-    Rectangle rect;
-    double baseline;
-  };
-
-  Texture *mTexture = nullptr;
-  std::unordered_map<std::string, std::optional<IDK>> mCoordMap;
-  Vec2 mCursor = Vec2(0, 0);
-  double mCurHighestHeight = 0;
+  struct FontInternal;
+  FontInternal *mInternel = nullptr;
 
   friend class Renderer;
 
@@ -413,9 +403,7 @@ public:
   IOILIB_EXPORT static std::vector<Font *> from_file(const char *path);
 };
 
-// Keyboard keys (US keyboard layout)
-// NOTE: Use GetKeyPressed() to allow redefining
-// required keys for alternative layouts
+// Keyboard keys
 enum class KeyboardKey : uint8_t {
   Null = 0,      // Key: NULL, used for no key pressed
   APOSTROPHE,    // Key: '

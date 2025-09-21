@@ -30,12 +30,11 @@ void VulkanRenderer::begin_rendering() {
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
+  // other stuff that needs to be waited on the fence
+
   for (auto framebuffer : command_pool()->framebuffers) {
     vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
   }
-
-  // other stuff that needs to be waited on the fence
-
   command_pool()->framebuffers.erase(command_pool()->framebuffers.begin(),
                                      command_pool()->framebuffers.end());
 
