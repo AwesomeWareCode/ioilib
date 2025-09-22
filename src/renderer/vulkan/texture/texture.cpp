@@ -233,11 +233,6 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
 
   memset(mBuffers.data(), 0, sizeof(size_t) * mBuffers.size());
   int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
-
-  mBuffer =
-      mRenderer->create_buffer(imageSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
-                               VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
-                                   VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 }
 
 void VulkanTexture::view_setup() {
@@ -384,8 +379,15 @@ void VulkanRenderer::update_texture(Texture *texture,
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   void *data;
 
-  VK_CMD(vmaMapMemory(mAllocator, vtexture->mBuffer->mAllocation, &data));
+  if (vtexture->mBuffer != nullptr) {
+    delete vtexture->mBuffer;
+  }
+  vtexture->mBuffer =
+      create_buffer(imageData.size(), VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                        VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mBuffer->mAllocation, &data));
   std::memcpy(data, imageData.data(), imageData.size());
   vmaUnmapMemory(mAllocator, vtexture->mBuffer->mAllocation);
 

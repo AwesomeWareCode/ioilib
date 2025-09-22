@@ -46,7 +46,7 @@ private:
 
   bool mReady = false;
 
-  Buffer *mBuffer;
+  Buffer *mBuffer = nullptr;
   bool mNeedsCopy = false;
 
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
