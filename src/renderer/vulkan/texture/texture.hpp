@@ -46,6 +46,9 @@ private:
 
   bool mReady = false;
 
+  Buffer *mBuffer;
+  bool mNeedsCopy = false;
+
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   // Draw using the blit functions
@@ -79,11 +82,10 @@ public:
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
 };
 
-
 struct SwapchainImage {
-	uint32_t index;
-	VkImage image;
-	VkImageView view;
+  uint32_t index;
+  VkImage image;
+  VkImageView view;
 };
 
 class Swapchain {
@@ -115,7 +117,7 @@ public:
   void destroy();
   void recreate();
 
-  SwapchainImage* acquire(VkSemaphore semaphore);
+  SwapchainImage *acquire(VkSemaphore semaphore);
 
   ~Swapchain();
 
@@ -127,6 +129,6 @@ public:
   uint32_t width() { return mSwapExtent.width; }
   uint32_t height() { return mSwapExtent.height; }
   uint32_t imageCount() { return mImageCount; }
-  VkImage* images() { return mImages; }
-  VkImageView* views() { return mViews; }
+  VkImage *images() { return mImages; }
+  VkImageView *views() { return mViews; }
 };

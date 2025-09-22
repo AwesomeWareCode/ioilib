@@ -34,20 +34,43 @@ void VulkanRenderer::begin_rendering() {
 
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
-  this->mCurrentSwapchainImage = this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
-
+  this->mCurrentSwapchainImage =
+      this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
 
   command_pool()->reset_command_buffer();
   command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
                                        mImageIndex);
 
+  for (auto tex : mLoadedTextures) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    if (vtex->mNeedsCopy) {
+      VkBufferImageCopy region{};
+      region.bufferOffset = 0;
+      region.bufferRowLength = 0;
+      region.bufferImageHeight = 0;
+
+      region.imageSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
+      region.imageSubresource.mipLevel = 0;
+      region.imageSubresource.baseArrayLayer = 0;
+      region.imageSubresource.layerCount = 1;
+
+      region.imageOffset = {0, 0, 0};
+      region.imageExtent = {(uint32_t)vtex->width(), (uint32_t)vtex->height(),
+                            1};
+
+      command_pool()->copy_buffer_to_image(vtex->mBuffer->buffer, vtex->mImage,
+                                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                           1, &region);
+
+      vtex->mNeedsCopy = false;
+    }
+  }
+
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
-  command_pool()->transition_image(
-      this->mCurrentSwapchainImage->image,
-      VK_IMAGE_LAYOUT_UNDEFINED,
-      VK_IMAGE_LAYOUT_GENERAL
-  );
+  command_pool()->transition_image(this->mCurrentSwapchainImage->image,
+                                   VK_IMAGE_LAYOUT_UNDEFINED,
+                                   VK_IMAGE_LAYOUT_GENERAL);
 
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
@@ -66,7 +89,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
       vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
     }
 
-    VkImageView attachments[] = { imageViews[i] };
+    VkImageView attachments[] = {imageViews[i]};
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
         .renderPass = vshader->mRenderPass->inner(),
@@ -98,8 +121,8 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   command_pool()->transition_image(this->mCurrentSwapchainImage->image,
-      VK_IMAGE_LAYOUT_GENERAL,
-      VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                   VK_IMAGE_LAYOUT_GENERAL,
+                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   command_pool()->end_command_buffer();
 
@@ -250,12 +273,12 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 
   auto destWidth = (int32_t)self->mSwapchain->width();
   auto destHeight = (int32_t)self->mSwapchain->height();
- /* if (destWidth >= destImage->width()) {
-    destWidth = destImage->width();
-  }
-  if (destHeight >= destImage->height()) {
-    destHeight = destImage->height();
-  }*/
+  /* if (destWidth >= destImage->width()) {
+     destWidth = destImage->width();
+   }
+   if (destHeight >= destImage->height()) {
+     destHeight = destImage->height();
+   }*/
 
   VkImageBlit blitRegion{
       .srcSubresource =
@@ -286,8 +309,9 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
                      {0, 0, 1}},
   };
   self->command_pool()->blit_image(
-      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, self->mCurrentSwapchainImage->image,
-      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
+      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+      self->mCurrentSwapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+      1, &blitRegion, VK_FILTER_NEAREST);
   self->command_pool()->transition_image(vtexture->mImage,
                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
                                          VK_IMAGE_LAYOUT_GENERAL);
@@ -369,8 +393,8 @@ void VulkanRenderer::execute_commands() {
           }
         }
         command_pool()->transition_image(vtexture->mImage,
-            VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-            VK_IMAGE_LAYOUT_GENERAL);
+                                         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+                                         VK_IMAGE_LAYOUT_GENERAL);
         vtexture->draw_quads(cmd.variant.b.opts, destImage);
       }
       break;

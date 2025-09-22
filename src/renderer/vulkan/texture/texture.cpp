@@ -72,10 +72,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
-      .tiling = VK_IMAGE_TILING_LINEAR,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | 
-               VK_IMAGE_USAGE_SAMPLED_BIT |
-               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .tiling = VK_IMAGE_TILING_OPTIMAL,
+      .usage = VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -86,9 +84,9 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   };
 
   VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
-               VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
       .usage = VMA_MEMORY_USAGE_AUTO,
+      .requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
       .priority = 0.5f,
   };
 
@@ -106,10 +104,10 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   tex->mImageCreateInfo = imgInfo;
   tex->mAllocCreateInfo = allocInfo;
 
-  uint8_t *imageData = (uint8_t *)malloc(length);
-  memset(imageData, 0, length);
-  update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
-  free(imageData);
+  // uint8_t *imageData = (uint8_t *)malloc(length);
+  // memset(imageData, 0, length);
+  // update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
+  // free(imageData);
 
   if (this->mFullySetup) {
     tex->set_shader(default_shader());
@@ -233,6 +231,12 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   this->sampler_setup();
 
   memset(mBuffers.data(), 0, sizeof(size_t) * mBuffers.size());
+  int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
+
+  mBuffer =
+      mRenderer->create_buffer(imageSize, VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                               VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                                   VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 }
 
 void VulkanTexture::view_setup() {
@@ -379,28 +383,12 @@ void VulkanRenderer::update_texture(Texture *texture,
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   void *data;
 
-  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation, &data));
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mBuffer->mAllocation, &data));
 
-  VkImageSubresource subRes = {
-      .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-      .mipLevel = 0,
-      .arrayLayer = 0,
-  };
-  VkSubresourceLayout subResLayout;
-  vkGetImageSubresourceLayout(this->setup()->logical_device(), vtexture->mImage,
-                              &subRes, &subResLayout);
+  std::memcpy(data, imageData.data(), imageData.size());
+  vmaUnmapMemory(mAllocator, vtexture->mBuffer->mAllocation);
 
-  auto rowPitch = subResLayout.rowPitch;
-  const int bytesPerPixel = 4;
-  std::size_t dataRowSize = bytesPerPixel * texture->width();
-  unsigned char *mapped = imageData.data();
-  char *d = (char *)data;
-  for (int i = 0; i < texture->height(); ++i) {
-    std::memcpy(d, mapped, dataRowSize);
-    d += rowPitch;
-    mapped += dataRowSize;
-  }
-  vmaUnmapMemory(mAllocator, vtexture->mAllocation);
+  vtexture->mNeedsCopy = true;
 };
 
 int VulkanTexture::width() { return mGeometry.x; };
