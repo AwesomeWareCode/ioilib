@@ -3,10 +3,13 @@
 #include <hairetsu.h>
 
 #ifdef _WIN32
-__declspec(dllexport) ha_collection_t*
+#define IOILIB_EXPORT __declspec(dllexport)
 #else
-__attribute__((visibility("default"))) ha_collection_t*
+#define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
-_ha_fontcollection_from_system(bool update) {
+
+IOILIB_EXPORT ha_collection_t* ha_fontcollection_from_system(bool update);
+
+ha_collection_t* ha_fontcollection_from_system(bool update) {
   return NULL;
 }

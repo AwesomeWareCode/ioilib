@@ -139,23 +139,7 @@ template <typename... Args> void print(const std::u16string fmt, Args... args) {
   __printer_go_w(st, fmt.size());
 };
 
-/// Custom print function that uses Rust's instead.
-template <typename... Args> void print(const std::u16string fmt) {
-  print(u"{}", fmt.c_str());
-};
-
-/// Custom println function that uses Rust's instead.
-template <typename... Args>
-void println(const std::u16string fmt, Args... args) {
-  print(fmt + u"\n", args...);
-};
-
-/// Custom print function that uses Rust's instead (UTF-16).
-template <typename... Args> void println(const std::u16string fmt) {
-  print(u"{}\n", fmt.c_str());
-};
-
-#ifdef _WIN32
+#ifdef WIN32
 #define __panic_signal SIGSEGV
 #else
 #define __panic_signal SIGTRAP
@@ -164,7 +148,7 @@ template <typename... Args> void println(const std::u16string fmt) {
 #if defined(_WIN32) && !defined(__GNUC__)
 /// Custom panic function that uses Rust's println instead.
 #define panic(args, ...)                                                         \
-  println(args);                                                               \
+  println(args, __VA_ARGS__);                                                               \
   raise(__panic_signal);                                                       \
   exit(__panic_signal);                                                        \
   __assume(false);

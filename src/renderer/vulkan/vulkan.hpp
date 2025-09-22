@@ -6,6 +6,7 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "vkcmd.hpp"
+#include <array>
 #include <cassert>
 #include <chrono>
 #include <cstdint>
@@ -84,6 +85,15 @@ class VulkanRenderer : public Renderer,
                                        uint32_t length, VkFormat format);
   std::vector<VkFramebuffer> mFramebuffers;
   std::vector<Texture *> mFrametextures;
+
+  VkClearValue mClearColor = {
+      .color = {
+              1.0f,
+              0.0f,
+              1.0f,
+              1.0f,
+        }
+  };
 
   friend class VulkanTexture;
   friend class VulkanShader;

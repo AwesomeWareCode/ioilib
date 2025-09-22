@@ -37,7 +37,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       if (width == 0 || height == 0) {
         std::optional<IDK> none = {};
         font->mInternel->coordMap.insert_or_assign(fontKey, none);
-        ha_release(glyph);
+        ha_glyph_free(glyph);
         continue;
       }
 
@@ -72,7 +72,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                             font->mInternel->cursor.y, width, height),
           .baseline = glyph_metrics.bounds.max.y - fontSize,
       };
-      ha_release(glyph);
+      ha_glyph_free(glyph);
 
       font->mInternel->coordMap.insert_or_assign(fontKey, idk);
 

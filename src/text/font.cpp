@@ -1,7 +1,6 @@
 #include "font.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdlib>
-#include <hairetsu.h>
 #include <ioilib/types.hpp>
 #include <mutex>
 #include <vector>

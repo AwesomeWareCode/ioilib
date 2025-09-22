@@ -399,7 +399,7 @@ class Font {
   friend class Renderer;
 
 public:
-  ~Font();
+  IOILIB_EXPORT ~Font();
   IOILIB_EXPORT static std::vector<Font *> from_file(const char *path);
 };
 

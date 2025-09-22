@@ -3,8 +3,8 @@
 // #include <minwindef.h>
 #include "../../../renderer/vulkan/vulkan.hpp"
 
-#include "ioilib/window.hpp"
 #include "ioilib/utils/print.hpp"
+#include "ioilib/window.hpp"
 #include "window.hpp"
 #include <errhandlingapi.h>
 #include <libloaderapi.h>
@@ -27,7 +27,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   GetModuleHandleEx(0, NULL, &mWndClass.hInstance);
   mWndClass.lpfnWndProc = winProc;
-  mWndClass.lpszClassName = "Sample Window Class";
+  mWndClass.lpszClassName = "ioilib";
 
   RegisterClass(&mWndClass);
 
@@ -90,6 +90,12 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
     panicWinError(__FILE__, __LINE__);
   }
 
+  const RAWINPUTDEVICE rid = {0x01, 0x02, 0, mHWND};
+
+  if (!RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
+    panic("Failed to register raw input device");
+  }
+
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
 #define ENABLE_VALIDATION true
@@ -107,7 +113,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
                  .build()
                  .value();
 
-  VkWin32SurfaceCreateInfoKHR createInfo {
+  VkWin32SurfaceCreateInfoKHR createInfo{
       .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
       .pNext = NULL,
       .flags = 0,
@@ -117,8 +123,6 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   VK_CMD(vkCreateWin32SurfaceKHR(mVKBInst.instance, &createInfo, NULL,
                                  &mVKSurface));
-
-  // ShowWindow(mHWND, true);
 };
 Win32Window::~Win32Window() {
   free((void *)mWndClass.lpszClassName);
@@ -153,68 +157,6 @@ void Win32Window::panicWinError(const char *file, int line) {
   panic("error at {}:{} - {}", file, line, message.c_str());
 }
 
-long long Win32Window::winProc(HWND__ *handle, unsigned int msg,
-                               unsigned long long param, long long param1) {
-  auto window = (Win32Window *)GetWindowLongPtr(handle, -21);
-
-  switch (msg) {
-  case WM_CREATE: {
-    // collected here..
-    auto parent = (Win32Window *)((LPCREATESTRUCT)param1)->lpCreateParams;
-    // .. and then stored for later lookup
-    SetWindowLongPtr(handle, -21, (LONG_PTR)parent);
-    return 0;
-  } break;
-  case WM_MOVE: {
-    return 0;
-  } break;
-  case WM_MOUSEMOVE: {
-    window->mMousePos.x = GET_X_LPARAM(param); 
-    window->mMousePos.y = GET_Y_LPARAM(param); 
-  } break;
-  case WM_SIZE: {
-    int width = LOWORD(param1);
-    int height = HIWORD(param1);
-    println("{} {}", width, height);
-    if (width != 0 && height != 0) {
-      window->mWidth = width;
-      window->mHeight = height;
-    }
-    return 0;
-  };
-  case WM_PAINT: {
-    PAINTSTRUCT ps;
-    HDC hdc = BeginPaint(handle, &ps);
-    FillRect(hdc, &ps.rcPaint, (HBRUSH)(COLOR_WINDOW + 1));
-    EndPaint(handle, &ps);
-    return 0;
-  } break;
-  case WM_CLOSE: {
-    // window->mShouldClose = true;
-    DestroyWindow(handle);
-    return 0;
-  } break;
-  case WM_DESTROY: {
-    PostQuitMessage(0);
-    return 0;
-  } break;
-  case WM_SYSKEYDOWN:
-  case WM_KEYDOWN: {
-    // println("key down {}", param);
-    return 0;
-  } break;
-  case WM_SYSKEYUP:
-  case WM_KEYUP: {
-    // println("key up {}", param);
-    return 0;
-  } break;
-  default:
-    // println("{}", msg);
-    break;
-  }
-  return DefWindowProc(handle, msg, param, param1);
-}
-
 int Win32Window::width() { return mWidth; }
 int Win32Window::height() { return mHeight; }
 WindowFlags Win32Window::flags() { return mFlags; }
@@ -239,7 +181,16 @@ void Win32Window::prepare() {
 }
 void Win32Window::finish() {
   UpdateWindow(mHWND);
-  // panic("unimplemented on win32: finish");
+
+  // for each button in the mouse map, reset the bitmask, but preserve
+  // BITWISE_BUTTON_DOWN if it's set.
+  for (auto mouse : mMouseButtonMap) {
+      uint8_t bitMask = 0;
+      if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
+          bitMask |= BITWISE_BUTTON_DOWN;
+      }
+      mMouseButtonMap[mouse] = bitMask;
+  }
 }
 
 Renderer *Win32Window::get_renderer(size_t idx) {

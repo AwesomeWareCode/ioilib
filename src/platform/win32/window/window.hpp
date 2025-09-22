@@ -19,13 +19,21 @@ class Win32Window : public WindowWithVulkan {
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
 
-  void panicWinError(const char *file, int);
+  RAWINPUT* mRawInput;
+  int mRawInputSize = -1;
+  Vec2 mMousePos = Vec2(0,0);
+  Vec2 mMouseDelta = Vec2(0, 0);
+  uint8_t mMouseButtonMap[3] = { 0 };
 
+  HCURSOR mCursor;
+
+  void panicWinError(const char *file, int);
   static long long winProc(HWND__ *, unsigned int, unsigned long long,
                            long long);
 
-  Vec2 mMousePos = Vec2(0,0);
-
+  void handleMouseMove(unsigned long long lParam, long long rParam);
+  void handleMouseButton(int msg, unsigned long long lParam, long long rParam);
+  void handleRawInput(WPARAM param1, LPARAM param2);
 public:
   Win32Window(std::string title, WindowFlags flags, int width, int height);
   ~Win32Window();

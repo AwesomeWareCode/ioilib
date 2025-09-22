@@ -252,7 +252,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
               .extent = swapExtent,
           },
 
-      .clearValueCount = 0,
+      .clearValueCount = 1,
       .pClearValues = nullptr,
   };
 
@@ -267,7 +267,6 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
     destTexture->push_quads(opts, destTexture);
     destTexture->draw_quads();
   } else {
-    println("setting shader");
     destTexture->set_shader(self->default_shader());
   }
 

@@ -1,3 +1,5 @@
+cmake_minimum_required(VERSION 3.7)
+
 if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
    message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
@@ -57,16 +59,19 @@ else()
 set(HAIRETSU_BUILD_FLAG release)
 endif()
 
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-static --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
+set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 if(MSVC)
 set(HAIRETSU_OUTPUT hairetsu.dll)
+set(COPY_COMMAND "copy \"${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT}\" \"${CMAKE_BINARY_DIR}\"")
 else()
 set(HAIRETSU_OUTPUT libhairetsu.so)
+set(COPY_COMMAND "cp \"${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT}\" \"${CMAKE_BINARY_DIR}\"")
 endif()
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/res/)
+message(STATUS ${COPY_COMMAND})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/include/)
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && cp ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT} ${CMAKE_BINARY_DIR}
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && ${COPY_COMMAND}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})

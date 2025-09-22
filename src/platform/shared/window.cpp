@@ -86,11 +86,3 @@ WindowBuilder &WindowBuilder::height(int height) {
   this->mHeight = height;
   return *this;
 };
-
-#ifdef __linux__
-
-#endif
-
-#ifdef __WIN32__
-
-#endif

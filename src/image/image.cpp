@@ -3,6 +3,7 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "ir.h"
+#include <cassert>
 #include <cstdint>
 #include <optional>
 #include <stdexcept>
@@ -202,14 +203,24 @@ std::vector<uint8_t> Image::as_slice() {
 std::vector<uint8_t> Image::image_slice() {
   size_t out = 0;
   auto arr = ir_image_image_slice(this->inner, &out);
-  auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-  ir_free(arr);
-  return vec;
+  assert(arr);
+  if (arr != NULL) {
+    auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
+    for (auto v : vec) {
+      print("{},", v);
+    }
+    print("\n");
+    ir_free(arr);
+    return vec;
+  } else {
+    panic("ERROR GETTING IMAGE SLICE: {}", ir_get_error());
+  }
 };
 Image Image::resize(uint32_t width, uint32_t height, ImageFilterType filter) {
   Image im;
   im.inner =
       ir_image_resize(this->inner, width, height, (ir_filter_type)filter);
+  assert(im.inner);
   return im;
 }
 
