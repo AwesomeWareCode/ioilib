@@ -18,16 +18,9 @@ public:
   virtual void set_shader(Shader *shader) = 0;
   /// Reset the shader being used for the rest of the rendering code.
   virtual void reset_shader() = 0;
+
   /// Clear the background to the given color.
-  /// !!! This is a prototyping function and should not be used in shipped
-  /// games/projects. On the Vulkan backend, we have to do implement in a way
-  /// that not all GPU vendors like, but the proper way to do it messes with how
-  /// we draw textures. The solution to that would be either to severely waste
-  /// memory by loading a new shader for each texture, or have a seperate
-  /// "TextureShader" type that is a duplicate of that type with one change
-  /// made. So the solution we go with is just discouraging the use of this
-  /// function; you should instead just draw a texture or a rectangle to clear
-  /// the background.
+  /// !!! For use within texture render mode! The actual screen is cleared on its own.
   virtual void clear_background(Color color) = 0;
   /// Get the FPS of the game.
   virtual int64_t fps() = 0;

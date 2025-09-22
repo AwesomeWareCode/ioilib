@@ -29,6 +29,7 @@ class VSetup;
 class Swapchain;
 class CommandPool;
 class Buffer;
+typedef struct SwapchainImage SwapchainImage;
 
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
@@ -42,6 +43,7 @@ class VulkanRenderer : public Renderer,
 
   bool mFullySetup = false;
 
+  SwapchainImage* mCurrentSwapchainImage;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -55,6 +57,8 @@ class VulkanRenderer : public Renderer,
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex = 0;
 
+  bool mInRenderPass = false;
+
   // texture to be drawn back to the swap chain
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
@@ -64,14 +68,10 @@ class VulkanRenderer : public Renderer,
 
   VmaAllocator mAllocator;
 
-  int mKnownWidth;
-  int mKnownHeight;
-
   void resize();
   void start_tex_render_pass(Texture *tex, Texture *destTex);
   void end_tex_render_pass();
   void execute_commands();
-
   static void draw_framebuffer_as_quad(VulkanRenderer *self);
   static void draw_framebuffer_as_blit(VulkanRenderer *self);
   std::function<void(VulkanRenderer *self)> mDrawFunc =
@@ -79,7 +79,6 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
-  std::list<Texture *> mDrawnTextures;
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);
@@ -88,10 +87,10 @@ class VulkanRenderer : public Renderer,
 
   VkClearValue mClearColor = {
       .color = {
-              1.0f,
               0.0f,
-              1.0f,
-              1.0f,
+              0.0f,
+              0.0f,
+              0.0f,
         }
   };
 

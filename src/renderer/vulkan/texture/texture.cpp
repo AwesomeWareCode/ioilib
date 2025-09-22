@@ -72,9 +72,9 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .mipLevels = 1,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
-      .tiling = VK_IMAGE_TILING_LINEAR,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
-               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .tiling = VK_IMAGE_TILING_OPTIMAL,
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
+               VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -85,9 +85,9 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   };
 
   VmaAllocationCreateInfo allocInfo{
-      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT |
-               VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT,
+      .flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT,
       .usage = VMA_MEMORY_USAGE_AUTO,
+      .requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
       .priority = 0.5f,
   };
 
@@ -116,7 +116,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
 
   if (mInCommandBuffer) {
     command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                     VK_IMAGE_LAYOUT_GENERAL);
   }
 
   mLoadedTextures.push_back(tex);
@@ -232,6 +232,7 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   this->sampler_setup();
 
   memset(mBuffers.data(), 0, sizeof(size_t) * mBuffers.size());
+  int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
 }
 
 void VulkanTexture::view_setup() {
@@ -378,28 +379,19 @@ void VulkanRenderer::update_texture(Texture *texture,
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   void *data;
 
-  VK_CMD(vmaMapMemory(mAllocator, vtexture->mAllocation, &data));
-
-  VkImageSubresource subRes = {
-      .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-      .mipLevel = 0,
-      .arrayLayer = 0,
-  };
-  VkSubresourceLayout subResLayout;
-  vkGetImageSubresourceLayout(this->setup()->logical_device(), vtexture->mImage,
-                              &subRes, &subResLayout);
-
-  auto rowPitch = subResLayout.rowPitch;
-  const int bytesPerPixel = 4;
-  std::size_t dataRowSize = bytesPerPixel * texture->width();
-  unsigned char *mapped = imageData.data();
-  char *d = (char *)data;
-  for (int i = 0; i < texture->height(); ++i) {
-    std::memcpy(d, mapped, dataRowSize);
-    d += rowPitch;
-    mapped += dataRowSize;
+  if (vtexture->mBuffer != nullptr) {
+    delete vtexture->mBuffer;
   }
-  vmaUnmapMemory(mAllocator, vtexture->mAllocation);
+  vtexture->mBuffer =
+      create_buffer(imageData.size(), VK_BUFFER_USAGE_TRANSFER_SRC_BIT,
+                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                        VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+  VK_CMD(vmaMapMemory(mAllocator, vtexture->mBuffer->mAllocation, &data));
+  std::memcpy(data, imageData.data(), imageData.size());
+  vmaUnmapMemory(mAllocator, vtexture->mBuffer->mAllocation);
+
+  vtexture->mNeedsCopy = true;
 };
 
 int VulkanTexture::width() { return mGeometry.x; };
@@ -462,7 +454,7 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
                                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
   command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                 VK_IMAGE_LAYOUT_GENERAL);
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
@@ -532,19 +524,13 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
 
   command_pool->transition_image(vdimage->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
+// For some reason we need an array that starts with NULL, this tells Vulkan
+// that we have no offsets.
+static VkDeviceSize offsets[] = {0};
 
-void VulkanTexture::reset_quads() {
-  memset(mVertices, 0, mVertCursor);
-  memset(mIndices, 0, mIndCursor);
-  mVertCursor = 0;
-  mIndCursor = 0;
-};
-
-int what = 0;
-
-void VulkanTexture::push_quads(Renderer::TextureOptions opts,
+void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
                                VulkanTexture *dstImage) {
   auto source = opts.source;
   auto dest = opts.dest;
@@ -650,21 +636,21 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
   }
 
   std::vector<uint16_t> indices = {
-      uint16_t(mVertCursor + 0), //
-      uint16_t(mVertCursor + 1), //
-      uint16_t(mVertCursor + 2), //
-      uint16_t(mVertCursor + 2), //
-      uint16_t(mVertCursor + 3), //
-      uint16_t(mVertCursor + 0), //
+      uint16_t(0), //
+      uint16_t(1), //
+      uint16_t(2), //
+      uint16_t(2), //
+      uint16_t(3), //
+      uint16_t(0), //
   };
 
   for (auto ind : {
-           uint16_t(mVertCursor + 0), //
-           uint16_t(mVertCursor + 1), //
-           uint16_t(mVertCursor + 2), //
-           uint16_t(mVertCursor + 2), //
-           uint16_t(mVertCursor + 3), //
-           uint16_t(mVertCursor + 0), //
+           uint16_t(0), //
+           uint16_t(1), //
+           uint16_t(2), //
+           uint16_t(2), //
+           uint16_t(3), //
+           uint16_t(0), //
        }) {
     mIndices[mIndCursor++] = ind;
   }
@@ -673,21 +659,6 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
     mVertices[mVertCursor++] = vert;
   }
 
-  // safety: if we are about to overflow, then overflow safely instead of doing
-  // things that would cause a segfault or memory overflow
-  if (mVertCursor >= INT16_MAX) {
-    mVertCursor = 0;
-  }
-  if (mIndCursor >= INT16_MAX) {
-    mIndCursor = 0;
-  }
-}
-
-// For some reason we need an array that starts with NULL, this tells Vulkan
-// that we have no offsets.
-static VkDeviceSize offsets[] = {0};
-
-void VulkanTexture::draw_quads() {
   auto command_pool = mRenderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
@@ -720,7 +691,12 @@ void VulkanTexture::draw_quads() {
     println("refusing to draw texture a {}nth time! investigate!",
             mBufferIndex);
   }
-};
+
+  memset(mVertices, 0, mVertCursor);
+  memset(mIndices, 0, mIndCursor);
+  mVertCursor = 0;
+  mIndCursor = 0;
+}
 
 void VulkanTexture::desc_setup() {
   auto device = this->mRenderer->setup()->logical_device();
@@ -770,7 +746,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+      .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
   VkWriteDescriptorSet descWrite{

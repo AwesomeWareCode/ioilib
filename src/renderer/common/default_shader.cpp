@@ -10,7 +10,7 @@ static char vertShader[] = "#version 450\n"
                            "layout(location = 0) out vec3 fragColor;\n"
                            "layout(location = 1) out vec2 fragTexCoord;\n"
                            "void main() {\n"
-                           "  gl_Position = vec4(inPosition, 1.0);\n"
+                           "  gl_Position = vec4(inPosition.xy, 0.5, 1.0);\n"
                            "  fragColor = inColor;\n"
                            "  fragTexCoord = inTexCoord;\n"
                            "}";
