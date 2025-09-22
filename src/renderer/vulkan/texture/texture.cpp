@@ -26,7 +26,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   auto tex = internal_load_texture_blank(
       imWidth, imHeight, imWidth * imHeight * 4 * sizeof(uint8_t),
-      VK_FORMAT_R8G8B8A8_UNORM);
+      VK_FORMAT_R8G8B8A8_SRGB);
 
   update_texture(tex, imageData);
 
