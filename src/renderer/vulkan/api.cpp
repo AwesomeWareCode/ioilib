@@ -21,12 +21,6 @@ void VulkanRenderer::begin_rendering() {
   auto winWidth = window()->width();
   auto winHeight = window()->height();
 
-  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
-    this->mKnownWidth = winWidth;
-    this->mKnownHeight = winHeight;
-    this->resize();
-  }
-
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
@@ -40,35 +34,8 @@ void VulkanRenderer::begin_rendering() {
 
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
-swapchainGetRetry:
-  VkResult res = vkAcquireNextImageKHR(
-      device, mSwapchain->swapchain(), UINT64_MAX - 1,
-      mImageAvaliableSemaphores[mFrameNumber], nullptr, &mImageIndex);
+  this->mCurrentSwapchainImage = this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
 
-  switch (res) {
-  case VK_SUCCESS:
-  case VK_TIMEOUT:
-  case VK_NOT_READY:
-    // these are success codes
-    break;
-  case VK_SUBOPTIMAL_KHR:
-    this->mKnownWidth = winWidth;
-    this->mKnownHeight = winHeight;
-    break;
-  case VK_ERROR_OUT_OF_DATE_KHR:
-    this->mKnownWidth = winWidth;
-    this->mKnownHeight = winHeight;
-    // this->resize();
-    mSwapchain->recreate();
-    goto swapchainGetRetry;
-    break;
-  default:
-#ifndef __MINGW32__
-    panic("Error acquiring next image: {}", string_VkResult(res));
-#else
-    panic("Error acquiring next image: {}", res);
-#endif
-  }
 
   command_pool()->reset_command_buffer();
   command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
@@ -77,29 +44,29 @@ swapchainGetRetry:
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
   command_pool()->transition_image(
-      reinterpret_cast<VulkanTexture *>(mSelTex)->mImage,
-      VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+      this->mCurrentSwapchainImage->image,
+      VK_IMAGE_LAYOUT_UNDEFINED,
+      VK_IMAGE_LAYOUT_GENERAL
+  );
+
+  this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
   this->mShader = shader;
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
   VkExtent2D extent = this->mSwapchain->extent();
-  auto images = this->swapchain()->images();
+  auto imageCount = this->swapchain()->imageCount();
+  auto imageViews = this->swapchain()->views();
 
   // Recreate the framebuffers.
   auto device = mSetup->logical_device();
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+  for (int i = 0; i < imageCount; i++) {
     if (mFramebuffers[i] != NULL) {
       vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
     }
 
-    auto img = images[i];
-    if (!img) {
-      continue;
-    }
-    VkImageView attachments[] = {img->mImageView};
-
+    VkImageView attachments[] = { imageViews[i] };
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
         .renderPass = vshader->mRenderPass->inner(),
@@ -130,11 +97,9 @@ void VulkanRenderer::end_rendering() {
   this->draw_framebuffer_as_blit(this);
   this->end_texture_render();
 
-  auto dstImage = mSwapchain->images()[mImageIndex];
-
-  // the swapchain image's layout has been defined, therefore it is ready to
-  // be rendered to
-  dstImage->mReady = true;
+  command_pool()->transition_image(this->mCurrentSwapchainImage->image,
+      VK_IMAGE_LAYOUT_GENERAL,
+      VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   command_pool()->end_command_buffer();
 
@@ -170,22 +135,6 @@ void VulkanRenderer::end_rendering() {
   presentInfo.pResults = nullptr; // Optional
 
   auto res = vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
-  switch (res) {
-  case VK_SUCCESS:
-  case VK_SUBOPTIMAL_KHR:
-    // these are success codes
-    break;
-  case VK_ERROR_OUT_OF_DATE_KHR:
-    // we can safely ignore this one.
-    break;
-  default:
-// thanks mingw
-#ifndef __MINGW32__
-    panic("Error presenting queue: {}", string_VkResult(res));
-#else
-    panic("Error presenting queue: {}", res);
-#endif
-  }
 
   auto now = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff = now - mFrameTimer;
@@ -291,23 +240,22 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 
 void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(self->mSelTex);
-  auto destImage = self->mSwapchain->images()[self->mImageIndex];
 
   self->command_pool()->transition_image(vtexture->mImage,
                                          VK_IMAGE_LAYOUT_GENERAL,
                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  self->command_pool()->transition_image(destImage->mImage,
-                                         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+  self->command_pool()->transition_image(self->mCurrentSwapchainImage->image,
+                                         VK_IMAGE_LAYOUT_GENERAL,
                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
-  auto destWidth = self->mKnownWidth;
-  auto destHeight = self->mKnownHeight;
-  if (destWidth >= destImage->width()) {
+  auto destWidth = (int32_t)self->mSwapchain->width();
+  auto destHeight = (int32_t)self->mSwapchain->height();
+ /* if (destWidth >= destImage->width()) {
     destWidth = destImage->width();
   }
   if (destHeight >= destImage->height()) {
     destHeight = destImage->height();
-  }
+  }*/
 
   VkImageBlit blitRegion{
       .srcSubresource =
@@ -318,8 +266,8 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
               .layerCount = 1,
           },
       .srcOffsets = {{
-                         self->mKnownWidth,
-                         self->mKnownHeight,
+                         destWidth,
+                         destHeight,
                          0,
                      },
                      {0, 0, 1}},
@@ -338,14 +286,14 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
                      {0, 0, 1}},
   };
   self->command_pool()->blit_image(
-      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destImage->mImage,
+      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, self->mCurrentSwapchainImage->image,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
   self->command_pool()->transition_image(vtexture->mImage,
                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
-  self->command_pool()->transition_image(destImage->mImage,
+                                         VK_IMAGE_LAYOUT_GENERAL);
+  self->command_pool()->transition_image(self->mCurrentSwapchainImage->image,
                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                         VK_IMAGE_LAYOUT_GENERAL);
 };
 
 void VulkanRenderer::execute_commands() {
@@ -376,17 +324,26 @@ void VulkanRenderer::execute_commands() {
           .layerCount = VK_REMAINING_ARRAY_LAYERS,
       });
 
-      command_pool()->transition_image(destImage->mImage,
-                                       VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
       command_pool()->clear_color_image(destImage->mImage,
                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                         &clearValue, 1, &clearRange);
 
-      command_pool()->transition_image(destImage->mImage,
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                       VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+      /*VkImageSubresourceRange clearRange = VkImageSubresourceRange({
+    .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+    .baseMipLevel = 0,
+    .levelCount = VK_REMAINING_MIP_LEVELS,
+    .baseArrayLayer = 0,
+    .layerCount = VK_REMAINING_ARRAY_LAYERS,
+          });
+
+      auto clearInfo = VkClearAttachment{
+          .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+          .colorAttachment = 0,
+          .clearValue = {.color = clearValue }
+      };
+
+      command_pool()->clear_attachments(1, &clearInfo, 0, nullptr);*/
+
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -411,6 +368,9 @@ void VulkanRenderer::execute_commands() {
             curDstTexture = cmd.dstTexture;
           }
         }
+        command_pool()->transition_image(vtexture->mImage,
+            VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+            VK_IMAGE_LAYOUT_GENERAL);
         vtexture->draw_quads(cmd.variant.b.opts, destImage);
       }
       break;

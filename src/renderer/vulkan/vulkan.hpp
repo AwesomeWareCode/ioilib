@@ -29,6 +29,7 @@ class VSetup;
 class Swapchain;
 class CommandPool;
 class Buffer;
+typedef struct SwapchainImage SwapchainImage;
 
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
@@ -42,6 +43,7 @@ class VulkanRenderer : public Renderer,
 
   bool mFullySetup = false;
 
+  SwapchainImage* mCurrentSwapchainImage;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -63,9 +65,6 @@ class VulkanRenderer : public Renderer,
   bool mInCommandBuffer = false;
 
   VmaAllocator mAllocator;
-
-  int mKnownWidth;
-  int mKnownHeight;
 
   void resize();
   void start_tex_render_pass(Texture *tex, Texture *destTex);

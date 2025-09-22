@@ -41,7 +41,6 @@ void Swapchain::setup() {
       .height = (uint32_t)height,
   });
 
-  mTempImages = (VkImage *)malloc(MAX_FRAMES_IN_FLIGHT * sizeof(VkImage));
   // Go through the available formats and select the one that's SRGB.
   mFormat = formats->at(0);
   bool formatSet = false;
@@ -85,7 +84,7 @@ void Swapchain::setup() {
     };
   }
 
-  VkSwapchainCreateInfoKHR createInfo{
+  this->mSwapchainCreateInfo = {
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
       .surface = window->vk_surface(),
       .minImageCount = capabilities->minImageCount,
@@ -102,69 +101,78 @@ void Swapchain::setup() {
       .presentMode = mMode,
       .clipped =
           true, // we don't care about the color of pixels that are obscured.
+      .oldSwapchain = this->mSwapchain
   };
+
+  this->mViewCreateInfo = {
+        .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+        .viewType = VK_IMAGE_VIEW_TYPE_2D,
+        .format = this->mSwapchainCreateInfo.imageFormat,
+        .components = {VK_COMPONENT_SWIZZLE_R, VK_COMPONENT_SWIZZLE_G, VK_COMPONENT_SWIZZLE_B, VK_COMPONENT_SWIZZLE_A},
+        .subresourceRange = {
+            .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+            .baseMipLevel = 0,
+            .levelCount = VK_REMAINING_MIP_LEVELS,
+            .baseArrayLayer = 0,
+            .layerCount = VK_REMAINING_ARRAY_LAYERS
+        }
+  };
+
 
   if (families.graphicsFamily.has_value()) {
     // The graphics queue family can be the same, or different from, the
     // presentation queue. We wanna setup the swapchain appropriately.
     if (families.graphicsFamily != families.presentFamily) {
-      createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-      createInfo.queueFamilyIndexCount = 2;
+        this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+        this->mSwapchainCreateInfo.queueFamilyIndexCount = 2;
       uint32_t indices[] = {families.graphicsFamily.value(),
                             families.presentFamily.value()};
-      createInfo.pQueueFamilyIndices = indices;
+      this->mSwapchainCreateInfo.pQueueFamilyIndices = indices;
     } else {
-      createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-      createInfo.queueFamilyIndexCount = 0;
-      createInfo.pQueueFamilyIndices = nullptr;
+        this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+        this->mSwapchainCreateInfo.queueFamilyIndexCount = 0;
+        this->mSwapchainCreateInfo.pQueueFamilyIndices = nullptr;
     }
   } else if (families.presentFamily.has_value()) {
-    createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
-    createInfo.queueFamilyIndexCount = 1;
-    createInfo.pQueueFamilyIndices = &families.presentFamily.value();
+      this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
+      this->mSwapchainCreateInfo.queueFamilyIndexCount = 1;
+      this->mSwapchainCreateInfo.pQueueFamilyIndices = &families.presentFamily.value();
   } else {
-    createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    createInfo.queueFamilyIndexCount = 0;
-    createInfo.pQueueFamilyIndices = nullptr;
+      this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
+      this->mSwapchainCreateInfo.queueFamilyIndexCount = 0;
+      this->mSwapchainCreateInfo.pQueueFamilyIndices = nullptr;
   }
-
-  mCreateInfo = createInfo;
 
   this->create();
 }
 
 void Swapchain::create() {
-  auto setup = mRenderer->setup();
-  auto window = mRenderer->window();
-  auto logical_device = setup->logical_device();
+    this->recreate();
+}
 
-  mSwapExtent = VkExtent2D({
-      .width = (uint32_t)window->width(),
-      .height = (uint32_t)window->height() - 1,
-  });
-  mCreateInfo.imageExtent = mSwapExtent;
+SwapchainImage* Swapchain::acquire(VkSemaphore semaphore) {
+    auto rsetup = this->mRenderer->setup();
+    uint32_t idx;
+    VkResult res = vkAcquireNextImageKHR(
+        rsetup->logical_device(),
+        this->mSwapchain,
+        UINT64_MAX, 
+        semaphore, 
+        nullptr, 
+        &idx
+    );
 
-  VkResult result;
-  VK_CMD(
-      vkCreateSwapchainKHR(logical_device, &mCreateInfo, nullptr, &mSwapchain));
-
-  uint32_t imageCount;
-  VK_CMD(
-      vkGetSwapchainImagesKHR(logical_device, mSwapchain, &imageCount, NULL));
-
-  VK_CMD(vkGetSwapchainImagesKHR(logical_device, mSwapchain, &imageCount,
-                                 mTempImages));
-
-  for (int i = 0; i < imageCount; i++) {
-    mImages[i] = new VulkanTexture(
-        mRenderer, mTempImages[i],
-        Vec2(mSwapExtent.width - 1, mSwapExtent.height - 1), mFormat.format);
-    mImages[i]->mDoDestroy = false;
-
-    if (i >= MAX_FRAMES_IN_FLIGHT) {
-      break;
+    if (res == VK_ERROR_OUT_OF_DATE_KHR) {
+        this->recreate();
+        return this->acquire(semaphore);
     }
-  }
+
+    this->mCurrImage = SwapchainImage{
+        .index = idx,
+        .image = this->mImages[idx],
+        .view = this->mViews[idx]
+    };
+    return &this->mCurrImage;
 }
 
 void Swapchain::destroy() {
@@ -172,14 +180,39 @@ void Swapchain::destroy() {
 
   vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 
-  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-    if (mImages[i] != nullptr) {
-      delete mImages[i];
+  for (int i = 0; i < mImageCount; i++) {
+    if (mViews[i] != nullptr) {
+      vkDestroyImageView(logical_device, mViews[i], nullptr);
     }
   }
 }
 
 void Swapchain::recreate() {
-  this->destroy();
-  this->create();
+    auto setup = mRenderer->setup();
+    auto window = mRenderer->window();
+    auto logical_device = setup->logical_device();
+
+    for (int i = 0; i < mImageCount; i++) {
+        if (mViews[i] != VK_NULL_HANDLE) {
+            vkDestroyImageView(logical_device, mViews[i], nullptr);
+            mViews[i] = VK_NULL_HANDLE;
+        }
+    }
+
+    this->mSwapExtent = VkExtent2D{
+        .width = (uint32_t)window->width(),
+        .height = (uint32_t)window->height(),
+    };
+
+    this->mSwapchainCreateInfo.imageExtent = mSwapExtent;
+    this->mSwapchainCreateInfo.oldSwapchain = this->mSwapchain;
+
+    VK_CMD(vkCreateSwapchainKHR(logical_device, &mSwapchainCreateInfo, nullptr, &mSwapchain));
+
+    vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount, nullptr);
+    VK_CMD(vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount, &mImages[0]));
+    for (int i = 0; i < this->mImageCount; i++) {
+        this->mViewCreateInfo.image = this->mImages[i];
+        VK_CMD(vkCreateImageView(logical_device, &this->mViewCreateInfo, nullptr, &this->mViews[i]));
+    }
 }

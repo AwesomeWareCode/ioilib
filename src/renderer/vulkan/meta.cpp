@@ -36,7 +36,6 @@ void VulkanRenderer::init(size_t idx) {
 
   this->mSwapchain = Swapchain::create(this);
 
-  auto swapImages = this->mSwapchain->images();
   auto format = this->mSwapchain->format();
 
   this->mFramebuffers.resize(MAX_FRAMES_IN_FLIGHT);
@@ -71,8 +70,6 @@ void VulkanRenderer::init(size_t idx) {
     mCommandPools[i] = CommandPool::create(this);
   }
 
-  this->mKnownWidth = win->width();
-  this->mKnownHeight = win->height();
   this->mFullySetup = true;
 }
 

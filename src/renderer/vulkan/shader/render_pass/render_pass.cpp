@@ -22,7 +22,7 @@ RenderPass *RenderPass::create(VulkanRenderer *r, VkFormat format) {
       .stencilLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
       .stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE,
 
-      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+      .initialLayout = VK_IMAGE_LAYOUT_GENERAL,
       .finalLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 

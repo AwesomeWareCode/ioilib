@@ -26,7 +26,7 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   auto tex = internal_load_texture_blank(
       imWidth, imHeight, imWidth * imHeight * 4 * sizeof(uint8_t),
-      VK_FORMAT_R8G8B8A8_SRGB);
+      VK_FORMAT_R8G8B8A8_UNORM);
 
   update_texture(tex, imageData);
 
@@ -73,7 +73,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_LINEAR,
-      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+      .usage = VK_IMAGE_USAGE_TRANSFER_SRC_BIT | 
+               VK_IMAGE_USAGE_SAMPLED_BIT |
                VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
@@ -116,7 +117,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
 
   if (mInCommandBuffer) {
     command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                     VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                     VK_IMAGE_LAYOUT_GENERAL);
   }
 
   mLoadedTextures.push_back(tex);
@@ -462,7 +463,7 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
                                  VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
 
   command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                 VK_IMAGE_LAYOUT_GENERAL);
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
@@ -532,7 +533,7 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
 
   command_pool->transition_image(vdimage->mImage,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+                                 VK_IMAGE_LAYOUT_GENERAL);
 };
 // For some reason we need an array that starts with NULL, this tells Vulkan
 // that we have no offsets.
@@ -644,36 +645,27 @@ void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
   }
 
   std::vector<uint16_t> indices = {
-      uint16_t(mVertCursor + 0), //
-      uint16_t(mVertCursor + 1), //
-      uint16_t(mVertCursor + 2), //
-      uint16_t(mVertCursor + 2), //
-      uint16_t(mVertCursor + 3), //
-      uint16_t(mVertCursor + 0), //
+      uint16_t(0), //
+      uint16_t(1), //
+      uint16_t(2), //
+      uint16_t(2), //
+      uint16_t(3), //
+      uint16_t(0), //
   };
 
   for (auto ind : {
-           uint16_t(mVertCursor + 0), //
-           uint16_t(mVertCursor + 1), //
-           uint16_t(mVertCursor + 2), //
-           uint16_t(mVertCursor + 2), //
-           uint16_t(mVertCursor + 3), //
-           uint16_t(mVertCursor + 0), //
+           uint16_t(0), //
+           uint16_t(1), //
+           uint16_t(2), //
+           uint16_t(2), //
+           uint16_t(3), //
+           uint16_t(0), //
        }) {
     mIndices[mIndCursor++] = ind;
   }
 
   for (auto vert : verts) {
     mVertices[mVertCursor++] = vert;
-  }
-
-  // safety: if we are about to overflow, then overflow safely instead of doing
-  // things that would cause a segfault or memory overflow
-  if (mVertCursor >= INT16_MAX) {
-    mVertCursor = 0;
-  }
-  if (mIndCursor >= INT16_MAX) {
-    mIndCursor = 0;
   }
 
   auto command_pool = mRenderer->command_pool();
@@ -763,7 +755,7 @@ void VulkanTexture::desc_setup() {
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
       .imageView = mImageView,
-      .imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+      .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
   VkWriteDescriptorSet descWrite{

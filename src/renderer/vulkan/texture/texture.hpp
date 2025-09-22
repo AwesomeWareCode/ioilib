@@ -79,6 +79,13 @@ public:
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
 };
 
+
+struct SwapchainImage {
+	uint32_t index;
+	VkImage image;
+	VkImageView view;
+};
+
 class Swapchain {
   // Swapchains use a reference instead of a shared_ptr because it needs to use
   // a reference when creating VulkanTextures.
@@ -87,10 +94,15 @@ class Swapchain {
   VkSurfaceFormatKHR mFormat;
   VkPresentModeKHR mMode;
   VkExtent2D mSwapExtent;
-  VkSwapchainKHR mSwapchain;
-  VkImage *mTempImages = nullptr;
-  VulkanTexture *mImages[MAX_FRAMES_IN_FLIGHT] = {};
-  VkSwapchainCreateInfoKHR mCreateInfo;
+  VkSwapchainKHR mSwapchain = VK_NULL_HANDLE;
+
+  SwapchainImage mCurrImage;
+  uint32_t mImageCount = 0;
+
+  VkImage mImages[MAX_FRAMES_IN_FLIGHT] = {};
+  VkImageView mViews[MAX_FRAMES_IN_FLIGHT] = {};
+  VkImageViewCreateInfo mViewCreateInfo;
+  VkSwapchainCreateInfoKHR mSwapchainCreateInfo;
 
 protected:
   Swapchain(VulkanRenderer *renderer) : mRenderer(renderer) {};
@@ -103,6 +115,8 @@ public:
   void destroy();
   void recreate();
 
+  SwapchainImage* acquire(VkSemaphore semaphore);
+
   ~Swapchain();
 
   VkFormat format() { return mFormat.format; };
@@ -110,6 +124,9 @@ public:
   VkPresentModeKHR mode() { return mMode; }
   VkExtent2D extent() { return mSwapExtent; }
   VkSwapchainKHR swapchain() { return mSwapchain; }
-
-  VulkanTexture **images() { return mImages; }
+  uint32_t width() { return mSwapExtent.width; }
+  uint32_t height() { return mSwapExtent.height; }
+  uint32_t imageCount() { return mImageCount; }
+  VkImage* images() { return mImages; }
+  VkImageView* views() { return mViews; }
 };
