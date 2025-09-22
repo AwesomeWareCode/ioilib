@@ -73,7 +73,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
@@ -105,10 +105,10 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   tex->mImageCreateInfo = imgInfo;
   tex->mAllocCreateInfo = allocInfo;
 
-  // uint8_t *imageData = (uint8_t *)malloc(length);
-  // memset(imageData, 0, length);
-  // update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
-  // free(imageData);
+  uint8_t *imageData = (uint8_t *)malloc(length);
+  memset(imageData, 0, length);
+  update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
+  free(imageData);
 
   if (this->mFullySetup) {
     tex->set_shader(default_shader());

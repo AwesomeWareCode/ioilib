@@ -57,6 +57,8 @@ class VulkanRenderer : public Renderer,
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex = 0;
 
+  bool mInRenderPass = false;
+
   // texture to be drawn back to the swap chain
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
@@ -70,7 +72,6 @@ class VulkanRenderer : public Renderer,
   void start_tex_render_pass(Texture *tex, Texture *destTex);
   void end_tex_render_pass();
   void execute_commands();
-
   static void draw_framebuffer_as_quad(VulkanRenderer *self);
   static void draw_framebuffer_as_blit(VulkanRenderer *self);
   std::function<void(VulkanRenderer *self)> mDrawFunc =
@@ -86,10 +87,10 @@ class VulkanRenderer : public Renderer,
 
   VkClearValue mClearColor = {
       .color = {
-              1.0f,
               0.0f,
-              1.0f,
-              1.0f,
+              0.0f,
+              0.0f,
+              0.0f,
         }
   };
 
