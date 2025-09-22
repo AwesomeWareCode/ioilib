@@ -8,8 +8,8 @@
 #define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
 
-IOILIB_EXPORT ha_collection_t* ha_fontcollection_from_system(bool update);
+IOILIB_EXPORT ha_collection_t* _ha_fontcollection_from_system(bool update);
 
-ha_collection_t* ha_fontcollection_from_system(bool update) {
+ha_collection_t* _ha_fontcollection_from_system(bool update) {
   return NULL;
 }

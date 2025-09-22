@@ -79,7 +79,6 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<Texture *> mLoadedTextures;
-  std::list<Texture *> mDrawnTextures;
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);

@@ -534,17 +534,11 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
                                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                  VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };
+// For some reason we need an array that starts with NULL, this tells Vulkan
+// that we have no offsets.
+static VkDeviceSize offsets[] = {0};
 
-void VulkanTexture::reset_quads() {
-  memset(mVertices, 0, mVertCursor);
-  memset(mIndices, 0, mIndCursor);
-  mVertCursor = 0;
-  mIndCursor = 0;
-};
-
-int what = 0;
-
-void VulkanTexture::push_quads(Renderer::TextureOptions opts,
+void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
                                VulkanTexture *dstImage) {
   auto source = opts.source;
   auto dest = opts.dest;
@@ -681,13 +675,7 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
   if (mIndCursor >= INT16_MAX) {
     mIndCursor = 0;
   }
-}
 
-// For some reason we need an array that starts with NULL, this tells Vulkan
-// that we have no offsets.
-static VkDeviceSize offsets[] = {0};
-
-void VulkanTexture::draw_quads() {
   auto command_pool = mRenderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
@@ -720,7 +708,12 @@ void VulkanTexture::draw_quads() {
     println("refusing to draw texture a {}nth time! investigate!",
             mBufferIndex);
   }
-};
+
+  memset(mVertices, 0, mVertCursor);
+  memset(mIndices, 0, mIndCursor);
+  mVertCursor = 0;
+  mIndCursor = 0;
+}
 
 void VulkanTexture::desc_setup() {
   auto device = this->mRenderer->setup()->logical_device();

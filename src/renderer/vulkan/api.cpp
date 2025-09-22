@@ -124,20 +124,10 @@ void VulkanRenderer::reset_shader() {
 void VulkanRenderer::end_rendering() {
   execute_commands();
 
-  for (auto tex : mDrawnTextures) {
-    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    if (vtex->mShader != nullptr) {
-      start_tex_render_pass(tex, mSelTex);
-      vtex->draw_quads();
-      vtex->reset_quads();
-      end_tex_render_pass();
-    }
-    vtex->mBufferIndex = 0;
+  for (auto tex : this->mLoadedTextures) {
+    reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
   }
-  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
-
-  // this->mDrawFunc(this);
-  draw_framebuffer_as_blit(this);
+  this->draw_framebuffer_as_blit(this);
   this->end_texture_render();
 
   auto dstImage = mSwapchain->images()[mImageIndex];
@@ -252,23 +242,12 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
               .extent = swapExtent,
           },
 
-      .clearValueCount = 1,
+      .clearValueCount = 0,
       .pClearValues = nullptr,
   };
 
   self->command_pool()->begin_render_pass(&renderInfo,
                                           VK_SUBPASS_CONTENTS_INLINE);
-
-  if (destTexture->mShader != nullptr) {
-    Renderer::TextureOptions opts;
-    opts.texture = destTexture;
-
-    destTexture->reset_quads();
-    destTexture->push_quads(opts, destTexture);
-    destTexture->draw_quads();
-  } else {
-    destTexture->set_shader(self->default_shader());
-  }
 
   self->command_pool()->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
                                       vshader->mPipeline);
@@ -432,12 +411,7 @@ void VulkanRenderer::execute_commands() {
             curDstTexture = cmd.dstTexture;
           }
         }
-        vtexture->push_quads(cmd.variant.b.opts, destImage);
-      }
-
-      if (texture != curTexture) {
-        mDrawnTextures.push_back(texture);
-        curTexture = texture;
+        vtexture->draw_quads(cmd.variant.b.opts, destImage);
       }
       break;
     }
