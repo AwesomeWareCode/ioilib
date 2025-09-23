@@ -43,7 +43,7 @@ class VulkanRenderer : public Renderer,
 
   bool mFullySetup = false;
 
-  SwapchainImage* mCurrentSwapchainImage;
+  SwapchainImage *mCurrentSwapchainImage;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
   std::vector<VkFence> mInFlightFences;
@@ -85,14 +85,12 @@ class VulkanRenderer : public Renderer,
   std::vector<VkFramebuffer> mFramebuffers;
   std::vector<Texture *> mFrametextures;
 
-  VkClearValue mClearColor = {
-      .color = {
-              0.0f,
-              0.0f,
-              0.0f,
-              0.0f,
-        }
-  };
+  VkClearValue mClearColor = {.color = {
+                                  0.0f,
+                                  0.0f,
+                                  0.0f,
+                                  0.0f,
+                              }};
 
   friend class VulkanTexture;
   friend class VulkanShader;

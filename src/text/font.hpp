@@ -1,5 +1,5 @@
-#include <hairetsu.h>
 #include "ioilib/types.hpp"
+#include <hairetsu.h>
 #include <list>
 
 typedef struct {

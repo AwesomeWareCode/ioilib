@@ -21,17 +21,26 @@ public:
     DrawTexture(Renderer::TextureOptions opts) : opts(opts) {};
   };
 
-  class DrawText {
+  class UpdateTexture {
   public:
-    const char *mText;
-    int mPosX;
-    int mPosY;
-    int mFontSize;
-    Color color;
+    Texture *texture;
 
-    DrawText(std::string text, int posX, int posY, int fontSize, Color color)
-        : mText(text.c_str()), mPosX(posX), mPosY(posY), mFontSize(fontSize),
-          color(color) {};
+    UpdateTexture(Texture *texture) : texture(texture) {};
+  };
+
+  class TextureCopy {
+  public:
+    Texture *srcTexture;
+    // not to be confused with the destination texture that all the other
+    // commands correspond to, this is where the texture is copied to
+    Texture *destTexture;
+    Vec2 source;
+    Vec2 dest;
+
+    TextureCopy(Texture *srcTexture, Texture *destTexture, Vec2 source,
+                Vec2 dest)
+        : srcTexture(srcTexture), destTexture(destTexture), source(source),
+          dest(dest) {}
   };
 };
 
@@ -44,11 +53,15 @@ public:
     None,
     ClearBackground,
     DrawTexture,
+    UpdateTexture,
+    TextureCopy,
   } type;
   union Variant {
     uint8_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
+    VRCT::UpdateTexture c;
+    VRCT::TextureCopy d;
   } variant;
 
 private:
@@ -64,5 +77,11 @@ public:
   };
   static VRC draw_texture_cmd(Texture *dstTexture, VRCT::DrawTexture var) {
     return VRC(dstTexture, Type::DrawTexture, Variant{.b = var});
+  };
+  static VRC update_texture_cmd(Texture *dstTexture, VRCT::UpdateTexture var) {
+    return VRC(dstTexture, Type::UpdateTexture, Variant{.c = var});
+  }
+  static VRC copy_texture_cmd(VRCT::TextureCopy var) {
+    return VRC(NULL, Type::TextureCopy, Variant{.d = var});
   };
 };

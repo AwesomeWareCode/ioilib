@@ -73,8 +73,9 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
       .arrayLayers = 1,
       .samples = VK_SAMPLE_COUNT_1_BIT,
       .tiling = VK_IMAGE_TILING_OPTIMAL,
-      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
-               VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT,
+      .usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT |
+               VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+               VK_IMAGE_USAGE_TRANSFER_DST_BIT,
       .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 
       // ignored because sharing mode isn't set to concurrent.
@@ -106,7 +107,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   tex->mAllocCreateInfo = allocInfo;
 
   uint8_t *imageData = (uint8_t *)malloc(length);
-  memset(imageData, 0, length);
+  memset(imageData, 255, length);
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
   free(imageData);
 
@@ -391,7 +392,8 @@ void VulkanRenderer::update_texture(Texture *texture,
   std::memcpy(data, imageData.data(), imageData.size());
   vmaUnmapMemory(mAllocator, vtexture->mBuffer->mAllocation);
 
-  vtexture->mNeedsCopy = true;
+  mCommands.push_back(
+      VRC::update_texture_cmd(mSelTex, VRCT::UpdateTexture(vtexture)));
 };
 
 int VulkanTexture::width() { return mGeometry.x; };
@@ -416,45 +418,8 @@ void VulkanTexture::set_wrap(TextureWrap wrap) {
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
 void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
-  auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
-
-  VkImageCopy blitRegion = {
-      .srcSubresource =
-          {
-              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-              .mipLevel = 0,
-              .baseArrayLayer = 0,
-              .layerCount = 1,
-          },
-      .srcOffset = VkOffset3D({(int)source.x, (int)source.y, 0}),
-      .dstSubresource =
-          {
-              .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-              .mipLevel = 0,
-              .baseArrayLayer = 0,
-              .layerCount = 1,
-          },
-      .dstOffset = VkOffset3D({(int)dest.x, (int)dest.y, 0}),
-      .extent = VkExtent3D(
-          {(uint32_t)this->width() - 1, (uint32_t)this->height() - 1, 1})};
-
-  auto command_pool = this->mRenderer->command_pool();
-
-  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-
-  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-  command_pool->copy_image(
-      this->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
-      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion);
-
-  command_pool->transition_image(vdimage->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-
-  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_GENERAL);
+  mRenderer->mCommands.push_back(
+      VRC::copy_texture_cmd(VRCT::TextureCopy(this, dstImage, source, dest)));
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions opts,

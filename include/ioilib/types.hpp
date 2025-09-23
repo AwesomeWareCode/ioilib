@@ -338,6 +338,7 @@ enum class TextureFormat : uint8_t {
   R32G32B32A32_SFLOAT,
   R32G32B32A32_SINT,
   R32G32B32A32_UINT,
+  R8G8B8A8_SRGB,
 };
 
 // Texture parameters: filter mode
