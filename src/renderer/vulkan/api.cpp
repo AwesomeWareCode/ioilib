@@ -12,8 +12,11 @@
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 
+auto testTimer = std::chrono::high_resolution_clock::now();
+
 void VulkanRenderer::begin_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
+  // println("{} {}", (testTimer - this->mFrameTimer).count(), mImageIndex);
 
   auto device = mSetup->logical_device();
 

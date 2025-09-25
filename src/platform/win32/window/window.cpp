@@ -161,26 +161,35 @@ int Win32Window::width() { return mWidth; }
 int Win32Window::height() { return mHeight; }
 WindowFlags Win32Window::flags() { return mFlags; }
 void Win32Window::set_flags(WindowFlags flags) { mFlags = flags; }
-bool Win32Window::should_close() { return mShouldClose; }
+bool Win32Window::should_close() { return !mRunning; }
 
 vkb::Instance Win32Window::vkb() { return mVKBInst; }
 VkInstance Win32Window::vk_instance() { return mVKBInst.instance; }
 VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 
 void Win32Window::prepare() {
-  int bRet;
   MSG msg;
-  if ((bRet = GetMessage(&msg, NULL, 0, 0)) != 0) {
-    if (bRet == -1) {
-      // handle the error and possibly exit
-    } else {
+  if (PeekMessageW(&msg, mHWND, 0, 0, PM_REMOVE)) {
       TranslateMessage(&msg);
       DispatchMessage(&msg);
-    }
   }
 }
 void Win32Window::finish() {
-  UpdateWindow(mHWND);
+  std::vector<unsigned int> toRemove;
+  for (auto key : mKeyStateMap) {
+      if (key.second == BITWISE_BUTTON_READY_REMOVE) {
+          toRemove.push_back(key.first);
+      }
+      else {
+          mKeyStateMap.insert_or_assign(key.first,
+              key.second ^ !BITWISE_BUTTON_PRESSED);
+      }
+  }
+  for (auto key : toRemove) {
+      auto it = mKeyStateMap.find(key);
+      mKeyStateMap.erase(it, std::next(it));
+  }
+
 
   // for each button in the mouse map, reset the bitmask, but preserve
   // BITWISE_BUTTON_DOWN if it's set.
@@ -191,6 +200,8 @@ void Win32Window::finish() {
       }
       mMouseButtonMap[mouse] = bitMask;
   }
+
+  UpdateWindow(mHWND);
 }
 
 Renderer *Win32Window::get_renderer(size_t idx) {

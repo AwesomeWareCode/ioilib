@@ -6,6 +6,7 @@
 #define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
 
+
 // Vector2, 2 components
 #include <cstdint>
 #include <optional>
@@ -460,7 +461,7 @@ enum class KeyboardKey : uint8_t {
   TAB,           // Key: Tab
   BACKSPACE,     // Key: Backspace
   INSERT,        // Key: Ins
-  DELETE,        // Key: Del
+  Delete,        // Key: Del
   RIGHT,         // Key: Cursor right
   LEFT,          // Key: Cursor left
   DOWN,          // Key: Cursor down

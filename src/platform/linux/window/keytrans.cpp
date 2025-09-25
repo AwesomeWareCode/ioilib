@@ -111,7 +111,7 @@ int key_to_native_key(KeyboardKey key) {
     return XKB_KEY_BackSpace;
   case KeyboardKey::INSERT:
     return XKB_KEY_Insert;
-  case KeyboardKey::DELETE:
+  case KeyboardKey::Delete:
     return XKB_KEY_Delete;
   case KeyboardKey::RIGHT:
     return XKB_KEY_Right;
@@ -331,7 +331,7 @@ KeyboardKey native_key_to_key(int key) {
   case XKB_KEY_Insert:
     return KeyboardKey::INSERT;
   case XKB_KEY_Delete:
-    return KeyboardKey::DELETE;
+    return KeyboardKey::Delete;
   case XKB_KEY_Right:
     return KeyboardKey::RIGHT;
   case XKB_KEY_Left:

@@ -6,7 +6,7 @@ void Win32Window::handleMouseMove(WPARAM param1, LPARAM param2) {
     mMousePos.y = GET_Y_LPARAM(param2);
 }
 
-void Win32Window::handleMouseButton(int msg, unsigned long long lParam, long long rParam) {
+void Win32Window::handleMouseButton(int msg, WPARAM param1, LPARAM param2) {
     switch (msg) {
     case WM_LBUTTONDOWN: 
         mMouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_PRESSED;
