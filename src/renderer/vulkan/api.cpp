@@ -16,10 +16,15 @@ void VulkanRenderer::begin_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   auto device = mSetup->logical_device();
-  auto swapExtent = mSwapchain->extent();
 
   auto winWidth = window()->width();
   auto winHeight = window()->height();
+
+  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+    this->resize();
+    winWidth = window()->width();
+    winHeight = window()->height();
+  }
 
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
@@ -43,9 +48,8 @@ void VulkanRenderer::begin_rendering() {
 
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
-  command_pool()->transition_image(this->mCurrentSwapchainImage->image,
-                                   VK_IMAGE_LAYOUT_UNDEFINED,
-                                   VK_IMAGE_LAYOUT_GENERAL);
+  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                             VK_IMAGE_LAYOUT_GENERAL);
 
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
@@ -88,6 +92,7 @@ void VulkanRenderer::reset_shader() {
 
 void VulkanRenderer::end_rendering() {
   execute_commands();
+  image_copy_command_execute();
 
   for (auto tex : this->mLoadedTextures) {
     reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
@@ -95,9 +100,8 @@ void VulkanRenderer::end_rendering() {
   this->draw_framebuffer_as_blit(this);
   this->end_texture_render();
 
-  command_pool()->transition_image(this->mCurrentSwapchainImage->image,
-                                   VK_IMAGE_LAYOUT_GENERAL,
-                                   VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   command_pool()->end_command_buffer();
 
@@ -147,6 +151,7 @@ void VulkanRenderer::end_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   mFrameNumber = (mFrameNumber + 1) % MAX_FRAMES_IN_FLIGHT;
+
   // println("image index was: {}", mImageIndex);
   // println("frame number: {}", mFrameNumber);
 };
@@ -239,12 +244,10 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(self->mSelTex);
 
-  self->command_pool()->transition_image(vtexture->mImage,
-                                         VK_IMAGE_LAYOUT_GENERAL,
-                                         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  self->command_pool()->transition_image(self->mCurrentSwapchainImage->image,
-                                         VK_IMAGE_LAYOUT_GENERAL,
-                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  self->command_pool()->transition_image_vtex(
+      vtexture, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+  self->command_pool()->transition_image_swapchain(
+      self->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   auto destWidth = (int32_t)self->mSwapchain->width();
   auto destHeight = (int32_t)self->mSwapchain->height();
@@ -287,12 +290,9 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
       vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
       self->mCurrentSwapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
       1, &blitRegion, VK_FILTER_NEAREST);
-  self->command_pool()->transition_image(vtexture->mImage,
-                                         VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                         VK_IMAGE_LAYOUT_GENERAL);
-  self->command_pool()->transition_image(self->mCurrentSwapchainImage->image,
-                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                         VK_IMAGE_LAYOUT_GENERAL);
+  self->command_pool()->untransition_image_vtex(vtexture);
+  self->command_pool()->untransition_image_swapchain(
+      self->mCurrentSwapchainImage);
 };
 
 void VulkanRenderer::execute_commands() {
@@ -301,6 +301,8 @@ void VulkanRenderer::execute_commands() {
   Shader *curTexShader = nullptr;
   Texture *curDstTexture = nullptr;
   Texture *curTexture = nullptr;
+
+  uint32_t counter;
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
@@ -325,9 +327,13 @@ void VulkanRenderer::execute_commands() {
           .layerCount = VK_REMAINING_ARRAY_LAYERS,
       });
 
+      command_pool()->transition_image_vtex(
+          destImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
       command_pool()->clear_color_image(destImage->mImage,
                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                         &clearValue, 1, &clearRange);
+      command_pool()->untransition_image_vtex(destImage);
+
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -352,18 +358,13 @@ void VulkanRenderer::execute_commands() {
             curDstTexture = cmd.dstTexture;
           }
         }
-        command_pool()->transition_image(vtexture->mImage,
-                                         VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
-                                         VK_IMAGE_LAYOUT_GENERAL);
+        command_pool()->transition_image_vtex(vtexture,
+                                              VK_IMAGE_LAYOUT_GENERAL);
         vtexture->draw_quads(cmd.variant.b.opts, destImage);
       }
       break;
     }
     case VRC::Type::UpdateTexture: {
-      if (curTexShader != nullptr) {
-        end_tex_render_pass();
-        curTexShader = nullptr;
-      }
       auto vtex = reinterpret_cast<VulkanTexture *>(cmd.variant.c.texture);
       VkBufferImageCopy region{};
       region.bufferOffset = 0;
@@ -379,63 +380,15 @@ void VulkanRenderer::execute_commands() {
       region.imageExtent = {(uint32_t)vtex->width(), (uint32_t)vtex->height(),
                             1};
 
+      command_pool()->transition_image_vtex(
+          vtex, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
       command_pool()->copy_buffer_to_image(vtex->mBuffer->buffer, vtex->mImage,
                                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                            1, &region);
+      command_pool()->untransition_image_vtex(vtex);
       break;
     }
-    case VRC::Type::TextureCopy: {
-      auto srcTexture =
-          reinterpret_cast<VulkanTexture *>(cmd.variant.d.srcTexture);
-      auto destTexture =
-          reinterpret_cast<VulkanTexture *>(cmd.variant.d.destTexture);
-      auto source = cmd.variant.d.source;
-      auto dest = cmd.variant.d.dest;
-      printf("texture copy %p %p (%0.2f %0.2f) (%0.2f %0.2f)", srcTexture,
-             destTexture, source.x, source.y, dest.x, dest.y);
-
-      VkImageCopy blitRegion = {
-          .srcSubresource =
-              {
-                  .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                  .mipLevel = 0,
-                  .baseArrayLayer = 0,
-                  .layerCount = 1,
-              },
-          .srcOffset = VkOffset3D({(int)source.x, (int)source.y, 0}),
-          .dstSubresource =
-              {
-                  .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
-                  .mipLevel = 0,
-                  .baseArrayLayer = 0,
-                  .layerCount = 1,
-              },
-          .dstOffset = VkOffset3D({(int)dest.x, (int)dest.y, 0}),
-          .extent = VkExtent3D({(uint32_t)srcTexture->width(),
-                                (uint32_t)srcTexture->height(), 1})};
-
-      command_pool()->transition_image(srcTexture->mImage,
-                                       VK_IMAGE_LAYOUT_UNDEFINED,
-                                       VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-
-      command_pool()->transition_image(destTexture->mImage,
-                                       VK_IMAGE_LAYOUT_UNDEFINED,
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-      command_pool()->copy_image(
-          srcTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-          destTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
-          &blitRegion);
-
-      command_pool()->transition_image(
-          destTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-          VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-
-      command_pool()->transition_image(srcTexture->mImage,
-                                       VK_IMAGE_LAYOUT_UNDEFINED,
-                                       VK_IMAGE_LAYOUT_GENERAL);
-      break;
-    }
-    case VRC::Type::None: {
+    default: {
       break;
     }
     };
@@ -445,6 +398,49 @@ void VulkanRenderer::execute_commands() {
   }
 
   mCommands.resize(0);
+}
+
+void VulkanRenderer::image_copy_command_execute() {
+  for (auto cmd : mTextureCopyCommands) {
+    auto srcTexture = reinterpret_cast<VulkanTexture *>(cmd.srcTexture);
+    auto destTexture = reinterpret_cast<VulkanTexture *>(cmd.destTexture);
+    auto source = cmd.source;
+    auto dest = cmd.dest;
+
+    VkImageCopy blitRegion = {
+        .srcSubresource =
+            {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .mipLevel = 0,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            },
+        .srcOffset = VkOffset3D({(int)source.x, (int)source.y, 0}),
+        .dstSubresource =
+            {
+                .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
+                .mipLevel = 0,
+                .baseArrayLayer = 0,
+                .layerCount = 1,
+            },
+        .dstOffset = VkOffset3D({(int)dest.x, (int)dest.y, 0}),
+        .extent = VkExtent3D({(uint32_t)srcTexture->width(),
+                              (uint32_t)srcTexture->height(), 1})};
+
+    command_pool()->transition_image_vtex(srcTexture,
+                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+    command_pool()->transition_image_vtex(destTexture,
+                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+    command_pool()->copy_image(
+        srcTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+        destTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
+        &blitRegion);
+    command_pool()->untransition_image_vtex(srcTexture);
+    command_pool()->untransition_image_vtex(destTexture);
+  }
+
+  mTextureCopyCommands.erase(mTextureCopyCommands.begin(),
+                             mTextureCopyCommands.end());
 }
 
 void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {

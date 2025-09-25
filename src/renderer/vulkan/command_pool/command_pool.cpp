@@ -82,18 +82,18 @@ void CommandPool::reset_command_buffer() {
   VK_CMD(vkResetCommandBuffer(mBuffer, 0));
 }
 
-void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,
+void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
                                    VkImageLayout newLayout) {
   VkImageMemoryBarrier barrier{
       .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
       .pNext = nullptr,
       .srcAccessMask = 0,
       .dstAccessMask = 0,
-      .oldLayout = currentLayout,
+      .oldLayout = oldLayout,
       .newLayout = newLayout,
       .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
       .dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-      .image = image,
+      .image = img,
       .subresourceRange =
           {
               .aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
@@ -110,6 +110,27 @@ void CommandPool::transition_image(VkImage image, VkImageLayout currentLayout,
                        nullptr, 1, &barrier);
 }
 
+void CommandPool::transition_image_vtex(VulkanTexture *tex,
+                                        VkImageLayout newLayout) {
+  this->transition_image(tex->image(), tex->old_layout(), newLayout);
+  tex->register_cur_layout(newLayout);
+};
+void CommandPool::transition_image_swapchain(SwapchainImage *tex,
+                                             VkImageLayout newLayout) {
+
+  this->transition_image(tex->image, tex->old_layout(), newLayout);
+  tex->register_cur_layout(newLayout);
+};
+
+void CommandPool::untransition_image_vtex(VulkanTexture *tex) {
+  transition_image_vtex(tex, tex->old_layout());
+  tex->unregister_cur_layout();
+}
+
+void CommandPool::untransition_image_swapchain(SwapchainImage *tex) {
+  transition_image_swapchain(tex, tex->old_layout());
+  tex->unregister_cur_layout();
+}
 void CommandPool::begin_query(VkQueryPool queryPool, uint32_t query,
                               VkQueryControlFlags flags) {
   vkCmdBeginQuery(mBuffer, queryPool, query, flags);

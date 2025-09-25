@@ -46,6 +46,7 @@ class VulkanRenderer : public Renderer,
   SwapchainImage *mCurrentSwapchainImage;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
+
   std::vector<VkFence> mInFlightFences;
 
   std::list<class VertexBuffer *> mBuffersForDestroying;
@@ -72,12 +73,22 @@ class VulkanRenderer : public Renderer,
   void start_tex_render_pass(Texture *tex, Texture *destTex);
   void end_tex_render_pass();
   void execute_commands();
+  void image_copy_command_execute();
   static void draw_framebuffer_as_quad(VulkanRenderer *self);
   static void draw_framebuffer_as_blit(VulkanRenderer *self);
   std::function<void(VulkanRenderer *self)> mDrawFunc =
       draw_framebuffer_as_blit;
 
+  struct TextureCopyCommand {
+  public:
+    Texture *srcTexture;
+    Texture *destTexture;
+    Vec2 source;
+    Vec2 dest;
+  };
+
   std::vector<VRC> mCommands;
+  std::vector<TextureCopyCommand> mTextureCopyCommands;
   std::vector<Texture *> mLoadedTextures;
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
@@ -91,6 +102,9 @@ class VulkanRenderer : public Renderer,
                                   0.0f,
                                   0.0f,
                               }};
+
+  int mKnownWidth = 0;
+  int mKnownHeight = 0;
 
   friend class VulkanTexture;
   friend class VulkanShader;

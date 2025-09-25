@@ -49,6 +49,9 @@ private:
   Buffer *mBuffer = nullptr;
   bool mNeedsCopy = false;
 
+  VkImageLayout mCurLayout = VK_IMAGE_LAYOUT_GENERAL;
+  VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_GENERAL;
+
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   // Draw using the blit functions
@@ -65,7 +68,6 @@ private:
   int width_quad_friendly();
 
   friend class Swapchain;
-
   friend class VulkanRenderer;
   friend class VulkanShader;
 
@@ -80,12 +82,52 @@ public:
 
   void set_shader(Shader *shader) override;
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
+
+  VkImage image() { return mImage; }
+
+  // Register a new current image layout for the VulkanTexture.
+  // This does not actually change it. See CommandPool::transition_image.
+  void register_cur_layout(VkImageLayout val) {
+    mOldLayout = mCurLayout;
+    mCurLayout = val;
+  }
+  // Unregister the current image layout for the VulkanTexture, setting it back
+  // to what it was before the current one was registered. This does not
+  // actually change it. See CommandPool::transition_image.
+  void unregister_cur_layout() { mCurLayout = mOldLayout; }
+
+  // Return the current image layout registered with the texture.
+  VkImageLayout cur_layout() { return mCurLayout; }
+
+  // Return the old image layout registered with the texture.
+  VkImageLayout old_layout() { return mOldLayout; }
 };
 
-struct SwapchainImage {
+class SwapchainImage {
+  VkImageLayout mOldLayout;
+  VkImageLayout mCurLayout;
+
+public:
   uint32_t index;
   VkImage image;
   VkImageView view;
+
+  // Register a new current image layout for the VulkanTexture.
+  // This does not actually change it. See CommandPool::transition_image.
+  void register_cur_layout(VkImageLayout val) {
+    mOldLayout = mCurLayout;
+    mCurLayout = val;
+  }
+  // Unregister the current image layout for the VulkanTexture, setting it back
+  // to what it was before the current one was registered. This does not
+  // actually change it. See CommandPool::transition_image.
+  void unregister_cur_layout() { mCurLayout = mOldLayout; }
+
+  // Return the current image layout registered with the texture.
+  VkImageLayout cur_layout() { return mCurLayout; }
+
+  // Return the old image layout registered with the texture.
+  VkImageLayout old_layout() { return mOldLayout; }
 };
 
 class Swapchain {

@@ -2,7 +2,6 @@
 
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include <string>
 
 // Vulkan Renderer Command Type
 class VRCT {
@@ -27,21 +26,6 @@ public:
 
     UpdateTexture(Texture *texture) : texture(texture) {};
   };
-
-  class TextureCopy {
-  public:
-    Texture *srcTexture;
-    // not to be confused with the destination texture that all the other
-    // commands correspond to, this is where the texture is copied to
-    Texture *destTexture;
-    Vec2 source;
-    Vec2 dest;
-
-    TextureCopy(Texture *srcTexture, Texture *destTexture, Vec2 source,
-                Vec2 dest)
-        : srcTexture(srcTexture), destTexture(destTexture), source(source),
-          dest(dest) {}
-  };
 };
 
 // Vulkan Renderer Command
@@ -54,14 +38,12 @@ public:
     ClearBackground,
     DrawTexture,
     UpdateTexture,
-    TextureCopy,
   } type;
   union Variant {
     uint8_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
     VRCT::UpdateTexture c;
-    VRCT::TextureCopy d;
   } variant;
 
 private:
@@ -81,7 +63,4 @@ public:
   static VRC update_texture_cmd(Texture *dstTexture, VRCT::UpdateTexture var) {
     return VRC(dstTexture, Type::UpdateTexture, Variant{.c = var});
   }
-  static VRC copy_texture_cmd(VRCT::TextureCopy var) {
-    return VRC(NULL, Type::TextureCopy, Variant{.d = var});
-  };
 };

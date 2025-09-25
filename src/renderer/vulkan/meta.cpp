@@ -13,6 +13,10 @@ VkSemaphoreCreateInfo semaphoreInfo{
     .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
 };
 
+VkSemaphoreCreateInfo semaphoreInfoBinary{
+    .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
+    .flags = VK_SEMAPHORE_TYPE_BINARY};
+
 VkFenceCreateInfo fenceInfo{
     .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
     .flags = VK_FENCE_CREATE_SIGNALED_BIT,
@@ -123,6 +127,9 @@ void VulkanRenderer::resize() {
       vtexture->set_shader(vshader);
     }
   }
+
+  this->mKnownWidth = win->width();
+  this->mKnownHeight = win->height();
 }
 
 size_t VulkanRenderer::gpu_num() { return mSetup->physical_device_num(); };
