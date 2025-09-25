@@ -107,7 +107,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   tex->mAllocCreateInfo = allocInfo;
 
   uint8_t *imageData = (uint8_t *)malloc(length);
-  memset(imageData, 255, length);
+  memset(imageData, 0, length);
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
   free(imageData);
 
@@ -116,8 +116,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   }
 
   if (mInCommandBuffer) {
-    command_pool()->transition_image(tex->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                     VK_IMAGE_LAYOUT_GENERAL);
+    command_pool()->transition_image_vtex(
+        tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
   }
 
   mLoadedTextures.push_back(tex);
@@ -418,8 +418,12 @@ void VulkanTexture::set_wrap(TextureWrap wrap) {
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
 void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
-  mRenderer->mCommands.push_back(
-      VRC::copy_texture_cmd(VRCT::TextureCopy(this, dstImage, source, dest)));
+  mRenderer->mTextureCopyCommands.push_back(VulkanRenderer::TextureCopyCommand{
+      .srcTexture = this,
+      .destTexture = dstImage,
+      .source = source,
+      .dest = dest,
+  });
 }
 
 void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
@@ -431,11 +435,10 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
 
   auto command_pool = mRenderer->command_pool();
 
-  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-
-  command_pool->transition_image(vdimage->mImage, VK_IMAGE_LAYOUT_UNDEFINED,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  command_pool->transition_image_vtex(this,
+                                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+  command_pool->transition_image_vtex(vdimage,
+                                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   VkImageBlit blitRegion{.srcSubresource =
                              {
@@ -484,12 +487,8 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
       mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
 
-  command_pool->transition_image(mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_GENERAL);
-
-  command_pool->transition_image(vdimage->mImage,
-                                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                 VK_IMAGE_LAYOUT_GENERAL);
+  command_pool->untransition_image_vtex(this);
+  command_pool->untransition_image_vtex(vdimage);
 };
 // For some reason we need an array that starts with NULL, this tells Vulkan
 // that we have no offsets.

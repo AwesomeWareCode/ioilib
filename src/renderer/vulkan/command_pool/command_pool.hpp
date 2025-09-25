@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include <vector>
 #include <vulkan/vulkan_core.h>
@@ -11,6 +12,8 @@ class CommandPool : public HasVulkanRenderer {
 
 protected:
   CommandPool() {};
+  void transition_image(VkImage img, VkImageLayout oldLayout,
+                        VkImageLayout newLayout);
 
 public:
   std::list<VkFramebuffer> framebuffers;
@@ -27,8 +30,11 @@ public:
   void end_command_buffer();
   void reset_command_buffer();
 
-  void transition_image(VkImage image, VkImageLayout currentLayout,
-                        VkImageLayout newLayout);
+  void transition_image_vtex(VulkanTexture *tex, VkImageLayout newLayout);
+  void transition_image_swapchain(SwapchainImage *tex, VkImageLayout newLayout);
+
+  void untransition_image_vtex(VulkanTexture *tex);
+  void untransition_image_swapchain(SwapchainImage *tex);
 
   void begin_query(VkQueryPool queryPool, uint32_t query,
                    VkQueryControlFlags flags);
