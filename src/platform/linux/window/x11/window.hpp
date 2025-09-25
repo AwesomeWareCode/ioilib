@@ -27,7 +27,7 @@ class X11Window : public WindowWithVulkan {
   xcb_key_symbols_t *mSyms;
   xcb_errors_context_t *mXcbError;
 
-  std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
+  std::unordered_map<WPARAM, uint8_t> mKeyStateMap;
 
   void event_handle(uint8_t ev_type);
   uint8_t mMouseButtonMap[7] = {0};

@@ -14,7 +14,7 @@ class Win32Window : public WindowWithVulkan {
   int mWidth;
   int mHeight;
   WindowFlags mFlags;
-  bool mShouldClose = false;
+  bool mRunning = true;
 
   vkb::Instance mVKBInst;
   VkSurfaceKHR mVKSurface;
@@ -27,13 +27,17 @@ class Win32Window : public WindowWithVulkan {
 
   HCURSOR mCursor;
 
-  void panicWinError(const char *file, int);
-  static long long winProc(HWND__ *, unsigned int, unsigned long long,
-                           long long);
+  std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
 
-  void handleMouseMove(unsigned long long lParam, long long rParam);
-  void handleMouseButton(int msg, unsigned long long lParam, long long rParam);
+  void panicWinError(const char *file, int);
+  static long long winProc(HWND__ *, unsigned int, WPARAM, LPARAM);
+
+  void handleMouseMove(WPARAM param1, LPARAM param2);
+  void handleMouseButton(int msg, WPARAM param1, LPARAM param2);
   void handleRawInput(WPARAM param1, LPARAM param2);
+
+  void handleKeyEvent(int msg, WPARAM param1, LPARAM param2);
+
 public:
   Win32Window(std::string title, WindowFlags flags, int width, int height);
   ~Win32Window();
