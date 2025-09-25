@@ -16,7 +16,7 @@ auto testTimer = std::chrono::high_resolution_clock::now();
 
 void VulkanRenderer::begin_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
-  println("{} {}", (testTimer - this->mFrameTimer).count(), mImageIndex);
+  // println("{} {}", (testTimer - this->mFrameTimer).count(), mImageIndex);
 
   auto device = mSetup->logical_device();
 
@@ -55,7 +55,6 @@ void VulkanRenderer::begin_rendering() {
                                              VK_IMAGE_LAYOUT_GENERAL);
 
   this->mImageIndex = this->mCurrentSwapchainImage->index;
-
 };
 
 void VulkanRenderer::set_shader(Shader *shader) {
