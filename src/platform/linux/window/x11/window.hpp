@@ -27,8 +27,6 @@ class X11Window : public DesktopPlatform {
   xcb_key_symbols_t *mSyms;
   xcb_errors_context_t *mXcbError;
 
-  std::unordered_map<WPARAM, uint8_t> keyStateMap;
-
   void event_handle(uint8_t ev_type);
   Vec2 mMousePosition = Vec2(0, 0);
   Vec2 mMouseDelta = Vec2(0, 0);
