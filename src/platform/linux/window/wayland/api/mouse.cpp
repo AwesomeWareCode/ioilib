@@ -1,21 +1,8 @@
 #include "ioilib/utils/print.hpp"
-#ifdef __linux__
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
 
-bool WaylandWindow::is_mouse_button_pressed(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_PRESSED) ==
-         BITWISE_BUTTON_PRESSED;
-}
-bool WaylandWindow::is_mouse_button_down(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_DOWN) ==
-         BITWISE_BUTTON_DOWN;
-}
-bool WaylandWindow::is_mouse_button_released(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_RELEASED) ==
-         BITWISE_BUTTON_RELEASED;
-}
 Vec2 WaylandWindow::get_mouse_position() { return mMousePosition; }
 Vec2 WaylandWindow::get_mouse_delta() { return mMouseDelta; }
 Vec2 WaylandWindow::get_mouse_wheel_move() { return mMouseWheelMove; }
@@ -81,4 +68,3 @@ void WaylandWindow::set_mouse_cursor(MouseCursor cursor) {
     break;
   }
 }
-#endif

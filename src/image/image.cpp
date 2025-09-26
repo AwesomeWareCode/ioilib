@@ -191,7 +191,7 @@ std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = ir_image_as_slice(this->inner, &out);
   auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-  free(arr);
+  //free(arr);
   return vec;
 }
 

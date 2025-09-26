@@ -190,31 +190,7 @@ void WaylandWindow::prepare() {
 }
 
 void WaylandWindow::finish() {
-  int stride = mWidth * 4;
-  int size = stride * mHeight;
+  this->reset_state_map();
 
-  std::vector<unsigned int> toRemove;
-  for (auto key : mKeyStateMap) {
-    if (key.second == BITWISE_BUTTON_READY_REMOVE) {
-      toRemove.push_back(key.first);
-    } else {
-      mKeyStateMap.insert_or_assign(key.first,
-                                    key.second ^ !BITWISE_BUTTON_PRESSED);
-    }
-  }
-  for (auto key : toRemove) {
-    auto it = mKeyStateMap.find(key);
-    mKeyStateMap.erase(it, std::next(it));
-  }
-
-  // for each button in the mouse map, reset the bitmask, but preserve
-  // BITWISE_BUTTON_DOWN if it's set.
-  for (auto mouse : mMouseButtonMap) {
-    uint8_t bitMask = 0;
-    if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
-      bitMask |= BITWISE_BUTTON_DOWN;
-    }
-    mMouseButtonMap[mouse] = bitMask;
-  }
   mMouseWheelMove = Vec2(0, 0);
 }

@@ -13,7 +13,7 @@
 #include <unordered_map>
 #include <xkbcommon/xkbcommon.h>
 
-class WaylandWindow : public WindowWithVulkan {
+class WaylandWindow : public DesktopPlatform {
   void *mWaylandLib = nullptr;
 
   WindowFlags mFlags;
@@ -39,9 +39,6 @@ class WaylandWindow : public WindowWithVulkan {
   struct xkb_keymap *mXKBKeymap = nullptr;
   struct xkb_state *mXKBState = nullptr;
 
-  std::unordered_map<unsigned int, uint8_t> mKeyStateMap;
-
-  uint8_t mMouseButtonMap[7] = {0};
   Vec2 mMousePosition = Vec2(0, 0);
   Vec2 mMouseDelta = Vec2(0, 0);
   Vec2 mMouseWheelMove = Vec2(0, 0);
@@ -194,9 +191,6 @@ public:
   Vec2 get_window_position() override;
   void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
-  bool is_key_pressed(KeyboardKey key) override;
-  bool is_key_down(KeyboardKey key) override;
-  bool is_key_released(KeyboardKey key) override;
   std::string get_key_name(KeyboardKey key) override;
   bool is_gamepad_avaliable(int gamepad) override;
   std::string get_gamepad_name(int gamepad) override;
@@ -207,9 +201,6 @@ public:
   float get_gamepad_axis_movement(int gamepad, GamepadAxis axis) override;
   void set_gamepad_vibration(int gamepad, float leftMotor, float rightMotor,
                              float duration) override;
-  bool is_mouse_button_pressed(MouseButton button) override;
-  bool is_mouse_button_down(MouseButton button) override;
-  bool is_mouse_button_released(MouseButton button) override;
   Vec2 get_mouse_position() override;
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;
@@ -217,9 +208,10 @@ public:
   Vec2 get_touch_position(int index) override;
   int get_touch_point_id(int index) override;
   int get_touch_point_count() override;
+  void take_screenshot(std::string fileName) override;
+  void open_url(std::string url) override;
+
   vkb::Instance vkb() override;
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
-  void take_screenshot(std::string fileName) override;
-  void open_url(std::string url) override;
 };

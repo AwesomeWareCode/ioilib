@@ -1,23 +1,10 @@
 #include <xcb/xproto.h>
-#ifdef __linux__
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <xcb/xcb_cursor.h>
 
-bool X11Window::is_mouse_button_pressed(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_PRESSED) ==
-         BITWISE_BUTTON_PRESSED;
-}
-bool X11Window::is_mouse_button_down(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_DOWN) ==
-         BITWISE_BUTTON_DOWN;
-}
-bool X11Window::is_mouse_button_released(MouseButton button) {
-  return (mMouseButtonMap[(uint8_t)button] & BITWISE_BUTTON_RELEASED) ==
-         BITWISE_BUTTON_RELEASED;
-}
 Vec2 X11Window::get_mouse_position() { return mMousePosition; }
 Vec2 X11Window::get_mouse_delta() { return mMouseDelta; }
 Vec2 X11Window::get_mouse_wheel_move() { return mMouseWheelMove; }
@@ -61,4 +48,3 @@ void X11Window::set_mouse_cursor(MouseCursor cursor) {
     xcb_change_window_attributes(mConn, mWindow, XCB_CW_CURSOR, &xcursor);
   }
 }
-#endif

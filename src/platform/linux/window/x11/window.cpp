@@ -138,29 +138,8 @@ void X11Window::prepare() {
   xcb_flush(mConn);
 };
 void X11Window::finish() {
-  std::vector<unsigned int> toRemove;
-  for (auto key : mKeyStateMap) {
-    if (key.second == BITWISE_BUTTON_READY_REMOVE) {
-      toRemove.push_back(key.first);
-    } else {
-      mKeyStateMap.insert_or_assign(key.first,
-                                    key.second ^ !BITWISE_BUTTON_PRESSED);
-    }
-  }
-  for (auto key : toRemove) {
-    auto it = mKeyStateMap.find(key);
-    mKeyStateMap.erase(it, std::next(it));
-  }
-
-  // for each button in the mouse map, reset the bitmask, but preserve
-  // BITWISE_BUTTON_DOWN if it's set.
-  for (auto mouse : mMouseButtonMap) {
-    uint8_t bitMask = 0;
-    if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
-      bitMask |= BITWISE_BUTTON_DOWN;
-    }
-    mMouseButtonMap[mouse] = bitMask;
-  }
+  this->reset_state_map();
+  
   mMouseWheelMove = Vec2(0, 0);
   xcb_flush(mConn);
 };
@@ -181,16 +160,16 @@ void X11Window::event_handle(uint8_t ev_type) {
     xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
     switch (press->detail) {
     case XCB_BUTTON_INDEX_1:
-      mMouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_PRESSED;
-      mMouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_DOWN;
+      mouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_PRESSED;
+      mouseButtonMap[(uint32_t)MouseButton::Left] |= BITWISE_BUTTON_DOWN;
       break;
     case XCB_BUTTON_INDEX_2:
-      mMouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_PRESSED;
-      mMouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_DOWN;
+      mouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_PRESSED;
+      mouseButtonMap[(uint32_t)MouseButton::Middle] |= BITWISE_BUTTON_DOWN;
       break;
     case XCB_BUTTON_INDEX_3:
-      mMouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_PRESSED;
-      mMouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_DOWN;
+      mouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_PRESSED;
+      mouseButtonMap[(uint32_t)MouseButton::Right] |= BITWISE_BUTTON_DOWN;
       break;
     case XCB_BUTTON_INDEX_4:
       mMouseWheelMove.x = -10;
@@ -205,13 +184,13 @@ void X11Window::event_handle(uint8_t ev_type) {
     xcb_button_press_event_t *press = (xcb_button_press_event_t *)mEvent;
     switch (press->detail) {
     case XCB_BUTTON_INDEX_1:
-      mMouseButtonMap[(uint32_t)MouseButton::Left] = BITWISE_BUTTON_RELEASED;
+      mouseButtonMap[(uint32_t)MouseButton::Left] = BITWISE_BUTTON_RELEASED;
       break;
     case XCB_BUTTON_INDEX_2:
-      mMouseButtonMap[(uint32_t)MouseButton::Middle] = BITWISE_BUTTON_RELEASED;
+      mouseButtonMap[(uint32_t)MouseButton::Middle] = BITWISE_BUTTON_RELEASED;
       break;
     case XCB_BUTTON_INDEX_3:
-      mMouseButtonMap[(uint32_t)MouseButton::Right] = BITWISE_BUTTON_RELEASED;
+      mouseButtonMap[(uint32_t)MouseButton::Right] = BITWISE_BUTTON_RELEASED;
       break;
     case XCB_BUTTON_INDEX_4:
       // mMouseWheelMove.x = 0;
@@ -259,7 +238,7 @@ void X11Window::event_handle(uint8_t ev_type) {
     if (!sym) {
       println("key press: couldn't translate keycode {}", ev->detail);
     } else {
-      mKeyStateMap.insert_or_assign(sym, 0b011);
+      keyStateMap.insert_or_assign(sym, 0b011);
     }
     break;
   }
@@ -281,7 +260,7 @@ void X11Window::event_handle(uint8_t ev_type) {
     if (!sym) {
       println("key release: couldn't translate keycode {}", ev->detail);
     } else {
-      mKeyStateMap.insert_or_assign(sym, 0b100);
+      keyStateMap.insert_or_assign(sym, 0b100);
     }
     break;
   }

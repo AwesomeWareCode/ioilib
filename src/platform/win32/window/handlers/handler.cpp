@@ -1,4 +1,5 @@
 #include "../window.hpp"
+#include "ioilib/utils/print.hpp"
 
 long long Win32Window::winProc(HWND__* handle, unsigned int msg,
     WPARAM param1, LPARAM param2) {

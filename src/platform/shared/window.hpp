@@ -10,7 +10,7 @@ Definitions for virtual classes that are only needed internally.
 #include <ioilib/window.hpp>
 #include <vector>
 
-class WindowWithVulkan : public Window {
+class WindowWithVulkan: public Window {
 public:
   std::vector<GPUInfo> get_gpus() override;
 
@@ -25,6 +25,21 @@ public:
     return false;
 #endif
   }
+};
+
+class DesktopPlatform : public WindowWithVulkan {
+public:
+    std::unordered_map<unsigned int, unsigned int> keyStateMap;
+    uint8_t mouseButtonMap[7] = { 0 };
+
+    bool is_key_pressed(KeyboardKey key) override;
+    bool is_key_down(KeyboardKey key) override;
+    bool is_key_released(KeyboardKey key) override;
+    bool is_mouse_button_pressed(MouseButton button) override;
+    bool is_mouse_button_down(MouseButton button) override;
+    bool is_mouse_button_released(MouseButton button) override;
+
+    void reset_state_map();
 };
 
 typedef enum WINDOW_BACKEND_ENUM {

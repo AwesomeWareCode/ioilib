@@ -2,7 +2,7 @@
 
 #include <hairetsu.h>
 
-#ifdef _WIN32
+#if defined(_MSC_VER) && !defined(__clang__)
 #define IOILIB_EXPORT __declspec(dllexport)
 #else
 #define IOILIB_EXPORT __attribute__((visibility("default")))

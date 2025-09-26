@@ -90,6 +90,8 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
     panicWinError(__FILE__, __LINE__);
   }
 
+  ShowWindow(mHWND, true);
+
   const RAWINPUTDEVICE rid = {0x01, 0x02, 0, mHWND};
 
   if (!RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
@@ -175,31 +177,7 @@ void Win32Window::prepare() {
   }
 }
 void Win32Window::finish() {
-  std::vector<unsigned int> toRemove;
-  for (auto key : mKeyStateMap) {
-      if (key.second == BITWISE_BUTTON_READY_REMOVE) {
-          toRemove.push_back(key.first);
-      }
-      else {
-          mKeyStateMap.insert_or_assign(key.first,
-              key.second ^ !BITWISE_BUTTON_PRESSED);
-      }
-  }
-  for (auto key : toRemove) {
-      auto it = mKeyStateMap.find(key);
-      mKeyStateMap.erase(it, std::next(it));
-  }
-
-
-  // for each button in the mouse map, reset the bitmask, but preserve
-  // BITWISE_BUTTON_DOWN if it's set.
-  for (auto mouse : mMouseButtonMap) {
-      uint8_t bitMask = 0;
-      if ((mMouseButtonMap[mouse] & BITWISE_BUTTON_DOWN) == BITWISE_BUTTON_DOWN) {
-          bitMask |= BITWISE_BUTTON_DOWN;
-      }
-      mMouseButtonMap[mouse] = bitMask;
-  }
+  this->reset_state_map();
 
   UpdateWindow(mHWND);
 }

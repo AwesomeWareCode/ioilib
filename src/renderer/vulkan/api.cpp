@@ -16,7 +16,7 @@ auto testTimer = std::chrono::high_resolution_clock::now();
 
 void VulkanRenderer::begin_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
-  println("{} {}", (testTimer - this->mFrameTimer).count(), mImageIndex);
+  //println("{} {}", (testTimer - this->mFrameTimer).count(), mImageIndex);
 
   auto device = mSetup->logical_device();
 
@@ -105,7 +105,7 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
-                                             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+      VK_IMAGE_LAYOUT_GENERAL);
 
   command_pool()->end_command_buffer();
 
@@ -331,13 +331,9 @@ void VulkanRenderer::execute_commands() {
           .layerCount = VK_REMAINING_ARRAY_LAYERS,
       });
 
-      command_pool()->transition_image_vtex(
-          destImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
       command_pool()->clear_color_image(destImage->mImage,
                                         VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                         &clearValue, 1, &clearRange);
-      command_pool()->untransition_image_vtex(destImage);
-
       break;
     }
     case VRC::Type::DrawTexture: {
@@ -384,12 +380,9 @@ void VulkanRenderer::execute_commands() {
       region.imageExtent = {(uint32_t)vtex->width(), (uint32_t)vtex->height(),
                             1};
 
-      command_pool()->transition_image_vtex(
-          vtex, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
       command_pool()->copy_buffer_to_image(vtex->mBuffer->buffer, vtex->mImage,
                                            VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
                                            1, &region);
-      command_pool()->untransition_image_vtex(vtex);
       break;
     }
     default: {
@@ -431,16 +424,10 @@ void VulkanRenderer::image_copy_command_execute() {
         .extent = VkExtent3D({(uint32_t)srcTexture->width(),
                               (uint32_t)srcTexture->height(), 1})};
 
-    command_pool()->transition_image_vtex(srcTexture,
-                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-    command_pool()->transition_image_vtex(destTexture,
-                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
     command_pool()->copy_image(
         srcTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
         destTexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
         &blitRegion);
-    command_pool()->untransition_image_vtex(srcTexture);
-    command_pool()->untransition_image_vtex(destTexture);
   }
 
   mTextureCopyCommands.erase(mTextureCopyCommands.begin(),
@@ -521,7 +508,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
 };
 
 void VulkanRenderer::end_tex_render_pass() {
-  vkDeviceWaitIdle(mSetup->logical_device());
+  //vkDeviceWaitIdle(mSetup->logical_device());
 
   if (mShader != nullptr) {
     command_pool()->end_render_pass();

@@ -322,5 +322,6 @@ KeyboardKey native_key_to_key(int key) {
     case VK_MULTIPLY: return KeyboardKey::KP_MULTIPLY;
     case VK_SUBTRACT: return KeyboardKey::KP_SUBTRACT;
     case VK_ADD: return KeyboardKey::KP_ADD;
+    default: return KeyboardKey::Null;
     }
 }

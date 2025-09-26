@@ -71,18 +71,46 @@ void Swapchain::setup() {
 
   // handle vsync.
   mMode = VK_PRESENT_MODE_FIFO_KHR;
+  bool atLeastWeHaveFifoRelaxed = false;
   if (!window->flags().vsyncHint) {
-    // We want the present mode to be Mailbox KHR. But we might have to use FIFO
-    // KHR because *checks notes* oh it's NVIDIA's Linux drivers. Ok. Thanks
-    // NVIDIA. Fuck you too.
-    mMode = VK_PRESENT_MODE_FIFO_KHR;
-    for (auto mode : *support.present_modes()) {
-      if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
-        mMode = mode;
-        break;
+      // we want the present mode to be mailbox KHR, but we might have to fall back to others 
+      // because some drivers don't have it.
+      struct {
+          bool mailbox = false;
+          bool immediate = false;
+          bool fifo_relaxed = false;
+      } has;
+      for (auto mode : *support.present_modes()) {
+          if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
+              has.mailbox = true;
+          }
+          if (mode == VK_PRESENT_MODE_IMMEDIATE_KHR) {
+              has.immediate = true;
+          }
+          if (mode == VK_PRESENT_MODE_FIFO_RELAXED_KHR) {
+              has.fifo_relaxed = true;
+          }
       }
-    };
+      if (has.mailbox) {
+          println("vsync: mailbox");
+          mMode = VK_PRESENT_MODE_MAILBOX_KHR;
+      }
+      else if (has.immediate) {
+          println("vsync: immediate");
+          mMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
+      }
+      else if (has.fifo_relaxed) {
+          println("vsync: fifo relaxed");
+          mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+      }
+      else {
+          println("Could not set vsync, no KHRs avaliable (how?)");
+      }
   }
+  if (mMode != VK_PRESENT_MODE_MAILBOX_KHR && atLeastWeHaveFifoRelaxed) {
+      mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+  }
+ 
 
   this->mSwapchainCreateInfo = {
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
