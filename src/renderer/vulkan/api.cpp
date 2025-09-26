@@ -96,6 +96,14 @@ void VulkanRenderer::end_rendering() {
   execute_commands();
   image_copy_command_execute();
 
+  for (auto tex : mDrawnTextures) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    if (vtex->mShader != nullptr) {
+    }
+    vtex->mBufferIndex = 0;
+  }
+  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
+
   for (auto tex : this->mLoadedTextures) {
     reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
   }
@@ -103,7 +111,7 @@ void VulkanRenderer::end_rendering() {
   this->end_texture_render();
 
   command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
-      VK_IMAGE_LAYOUT_GENERAL);
+                                             VK_IMAGE_LAYOUT_GENERAL);
 
   command_pool()->end_command_buffer();
 
@@ -300,9 +308,9 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
 void VulkanRenderer::execute_commands() {
   auto swapExtent = mSwapchain->extent();
 
-  Shader *curTexShader = nullptr;
-  Texture *curDstTexture = nullptr;
-  Texture *curTexture = nullptr;
+  VulkanTexture *curTexture = nullptr;
+  bool inTextureDraw = false;
+  bool firstTime = true;
 
   uint32_t counter;
 
@@ -340,26 +348,27 @@ void VulkanRenderer::execute_commands() {
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
+      if (!firstTime) {
+        if (texture != curTexture && curTexture->mShader != nullptr) {
+          curTexture->draw_quads();
+          curTexture->reset_quads();
+          end_tex_render_pass();
+          inTextureDraw = false;
+        }
+      }
+
       if (vtexture->mShader == nullptr) {
         vtexture->draw_blit(cmd.variant.b.opts, destImage);
       } else {
-        if (vtexture->mShader != curTexShader ||
-            cmd.dstTexture != curDstTexture) {
-          if (curTexShader != nullptr) {
-            end_tex_render_pass();
-          }
-          start_tex_render_pass(vtexture, cmd.dstTexture);
-          if (vtexture->mShader != curTexShader) {
-            curTexShader = vtexture->mShader;
-          }
-          if (cmd.dstTexture != curDstTexture) {
-            curDstTexture = cmd.dstTexture;
-          }
+        if (texture != curTexture) {
+          start_tex_render_pass(vtexture, destImage);
+          inTextureDraw = true;
+          firstTime = false;
+          curTexture = vtexture;
         }
-        command_pool()->transition_image_vtex(vtexture,
-                                              VK_IMAGE_LAYOUT_GENERAL);
-        vtexture->draw_quads(cmd.variant.b.opts, destImage);
+        vtexture->push_quads(cmd.variant.b.opts, destImage);
       }
+
       break;
     }
     case VRC::Type::UpdateTexture: {
@@ -388,10 +397,12 @@ void VulkanRenderer::execute_commands() {
     }
     };
   }
-  if (curTexShader != nullptr) {
+
+  if (inTextureDraw) {
+    curTexture->draw_quads();
+    curTexture->reset_quads();
     end_tex_render_pass();
   }
-
   mCommands.resize(0);
 }
 
@@ -506,7 +517,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *tex, Texture *destTex) {
 };
 
 void VulkanRenderer::end_tex_render_pass() {
-  //vkDeviceWaitIdle(mSetup->logical_device());
+  // vkDeviceWaitIdle(mSetup->logical_device());
 
   if (mShader != nullptr) {
     command_pool()->end_render_pass();

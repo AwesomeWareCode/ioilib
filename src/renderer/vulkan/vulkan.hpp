@@ -15,8 +15,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 #include <vulkan/vk_enum_string_helper.h>
+#include <vulkan/vulkan_core.h>
 #define MAX_FRAMES_IN_FLIGHT 4
 
 // forward declarations of the vulkan renderer's subclasses.
@@ -85,6 +85,7 @@ class VulkanRenderer : public Renderer,
   std::vector<VRC> mCommands;
   std::vector<TextureCopyCommand> mTextureCopyCommands;
   std::vector<Texture *> mLoadedTextures;
+  std::list<Texture *> mDrawnTextures;
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);
