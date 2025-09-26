@@ -37,10 +37,9 @@ private:
   std::array<VertexBuffer *, 16384> mBuffers;
   int mBufferIndex = 0;
 
-  Vertex mVertices[6];
-  uint16_t mIndices[6];
-  size_t mVertCursor = 0;
-  size_t mIndCursor = 0;
+  int mVertIndex = 0;
+  std::vector<Vertex> mVertices;
+  std::vector<uint16_t> mIndices;
 
   Vec2 mGeometry;
 
@@ -56,7 +55,10 @@ private:
 
   // Draw using the blit functions
   void draw_blit(Renderer::TextureOptions opts, VulkanTexture *dstImage);
-  void draw_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
+
+  void push_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
+  void draw_quads();
+  void reset_quads();
 
   void desc_setup();
   void destroy();

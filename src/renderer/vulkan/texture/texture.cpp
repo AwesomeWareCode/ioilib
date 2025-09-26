@@ -494,7 +494,7 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
 // that we have no offsets.
 static VkDeviceSize offsets[] = {0};
 
-void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
+void VulkanTexture::push_quads(Renderer::TextureOptions opts,
                                VulkanTexture *dstImage) {
   auto source = opts.source;
   auto dest = opts.dest;
@@ -599,43 +599,34 @@ void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
     verts[i].mColor.z = (tint.b / 255.0);
   }
 
-  std::vector<uint16_t> indices = {
-      uint16_t(0), //
-      uint16_t(1), //
-      uint16_t(2), //
-      uint16_t(2), //
-      uint16_t(3), //
-      uint16_t(0), //
+  std::list<uint16_t> indices = {
+      uint16_t(mVertIndex + 0), //
+      uint16_t(mVertIndex + 1), //
+      uint16_t(mVertIndex + 2), //
+      uint16_t(mVertIndex + 2), //
+      uint16_t(mVertIndex + 3), //
+      uint16_t(mVertIndex + 0), //
   };
 
-  for (auto ind : {
-           uint16_t(0), //
-           uint16_t(1), //
-           uint16_t(2), //
-           uint16_t(2), //
-           uint16_t(3), //
-           uint16_t(0), //
-       }) {
-    mIndices[mIndCursor++] = ind;
-  }
+  mIndices.insert(mIndices.end(), indices.begin(), indices.end());
+  mVertices.insert(mVertices.end(), verts.begin(), verts.end());
+  mVertIndex += verts.size();
+}
 
-  for (auto vert : verts) {
-    mVertices[mVertCursor++] = vert;
-  }
-
+void VulkanTexture::draw_quads() {
   auto command_pool = mRenderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
   if (mBufferIndex < mBuffers.size()) {
-    if (mVertCursor == 0) {
+    if (mVertices.size() == 0) {
       return;
     }
 
     if (mBuffers.at(mBufferIndex) == nullptr) {
       mBuffers.at(mBufferIndex) = new VertexBuffer(mRenderer);
     }
-    mBuffers.at(mBufferIndex)->set_vertices(mVertices, mVertCursor);
-    mBuffers.at(mBufferIndex)->set_indices(mIndices, mIndCursor);
+    mBuffers.at(mBufferIndex)->set_vertices(mVertices.data(), mVertices.size());
+    mBuffers.at(mBufferIndex)->set_indices(mIndices.data(), mIndices.size());
 
     auto buffer = mBuffers.at(mBufferIndex);
 
@@ -648,18 +639,18 @@ void VulkanTexture::draw_quads(Renderer::TextureOptions opts,
                                        vshader->mPipelineLayout, 0, 1,
                                        &mDescSet, 0, nullptr);
 
-    command_pool->draw_indexed(mIndCursor, 1, 0, 0, 0);
+    command_pool->draw_indexed(mIndices.size(), 1, 0, 0, 0);
 
     ++mBufferIndex;
   } else {
     println("refusing to draw texture a {}nth time! investigate!",
             mBufferIndex);
   }
-
-  memset(mVertices, 0, mVertCursor);
-  memset(mIndices, 0, mIndCursor);
-  mVertCursor = 0;
-  mIndCursor = 0;
+}
+void VulkanTexture::reset_quads() {
+  mVertices.erase(mVertices.begin(), mVertices.end());
+  mIndices.erase(mIndices.begin(), mIndices.end());
+  mVertIndex = 0;
 }
 
 void VulkanTexture::desc_setup() {

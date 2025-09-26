@@ -14,7 +14,8 @@ RenderPass *RenderPass::create(VulkanRenderer *r, VkFormat format) {
   VkAttachmentDescription colorAttachment{
       .format = format,
       .samples = VK_SAMPLE_COUNT_1_BIT,
-      .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,   // we don't really care about the
+      .loadOp =
+          VK_ATTACHMENT_LOAD_OP_DONT_CARE,     // we don't really care about the
                                                // state of the previous load op.
       .storeOp = VK_ATTACHMENT_STORE_OP_STORE, // we want the rendered contents
                                                // to be readable later.
