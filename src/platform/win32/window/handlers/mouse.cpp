@@ -9,25 +9,25 @@ void Win32Window::handleMouseMove(WPARAM param1, LPARAM param2) {
 void Win32Window::handleMouseButton(int msg, WPARAM param1, LPARAM param2) {
     switch (msg) {
     case WM_LBUTTONDOWN: 
-        mMouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_PRESSED;
-        mMouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_PRESSED;
+        mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_DOWN;
     break;
     case WM_MBUTTONDOWN:
-        mMouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_PRESSED;
-        mMouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_PRESSED;
+        mouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_DOWN;
     break;
     case WM_RBUTTONDOWN:
-        mMouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_PRESSED;
-        mMouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_PRESSED;
+        mouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_DOWN;
     break;
     case WM_LBUTTONUP:
-        mMouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_RELEASED;
+        mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_RELEASED;
     break;
     case WM_MBUTTONUP:
-        mMouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_RELEASED;
+        mouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_RELEASED;
     break;
     case WM_RBUTTONUP:
-        mMouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_RELEASED;
+        mouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_RELEASED;
     break;
     }
 }

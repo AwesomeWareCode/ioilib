@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.7)
+cmake_minimum_required(VERSION 3.21)
 
 if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
    message(FATAL_ERROR "In-source builds are not allowed.")
@@ -60,22 +60,31 @@ set(HAIRETSU_BUILD_FLAG release)
 endif()
 
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
+
 if(MSVC)
-set(HAIRETSU_OUTPUT hairetsu.dll)
-set(COPY_COMMAND "copy \"${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT}\" \"${CMAKE_BINARY_DIR}\"")
-else()
-set(HAIRETSU_OUTPUT libhairetsu.so)
-set(COPY_COMMAND cp "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/${HAIRETSU_OUTPUT}" "${CMAKE_BINARY_DIR}")
-endif()
-message(STATUS ${COPY_COMMAND})
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/include/)
 add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force && ${COPY_COMMAND}
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.dll" "${CMAKE_BINARY_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.lib" "${CMAKE_BINARY_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.exp" "${CMAKE_BINARY_DIR}"
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.pdb" "${CMAKE_BINARY_DIR}"
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
+else()
+add_custom_command(
+    OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
+    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
+    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
+)
+endif()
+
+message(STATUS ${COPY_COMMAND})
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/include/)
+
 add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
-# vulkan
+
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 
 add_dependencies(${PROJECT_NAME} hairetsu_build)

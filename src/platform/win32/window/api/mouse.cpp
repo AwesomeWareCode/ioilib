@@ -1,17 +1,6 @@
 #include "../window.hpp"
 #include "ioilib/utils/print.hpp"
 
-#define CHECK_STATUS(en, bitwise) (mMouseButtonMap[(int)en] & bitwise) == bitwise 
-
-bool Win32Window::is_mouse_button_pressed(MouseButton button) {
-  return CHECK_STATUS(button, BITWISE_BUTTON_PRESSED);
-}
-bool Win32Window::is_mouse_button_down(MouseButton button) {
-	return CHECK_STATUS(button, BITWISE_BUTTON_DOWN);
-}
-bool Win32Window::is_mouse_button_released(MouseButton button) {
-	return CHECK_STATUS(button, BITWISE_BUTTON_RELEASED);
-}
 Vec2 Win32Window::get_mouse_position() {
   return mMousePos;
 }

@@ -23,11 +23,11 @@ void WaylandWindow::pointer_button(void *data, struct wl_pointer *pointer,
   MouseButton mouseButton = mouseButtonTranslation[button - 272];
 
   if (state == WL_POINTER_BUTTON_STATE_PRESSED) {
-    self->mMouseButtonMap[(uint8_t)mouseButton] |= BITWISE_BUTTON_PRESSED;
-    self->mMouseButtonMap[(uint8_t)mouseButton] |= BITWISE_BUTTON_DOWN;
+    self->mouseButtonMap[(uint8_t)mouseButton] |= BITWISE_BUTTON_PRESSED;
+    self->mouseButtonMap[(uint8_t)mouseButton] |= BITWISE_BUTTON_DOWN;
   }
   if (state == WL_POINTER_BUTTON_STATE_RELEASED) {
-    self->mMouseButtonMap[(uint8_t)mouseButton] = BITWISE_BUTTON_RELEASED;
+    self->mouseButtonMap[(uint8_t)mouseButton] = BITWISE_BUTTON_RELEASED;
   }
 }
 

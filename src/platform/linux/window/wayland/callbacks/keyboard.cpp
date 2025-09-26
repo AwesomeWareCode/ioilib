@@ -55,10 +55,10 @@ void WaylandWindow::keyboard_handle_key(void *data,
   }
 
   if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-    self->mKeyStateMap.insert_or_assign(
+    self->keyStateMap.insert_or_assign(
         syms_out[0], BITWISE_BUTTON_DOWN | BITWISE_BUTTON_PRESSED);
   } else {
-    self->mKeyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_RELEASED);
+    self->keyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_RELEASED);
   }
 };
 

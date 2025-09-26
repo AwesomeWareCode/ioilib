@@ -4,11 +4,6 @@
 #include <memory>
 #include <vector>
 
-#ifdef __linux__
-#endif
-#ifdef __WIN32__
-#endif
-
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 
 WindowBuilder WindowBuilder::init() { return WindowBuilder(); }
