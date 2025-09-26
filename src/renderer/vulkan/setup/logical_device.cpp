@@ -41,7 +41,7 @@ void VSetup::setup_logical_device() {
 
   // No features because we wanna support Vulkan 1.0.
   VkPhysicalDeviceFeatures features{
-      .samplerAnisotropy = VK_TRUE,
+      .samplerAnisotropy = VK_FALSE,
   };
   VkDeviceCreateInfo createInfo = {};
 

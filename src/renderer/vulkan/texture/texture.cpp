@@ -303,10 +303,10 @@ void VulkanTexture::sampler_setup() {
   // we wanna enable anistropy based on whether the gpu supports it.
   // ...which it most likely does. but we can technically live with out it
   // so fuck it we'll allow it to be optional.
-  samplerInfo.anisotropyEnable = filter == VK_FILTER_NEAREST
+  samplerInfo.anisotropyEnable = (filter == VK_FILTER_NEAREST)
                                      ? false
                                      : mSupportedFeatures.samplerAnisotropy;
-  samplerInfo.maxAnisotropy = mProps.limits.maxSamplerAnisotropy;
+  samplerInfo.maxAnisotropy = (filter == VK_FILTER_NEAREST) ? 0 : mProps.limits.maxSamplerAnisotropy;
 
   samplerInfo.borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK;
 
