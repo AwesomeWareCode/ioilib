@@ -1,6 +1,5 @@
 #pragma once
 
-#include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include "buffer/vertex.hpp"
 #include "render_pass/render_pass.hpp"

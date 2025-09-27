@@ -65,8 +65,10 @@ class VulkanRenderer : public Renderer,
   VmaAllocator mAllocator;
 
   void resize();
-  void start_shader_render_pass(Shader *tex, Texture *destTex);
-  void end_shader_render_pass();
+  void start_tex_render_pass(Texture *destTex);
+  void end_tex_render_pass();
+  void set_shader_pipeline(Shader *shader);
+
   void execute_commands();
   void image_copy_command_execute();
   static void draw_framebuffer_as_quad(VulkanRenderer *self);

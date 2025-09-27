@@ -41,7 +41,7 @@ void VulkanTexture::set_shader(Shader *shader) {
   auto device = mRenderer->setup()->logical_device();
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
 
-  mShader = shader;
+  mShader = vshader;
 
   if (mDescPool != nullptr) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);

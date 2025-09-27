@@ -1,4 +1,5 @@
 #include "../shader/buffer/vertex.hpp"
+#include "../shader/shader.hpp"
 #include "../vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
@@ -11,7 +12,7 @@
 class VulkanTexture : public Texture {
 private:
   VulkanRenderer *mRenderer;
-  Shader *mShader = nullptr;
+  VulkanShader *mShader = nullptr;
 
   bool mDoDestroy = true;
 
