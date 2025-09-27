@@ -306,7 +306,8 @@ void VulkanTexture::sampler_setup() {
   samplerInfo.anisotropyEnable = (filter == VK_FILTER_NEAREST)
                                      ? false
                                      : mSupportedFeatures.samplerAnisotropy;
-  samplerInfo.maxAnisotropy = (filter == VK_FILTER_NEAREST) ? 0 : mProps.limits.maxSamplerAnisotropy;
+  samplerInfo.maxAnisotropy =
+      (filter == VK_FILTER_NEAREST) ? 0 : mProps.limits.maxSamplerAnisotropy;
 
   samplerInfo.borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK;
 
@@ -557,6 +558,7 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
   } else {
     float sinRotation = sinf(opts.rotation);
     float cosRotation = cosf(opts.rotation);
+
     pos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
     pos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
 

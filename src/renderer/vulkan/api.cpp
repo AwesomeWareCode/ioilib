@@ -10,6 +10,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <vulkan/vulkan_core.h>
 
 auto testTimer = std::chrono::high_resolution_clock::now();
@@ -312,11 +313,23 @@ void VulkanRenderer::execute_commands() {
   VulkanTexture *curDestTexture = nullptr;
   VulkanShader *curShader = nullptr;
   bool inTextureDraw = false;
-  bool firstTime = true;
 
   std::list<VulkanTexture *> textureBuffer;
 
   uint32_t counter;
+
+  auto flushRenderPass = [&]() {
+    if (inTextureDraw) {
+      for (auto tex : textureBuffer) {
+        // tex->set_shader(curTexture->mShader);
+        tex->draw_quads();
+        tex->reset_quads();
+      }
+      textureBuffer.erase(textureBuffer.begin(), textureBuffer.end());
+      end_shader_render_pass();
+      inTextureDraw = false;
+    }
+  };
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
@@ -352,14 +365,9 @@ void VulkanRenderer::execute_commands() {
 
       VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
-      if (!firstTime && curTexture->mShader != nullptr) {
+      if (curTexture != nullptr) {
         if (curTexture->mShader != curShader || destImage != curDestTexture) {
-          for (auto tex : textureBuffer) {
-            tex->draw_quads();
-            tex->reset_quads();
-          }
-          end_shader_render_pass();
-          inTextureDraw = false;
+          flushRenderPass();
         }
       }
 
@@ -367,17 +375,22 @@ void VulkanRenderer::execute_commands() {
         vtexture->draw_blit(cmd.variant.b.opts, destImage);
       } else {
         if (vtexture->mShader != curShader || destImage != curDestTexture) {
+          if (vtexture->mShader != curShader && inTextureDraw) {
+            flushRenderPass();
+          }
+
           start_shader_render_pass(vtexture->mShader, destImage);
           inTextureDraw = true;
-          firstTime = false;
-          curShader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
-          // destImage = curDestTexture;
-          curDestTexture = destImage;
+
+          if (curDestTexture != destImage) {
+            curDestTexture = destImage;
+          }
         }
 
         vtexture->push_quads(cmd.variant.b.opts, destImage);
         if (vtexture != curTexture) {
           curTexture = vtexture;
+          curShader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
           textureBuffer.push_back(vtexture);
         }
       }
@@ -411,13 +424,8 @@ void VulkanRenderer::execute_commands() {
     };
   }
 
-  if (inTextureDraw) {
-    for (auto tex : textureBuffer) {
-      tex->draw_quads();
-      tex->reset_quads();
-    }
-    end_shader_render_pass();
-  }
+  flushRenderPass();
+
   mCommands.resize(0);
 }
 
