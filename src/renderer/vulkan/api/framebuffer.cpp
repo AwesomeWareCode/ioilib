@@ -1,6 +1,7 @@
 #include "../command_pool/command_pool.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   auto swapExtent = self->mSwapchain->extent();
@@ -22,11 +23,11 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
       .pClearValues = &self->mClearColor,
   };
 
-  self->command_pool()->begin_render_pass(&renderInfo,
-                                          VK_SUBPASS_CONTENTS_INLINE);
+  vkCmdBeginRenderPass(self->command_pool()->buffer(), &renderInfo,
+                       VK_SUBPASS_CONTENTS_INLINE);
 
-  self->command_pool()->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                      vshader->mPipeline);
+  vkCmdBindPipeline(self->command_pool()->buffer(),
+                    VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipeline);
 
   VkViewport viewport{
       .x = 0.0f,
@@ -37,32 +38,34 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
       .maxDepth = 1.0f,
   };
 
-  self->command_pool()->set_viewport(0, 1, &viewport);
+  vkCmdSetViewport(self->command_pool()->buffer(), 0, 1, &viewport);
 
   VkRect2D scissor{
       .offset = {0, 0},
       .extent = swapExtent,
   };
 
-  self->command_pool()->set_scissor(0, 1, &scissor);
+  vkCmdSetScissor(self->command_pool()->buffer(), 0, 1, &scissor);
 
   auto buffer = vshader->vertex_buffer();
   VkBuffer indexBuffer = buffer->indexBuffer->buffer;
   VkDeviceSize offsets[] = {0};
 
-  self->command_pool()->bind_vertex_buffers(0, 1, &buffer->vertexBuffer->buffer,
-                                            offsets);
-  self->command_pool()->bind_index_buffer(indexBuffer, 0, VK_INDEX_TYPE_UINT16);
+  vkCmdBindVertexBuffers(self->command_pool()->buffer(), 0, 1,
+                         &buffer->vertexBuffer->buffer, offsets);
+  vkCmdBindIndexBuffer(self->command_pool()->buffer(), indexBuffer, 0,
+                       VK_INDEX_TYPE_UINT16);
 
   if (self->mImageIndex < vshader->mDescSets.size()) {
-    self->command_pool()->bind_descriptor_sets(
-        VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipelineLayout, 0, 1,
+    vkCmdBindDescriptorSets(
+        self->command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
+        vshader->mPipelineLayout, 0, 1,
         &vshader->mDescSets.at(self->mImageIndex), 0, nullptr);
 
-    self->command_pool()->draw_indexed(6, 1, 0, 0, 0);
+    vkCmdDrawIndexed(self->command_pool()->buffer(), 6, 1, 0, 0, 0);
   }
 
-  self->command_pool()->end_render_pass();
+  vkCmdEndRenderPass(self->command_pool()->buffer());
 };
 
 void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
@@ -104,10 +107,10 @@ void VulkanRenderer::draw_framebuffer_as_blit(VulkanRenderer *self) {
                      },
                      {0, 0, 1}},
   };
-  self->command_pool()->blit_image(
-      vtexture->mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
-      self->mCurrentSwapchainImage->image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-      1, &blitRegion, VK_FILTER_NEAREST);
+  vkCmdBlitImage(
+      self->command_pool()->buffer(), vtexture->mImage,
+      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, self->mCurrentSwapchainImage->image,
+      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
   self->command_pool()->untransition_image_vtex(vtexture);
   self->command_pool()->untransition_image_swapchain(
       self->mCurrentSwapchainImage);

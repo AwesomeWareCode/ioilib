@@ -485,9 +485,10 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
                              },
                          }};
 
-  command_pool->blit_image(
-      mImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
-      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion, VK_FILTER_NEAREST);
+  vkCmdBlitImage(command_pool->buffer(), mImage,
+                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
+                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion,
+                 VK_FILTER_NEAREST);
 
   command_pool->untransition_image_vtex(this);
   command_pool->untransition_image_vtex(vdimage);
@@ -633,16 +634,16 @@ void VulkanTexture::draw_quads() {
 
     auto buffer = mBuffers.at(mBufferIndex);
 
-    command_pool->bind_vertex_buffers(0, 1, &buffer->vertexBuffer->buffer,
-                                      offsets);
-    command_pool->bind_index_buffer(buffer->indexBuffer->buffer, 0,
-                                    VK_INDEX_TYPE_UINT16);
+    vkCmdBindVertexBuffers(command_pool->buffer(), 0, 1,
+                           &buffer->vertexBuffer->buffer, offsets);
+    vkCmdBindIndexBuffer(command_pool->buffer(), buffer->indexBuffer->buffer, 0,
+                         VK_INDEX_TYPE_UINT16);
 
-    command_pool->bind_descriptor_sets(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                       vshader->mPipelineLayout, 0, 1,
-                                       &mDescSet, 0, nullptr);
+    vkCmdBindDescriptorSets(
+        command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
+        vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
 
-    command_pool->draw_indexed(mIndices.size(), 1, 0, 0, 0);
+    vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
 
     ++mBufferIndex;
   } else {

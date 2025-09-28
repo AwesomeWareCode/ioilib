@@ -1,6 +1,7 @@
 #include "../command_pool/command_pool.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
   auto extent = swapchain()->extent();
@@ -47,7 +48,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
         .pClearValues = &mClearColor,
     };
 
-    command_pool()->begin_render_pass(&renderInfo, VK_SUBPASS_CONTENTS_INLINE);
+    vkCmdBeginRenderPass(command_pool()->buffer(), &renderInfo,
+                         VK_SUBPASS_CONTENTS_INLINE);
 
     VkViewport viewport{
         .x = 0,
@@ -58,14 +60,14 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
         .maxDepth = 1.0f,
     };
 
-    command_pool()->set_viewport(0, 1, &viewport);
+    vkCmdSetViewport(command_pool()->buffer(), 0, 1, &viewport);
 
     VkRect2D scissor{
         .offset = {0, 0},
         .extent = extent,
     };
 
-    command_pool()->set_scissor(0, 1, &scissor);
+    vkCmdSetScissor(command_pool()->buffer(), 0, 1, &scissor);
 
     command_pool()->framebuffers.push_back(framebuffer);
   }
@@ -73,12 +75,12 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
 void VulkanRenderer::end_tex_render_pass() {
   if (mShader != nullptr) {
-    command_pool()->end_render_pass();
+    vkCmdEndRenderPass(command_pool()->buffer());
   }
 };
 
 void VulkanRenderer::set_shader_pipeline(Shader *shader) {
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
-  command_pool()->bind_pipeline(VK_PIPELINE_BIND_POINT_GRAPHICS,
-                                vshader->mPipeline);
+  vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
+                    vshader->mPipeline);
 }

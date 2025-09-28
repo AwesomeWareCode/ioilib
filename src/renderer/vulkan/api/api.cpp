@@ -45,8 +45,9 @@ void VulkanRenderer::begin_rendering() {
   this->mCurrentSwapchainImage =
       this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
 
-  command_pool()->reset_command_buffer();
-  command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO);
+  VK_CMD(vkResetCommandBuffer(command_pool()->buffer(), 0));
+  VK_CMD(vkBeginCommandBuffer(command_pool()->buffer(),
+                              &COMMON_COMMAND_BUFFER_BEGIN_INFO));
 
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
@@ -77,7 +78,7 @@ void VulkanRenderer::end_rendering() {
   command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
                                              VK_IMAGE_LAYOUT_GENERAL);
 
-  command_pool()->end_command_buffer();
+  vkEndCommandBuffer(command_pool()->buffer());
 
   auto commandBuffer = command_pool()->buffer();
 

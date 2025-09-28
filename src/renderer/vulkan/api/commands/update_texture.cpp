@@ -2,6 +2,7 @@
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
 #include "../vkcmd.hpp"
+#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::update_texture_command_execute(VRC cmd) {
   auto vtex = reinterpret_cast<VulkanTexture *>(cmd.variant.c.texture);
@@ -18,7 +19,7 @@ void VulkanRenderer::update_texture_command_execute(VRC cmd) {
   region.imageOffset = {0, 0, 0};
   region.imageExtent = {(uint32_t)vtex->width(), (uint32_t)vtex->height(), 1};
 
-  command_pool()->copy_buffer_to_image(vtex->mBuffer->buffer, vtex->mImage,
-                                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
-                                       &region);
+  vkCmdCopyBufferToImage(command_pool()->buffer(), vtex->mBuffer->buffer,
+                         vtex->mImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1,
+                         &region);
 }

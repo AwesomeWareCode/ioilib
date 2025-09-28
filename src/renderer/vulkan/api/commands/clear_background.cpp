@@ -1,6 +1,7 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::clear_command_execute(VRC cmd) {
   Color color = cmd.variant.a.color;
@@ -23,7 +24,7 @@ void VulkanRenderer::clear_command_execute(VRC cmd) {
       .layerCount = VK_REMAINING_ARRAY_LAYERS,
   });
 
-  command_pool()->clear_color_image(destImage->mImage,
-                                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
-                                    &clearValue, 1, &clearRange);
+  vkCmdClearColorImage(command_pool()->buffer(), destImage->mImage,
+                       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, &clearValue, 1,
+                       &clearRange);
 }
