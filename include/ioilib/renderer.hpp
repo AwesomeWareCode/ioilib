@@ -20,7 +20,8 @@ public:
   virtual void reset_shader() = 0;
 
   /// Clear the background to the given color.
-  /// !!! For use within texture render mode! The actual screen is cleared on its own.
+  /// !!! For use within texture render mode! The actual screen is cleared on
+  /// its own.
   virtual void clear_background(Color color) = 0;
   /// Get the FPS of the game.
   virtual int64_t fps() = 0;
@@ -64,10 +65,9 @@ public:
   /// Draw the given texture to the screen (multiple options version).
   virtual void draw_texture_opt(TextureOptions options) = 0;
 
-  /// Load a shader from the given strings. Expected to be GLSL. Compiled at
-  /// runtime.
-  virtual Shader *load_shader(std::string vertShader,
-                              std::string fragShader) = 0;
+  /// Load a new shader from the given builder.
+  /// Does the same thing as Shader::build
+  virtual Shader *shader_from_builder(class ShaderBuilder &builder) = 0;
 
   /// Number of GPUs found on the system.
   virtual size_t gpu_num() = 0;

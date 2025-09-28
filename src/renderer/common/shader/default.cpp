@@ -1,4 +1,5 @@
 #include "ioilib/renderer.hpp"
+#include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
 #include <cstdio>
 #include <mutex>
@@ -37,16 +38,14 @@ static shaderGetFuncSig shaderGetFunc = init_and_get;
 
 static Shader *init_and_get(Renderer *r) {
   gMutex.lock();
-  gShader = r->load_shader(vertShader, fragShader);
+  gShader =
+      ShaderBuilder().vert_shader(vertShader).frag_shader(fragShader).build(r);
   memset((void *)vertShader, 0, sizeof(vertShader));
   memset((void *)fragShader, 0, sizeof(fragShader));
   gMutex.unlock();
   shaderGetFunc = get;
   return gShader;
 };
-static Shader *get(Renderer *r) {
-  printf("%s\n", vertShader);
-  return gShader;
-};
+static Shader *get(Renderer *r) { return gShader; };
 
 Shader *Renderer::default_shader() { return shaderGetFunc(this); }

@@ -6,7 +6,6 @@
 #define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
 
-
 // Vector2, 2 components
 #include <cstdint>
 #include <optional>
@@ -380,20 +379,6 @@ public:
   virtual void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) = 0;
 };
 
-// Shader
-class Shader {
-public:
-  // Transparent class representing the location that a shader attribute is at.
-  class Location {
-    int mLoc;
-  };
-
-  // Get the Shader location corresponding to a certain name.
-  Location get_location(std::string attribName);
-
-  void set_value(Location loc, Vec2 vec);
-};
-
 class Font {
   struct FontInternal;
   FontInternal *mInternel = nullptr;
@@ -561,135 +546,3 @@ enum class GamepadButton : uint8_t {};
 
 // gamepad axis
 enum class GamepadAxis : uint8_t {};
-
-// Union class representing all the engine's types, + basic C types.
-// This is used in place of function overloading within the engine, both for
-// better FFI compatibility, and because function overloading makes me want to
-// shrivel up.
-class Variable {
-  enum class Type : uint8_t {
-    I8,
-    U8,
-    I16,
-    U16,
-    I32,
-    U32,
-    F32,
-    F64,
-    F80,
-    Char,
-    CharArray,
-    ConstCharArray,
-    Vec2,
-    Vec3,
-    Vec4,
-    Color,
-    Rectangle,
-    ImageFormat,
-    TextureFilter,
-    TextureWrap,
-    Texture,
-    Shader,
-    KeyboardKey,
-    MouseButton,
-    MouseCursor,
-    BlendMode,
-    GamepadButton,
-    GamepadAxis,
-    FontMetrics,
-    GlyphMetrics,
-  } mType;
-  union value {
-    int8_t i8;
-    uint8_t u8;
-    int16_t i16;
-    uint16_t u16;
-    int32_t i32;
-    uint32_t u32;
-    float f32;
-    double f64;
-    long double f80;
-    char _char;
-    char *char_array;
-    const char *const_char_array;
-    Vec2 vec2;
-    Vec3 vec3;
-    Vec4 vec4;
-    Color color;
-    Rectangle rectangle;
-    ImageFormat image_format;
-    TextureFilter texture_filter;
-    TextureWrap texture_wrap;
-    Texture *texture;
-    Shader *shader;
-    KeyboardKey keyboard_key;
-    MouseButton mouse_button;
-    MouseCursor mouse_cursor;
-    BlendMode blend_mode;
-    GamepadButton gamepad_button;
-    GamepadAxis gamepad_axis;
-
-    // this is so the stuff above doesn't break. this should always go unused
-    // lmao.
-    value() { memset(this, 0, sizeof(value)); }
-  } mUnion;
-
-public:
-  Variable operator=(int8_t);
-  Variable operator=(uint8_t);
-  Variable operator=(int16_t);
-  Variable operator=(uint16_t);
-  Variable operator=(int32_t);
-  Variable operator=(uint32_t);
-  Variable operator=(float);
-  Variable operator=(double);
-  Variable operator=(long double);
-  Variable operator=(char);
-  Variable operator=(char *);
-  Variable operator=(const char *);
-  Variable operator=(Vec2);
-  Variable operator=(Vec3);
-  Variable operator=(Vec4);
-  Variable operator=(Color);
-  Variable operator=(Rectangle);
-  Variable operator=(ImageFormat);
-  Variable operator=(TextureFilter);
-  Variable operator=(TextureWrap);
-  Variable operator=(Texture *);
-  Variable operator=(Shader *);
-  Variable operator=(KeyboardKey);
-  Variable operator=(MouseButton);
-  Variable operator=(MouseCursor);
-  Variable operator=(BlendMode);
-  Variable operator=(GamepadButton);
-  Variable operator=(GamepadAxis);
-
-  Variable(int8_t);
-  Variable(uint8_t);
-  Variable(int16_t);
-  Variable(uint16_t);
-  Variable(int32_t);
-  Variable(uint32_t);
-  Variable(float);
-  Variable(double);
-  Variable(long double);
-  Variable(char);
-  Variable(char *);
-  Variable(const char *);
-  Variable(Vec2);
-  Variable(Vec3);
-  Variable(Vec4);
-  Variable(Color);
-  Variable(Rectangle);
-  Variable(ImageFormat);
-  Variable(TextureFilter);
-  Variable(TextureWrap);
-  Variable(Texture *);
-  Variable(Shader *);
-  Variable(KeyboardKey);
-  Variable(MouseButton);
-  Variable(MouseCursor);
-  Variable(BlendMode);
-  Variable(GamepadButton);
-  Variable(GamepadAxis);
-};

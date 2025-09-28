@@ -3,13 +3,19 @@
 #include "../vulkan.hpp"
 #include "buffer/vertex.hpp"
 #include "render_pass/render_pass.hpp"
+#include <ioilib/shader.hpp>
 #include <ioilib/types.hpp>
+#include <string>
+#include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
   std::string vertShader;
   std::string fragShader;
+  std::unordered_map<std::string, Variable> mVariables;
+  Variable mVariablesRaw[256];
+
   std::vector<uint32_t> vertBuffer;
   std::vector<uint32_t> fragBuffer;
 
@@ -38,7 +44,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,
                       VkFormat format);
-  void desc_setup_frametexture();
+  void desc_setup();
   // void desc_setup_texture(VulkanTexture *texture);
   void reload();
   void destroy();

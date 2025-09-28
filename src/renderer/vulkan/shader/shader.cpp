@@ -5,6 +5,8 @@
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <glslang_c_shader_types.h>
@@ -91,20 +93,29 @@ std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
   return vec;
 }
 
-Shader *VulkanRenderer::load_shader(std::string vertShader,
-                                    std::string fragShader) {
+Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
   auto vshader = new VulkanShader();
 
-  vshader->vertShader = vertShader;
-  vshader->fragShader = fragShader;
+  assert(!builder.mVertShader.empty());
+  assert(!builder.mFragShader.empty());
+
+  vshader->vertShader = builder.mVertShader;
+  vshader->fragShader = builder.mFragShader;
+  vshader->mVariables = builder.mVariables;
+
+  int i = 0;
+  for (auto var : vshader->mVariables) {
+    vshader->mVariablesRaw[i++] = var.second;
+  }
+
   vshader->vertBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, vertShader.c_str());
+      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder.mVertShader.c_str());
   vshader->fragBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, fragShader.c_str());
+      glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, builder.mFragShader.c_str());
 
   vshader->set_renderer(this);
 
-  vshader->desc_setup_frametexture();
+  vshader->desc_setup();
 
   auto swapchain = this->swapchain();
   vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
@@ -118,7 +129,7 @@ Shader *VulkanRenderer::load_shader(std::string vertShader,
 void VulkanShader::reload() {
   this->destroy();
 
-  this->desc_setup_frametexture();
+  this->desc_setup();
 
   auto swapchain = this->renderer()->swapchain();
   this->pipeline_setup(this->vertBuffer, this->fragBuffer, swapchain->extent(),
@@ -300,7 +311,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   vkDestroyShaderModule(device, vertShaderModule, nullptr);
 }
 
-void VulkanShader::desc_setup_frametexture() {
+void VulkanShader::desc_setup() {
   auto device = this->renderer()->setup()->logical_device();
 
   VkDescriptorSetLayoutBinding layoutBinding = {
