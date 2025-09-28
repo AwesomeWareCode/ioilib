@@ -74,3 +74,7 @@ void VulkanRenderer::draw_texture_command_execute(
     }
   }
 }
+
+void deleteDrawTextureState(class draw_texture_state *drawTexState) {
+  delete drawTexState;
+}

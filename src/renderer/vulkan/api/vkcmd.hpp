@@ -66,3 +66,11 @@ public:
 };
 
 class draw_texture_state *create_draw_texture_state();
+
+struct TextureCopyCommand {
+public:
+  Texture *srcTexture;
+  Texture *destTexture;
+  Vec2 source;
+  Vec2 dest;
+};

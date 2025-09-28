@@ -1,4 +1,5 @@
 #include "texture.hpp"
+#include "../api/vkcmd.hpp"
 #include "../command_pool/command_pool.hpp"
 #include "../setup/vsetup.hpp"
 #include "../shader/shader.hpp"
@@ -419,7 +420,7 @@ void VulkanTexture::set_wrap(TextureWrap wrap) {
 VulkanTexture::~VulkanTexture() { this->destroy(); }
 
 void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
-  mRenderer->mTextureCopyCommands.push_back(VulkanRenderer::TextureCopyCommand{
+  mRenderer->mTextureCopyCommands.push_back(TextureCopyCommand{
       .srcTexture = this,
       .destTexture = dstImage,
       .source = source,

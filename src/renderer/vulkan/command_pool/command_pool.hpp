@@ -24,8 +24,7 @@ public:
   ~CommandPool();
 
   VkCommandBuffer buffer() { return mBuffer; }
-  void begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,
-                            uint32_t imageIndex);
+  void begin_command_buffer(VkCommandBufferBeginInfo *beginInfo);
   void end_command_buffer();
   void reset_command_buffer();
 

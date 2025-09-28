@@ -71,8 +71,7 @@ CommandPool::~CommandPool() {
   vkDestroyCommandPool(device, mPool, nullptr);
 }
 
-void CommandPool::begin_command_buffer(VkCommandBufferBeginInfo *beginInfo,
-                                       uint32_t imageIndex) {
+void CommandPool::begin_command_buffer(VkCommandBufferBeginInfo *beginInfo) {
   VK_CMD(vkBeginCommandBuffer(mBuffer, beginInfo));
 }
 

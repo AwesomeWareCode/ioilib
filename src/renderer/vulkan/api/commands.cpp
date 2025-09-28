@@ -2,8 +2,9 @@
 #include "vkcmd.hpp"
 
 void flushRenderPass(VulkanRenderer *renderer, draw_texture_state *state);
+void deleteDrawTextureState(class draw_texture_state *);
 
-void VulkanRenderer::execute_commands() {
+void VulkanRenderer::execute_draw_commands() {
   auto drawTexState = create_draw_texture_state();
 
   for (VRC cmd : mCommands) {
@@ -29,4 +30,10 @@ void VulkanRenderer::execute_commands() {
   flushRenderPass(this, drawTexState);
 
   mCommands.resize(0);
+  deleteDrawTextureState(drawTexState);
+}
+
+void VulkanRenderer::execute_meta_commands() {
+  image_copy_command_execute();
+  //
 }

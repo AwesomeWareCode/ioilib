@@ -46,8 +46,7 @@ void VulkanRenderer::begin_rendering() {
       this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
 
   command_pool()->reset_command_buffer();
-  command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
-                                       mImageIndex);
+  command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO);
 
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
@@ -58,8 +57,8 @@ void VulkanRenderer::begin_rendering() {
 };
 
 void VulkanRenderer::end_rendering() {
-  execute_commands();
-  image_copy_command_execute();
+  execute_draw_commands();
+  execute_meta_commands();
 
   for (auto tex : mDrawnTextures) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);

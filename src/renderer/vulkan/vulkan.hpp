@@ -37,14 +37,13 @@ class VulkanRenderer : public Renderer,
       nullptr, nullptr, nullptr, nullptr};
 
   bool mFullySetup = false;
+  bool mInCommandBuffer = false;
 
   SwapchainImage *mCurrentSwapchainImage;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
 
   std::vector<VkFence> mInFlightFences;
-
-  std::list<class VertexBuffer *> mBuffersForDestroying;
 
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
@@ -53,47 +52,17 @@ class VulkanRenderer : public Renderer,
   uint32_t mFrameNumber = 0;
   uint32_t mImageIndex = 0;
 
-  bool mInRenderPass = false;
+  VmaAllocator mAllocator;
 
   // texture to be drawn back to the swap chain
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
   std::vector<Texture *> mSelTextureStack;
 
-  bool mInCommandBuffer = false;
-
-  VmaAllocator mAllocator;
-
-  void resize();
-
-  void execute_commands();
-  void clear_command_execute(VRC cmd);
-  void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);
-  void update_texture_command_execute(VRC cmd);
-  void image_copy_command_execute();
-
-  static void draw_framebuffer_as_quad(VulkanRenderer *self);
-  static void draw_framebuffer_as_blit(VulkanRenderer *self);
-  std::function<void(VulkanRenderer *self)> mDrawFunc =
-      draw_framebuffer_as_blit;
-
-  struct TextureCopyCommand {
-  public:
-    Texture *srcTexture;
-    Texture *destTexture;
-    Vec2 source;
-    Vec2 dest;
-  };
-
   std::vector<VRC> mCommands;
   std::vector<TextureCopyCommand> mTextureCopyCommands;
   std::vector<Texture *> mLoadedTextures;
   std::list<Texture *> mDrawnTextures;
-
-  Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
-                                       uint32_t length, VkFormat format);
-  std::vector<VkFramebuffer> mFramebuffers;
-  std::vector<Texture *> mFrametextures;
 
   VkClearValue mClearColor = {.color = {
                                   0.0f,
@@ -102,8 +71,28 @@ class VulkanRenderer : public Renderer,
                                   0.0f,
                               }};
 
+  std::vector<VkFramebuffer> mFramebuffers;
+  std::vector<Texture *> mFrametextures;
+
   int mKnownWidth = 0;
   int mKnownHeight = 0;
+
+  void resize();
+  void execute_draw_commands();
+  void execute_meta_commands();
+
+  void clear_command_execute(VRC cmd);
+  void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);
+  void update_texture_command_execute(VRC cmd);
+  void image_copy_command_execute();
+
+  Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
+                                       uint32_t length, VkFormat format);
+
+  static void draw_framebuffer_as_quad(VulkanRenderer *self);
+  static void draw_framebuffer_as_blit(VulkanRenderer *self);
+  std::function<void(VulkanRenderer *self)> mDrawFunc =
+      draw_framebuffer_as_blit;
 
   friend class VulkanTexture;
   friend class VulkanShader;
