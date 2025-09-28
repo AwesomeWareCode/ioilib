@@ -14,7 +14,7 @@ std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
   if (deviceCount == 0) {
     panic("No Vulkan devices found\n");
   }
-  println("Found {} Vulkan devices", deviceCount);
+  // println("Found {} Vulkan devices", deviceCount);
 
   auto devices =
       (VkPhysicalDevice *)malloc(sizeof(VkPhysicalDevice) * deviceCount);
