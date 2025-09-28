@@ -2,10 +2,10 @@
 
 #include "../../platform/shared/window.hpp"
 #include "../../utils/vma/vk_mem_alloc.hpp"
+#include "api/vkcmd.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
-#include "vkcmd.hpp"
 #include <array>
 #include <cassert>
 #include <chrono>
@@ -65,12 +65,13 @@ class VulkanRenderer : public Renderer,
   VmaAllocator mAllocator;
 
   void resize();
-  void start_tex_render_pass(Texture *destTex);
-  void end_tex_render_pass();
-  void set_shader_pipeline(Shader *shader);
 
   void execute_commands();
+  void clear_command_execute(VRC cmd);
+  void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);
+  void update_texture_command_execute(VRC cmd);
   void image_copy_command_execute();
+
   static void draw_framebuffer_as_quad(VulkanRenderer *self);
   static void draw_framebuffer_as_blit(VulkanRenderer *self);
   std::function<void(VulkanRenderer *self)> mDrawFunc =
@@ -115,6 +116,10 @@ public:
 
   Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,
                         VkMemoryPropertyFlags properties);
+
+  void start_tex_render_pass(Texture *destTex);
+  void end_tex_render_pass();
+  void set_shader_pipeline(Shader *shader);
 
   inline WindowWithVulkan *window() {
 #ifdef IOILIB_DEBUG
@@ -188,8 +193,6 @@ public:
   }
   void set_renderer(VulkanRenderer *ptr) { mRenderer = ptr; };
 };
-
-extern VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO;
 
 #define VK_CMD(cmd)                                                            \
   do {                                                                         \

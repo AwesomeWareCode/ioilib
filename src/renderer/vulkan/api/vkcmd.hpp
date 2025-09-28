@@ -64,3 +64,5 @@ public:
     return VRC(dstTexture, Type::UpdateTexture, Variant{.c = var});
   }
 };
+
+class draw_texture_state *create_draw_texture_state();

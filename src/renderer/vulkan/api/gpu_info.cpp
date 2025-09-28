@@ -41,3 +41,5 @@ std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
 
   return gpus;
 }
+
+size_t VulkanRenderer::gpu_num() { return mSetup->physical_device_num(); };

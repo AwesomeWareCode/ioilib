@@ -1,0 +1,76 @@
+#include "../../texture/texture.hpp"
+#include "../../vulkan.hpp"
+#include "../vkcmd.hpp"
+#include <list>
+
+class draw_texture_state {
+public:
+  VulkanTexture *curTexture = nullptr;
+  VulkanTexture *curDestTexture = nullptr;
+  VulkanShader *curShader = nullptr;
+  bool inTextureDraw = false;
+  std::list<VulkanTexture *> textureBuffer;
+};
+
+class draw_texture_state *create_draw_texture_state() {
+  return new draw_texture_state();
+};
+
+static void flushTextures(VulkanRenderer *renderer, draw_texture_state *state) {
+  for (auto tex : state->textureBuffer) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    vtex->draw_quads();
+    vtex->reset_quads();
+  }
+  state->textureBuffer.erase(state->textureBuffer.begin(),
+                             state->textureBuffer.end());
+};
+
+void flushRenderPass(VulkanRenderer *renderer, draw_texture_state *state) {
+  if (state->inTextureDraw) {
+    flushTextures(renderer, state);
+    renderer->end_tex_render_pass();
+    state->inTextureDraw = false;
+  }
+};
+
+void VulkanRenderer::draw_texture_command_execute(
+    VRC cmd, struct draw_texture_state *state) {
+
+  auto texture = cmd.variant.b.opts.texture;
+  auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
+
+  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
+
+  if (destImage != state->curDestTexture) {
+    flushRenderPass(this, state);
+  }
+
+  if (vtexture->mShader == nullptr) {
+    vtexture->draw_blit(cmd.variant.b.opts, destImage);
+  } else {
+    if (destImage != state->curDestTexture) {
+      flushRenderPass(this, state);
+
+      start_tex_render_pass(destImage);
+      set_shader_pipeline(vtexture->mShader);
+
+      state->inTextureDraw = true;
+
+      if (state->curDestTexture != destImage) {
+        state->curDestTexture = destImage;
+      }
+    }
+    if (state->curShader != vtexture->mShader) {
+      state->curShader = vtexture->mShader;
+      flushTextures(this, state);
+      set_shader_pipeline(vtexture->mShader);
+    }
+
+    vtexture->push_quads(cmd.variant.b.opts, destImage);
+    if (vtexture != state->curTexture) {
+      state->curTexture = vtexture;
+      state->textureBuffer.push_back(vtexture);
+    }
+  }
+}

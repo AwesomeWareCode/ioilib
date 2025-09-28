@@ -55,11 +55,6 @@ private:
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
   // Draw using the blit functions
-  void draw_blit(Renderer::TextureOptions opts, VulkanTexture *dstImage);
-
-  void push_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
-  void draw_quads();
-  void reset_quads();
 
   void desc_setup();
   void destroy();
@@ -104,6 +99,12 @@ public:
 
   // Return the old image layout registered with the texture.
   VkImageLayout old_layout() { return mOldLayout; }
+
+  void draw_blit(Renderer::TextureOptions opts, VulkanTexture *dstImage);
+
+  void push_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
+  void draw_quads();
+  void reset_quads();
 };
 
 class SwapchainImage {

@@ -1,0 +1,193 @@
+#include "../command_pool/command_pool.hpp"
+#include "../shader/buffer/vertex.hpp"
+#include "../shader/shader.hpp"
+#include "../texture/texture.hpp"
+#include "../vulkan.hpp"
+#include "ioilib/types.hpp"
+#include <cassert>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <vulkan/vulkan_core.h>
+
+static VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO{
+    .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
+    .flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
+};
+
+void VulkanRenderer::begin_rendering() {
+  this->mFrameTimer = std::chrono::high_resolution_clock::now();
+
+  auto device = mSetup->logical_device();
+
+  auto winWidth = window()->width();
+  auto winHeight = window()->height();
+
+  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
+    this->resize();
+    winWidth = window()->width();
+    winHeight = window()->height();
+  }
+
+  VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
+                         UINT64_MAX));
+
+  // other stuff that needs to be waited on the fence
+  for (auto framebuffer : command_pool()->framebuffers) {
+    vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
+  }
+  command_pool()->framebuffers.erase(command_pool()->framebuffers.begin(),
+                                     command_pool()->framebuffers.end());
+
+  VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
+
+  this->mCurrentSwapchainImage =
+      this->mSwapchain->acquire(mImageAvaliableSemaphores[mFrameNumber]);
+
+  command_pool()->reset_command_buffer();
+  command_pool()->begin_command_buffer(&COMMON_COMMAND_BUFFER_BEGIN_INFO,
+                                       mImageIndex);
+
+  this->begin_texture_render(mFrametextures.at(mImageIndex));
+
+  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                             VK_IMAGE_LAYOUT_GENERAL);
+
+  this->mImageIndex = this->mCurrentSwapchainImage->index;
+};
+
+void VulkanRenderer::end_rendering() {
+  execute_commands();
+  image_copy_command_execute();
+
+  for (auto tex : mDrawnTextures) {
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    if (vtex->mShader != nullptr) {
+    }
+    vtex->mBufferIndex = 0;
+  }
+  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
+
+  for (auto tex : this->mLoadedTextures) {
+    reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
+  }
+  this->draw_framebuffer_as_blit(this);
+  this->end_texture_render();
+
+  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                             VK_IMAGE_LAYOUT_GENERAL);
+
+  command_pool()->end_command_buffer();
+
+  auto commandBuffer = command_pool()->buffer();
+
+  VkSubmitInfo submitInfo{};
+  submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
+
+  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT};
+  submitInfo.waitSemaphoreCount = 1;
+  submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
+  submitInfo.pWaitDstStageMask = waitStages;
+  submitInfo.commandBufferCount = 1;
+  submitInfo.pCommandBuffers = &commandBuffer;
+
+  submitInfo.signalSemaphoreCount = 1;
+  submitInfo.pSignalSemaphores = &mRenderFinishedSemaphores[mFrameNumber];
+
+  VK_CMD(vkQueueSubmit(mSetup->graphics_queue(), 1, &submitInfo,
+                       mInFlightFences[mFrameNumber]));
+
+  VkPresentInfoKHR presentInfo{};
+  presentInfo.sType = VK_STRUCTURE_TYPE_PRESENT_INFO_KHR;
+
+  VkSwapchainKHR swapChains = mSwapchain->swapchain();
+
+  presentInfo.waitSemaphoreCount = 1;
+  presentInfo.pWaitSemaphores = &mRenderFinishedSemaphores[mFrameNumber];
+  presentInfo.swapchainCount = 1;
+  presentInfo.pSwapchains = &swapChains;
+  presentInfo.pImageIndices = &mImageIndex;
+
+  presentInfo.pResults = nullptr; // Optional
+
+  auto res = vkQueuePresentKHR(mSetup->present_queue(), &presentInfo);
+
+  auto now = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff = now - mFrameTimer;
+
+  while (diff.count() <= mMaxTime) {
+    now = std::chrono::high_resolution_clock::now();
+    diff = now - mFrameTimer;
+  }
+
+  this->mFPS = roundf((1.0 / diff.count()) * 10.0) / 10.0;
+
+  this->mFrameTimer = std::chrono::high_resolution_clock::now();
+
+  mFrameNumber = (mFrameNumber + 1) % MAX_FRAMES_IN_FLIGHT;
+};
+
+void VulkanRenderer::set_shader(Shader *shader) {
+  this->mShader = shader;
+  auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  VkExtent2D extent = this->mSwapchain->extent();
+  auto imageCount = this->swapchain()->imageCount();
+  auto imageViews = this->swapchain()->views();
+
+  // Recreate the framebuffers.
+  auto device = mSetup->logical_device();
+  for (int i = 0; i < imageCount; i++) {
+    if (mFramebuffers[i] != NULL) {
+      vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
+    }
+
+    VkImageView attachments[] = {imageViews[i]};
+    VkFramebufferCreateInfo framebufferInfo{
+        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+        .renderPass = vshader->mRenderPass->inner(),
+        .attachmentCount = 1,
+        .pAttachments = attachments,
+        .width = extent.width,
+        .height = extent.height,
+        .layers = 1,
+    };
+
+    VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                               &mFramebuffers[i]));
+  }
+  mDrawFunc = draw_framebuffer_as_quad;
+}
+
+void VulkanRenderer::reset_shader() {
+  mShader = nullptr;
+  mDrawFunc = draw_framebuffer_as_blit;
+}
+
+void VulkanRenderer::clear_background(Color color) {
+  mCommands.push_back(
+      VRC::clear_background_cmd(mSelTex, VRCT::ClearBackground(color)));
+};
+
+void VulkanRenderer::draw_texture_opt(TextureOptions options) {
+  mCommands.push_back(
+      VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
+};
+
+void VulkanRenderer::begin_texture_render(Texture *target) {
+  mSelTextureStack.push_back(target);
+  mSelTex = mSelTextureStack.back();
+};
+
+void VulkanRenderer::end_texture_render() {
+  if (mSelTextureStack.size() <= 1) {
+    return;
+  }
+  mSelTextureStack.pop_back();
+  mSelTex = mSelTextureStack.back();
+};
+
+int64_t VulkanRenderer::fps() { return mFPS; };
+void VulkanRenderer::set_target_fps(int64_t fps) {
+  mMaxTime = 1.0 / (double)fps;
+};

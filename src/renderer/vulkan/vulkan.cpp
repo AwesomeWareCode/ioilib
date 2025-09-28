@@ -1,11 +1,10 @@
+#include "vulkan.hpp"
 #include "command_pool/command_pool.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
-#include "vulkan.hpp"
 #include <cassert>
 #include <cstddef>
-#include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
@@ -131,5 +130,3 @@ void VulkanRenderer::resize() {
   this->mKnownWidth = win->width();
   this->mKnownHeight = win->height();
 }
-
-size_t VulkanRenderer::gpu_num() { return mSetup->physical_device_num(); };
