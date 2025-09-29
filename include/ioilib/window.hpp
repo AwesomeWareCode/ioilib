@@ -21,27 +21,16 @@
 
 class WindowFlags {
 public:
-  bool vsyncHint : 1;              // try enabling V-Sync on GPU
-  bool fullscreenMode : 1;         // run program in fullscreen
-  bool windowResizable : 1;        // allow resizable window
-  bool windowUndecorated : 1;      // disable window decoration (frame and
-                                   // buttons)
-  bool windowHidden : 1;           // hide window
-  bool windowMinimized : 1;        // minimize window (iconify)
-  bool windowMaximized : 1;        // maximize window (expanded to monitor)
-  bool windowUnfocused : 1;        // window non focused
-  bool windowTopmost : 1;          // window always on top
-  bool windowAlwaysRun : 1;        // allow windows running while minimized
-  bool windowTransparent : 1;      // allow transparent framebuffer
-  bool windowHighDPI : 1;          // support HighDPI
-  bool windowMousePassthrough : 1; // support mouse passthrough: 1;
-                                   // only supported when WindowUNDECORATED
-  bool borderlessWindowedMode : 1; // run program in borderless
-                                   // windowed
-                                   // mode
-  bool MSAA4XHint : 1;             // try enabling MSAA 4X
-  bool interlacedHint : 1;         // try enabling interlaced video format
-                                   // (for V3D)
+  bool vsyncHint : 1;         // try enabling V-Sync on GPU
+  bool fullscreenMode : 1;    // run program in fullscreen
+  bool windowResizable : 1;   // allow resizable window
+  bool windowUndecorated : 1; // disable window decoration (frame and
+                              // buttons)
+  bool windowHidden : 1;      // hide window
+  bool windowMinimized : 1;   // minimize window (iconify)
+  bool windowMaximized : 1;   // maximize window (expanded to monitor)
+  bool windowUnfocused : 1;   // window non focused
+  bool windowTopmost : 1;     // window always on top
 };
 
 /// Information about a GPU in the system.
@@ -186,26 +175,17 @@ private:
 public:
   IOILIB_EXPORT static WindowBuilder init();
 
-  IOILIB_EXPORT WindowBuilder &vsync_hint();        // try enabling V-Sync on GPU
-  IOILIB_EXPORT WindowBuilder &fullscreen_mode();   // run program in fullscreen
-  IOILIB_EXPORT WindowBuilder &resizable();         // allow resizable window
-  IOILIB_EXPORT WindowBuilder &undecorated();       // disable window decoration
-                                      // (frame and buttons)
-  IOILIB_EXPORT WindowBuilder &hidden();            // hide window
-  IOILIB_EXPORT WindowBuilder &minimized();         // minimize window (iconify)
-  IOILIB_EXPORT WindowBuilder &maximized();         // maximize window (expanded to monitor)
-  IOILIB_EXPORT WindowBuilder &unfocused();         // window non focused
-  IOILIB_EXPORT WindowBuilder &topmost();           // window always on top
-  IOILIB_EXPORT WindowBuilder &always_run();        // allow windows running while minimized
-  IOILIB_EXPORT WindowBuilder &transparent();       // allow transparent framebuffer
-  IOILIB_EXPORT WindowBuilder &high_dpi();          // support HighDPI
-  IOILIB_EXPORT WindowBuilder &mouse_passthrough(); // support mouse passthrough: 1;
-                                      // only supported when WindowUNDECORATED
-  IOILIB_EXPORT WindowBuilder &borderless();        // run program in borderless
-                                      // windowed
-                                      // mode
-  IOILIB_EXPORT WindowBuilder &msaa_4x_hint();      // try enabling MSAA 4X
-  IOILIB_EXPORT WindowBuilder &interlaced_hint();   // try enabling interlaced
+  IOILIB_EXPORT WindowBuilder &vsync_hint();      // try enabling V-Sync on GPU
+  IOILIB_EXPORT WindowBuilder &fullscreen_mode(); // run program in fullscreen
+  IOILIB_EXPORT WindowBuilder &resizable();       // allow resizable window
+  IOILIB_EXPORT WindowBuilder &undecorated();     // disable window decoration
+                                                  // (frame and buttons)
+  IOILIB_EXPORT WindowBuilder &hidden();          // hide window
+  IOILIB_EXPORT WindowBuilder &minimized();       // minimize window (iconify)
+  IOILIB_EXPORT WindowBuilder &
+  maximized(); // maximize window (expanded to monitor)
+  IOILIB_EXPORT WindowBuilder &unfocused(); // window non focused
+  IOILIB_EXPORT WindowBuilder &topmost();   // window always on top
 
   IOILIB_EXPORT WindowBuilder &width(int width);
   IOILIB_EXPORT WindowBuilder &height(int height);

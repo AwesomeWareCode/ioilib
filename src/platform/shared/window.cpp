@@ -41,36 +41,6 @@ WindowBuilder &WindowBuilder::topmost() {
   this->mFlags.windowTopmost = 1;
   return *this;
 };
-WindowBuilder &WindowBuilder::always_run() {
-  this->mFlags.windowAlwaysRun = 1;
-  return *this;
-};
-WindowBuilder &WindowBuilder::transparent() {
-  this->mFlags.windowTransparent = 1;
-  return *this;
-};
-WindowBuilder &WindowBuilder::high_dpi() {
-  this->mFlags.windowHighDPI = 1;
-  return *this;
-};
-WindowBuilder &WindowBuilder::mouse_passthrough() {
-  this->mFlags.windowMousePassthrough = 1;
-  return *this;
-};
-
-WindowBuilder &WindowBuilder::borderless() {
-  this->mFlags.borderlessWindowedMode = 1;
-  return *this;
-};
-
-WindowBuilder &WindowBuilder::msaa_4x_hint() {
-  this->mFlags.MSAA4XHint = 1;
-  return *this;
-};
-WindowBuilder &WindowBuilder::interlaced_hint() {
-  this->mFlags.interlacedHint = 1;
-  return *this;
-};
 
 WindowBuilder &WindowBuilder::width(int width) {
   this->mWidth = width;

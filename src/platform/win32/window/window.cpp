@@ -60,19 +60,6 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
   };
   if (flags.windowTopmost) {
   };
-  if (flags.windowAlwaysRun) {
-  };
-  if (flags.windowTransparent) {
-  };
-  if (flags.windowHighDPI) {
-  };
-  if (flags.windowMousePassthrough) {
-  };
-
-  if (flags.MSAA4XHint) {
-  };
-  if (flags.interlacedHint) {
-  };
 
   mHWND = CreateWindowEx(0,                            // window styles
                          mWndClass.lpszClassName,      // class name
@@ -172,8 +159,8 @@ VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 void Win32Window::prepare() {
   MSG msg;
   if (PeekMessageW(&msg, mHWND, 0, 0, PM_REMOVE)) {
-      TranslateMessage(&msg);
-      DispatchMessage(&msg);
+    TranslateMessage(&msg);
+    DispatchMessage(&msg);
   }
 }
 void Win32Window::finish() {
