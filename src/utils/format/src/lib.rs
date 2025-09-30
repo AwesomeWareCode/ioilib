@@ -1,30 +1,30 @@
+// #![no_std]
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(static_mut_refs)] // haha weeee :3
 #![feature(formatting_options)]
-#![feature(inherent_str_constructors)]
+#![allow(dead_code)]
+#![feature(c_variadic)]
+#![feature(allocator_api)]
 
 extern crate alloc;
 
 use alloc::{
+    boxed::Box,
     ffi::CString,
     format,
     string::{String, ToString},
-    vec::{self, Vec},
+    vec::Vec,
 };
 use core::{
-    arch::asm,
-    cell::LazyCell,
-    ffi::{c_char, CStr},
-    fmt::{Debug, Display, Formatter, FormattingOptions},
-    ptr::write,
+    ffi::{CStr, c_char},
+    fmt::{Debug, Display, FormattingOptions},
     slice,
 };
 use regex::Regex;
-use spin::Mutex;
 use widestring::U16CStr;
 
 #[repr(C)]
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 enum PrintType {
     Bool = 0,
     Int8,
@@ -66,27 +66,80 @@ union PrintVal {
 }
 
 #[repr(C)]
+#[derive(Clone)]
 struct PrintArg {
     ty: PrintType,
     val: PrintVal,
 }
 
-static mut VALUES: LazyCell<Mutex<Vec<PrintArg>>> = LazyCell::new(|| Mutex::new(alloc::vec![]));
-
-#[unsafe(no_mangle)]
-extern "C" fn __printer_clear() {
-    unsafe { VALUES.lock().truncate(0) };
+struct Formatter {
+    values: Vec<PrintArg>,
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __printer_push(val: PrintArg) {
-    unsafe { VALUES.lock().push(val) };
+extern "C" fn __formatter_new() -> *mut Formatter {
+    let formatter = Formatter { values: Vec::new() };
+    return Box::leak(Box::new(formatter));
 }
 
-fn printer_go_gen(fmt: String) {
+#[unsafe(no_mangle)]
+extern "C" fn __formatter_push(fmt: *mut Formatter, val: PrintArg) {
+    unsafe { fmt.as_mut().unwrap().values.push(val) };
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn __formatter_go_u(
+    fmtter: *mut Formatter,
+    fmt: *const u8,
+    strlen: usize,
+    out: *mut u8,
+    outlen: usize,
+) {
+    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
+
+    let fmt = String::from_utf8_lossy(arr).to_string();
+
+    let mut st = formatter_go_gen(fmtter, fmt);
+
+    let mut bytes = unsafe { st.as_bytes_mut() };
+    if bytes.len() > outlen {
+        bytes = &mut bytes[..outlen];
+    }
+
+    unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn __formatter_go_w(
+    fmtter: *mut Formatter,
+    fmt: *const u16,
+    strlen: usize,
+    out: *mut u16,
+    outlen: usize,
+) {
+    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
+
+    let fmt = String::from_utf16_lossy(arr);
+
+    let mut bytes = str::encode_utf16(&formatter_go_gen(fmtter, fmt)).collect::<Vec<_>>();
+
+    if bytes.len() > outlen {
+        bytes = bytes[..outlen].to_vec();
+    }
+
+    unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn __formatter_free(fmtter: *mut Formatter) {
+    let _ = unsafe { Box::from_raw(fmtter.as_mut().unwrap()) };
+}
+
+fn formatter_go_gen(fmtter: *mut Formatter, fmt: String) -> String {
     let re = Regex::new("\\{(.*?)\\}").unwrap();
 
-    let values = unsafe { VALUES.lock() };
+    let values = unsafe { fmtter.as_mut().unwrap() }.values.clone();
+
     let mut last_end = 0;
     let mut arr_pos = 0;
     let mut args = String::new();
@@ -99,7 +152,7 @@ fn printer_go_gen(fmt: String) {
         args += sec;
 
         if let Some(v) = values.get(arr_pos) {
-            let f = &mut Formatter::new(&mut args, FormattingOptions::new());
+            let f = &mut alloc::fmt::Formatter::new(&mut args, FormattingOptions::new());
 
             let val = v.val;
             match v.ty {
@@ -167,23 +220,32 @@ fn printer_go_gen(fmt: String) {
 
     args += &fmt[last_end..];
 
-    print!("{}", args);
+    return format!("{}", args);
 }
 
-#[unsafe(no_mangle)]
-extern "C" fn __printer_go_u(fmt: *const u8, strlen: usize) {
-    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
+// unsafe extern "C" {
+//     fn printf(format: *const c_char, ...) -> c_int;
+//     fn exit(_: c_int);
+// }
 
-    let fmt = String::from_utf8_lossy(arr).to_string();
+// #[panic_handler]
+// fn panic(info: &PanicInfo) -> ! {
+//     let st = format!("{}", info);
+//     let cst = CString::new(st).unwrap();
+//     let fmt = CString::new("%s").unwrap();
+//     unsafe {
+//         printf(fmt.as_ptr(), cst.as_ptr());
+//         exit(1);
+//     }
+//     loop {}
+// }
 
-    printer_go_gen(fmt);
-}
+// static mut ARENA: [u8; 10000] = [0; 10000];
 
-#[unsafe(no_mangle)]
-extern "C" fn __printer_go_w(fmt: *const u16, strlen: usize) {
-    let arr = unsafe { slice::from_raw_parts(fmt, strlen) };
-
-    let fmt = String::from_utf16_lossy(arr);
-
-    printer_go_gen(fmt);
-}
+// #[global_allocator]
+// static ALLOCATOR: Talck<spin::Mutex<()>, ClaimOnOom> = Talc::new(unsafe {
+//     // if we're in a hosted environment, the Rust runtime may allocate before
+//     // main() is called, so we need to initialize the arena automatically
+//     ClaimOnOom::new(Span::from_array(core::ptr::addr_of!(ARENA).cast_mut()))
+// })
+// .lock();

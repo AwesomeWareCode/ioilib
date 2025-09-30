@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
-   message(FATAL_ERROR "In-source builds are not allowed.")
+    message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
 project(ioilib)
@@ -19,10 +19,10 @@ FILE(GLOB_RECURSE _SOURCES src/*.cpp src/*.c)
 list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/*.c)
+    FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
+    FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
 endif()
 
 set(Rust_TOOLCHAIN nightly)
@@ -34,10 +34,10 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Corrosion)
 
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/print/Cargo.toml)
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/format/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 
-set(RUST_LINK_ARGS internal_rust_print image_rs)
+set(RUST_LINK_ARGS internal_rust_format image_rs)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 
@@ -54,15 +54,15 @@ set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 
 # hairetsu
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-set(HAIRETSU_BUILD_FLAG debug)
+    set(HAIRETSU_BUILD_FLAG debug)
 else()
-set(HAIRETSU_BUILD_FLAG release)
+    set(HAIRETSU_BUILD_FLAG release)
 endif()
 
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 
 if(MSVC)
-add_custom_command(
+    add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.dll" "${CMAKE_BINARY_DIR}"
@@ -72,7 +72,7 @@ add_custom_command(
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 else()
-add_custom_command(
+    add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
     COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
@@ -93,30 +93,30 @@ target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
 if(MSVC)
-find_package(Vulkan REQUIRED)
-target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
-target_compile_options(${PROJECT_NAME} PUBLIC /wd4244 /wd4267)
-target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} ws2_32)
+    find_package(Vulkan REQUIRED)
+    target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
+    target_compile_options(${PROJECT_NAME} PUBLIC /wd4244 /wd4267)
+    target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} ws2_32)
 elseif(MINGW)
-link_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/bin/)
-include_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/include/)
-target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
-target_link_libraries(${PROJECT_NAME} PUBLIC vulkan-1 ws2_32)
+    link_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/bin/)
+    include_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/include/)
+    target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+    target_link_libraries(${PROJECT_NAME} PUBLIC vulkan-1 ws2_32)
 else()
-find_package(Vulkan REQUIRED)
-target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
-target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
-include_directories(${Vulkan_INCLUDE_DIRS})
-include_directories(/usr/include/pipewire-0.3)
-include_directories(/usr/include/spa-0.2)
-target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11)
+    find_package(Vulkan REQUIRED)
+    target_include_directories(${PROJECT_NAME} PUBLIC ${Vulkan_INCLUDE_DIRS})
+    target_compile_options(${PROJECT_NAME} PUBLIC -fno-exceptions -fno-rtti)
+    include_directories(${Vulkan_INCLUDE_DIRS})
+    include_directories(/usr/include/pipewire-0.3)
+    include_directories(/usr/include/spa-0.2)
+    target_link_libraries(${PROJECT_NAME} PUBLIC ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11)
 endif()

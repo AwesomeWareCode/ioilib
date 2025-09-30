@@ -1,14 +1,19 @@
 [package]
-name = "internal_rust_print"
+name = "internal_rust_format"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
 regex = { version = "1.11.1", default-features = false }
-spin = "0.10.0"
 widestring = { version = "1.2.0", default-features = false, features = [
     "alloc",
 ] }
 
 [lib]
 crate-type = ["staticlib"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
