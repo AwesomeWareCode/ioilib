@@ -75,7 +75,7 @@ else()
     add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
+    COMMAND ${CMAKE_COMMAND} cp "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 endif()

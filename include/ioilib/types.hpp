@@ -529,16 +529,12 @@ enum class MouseCursor : uint8_t {
 
 // Color blending modes (pre-defined)
 enum class BlendMode : uint8_t {
-  ALPHA = 0,         // Blend textures considering alpha (default)
-  ADDITIVE,          // Blend textures adding Colors
-  MULTIPLIED,        // Blend textures multiplying Colors
-  ADD_ColorS,        // Blend textures adding Colors (alternative)
-  SUBTRACT_ColorS,   // Blend textures subtracting Colors (alternative)
-  ALPHA_PREMULTIPLY, // Blend premultiplied textures considering alpha
-  CUSTOM,            // Blend textures using custom src/dst factors (use
-                     // rlSetBlendFactors())
-  CUSTOM_SEPARATE    // Blend textures using custom rgb/alpha separate
-                     // src/dst factors (use rlSetBlendFactorsSeparate())
+  Alpha = 0,        // Blend textures considering alpha (default)
+  Additive,         // Blend textures adding Colors
+  Multiplied,       // Blend textures multiplying Colors
+  AddColors,        // Blend textures adding Colors (alternative)
+  SubtractColors,   // Blend textures subtracting Colors (alternative)
+  AlphaPreMultiply, // Blend premultiplied textures considering alpha
 };
 
 // gamepad button
