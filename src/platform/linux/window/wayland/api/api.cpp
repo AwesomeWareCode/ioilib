@@ -1,7 +1,7 @@
 #include "../window.hpp"
+#include "ioilib/utils/print.hpp"
 #include <stdexcept>
 #include <vector>
-#include "ioilib/utils/print.hpp"
 
 bool WaylandWindow::is_fullscreen() {
   panic("is_fullscreen unimplemented on wayland");
@@ -30,9 +30,6 @@ void WaylandWindow::set_window_icon(Image image) {
 }
 void WaylandWindow::set_window_title(std::string title) {
   panic("set_window_title unimplemented on wayland");
-}
-void WaylandWindow::set_window_monitor(int monitor) {
-  panic("set_window_monitor unimplemented on wayland");
 }
 
 void WaylandWindow::set_window_opacity(float opacity) {
@@ -70,15 +67,6 @@ void WaylandWindow::set_gamepad_vibration(int gamepad, float leftMotor,
                                           float rightMotor, float duration) {
   panic("set_gamepad_vibration unimplemented on wayland");
 };
-Vec2 WaylandWindow::get_touch_position(int index) {
-  panic("get_touch_position unimplemented on wayland");
-}
-int WaylandWindow::get_touch_point_id(int index) {
-  panic("get_touch_point_id unimplemented on wayland");
-}
-int WaylandWindow::get_touch_point_count() {
-  panic("get_touch_point_count unimplemented on wayland");
-}
 void WaylandWindow::take_screenshot(std::string fileName) {
   panic("vulkan renderer doesn't implement take_screenshot");
 };

@@ -27,9 +27,6 @@ void Win32Window::set_window_icon(Image image) {
 void Win32Window::set_window_title(std::string title) {
   panic("unimplemented on win32: set_window_title");
 }
-void Win32Window::set_window_monitor(int monitor) {
-  panic("unimplemented on win32: set_window_monitor");
-}
 void Win32Window::set_window_min_size(int width, int height) {
   panic("unimplemented on win32: set_window_min_size");
 }
@@ -78,15 +75,6 @@ void Win32Window::set_gamepad_vibration(int gamepad, float leftMotor,
                                         float rightMotor, float duration) {
   panic("unimplemented on win32: set_gamepad_vibration");
 };
-Vec2 Win32Window::get_touch_position(int index) {
-  panic("unimplemented on win32: get_touch_position");
-}
-int Win32Window::get_touch_point_id(int index) {
-  panic("unimplemented on win32: get_touch_point_id");
-}
-int Win32Window::get_touch_point_count() {
-  panic("unimplemented on win32: get_touch_point_count");
-}
 void Win32Window::take_screenshot(std::string fileName) {
   panic("unimplemented on win32: take_screenshot");
 }

@@ -93,8 +93,6 @@ public:
   virtual void set_window_icon(Image image) = 0;
   /// Set the window title
   virtual void set_window_title(std::string title) = 0;
-  /// Change what monitor the window is on
-  virtual void set_window_monitor(int monitor) = 0;
   /// Set the minimum size of the window
   virtual void set_window_min_size(int width, int height) = 0;
   /// Set the maximum size of the window
@@ -150,12 +148,6 @@ public:
   virtual Vec2 get_mouse_wheel_move() = 0;
   /// Set the mouse cursor
   virtual void set_mouse_cursor(MouseCursor cursor) = 0;
-  /// Get the position of the user's finger
-  virtual Vec2 get_touch_position(int index) = 0;
-  /// Get touch point identifier for given index.
-  virtual int get_touch_point_id(int index) = 0;
-  /// Get the number of touch points.
-  virtual int get_touch_point_count() = 0;
 
   /// Take a screenshot of the current game.
   virtual void take_screenshot(std::string fileName) = 0;

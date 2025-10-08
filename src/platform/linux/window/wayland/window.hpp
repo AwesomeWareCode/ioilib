@@ -183,7 +183,6 @@ public:
   void restore() override;
   void set_window_icon(Image image) override;
   void set_window_title(std::string title) override;
-  void set_window_monitor(int monitor) override;
   void set_window_min_size(int width, int height) override;
   void set_window_max_size(int width, int height) override;
   void set_window_size(int width, int height) override;
@@ -205,9 +204,7 @@ public:
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;
   void set_mouse_cursor(MouseCursor cursor) override;
-  Vec2 get_touch_position(int index) override;
-  int get_touch_point_id(int index) override;
-  int get_touch_point_count() override;
+
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
