@@ -62,6 +62,7 @@ endif()
 set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
 
 if(MSVC)
+    set(HAIRETSU_OUTPUT hairetsu.dll)
     add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
@@ -72,10 +73,11 @@ if(MSVC)
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 else()
+    set(HAIRETSU_OUTPUT libhairetsu.so)
     add_custom_command(
     OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
     COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
-    COMMAND ${CMAKE_COMMAND} cp "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
+    COMMAND cp "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
 )
 endif()
