@@ -60,69 +60,67 @@ extern "C" void __formatter_go_w(Formatter formatter, const char16_t *fmt,
                                  size_t strlen, char16_t *out, size_t outlen);
 extern "C" void __formatter_free(Formatter formatter);
 
-namespace __il_format_detail {
-
-template <> void push_to_formatter<int8_t>(int8_t v) {
+template <> void internal_formatter_push<int8_t>(int8_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Int8, {.b = v}));
 };
-template <> void push_to_formatter<int16_t>(int16_t v) {
+template <> void internal_formatter_push<int16_t>(int16_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Int16, {.c = v}));
 };
-template <> void push_to_formatter<int32_t>(int32_t v) {
+template <> void internal_formatter_push<int32_t>(int32_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Int32, {.d = v}));
 };
-template <> void push_to_formatter<uint8_t>(uint8_t v) {
+template <> void internal_formatter_push<uint8_t>(uint8_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Uint8, {.e = v}));
 };
-template <> void push_to_formatter<uint16_t>(uint16_t v) {
+template <> void internal_formatter_push<uint16_t>(uint16_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Uint16, {.f = v}));
 };
-template <> void push_to_formatter<uint32_t>(uint32_t v) {
+template <> void internal_formatter_push<uint32_t>(uint32_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Uint32, {.g = v}));
 };
-template <> void push_to_formatter<char>(char v) {
+template <> void internal_formatter_push<char>(char v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Char, {.h = v}));
 }
-template <> void push_to_formatter<char *>(char *v) {
+template <> void internal_formatter_push<char *>(char *v) {
   __formatter_push(curFormatter,
                    FormatterArg(FormatterType::CharArray, {.i = v}));
 }
-template <> void push_to_formatter<int64_t>(int64_t v) {
+template <> void internal_formatter_push<int64_t>(int64_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Int64, {.j = v}));
 };
-template <> void push_to_formatter<uint64_t>(uint64_t v) {
+template <> void internal_formatter_push<uint64_t>(uint64_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Uint64, {.k = v}));
 };
 
-template <> void push_to_formatter<const char *>(const char *v) {
+template <> void internal_formatter_push<const char *>(const char *v) {
   __formatter_push(curFormatter,
                    FormatterArg(FormatterType::CharArray, {.l = (char *)v}));
 }
 
-template <> void push_to_formatter<float>(float v) {
+template <> void internal_formatter_push<float>(float v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Float, {.m = v}));
 };
-template <> void push_to_formatter<double>(double v) {
+template <> void internal_formatter_push<double>(double v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Double, {.n = v}));
 };
-void formatter_start() { curFormatter = __formatter_new(); };
 
-std::string formatter_end(const std::string fmt) {
-  auto st = fmt.c_str();
+std::string internal_formatter_function(std::string fmt,
+                                        std::function<void()> f) {
+  curFormatter = __formatter_new();
+  f();
   char *out = (char *)malloc(255);
   memset(out, 0, 255);
-  __formatter_go_u(curFormatter, st, fmt.size(), out, 255);
+  __formatter_go_u(curFormatter, fmt.c_str(), fmt.size(), out, 255);
   __formatter_free(curFormatter);
   return std::string(out);
 };
-
-template <typename... Args> std::u16string format(const std::u16string fmt) {
-  auto st = fmt.c_str();
+std::u16string internal_formatter_function_u16(std::u16string fmt,
+                                               std::function<void()> f) {
+  curFormatter = __formatter_new();
+  f();
   char16_t *out = (char16_t *)malloc(255 * sizeof(uint16_t));
   memset(out, 0, 255 * sizeof(uint16_t));
-  __formatter_go_w(curFormatter, st, fmt.size(), out, 255);
+  __formatter_go_w(curFormatter, fmt.c_str(), fmt.size(), out, 255);
   __formatter_free(curFormatter);
   return std::u16string(out);
-};
-
-} // namespace __il_format_detail
+}
