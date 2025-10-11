@@ -1,37 +1,37 @@
-#include <cstdint>
-#include <cstdlib>
-#include <cstring>
 #include <string>
 
 #pragma once
 
-// Curse you C++ for making us define template stuff within the header itself
-#include "__format_internal.hpp"
+namespace __il_format_detail {
+template <typename T> void push_to_formatter(T t);
+
+template <typename T>
+  requires std::is_enum_v<T>
+static void push_to_formatter(T t) {
+  push_to_formatter((int)t);
+};
+
+void formatter_start();
+std::string formatter_end(const std::string fmt);
+std::u16string formatter_end(const std::u16string fmt);
+}; // namespace __il_format_detail
 
 /// Custom formatter function that uses Rust's instead.
-template <typename... Args>
-std::string format(const std::string fmt, Args... args) {
-  auto formatter = __formatter_new();
-  int dummy[] = {0,
-                 ((void)format_arg(formatter, std::forward<Args>(args)), 0)...};
-  auto st = fmt.c_str();
-  char *out = (char *)malloc(255);
-  memset(out, 0, 255);
-  __formatter_go_u(formatter, st, fmt.size(), out, 255);
-  __formatter_free(formatter);
-  return std::string(out);
+template <typename... Arg>
+std::string format(const std::string fmt, Arg... args) {
+  __il_format_detail::formatter_start();
+  int dummy[] = {
+      0, ((void)__il_format_detail::push_to_formatter(std::forward<Arg>(args)),
+          0)...};
+  return __il_format_detail::formatter_end(fmt);
 };
 
 /// Custom formatter function that uses Rust's instead.
-template <typename... Args>
-std::u16string format(const std::u16string fmt, Args... args) {
-  auto formatter = __formatter_new();
-  int dummy[] = {0,
-                 ((void)format_arg(formatter, std::forward<Args>(args)), 0)...};
-  auto st = fmt.c_str();
-  char16_t *out = (char16_t *)malloc(255 * sizeof(uint16_t));
-  memset(out, 0, 255 * sizeof(uint16_t));
-  __formatter_go_w(formatter, st, fmt.size(), out, 255);
-  __formatter_free(formatter);
-  return std::u16string(out);
+template <typename... Arg>
+std::u16string format(const std::u16string fmt, Arg... args) {
+  __il_format_detail::formatter_start();
+  int dummy[] = {
+      0, ((void)__il_format_detail::push_to_formatter(std::forward<Arg>(args)),
+          0)...};
+  return std::u16string(fmt);
 };
