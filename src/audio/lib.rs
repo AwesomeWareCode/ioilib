@@ -1,4 +1,5 @@
 use std::{
+    collections::VecDeque,
     ffi::{CStr, CString},
     fs::OpenOptions,
     io::Read,
@@ -22,7 +23,7 @@ use symphonia::{
 pub struct RustSoundInner {
     reader: MaybeUninit<Box<dyn FormatReader>>,
     decoder: MaybeUninit<Box<dyn Decoder>>,
-    buffers: Vec<Vec<i16>>,
+    buffers: VecDeque<i16>,
     // rate: u32,
 }
 
@@ -57,36 +58,31 @@ impl RustSoundInner {
     }
 
     fn callback(&mut self, data: *mut i16, size: usize) -> u16 {
-        let reader = unsafe { self.reader.assume_init_mut() };
-        let decoder = unsafe { self.decoder.assume_init_mut() };
+        let reader: &mut Box<dyn FormatReader + 'static> = unsafe { self.reader.assume_init_mut() };
+        let decoder: &mut Box<dyn Decoder + 'static> = unsafe { self.decoder.assume_init_mut() };
         match reader.next_packet() {
             Ok(packet) => {
                 let decoded = decoder.decode(&packet).unwrap();
 
                 let mut buf = SampleBuffer::<i16>::new(decoded.capacity() as u64, *decoded.spec());
                 buf.copy_interleaved_ref(decoded);
-                let mut b = buf.samples_mut().to_vec();
-                b.reverse();
-                self.buffers.push(b);
+                let mut b = VecDeque::from(buf.samples_mut().to_vec());
+                self.buffers.append(&mut b);
             }
             Err(err) => {
                 println!("{}", err);
             }
         }
-        let mut done = false;
-        if let Some(first) = self.buffers.first_mut() {
-            let vec = first.iter_mut().take(size).map(|f| *f).collect::<Vec<_>>();
-            unsafe { ptr::copy_nonoverlapping(vec.as_ptr(), data, size) };
-            first.truncate(first.len() - size);
+        let vec = self
+            .buffers
+            .iter_mut()
+            .take(size)
+            .map(|f| *f)
+            .collect::<Vec<_>>();
+        unsafe { ptr::copy_nonoverlapping(vec.as_ptr(), data, size) };
 
-            if first.len() >= size {
-                done = true;
-            }
-            // println!("{},{}", size, first.len());
-        }
-        if done {
-            self.buffers.remove(0);
-        }
+        self.buffers.rotate_left(size);
+        self.buffers.truncate(size);
 
         return 0;
     }
@@ -97,7 +93,7 @@ pub extern "C" fn create_sound_inner() -> *mut RustSoundInner {
     Box::leak(Box::new(RustSoundInner {
         reader: MaybeUninit::uninit(),
         decoder: MaybeUninit::uninit(),
-        buffers: vec![],
+        buffers: VecDeque::new(),
     })) as *mut RustSoundInner
 }
 
