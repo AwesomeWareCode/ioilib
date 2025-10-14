@@ -1,0 +1,11 @@
+[package]
+name = "audio_rs"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+symphonia = { version = "0.5.5", features = ["all", "all-codecs", "all-formats", "opt-simd"] }
+
+[lib]
+path = "lib.rs"
+crate-type = ["staticlib"]

@@ -2,13 +2,11 @@
 #include "ioilib/audio.hpp"
 #include "ioilib/utils/print.hpp"
 #include "pipewire.hpp"
-#include "pipewire/thread-loop.h"
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
 #include <spa/param/audio/format-utils.h>
-#include <vector>
 
 PipewireAudioStream::PipewireAudioStream(PipewireAudioContext *ctx,
                                          uint32_t channels, uint32_t rate,
@@ -46,6 +44,8 @@ PipewireAudioStream::PipewireAudioStream(PipewireAudioContext *ctx,
   pw_thread_loop_unlock(ctx->mLoop);
 }
 
+PipewireAudioStream::~PipewireAudioStream() { pw_stream_destroy(mStream); }
+
 AudioStream *PipewireAudioContext::new_stream(uint32_t channels, uint32_t rate,
                                               double volume) {
   return new PipewireAudioStream(this, channels, rate, volume);
@@ -76,9 +76,7 @@ void PipewireAudioStream::on_process(void *userdata) {
 
   self->mMutex.lock();
   if (self->mCallback != nullptr) {
-    for (int i = 0; i < n_frames; i++) {
-      *dst++ = self->mCallback(self->mUserdata) * self->mVolume;
-    }
+    self->mCallback(dst, n_frames, self->mUserdata);
   }
   self->mMutex.unlock();
 
@@ -89,8 +87,7 @@ void PipewireAudioStream::on_process(void *userdata) {
   pw_stream_queue_buffer(self->mStream, b);
 };
 
-void PipewireAudioStream::set_callback(std::function<uint16_t(void *)> func,
-                                       void *userdata) {
+void PipewireAudioStream::set_callback(AudioCallback func, void *userdata) {
   this->mUserdata = userdata;
   this->mCallback = func;
 };

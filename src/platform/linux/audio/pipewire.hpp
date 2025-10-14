@@ -72,6 +72,7 @@ class PipewireAudioStream : public AudioStream {
 public:
   PipewireAudioStream(PipewireAudioContext *, uint32_t channels, uint32_t rate,
                       double volume);
+  ~PipewireAudioStream();
   void set_callback(AudioCallback, void *) override;
 
   double volume() override;
@@ -120,6 +121,7 @@ public:
                                 struct pw_buffer *buffer);
   void (*pw_thread_loop_lock)(struct pw_thread_loop *loop);
   void (*pw_thread_loop_unlock)(struct pw_thread_loop *loop);
+  void (*pw_stream_destroy)(struct pw_stream *stream);
 };
 
 extern PipewireFuncTable PW_FUNC_TABLE;
@@ -144,4 +146,5 @@ extern PipewireFuncTable PW_FUNC_TABLE;
 #define pw_stream_queue_buffer PW_FUNC_TABLE.pw_stream_queue_buffer
 #define pw_thread_loop_lock PW_FUNC_TABLE.pw_thread_loop_lock
 #define pw_thread_loop_unlock PW_FUNC_TABLE.pw_thread_loop_unlock
+#define pw_stream_destroy PW_FUNC_TABLE.pw_stream_destroy
 #endif
