@@ -1,51 +1,82 @@
 #include <ioilib/audio.hpp>
+#include <ioilib/utils/print.hpp>
 
 extern "C" {
-struct RustSoundInner *create_sound_inner();
-void drop_sound_inner(struct RustSoundInner *);
-bool sound_inner_load_file(struct RustSoundInner *inner, const char *filename,
-                           char error[255]);
-
-void sound_inner_callback(int16_t *data, size_t size, void *userdata);
+#define MINIAUDIO_IMPLEMENTATION
+#define MA_NO_WAV
+#define MA_NO_MP3
+#define MA_NO_FLAC
+#include "miniaudio.h"
 }
 
-struct SoundInner {
-  AudioStream *audio;
-  struct RustSoundInner *rs;
+class AudioContextInner {
+public:
+  ma_context_config config;
+  ma_context context;
+};
+class AudioStreamInner {
+public:
+  ma_device_config deviceConfig;
+  ma_device device;
+  bool callback_set;
+  AudioCallback callback;
+  void *callback_ud;
 };
 
-std::expected<Sound, std::string>
-AudioContext::load_sound_from_file(const char *st, uint32_t channels,
-                                   uint32_t rate) {
-  Sound sound;
+static void callback_handoff(ma_device *device, void *output,
+                             const void *_input, ma_uint32 frameCount) {
+  // In playback mode copy data to pOutput.
+  auto inner = (class AudioStreamInner *)device->pUserData;
+  if (inner->callback_set) {
+    (inner->callback)((int16_t *)output, frameCount, inner->callback_ud);
+  }
+  // println("requested {} frames", frameCount);
+}
+AudioContext *AudioContext::create() {
+  AudioContext *aud = new AudioContext();
 
-  sound.inner = (SoundInner *)malloc(sizeof(struct SoundInner));
+  aud->inner = new AudioContextInner();
+  aud->inner->config = ma_context_config_init();
 
-  sound.inner->rs = create_sound_inner();
-
-  char error[255];
-
-  if (!sound_inner_load_file(sound.inner->rs, st, error)) {
-    return std::unexpected(error);
+  if (ma_context_init(NULL, 0, &aud->inner->config, &aud->inner->context) !=
+      MA_SUCCESS) {
+    panic("context initialization failed!");
   };
 
-  sound.inner->audio = new_stream(channels, rate, 1.0);
-  sound.inner->audio->set_callback(sound_inner_callback, sound.inner->rs);
-
-  return sound;
+  return aud;
 }
 
-Sound::~Sound() {
-  // if (inner->audio != nullptr) {
-  //   delete inner->audio;
-  // }
-  // if (inner->rs != nullptr) {
-  //   drop_sound_inner(inner->rs);
-  // }
+AudioStream *AudioContext::new_stream(uint32_t channels, unsigned int rate,
+                                      double volume) {
+  AudioStream *stream = new AudioStream();
+
+  stream->inner = new AudioStreamInner();
+
+  stream->inner->deviceConfig = ma_device_config_init(ma_device_type_playback);
+  stream->inner->deviceConfig.playback.format = ma_format_s16;
+  stream->inner->deviceConfig.playback.channels = channels;
+  stream->inner->deviceConfig.sampleRate = rate;
+  stream->inner->deviceConfig.dataCallback = callback_handoff;
+  stream->inner->deviceConfig.pUserData = stream->inner;
+
+  if (ma_device_init(&inner->context, &stream->inner->deviceConfig,
+                     &stream->inner->device) != MA_SUCCESS) {
+    panic("audio initialization failed!");
+  }
+
+  stream->inner->callback_set = false;
+
+  ma_device_start(&stream->inner->device);
+
+  return stream;
 }
 
-double Sound::volume() { return inner->audio->volume(); }
+double AudioStream::volume() { return 0.0; }
 
-void Sound::set_volume(double vol) { inner->audio->set_volume(vol); }
+void AudioStream::set_volume(double val) {}
 
-void Sound::play() {}
+void AudioStream::set_callback(AudioCallback cb, void *userdata) {
+  inner->callback = cb;
+  inner->callback_ud = userdata;
+  inner->callback_set = true;
+}

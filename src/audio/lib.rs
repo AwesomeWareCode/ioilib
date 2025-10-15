@@ -34,10 +34,14 @@ impl RustSoundInner {
         let options = MediaSourceStreamOptions::default();
         let stream = MediaSourceStream::new(Box::new(file), options);
 
+        let mut format_options = FormatOptions::default();
+
+        format_options.enable_gapless = true;
+
         let res = default::get_probe().format(
             &Hint::new(),
             stream,
-            &FormatOptions::default(),
+            &format_options,
             &MetadataOptions::default(),
         )?;
 
@@ -57,22 +61,21 @@ impl RustSoundInner {
         Ok(())
     }
 
-    fn callback(&mut self, data: *mut i16, size: usize) -> u16 {
+    fn setup_buffers(&mut self) {
         let reader: &mut Box<dyn FormatReader + 'static> = unsafe { self.reader.assume_init_mut() };
         let decoder: &mut Box<dyn Decoder + 'static> = unsafe { self.decoder.assume_init_mut() };
-        match reader.next_packet() {
-            Ok(packet) => {
-                let decoded = decoder.decode(&packet).unwrap();
+        if let Ok(packet) = reader.next_packet() {
+            let decoded = decoder.decode(&packet).unwrap();
 
-                let mut buf = SampleBuffer::<i16>::new(decoded.capacity() as u64, *decoded.spec());
-                buf.copy_interleaved_ref(decoded);
-                let mut b = VecDeque::from(buf.samples_mut().to_vec());
-                self.buffers.append(&mut b);
-            }
-            Err(err) => {
-                println!("{}", err);
-            }
+            let mut buf = SampleBuffer::<i16>::new(decoded.capacity() as u64, *decoded.spec());
+            buf.copy_interleaved_ref(decoded);
+            let mut b = VecDeque::from(buf.samples_mut().to_vec());
+            self.buffers.append(&mut b);
         }
+    }
+    fn callback(&mut self, data: *mut i16, size: usize) -> u16 {
+        self.setup_buffers();
+
         let vec = self
             .buffers
             .iter_mut()
@@ -81,7 +84,7 @@ impl RustSoundInner {
             .collect::<Vec<_>>();
         unsafe { ptr::copy_nonoverlapping(vec.as_ptr(), data, size) };
 
-        self.buffers.rotate_left(size);
+        self.buffers.rotate_right(size);
         self.buffers.truncate(size);
 
         return 0;
@@ -118,6 +121,7 @@ pub extern "C" fn sound_inner_load_file(
         .to_string();
     match inner.load_file(filename) {
         Ok(_) => {
+            // inner.setup_buffers();
             return true;
         }
         Err(err) => {
