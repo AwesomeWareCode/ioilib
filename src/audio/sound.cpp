@@ -1,36 +1,34 @@
+#include "internal.hpp"
+#include "miniaudio/miniaudio.h"
+#include <expected>
 #include <ioilib/audio.hpp>
-
-extern "C" {
-struct RustSoundInner *create_sound_inner();
-void drop_sound_inner(struct RustSoundInner *);
-bool sound_inner_load_file(struct RustSoundInner *inner, const char *filename,
-                           char error[255]);
-
-void sound_inner_callback(int16_t *data, size_t size, void *userdata);
-}
-
-struct SoundInner {
-  AudioStream *audio;
-  struct RustSoundInner *rs;
-};
+#include <ioilib/utils/print.hpp>
 
 std::expected<Sound, std::string>
 AudioContext::load_sound_from_file(const char *st, uint32_t channels,
                                    uint32_t rate) {
   Sound sound;
+  ma_result result;
 
-  sound.inner = (SoundInner *)malloc(sizeof(struct SoundInner));
+  sound.inner = new SoundInner{};
+  ma_engine_config engine_config = ma_engine_config_init();
+  engine_config.channels = channels;
+  engine_config.sampleRate = rate;
 
-  sound.inner->rs = create_sound_inner();
+  if (ma_engine_init(&engine_config, &sound.inner->engine) != MA_SUCCESS) {
+    panic("engine initialization failed!");
+  }
 
-  char error[255];
-
-  if (!sound_inner_load_file(sound.inner->rs, st, error)) {
-    return std::unexpected(error);
+  if (ma_engine_start(&sound.inner->engine) != MA_SUCCESS) {
+    panic("engine initialization failed!");
   };
 
-  sound.inner->audio = new_stream(channels, rate, 1.0);
-  sound.inner->audio->set_callback(sound_inner_callback, sound.inner->rs);
+  println("loading {}", st);
+  result = ma_sound_init_from_file(&sound.inner->engine, st, 0, NULL, NULL,
+                                   &sound.inner->sound);
+  if (result != MA_SUCCESS) {
+    return std::unexpected(format("failed to load sound: {}.", result));
+  };
 
   return sound;
 }
@@ -44,8 +42,12 @@ Sound::~Sound() {
   // }
 }
 
-double Sound::volume() { return inner->audio->volume(); }
+double Sound::volume() { return 0.0; }
 
-void Sound::set_volume(double vol) { inner->audio->set_volume(vol); }
+void Sound::set_volume(double vol) {}
 
-void Sound::play() {}
+void Sound::play() {
+  if (ma_sound_start(&this->inner->sound) != MA_SUCCESS) {
+    panic("failed to play sound.");
+  };
+}

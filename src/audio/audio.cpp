@@ -1,44 +1,22 @@
 #include <ioilib/audio.hpp>
 #include <ioilib/utils/print.hpp>
 
-extern "C" {
-#define MINIAUDIO_IMPLEMENTATION
-#define MA_NO_WAV
-#define MA_NO_MP3
-#define MA_NO_FLAC
-#include "miniaudio.h"
-}
-
-class AudioContextInner {
-public:
-  ma_context_config config;
-  ma_context context;
-};
-class AudioStreamInner {
-public:
-  ma_device_config deviceConfig;
-  ma_device device;
-  bool callback_set;
-  AudioCallback callback;
-  void *callback_ud;
-};
+#include "internal.hpp"
 
 static void callback_handoff(ma_device *device, void *output,
                              const void *_input, ma_uint32 frameCount) {
-  // In playback mode copy data to pOutput.
   auto inner = (class AudioStreamInner *)device->pUserData;
   if (inner->callback_set) {
     (inner->callback)((int16_t *)output, frameCount, inner->callback_ud);
   }
-  // println("requested {} frames", frameCount);
 }
 AudioContext *AudioContext::create() {
   AudioContext *aud = new AudioContext();
 
   aud->inner = new AudioContextInner();
-  aud->inner->config = ma_context_config_init();
+  ma_context_config ctx_config = ma_context_config_init();
 
-  if (ma_context_init(NULL, 0, &aud->inner->config, &aud->inner->context) !=
+  if (ma_context_init(NULL, 0, &ctx_config, &aud->inner->context) !=
       MA_SUCCESS) {
     panic("context initialization failed!");
   };

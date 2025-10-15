@@ -36,9 +36,8 @@ FetchContent_MakeAvailable(Corrosion)
 
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/format/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/audio/Cargo.toml)
 
-set(RUST_LINK_ARGS internal_rust_format image_rs audio_rs)
+set(RUST_LINK_ARGS internal_rust_format image_rs)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 
@@ -117,7 +116,7 @@ elseif(MINGW)
 else()
     find_package(Vulkan REQUIRED)
     target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
-    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
+    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -msse2 -mavx2)
     include_directories(${Vulkan_INCLUDE_DIRS})
     include_directories(/usr/include/pipewire-0.3)
     include_directories(/usr/include/spa-0.2)
