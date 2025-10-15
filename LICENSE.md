@@ -1,9 +1,12 @@
-All code that aren't dependencies are copyright **Gavin Parker**. Projects that use this library can safely assume legal usage if they either got permission from Gavin, or if Gavin started the project.
+Copyright © 2025 AwesomeSoft All Rights Reserved
 
-Libraries used directly\* by the code are licensed as follows (important because some of them require being credited in the game).
+Libraries used directly\* by the code are licensed as follows.
 
 - **glslang**: 3-Clause BSD License
 - **hairetsu**: BSL 1.0 License
-- **Wayland**: Copyright © 2008 Kristian Høgsberg
+- **Wayland Development Headers**: Copyright © 2008 Kristian Høgsberg
+- **miniaudio**: MIT No Attribution
+- **symphonia**: Mozilla Public License 2.0
+- **image** (Rust crate): MIT No Attribution
 
-\*statically compiled and linked to it. Libraries such as Wayland, xcb, Vulkan drivers, etc. are loaded at runtime and their licenses do not matter to the project.
+\*statically compiled and linked to it. Libraries such as Vulkan drivers, xcb, etc. are loaded at runtime and their licenses do not matter to the project.

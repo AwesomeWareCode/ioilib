@@ -15,23 +15,26 @@ typedef std::function<void(int16_t *out, size_t size, void *)> AudioCallback;
   of your choice.
 */
 class AudioStream {
+  class AudioStreamInner *inner;
+
+  friend class AudioContext;
 
 public:
-  virtual ~AudioStream() {};
+  ~AudioStream() {};
 
   /**
       Set the callback for the audio stream
     */
-  virtual void set_callback(AudioCallback callback, void *userdata) = 0;
+  void set_callback(AudioCallback callback, void *userdata);
 
   /**
     Get the stream's volume
   */
-  virtual double volume() = 0;
+  double volume();
   /**
     Set the stream's volume
   */
-  virtual void set_volume(double vol) = 0;
+  void set_volume(double vol);
 };
 
 class Sound {
@@ -50,21 +53,23 @@ public:
   Audio context corresponding to your OS.
 */
 class AudioContext {
+  class AudioContextInner *inner;
+  AudioContext() {};
+
 public:
   // Create a new AudioContext.
   static AudioContext *create();
 
   // Create a new stream to upload audio into.
-  virtual AudioStream *new_stream(uint32_t channels, uint32_t rate,
-                                  double volume) = 0;
+  AudioStream *new_stream(uint32_t channels, uint32_t rate, double volume);
 
   // Whether the audio context has actually been loaded. The AudioContext
   // functions don't throw errors, so this returns false if the OS's audio
   // library is missing.
-  virtual bool loaded() = 0;
+  bool loaded();
 
   std::expected<Sound, std::string>
   load_sound_from_file(const char *st, uint32_t channels, uint32_t rate);
 
-  virtual ~AudioContext() {};
+  ~AudioContext() {};
 };
