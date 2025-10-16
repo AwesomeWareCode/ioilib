@@ -536,9 +536,3 @@ enum class BlendMode : uint8_t {
   SubtractColors,   // Blend textures subtracting Colors (alternative)
   AlphaPreMultiply, // Blend premultiplied textures considering alpha
 };
-
-// gamepad button
-enum class GamepadButton : uint8_t {};
-
-// gamepad axis
-enum class GamepadAxis : uint8_t {};

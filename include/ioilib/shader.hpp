@@ -1,3 +1,4 @@
+#include "ioilib/gamepad.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <string>

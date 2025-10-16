@@ -67,15 +67,6 @@ public:
   void set_window_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   std::string get_key_name(KeyboardKey key) override;
-  bool is_gamepad_avaliable(int gamepad) override;
-  std::string get_gamepad_name(int gamepad) override;
-  bool is_gamepad_button_pressed(int gamepad, GamepadButton button) override;
-  bool is_gamepad_button_down(int gamepad, GamepadButton button) override;
-  bool is_gamepad_button_released(int gamepad, GamepadButton button) override;
-  int get_gamepad_axis_count(int gamepad) override;
-  float get_gamepad_axis_movement(int gamepad, GamepadAxis axis) override;
-  void set_gamepad_vibration(int gamepad, float leftMotor, float rightMotor,
-                             float duration) override;
   Vec2 get_mouse_position() override;
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;

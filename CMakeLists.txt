@@ -36,8 +36,9 @@ FetchContent_MakeAvailable(Corrosion)
 
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/format/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/gamepad/Cargo.toml)
 
-set(RUST_LINK_ARGS internal_rust_format image_rs)
+set(RUST_LINK_ARGS internal_rust_format image_rs gamepad_rs)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 
@@ -120,5 +121,5 @@ else()
     include_directories(${Vulkan_INCLUDE_DIRS})
     include_directories(/usr/include/pipewire-0.3)
     include_directories(/usr/include/spa-0.2)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon xkbcommon-x11 udev)
 endif()

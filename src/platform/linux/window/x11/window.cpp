@@ -139,7 +139,7 @@ void X11Window::prepare() {
 };
 void X11Window::finish() {
   this->reset_state_map();
-  
+
   mMouseWheelMove = Vec2(0, 0);
   xcb_flush(mConn);
 };
@@ -284,6 +284,7 @@ void X11Window::event_handle(uint8_t ev_type) {
     }
     break;
   }
+  this->gamepad_state_update();
 }
 
 vkb::Instance X11Window::vkb() { return mVKBInst; };

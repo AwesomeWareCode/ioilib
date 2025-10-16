@@ -162,6 +162,7 @@ void Win32Window::prepare() {
     TranslateMessage(&msg);
     DispatchMessage(&msg);
   }
+  this->gamepad_state_update();
 }
 void Win32Window::finish() {
   this->reset_state_map();
@@ -176,5 +177,7 @@ Renderer *Win32Window::get_renderer(size_t idx) {
 };
 
 Window *WindowBuilder::build(std::string title) {
-  return new Win32Window(title, mFlags, mWidth, mHeight);
+  auto win = new Win32Window(title, mFlags, mWidth, mHeight);
+  win->internal_gamepad_setup();
+  return win;
 }

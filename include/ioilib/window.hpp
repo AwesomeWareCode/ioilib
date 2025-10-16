@@ -1,4 +1,5 @@
-#include "ioilib/audio.hpp"
+#include <ioilib/audio.hpp>
+#include <ioilib/gamepad.hpp>
 #include <ioilib/renderer.hpp>
 #include <ioilib/types.hpp>
 #include <stdbool.h>
@@ -43,6 +44,13 @@ public:
 };
 
 class Window {
+protected:
+  // Internal state for keeping track of gamepads (which is handled within Rust)
+  struct gilrs_state *mGamepadState;
+  void internal_gamepad_setup();
+  void gamepad_state_update();
+  friend class WindowBuilder;
+
 public:
   /// Grab the renderer that the Window will use, using the nth gpu.
   virtual Renderer *get_renderer(size_t gpu_idx) = 0;
@@ -115,24 +123,10 @@ public:
   virtual bool is_key_released(KeyboardKey key) = 0;
   /// Get the name of the key
   virtual std::string get_key_name(KeyboardKey key) = 0;
-  /// Checks if a gamepad is avaliable
-  virtual bool is_gamepad_avaliable(int gamepad) = 0;
-  /// Gets the name of this gamepad.
-  virtual std::string get_gamepad_name(int gamepad) = 0;
-  /// Check if this gamepad button is pressed
-  virtual bool is_gamepad_button_pressed(int gamepad, GamepadButton button) = 0;
-  /// Check if this gamepad button is held down
-  virtual bool is_gamepad_button_down(int gamepad, GamepadButton button) = 0;
-  /// Check if this gamepad button is released
-  virtual bool is_gamepad_button_released(int gamepad,
-                                          GamepadButton button) = 0;
-  /// Get the number of axises on this keypad
-  virtual int get_gamepad_axis_count(int gamepad) = 0;
-  /// Get the movement of this axis
-  virtual float get_gamepad_axis_movement(int gamepad, GamepadAxis axis) = 0;
-  /// Vibrate the gamepad
-  virtual void set_gamepad_vibration(int gamepad, float leftMotor,
-                                     float rightMotor, float duration) = 0;
+
+  /// Get the gamepads currently connected to the system.
+  std::vector<Gamepad> gamepads();
+
   /// Is this mouse button pressed?
   virtual bool is_mouse_button_pressed(MouseButton button) = 0;
   /// Is this mouse button held down?

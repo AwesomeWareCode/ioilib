@@ -187,6 +187,8 @@ void WaylandWindow::prepare() {
   } else {
     wl_display_cancel_read(mDisplay);
   }
+
+  this->gamepad_state_update();
 }
 
 void WaylandWindow::finish() {

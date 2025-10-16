@@ -39,34 +39,6 @@ void WaylandWindow::set_window_opacity(float opacity) {
 std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {
   panic("get_clipboard_contents unimplemented on wayland");
 }
-
-bool WaylandWindow::is_gamepad_avaliable(int gamepad) {
-  panic("is_gamepad_avaliable unimplemented on wayland");
-}
-std::string WaylandWindow::get_gamepad_name(int gamepad) {
-  panic("get_gamepad_name unimplemented on wayland");
-}
-bool WaylandWindow::is_gamepad_button_pressed(int gamepad,
-                                              GamepadButton button) {
-  panic("is_gamepad_button_pressed unimplemented on wayland");
-}
-bool WaylandWindow::is_gamepad_button_down(int gamepad, GamepadButton button) {
-  panic("is_gamepad_button_down unimplemented on wayland");
-}
-bool WaylandWindow::is_gamepad_button_released(int gamepad,
-                                               GamepadButton button) {
-  panic("is_gamepad_button_released unimplemented on wayland");
-};
-int WaylandWindow::get_gamepad_axis_count(int gamepad) {
-  panic("get_gamepad_axis_count unimplemented on wayland");
-}
-float WaylandWindow::get_gamepad_axis_movement(int gamepad, GamepadAxis axis) {
-  panic("get_gamepad_axis_movement unimplemented on wayland");
-}
-void WaylandWindow::set_gamepad_vibration(int gamepad, float leftMotor,
-                                          float rightMotor, float duration) {
-  panic("set_gamepad_vibration unimplemented on wayland");
-};
 void WaylandWindow::take_screenshot(std::string fileName) {
   panic("vulkan renderer doesn't implement take_screenshot");
 };
