@@ -1,7 +1,6 @@
 #include "shader.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
-#include "ShaderLang.h"
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
@@ -10,7 +9,6 @@
 #include <cstdint>
 #include <cstdlib>
 #include <glslang_c_shader_types.h>
-#include <memory>
 #include <mutex>
 #include <resource_limits_c.h>
 #include <vector>

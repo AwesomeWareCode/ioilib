@@ -70,8 +70,7 @@ pub extern "C" fn new_instance_holder(
         entry.create_instance(
             &vk::InstanceCreateInfoBuilder::default()
                 .enabled_extension_names(enabled_extension_names.as_slice())
-                .enabled_layer_names(enabled_layer_names.as_slice())
-                .build(),
+                .enabled_layer_names(enabled_layer_names.as_slice()),
             allocator,
         )
     }

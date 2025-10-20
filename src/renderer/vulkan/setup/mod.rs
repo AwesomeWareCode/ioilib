@@ -92,8 +92,7 @@ impl VSetup {
             queue_create_infos.push(
                 vk::DeviceQueueCreateInfoBuilder::default()
                     .queue_family_index(families.graphics_family as u32)
-                    .queue_priorities(&[QUEUE_PRIORITY])
-                    .build(),
+                    .queue_priorities(&[QUEUE_PRIORITY]),
             );
         }
         if families.present_family != -1 {
@@ -102,16 +101,14 @@ impl VSetup {
                     queue_create_infos.push(
                         vk::DeviceQueueCreateInfoBuilder::default()
                             .queue_family_index(families.present_family as u32)
-                            .queue_priorities(&[QUEUE_PRIORITY])
-                            .build(),
+                            .queue_priorities(&[QUEUE_PRIORITY]),
                     );
                 }
             } else {
                 queue_create_infos.push(
                     vk::DeviceQueueCreateInfoBuilder::default()
                         .queue_family_index(families.present_family as u32)
-                        .queue_priorities(&[QUEUE_PRIORITY])
-                        .build(),
+                        .queue_priorities(&[QUEUE_PRIORITY]),
                 );
             }
         }
@@ -127,8 +124,7 @@ impl VSetup {
         let create_info = vk::DeviceCreateInfoBuilder::default()
             .queue_create_infos(queue_create_infos.as_slice())
             .enabled_extension_names(&what)
-            .enabled_features(&features)
-            .build();
+            .enabled_features(&features);
 
         let logical_device = unsafe {
             inst.instance
