@@ -37,8 +37,9 @@ FetchContent_MakeAvailable(Corrosion)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/format/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
 corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/gamepad/Cargo.toml)
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/Cargo.toml)
 
-set(RUST_LINK_ARGS internal_rust_format image_rs gamepad_rs)
+set(RUST_LINK_ARGS internal_rust_format image_rs gamepad_rs vulkan_backend_rs)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 

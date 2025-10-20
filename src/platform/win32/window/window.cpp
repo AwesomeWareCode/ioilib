@@ -91,16 +91,12 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 #else
 #define ENABLE_VALIDATION false
 #endif
-  // make the vulkan instance, with basic debug features
-  mVKBInst = vkb::InstanceBuilder()
-                 .set_app_name(title.c_str())
-                 .request_validation_layers(ENABLE_VALIDATION)
 #ifdef IOILIB_DEBUG
-                 .use_default_debug_messenger()
+  mVkInstanceHolder = new_instance_holder(nullptr, true);
+#else
+  mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-                 .require_api_version(1, 0, 0)
-                 .build()
-                 .value();
+  auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   VkWin32SurfaceCreateInfoKHR createInfo{
       .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
@@ -110,8 +106,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
       .hwnd = mHWND,
   };
 
-  VK_CMD(vkCreateWin32SurfaceKHR(mVKBInst.instance, &createInfo, NULL,
-                                 &mVKSurface));
+  VK_CMD(vkCreateWin32SurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 };
 Win32Window::~Win32Window() {
   free((void *)mWndClass.lpszClassName);
@@ -152,8 +147,10 @@ WindowFlags Win32Window::flags() { return mFlags; }
 void Win32Window::set_flags(WindowFlags flags) { mFlags = flags; }
 bool Win32Window::should_close() { return !mRunning; }
 
-vkb::Instance Win32Window::vkb() { return mVKBInst; }
-VkInstance Win32Window::vk_instance() { return mVKBInst.instance; }
+// vkb::Instance Win32Window::vkb() { return mVKBInst; }
+VkInstance Win32Window::vk_instance() {
+  return instance_holder_get_instance(this->mVkInstanceHolder);
+}
 VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 
 void Win32Window::prepare() {

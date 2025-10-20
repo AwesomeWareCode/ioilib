@@ -1,4 +1,5 @@
 #include "../window.hpp"
+#include <ioilib/utils/print.hpp>
 
 void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
                                   uint32_t name, const char *interface,
@@ -34,7 +35,7 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     self->mCursorShape = (struct wp_cursor_shape_manager_v1 *)wl_registry_bind(
         registry, name, &wp_cursor_shape_manager_v1_interface, 1);
   } else {
-    // println("unhandled interface: {}\n", inter.c_str());
+    println("unhandled interface: {}\n", inter.c_str());
   }
 }
 

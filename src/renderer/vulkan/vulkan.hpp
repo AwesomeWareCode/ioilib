@@ -187,6 +187,7 @@ public:
   do {                                                                         \
     VkResult res = cmd;                                                        \
     if (res != VK_SUCCESS) {                                                   \
-      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, res);                \
+      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__,                      \
+            string_VkResult(res));                                             \
     }                                                                          \
   } while (0);

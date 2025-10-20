@@ -16,7 +16,7 @@ class Win32Window : public DesktopPlatform {
   WindowFlags mFlags;
   bool mRunning = true;
 
-  vkb::Instance mVKBInst;
+  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
   RAWINPUT *mRawInput;
@@ -75,7 +75,8 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkb::Instance vkb() override;
+  // vkb::Instance vkb() override;
+  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };

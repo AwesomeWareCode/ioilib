@@ -45,7 +45,7 @@ class WaylandWindow : public DesktopPlatform {
 
   int mMouseEnterSerial = 0;
 
-  vkb::Instance mVKBInst;
+  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
   struct xdg_surface_listener mXDGSurfaceListener = {
@@ -199,7 +199,7 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkb::Instance vkb() override;
+  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };

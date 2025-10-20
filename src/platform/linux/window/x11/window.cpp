@@ -85,19 +85,15 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
 #else
 #define ENABLE_VALIDATION false
 #endif
-  // make the vulkan instance, with basic debug features
-  mVKBInst = vkb::InstanceBuilder()
-                 .set_app_name(title.c_str())
-                 .request_validation_layers(ENABLE_VALIDATION)
 #ifdef IOILIB_DEBUG
-                 .use_default_debug_messenger()
+  mVkInstanceHolder = new_instance_holder(nullptr, true);
+#else
+  mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-                 .require_api_version(1, 0, 0)
-                 .build()
-                 .value();
+  auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   PFN_vkCreateXcbSurfaceKHR fpCreateXcbSurfaceKHR =
-      (PFN_vkCreateXcbSurfaceKHR)vkGetInstanceProcAddr(mVKBInst,
+      (PFN_vkCreateXcbSurfaceKHR)vkGetInstanceProcAddr(inst,
                                                        "vkCreateXcbSurfaceKHR");
   if (!fpCreateXcbSurfaceKHR) {
     panic("Function pointer for vkCreateXcbSurfaceKHR not found.");
@@ -110,7 +106,7 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   };
 
   VkResult res;
-  if ((res = fpCreateXcbSurfaceKHR(mVKBInst, &info, nullptr, &mVKSurface)) !=
+  if ((res = fpCreateXcbSurfaceKHR(inst, &info, nullptr, &mVKSurface)) !=
       VK_SUCCESS) {
     panic("Failed to create Vulkan surface from xcb: {}", string_VkResult(res));
   }
@@ -287,8 +283,10 @@ void X11Window::event_handle(uint8_t ev_type) {
   this->gamepad_state_update();
 }
 
-vkb::Instance X11Window::vkb() { return mVKBInst; };
-VkInstance X11Window::vk_instance() { return mVKBInst.instance; };
+// vkb::Instance X11Window::vkb() { return mVKBInst; };
+VkInstance X11Window::vk_instance() {
+  return instance_holder_get_instance(this->mVkInstanceHolder);
+};
 VkSurfaceKHR X11Window::vk_surface() { return mVKSurface; };
 
 Renderer *X11Window::get_renderer(size_t idx) {

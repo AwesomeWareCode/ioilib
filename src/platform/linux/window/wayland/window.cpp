@@ -92,16 +92,12 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 #endif
 
   println("debug build: {}", ENABLE_VALIDATION ? "true" : "false");
-  // make the vulkan instance, with basic debug features
-  mVKBInst = vkb::InstanceBuilder()
-                 .set_app_name(title.c_str())
-                 .request_validation_layers(ENABLE_VALIDATION)
 #ifdef IOILIB_DEBUG
-                 .use_default_debug_messenger()
+  mVkInstanceHolder = new_instance_holder(nullptr, true);
+#else
+  mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-                 .require_api_version(1, 0, 0)
-                 .build()
-                 .value();
+  auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   VkWaylandSurfaceCreateInfoKHR createInfo = (VkWaylandSurfaceCreateInfoKHR){
       .sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
@@ -110,20 +106,20 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
       .display = mDisplay,
       .surface = mSurface};
 
-  VK_CMD(vkCreateWaylandSurfaceKHR(mVKBInst.instance, &createInfo, NULL,
-                                   &mVKSurface));
+  VK_CMD(vkCreateWaylandSurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 
   wl_surface_commit(mSurface);
 }
 
 WaylandWindow::~WaylandWindow() {
+  auto inst = instance_holder_get_instance(mVkInstanceHolder);
   xdg_toplevel_destroy(mXDGTopLevel);
   xdg_surface_destroy(mXDGSurface);
   wl_surface_destroy(mSurface);
 
-  vkDestroySurfaceKHR(mVKBInst, mVKSurface, nullptr);
+  vkDestroySurfaceKHR(inst, mVKSurface, nullptr);
 
-  vkDestroyInstance(mVKBInst, nullptr);
+  vkDestroyInstance(inst, nullptr);
 
   // wl_buffer_destroy(buffer);
 }
@@ -133,8 +129,10 @@ bool WaylandWindow::should_close() {
   return !running;
 }
 
-vkb::Instance WaylandWindow::vkb() { return this->mVKBInst; }
-VkInstance WaylandWindow::vk_instance() { return this->mVKBInst.instance; }
+// vkb::Instance WaylandWindow::vkb() { return this->mVKBInst; }
+VkInstance WaylandWindow::vk_instance() {
+  return instance_holder_get_instance(this->mVkInstanceHolder);
+}
 VkSurfaceKHR WaylandWindow::vk_surface() { return this->mVKSurface; }
 int WaylandWindow::width() { return this->mWidth; }
 int WaylandWindow::height() { return this->mHeight; }

@@ -21,7 +21,7 @@ class X11Window : public DesktopPlatform {
   xcb_screen_t *mScreen;
   xcb_window_t mWindow = -1;
   xcb_generic_event_t *mEvent = nullptr;
-  vkb::Instance mVKBInst;
+  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
   xcb_key_symbols_t *mSyms;
@@ -76,7 +76,7 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkb::Instance vkb() override;
+  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };

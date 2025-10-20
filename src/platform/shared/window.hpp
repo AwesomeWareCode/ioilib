@@ -6,15 +6,16 @@ Definitions for virtual classes that are only needed internally.
 
 #pragma once
 
-#include "../../utils/VkBootstrap/VkBootstrap.h"
+#include "../../renderer/vulkan/instance_holder.h"
+#include <cassert>
 #include <ioilib/window.hpp>
 #include <vector>
 
-class WindowWithVulkan: public Window {
+class WindowWithVulkan : public Window {
 public:
   std::vector<GPUInfo> get_gpus() override;
 
-  virtual vkb::Instance vkb() = 0;
+  virtual vkInstanceHolder vk_instance_holder() = 0;
   virtual VkInstance vk_instance() = 0;
   virtual VkSurfaceKHR vk_surface() = 0;
 
@@ -29,17 +30,17 @@ public:
 
 class DesktopPlatform : public WindowWithVulkan {
 public:
-    std::unordered_map<unsigned int, unsigned int> keyStateMap;
-    uint8_t mouseButtonMap[7] = { 0 };
+  std::unordered_map<unsigned int, unsigned int> keyStateMap;
+  uint8_t mouseButtonMap[7] = {0};
 
-    bool is_key_pressed(KeyboardKey key) override;
-    bool is_key_down(KeyboardKey key) override;
-    bool is_key_released(KeyboardKey key) override;
-    bool is_mouse_button_pressed(MouseButton button) override;
-    bool is_mouse_button_down(MouseButton button) override;
-    bool is_mouse_button_released(MouseButton button) override;
+  bool is_key_pressed(KeyboardKey key) override;
+  bool is_key_down(KeyboardKey key) override;
+  bool is_key_released(KeyboardKey key) override;
+  bool is_mouse_button_pressed(MouseButton button) override;
+  bool is_mouse_button_down(MouseButton button) override;
+  bool is_mouse_button_released(MouseButton button) override;
 
-    void reset_state_map();
+  void reset_state_map();
 };
 
 typedef enum WINDOW_BACKEND_ENUM {

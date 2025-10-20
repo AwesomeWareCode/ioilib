@@ -18,13 +18,13 @@ CommandPool *CommandPool::create(VulkanRenderer *r) {
   auto device = setup->physical_device();
   auto logicalDevice = setup->logical_device();
 
-  auto families = setup->get_queue_families(r->window(), device);
+  auto families = setup->get_queue_families(r->window()->vk_surface(), device);
 
   uint32_t family;
-  if (families.graphicsFamily.has_value()) {
-    family = families.graphicsFamily.value();
+  if (families.graphicsFamily != -1) {
+    family = families.graphicsFamily;
   } else {
-    family = families.presentFamily.value();
+    family = families.presentFamily;
   }
   VkCommandPoolCreateInfo poolInfo = {
       .sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
