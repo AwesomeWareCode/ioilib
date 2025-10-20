@@ -150,6 +150,10 @@ extern "C" fn gilrs_get_gamepads(
         })
         .collect::<Vec<_>>();
 
+    if(gamepads.len() == 0) {
+        return null_mut();
+    }
+
     unsafe {
         *size = gamepads.len();
     }

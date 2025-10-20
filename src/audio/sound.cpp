@@ -4,8 +4,13 @@
 #include <ioilib/audio.hpp>
 #include <ioilib/utils/print.hpp>
 
+#ifdef WIN32
+#include <locale>
+#include <codecvt>
+#endif
+
 std::expected<Sound, std::string>
-AudioContext::load_sound_from_file(const char *st, uint32_t channels,
+AudioContext::load_sound_from_file(std::filesystem::path st, uint32_t channels,
                                    uint32_t rate) {
   Sound sound;
   ma_result result;
@@ -23,8 +28,10 @@ AudioContext::load_sound_from_file(const char *st, uint32_t channels,
     panic("engine initialization failed!");
   };
 
-  println("loading {}", st);
-  result = ma_sound_init_from_file(&sound.inner->engine, st, 0, NULL, NULL,
+  auto str = st.string();
+
+  //println("loading {}", st);
+  result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL, NULL,
                                    &sound.inner->sound);
   if (result != MA_SUCCESS) {
     return std::unexpected(format("failed to load sound: {}.", result));

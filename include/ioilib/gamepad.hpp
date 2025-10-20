@@ -3,6 +3,7 @@
 // gamepad button
 #include <cstdint>
 #include <string>
+#include "types.hpp"
 
 enum class GamepadButton : uint8_t {
   South = 1,
@@ -47,17 +48,17 @@ class Gamepad {
 
 public:
   /// Checks if a gamepad is connected
-  bool is_connected();
+  IOILIB_EXPORT bool is_connected();
   /// Gets the name of this gamepad.
-  std::string name();
+  IOILIB_EXPORT std::string name();
   /// Check if this gamepad button is pressed
-  bool is_button_pressed(GamepadButton button);
+  IOILIB_EXPORT bool is_button_pressed(GamepadButton button);
   /// Check if this gamepad button is held down
-  bool is_button_down(GamepadButton button);
+  IOILIB_EXPORT bool is_button_down(GamepadButton button);
   /// Check if this gamepad button is released
-  bool is_button_released(GamepadButton button);
+  IOILIB_EXPORT bool is_button_released(GamepadButton button);
   /// Get the movement of this axis
-  float axis_movement(GamepadAxis axis);
+  IOILIB_EXPORT float axis_movement(GamepadAxis axis);
   /// Vibrate the gamepad
-  void set_vibration(float weak, float strong, uint32_t ms);
+  IOILIB_EXPORT void set_vibration(float weak, float strong, uint32_t ms);
 };
