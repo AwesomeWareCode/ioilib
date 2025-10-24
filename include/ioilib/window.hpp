@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 #pragma once
 
@@ -125,7 +124,7 @@ public:
   virtual std::string get_key_name(KeyboardKey key) = 0;
 
   /// Get the gamepads currently connected to the system.
-  std::vector<Gamepad> gamepads();
+  IOILIB_EXPORT std::vector<Gamepad> gamepads();
 
   /// Is this mouse button pressed?
   virtual bool is_mouse_button_pressed(MouseButton button) = 0;

@@ -33,9 +33,9 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 
   DWORD windowStyle = WS_OVERLAPPEDWINDOW;
 
-  if (!flags.borderlessWindowedMode) {
-    windowStyle |= WS_OVERLAPPEDWINDOW;
-  }
+  //if (!flags.borderlessWindowedMode) {
+  //  windowStyle |= WS_OVERLAPPEDWINDOW;
+  //}
   if (flags.vsyncHint) {
   };
   if (flags.fullscreenMode) {

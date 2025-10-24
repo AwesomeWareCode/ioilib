@@ -1,5 +1,6 @@
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
 
+use vulkanalia::loader::LibloadingLoader;
 use vulkanalia::{
     Entry, Instance,
     vk::{self, EntryV1_0, ExtDebugUtilsExtensionInstanceCommands, Handle, InstanceV1_0},
@@ -21,7 +22,6 @@ pub extern "C" fn new_instance_holder(
 
     #[cfg(not(target_os = "windows"))]
     let loader = unsafe {
-        use vulkanalia::loader::LibloadingLoader;
         LibloadingLoader::new("libvulkan.so").unwrap()
     };
     #[cfg(target_os = "windows")]

@@ -1,9 +1,11 @@
 #include <functional>
 #include <string>
+#include "../types.hpp"
 
 #pragma once
 
-template <typename T> void internal_formatter_push(T t);
+template <typename T> 
+IOILIB_EXPORT void internal_formatter_push(T t);
 
 template <typename T>
   requires std::is_enum_v<T>
@@ -11,9 +13,9 @@ static void internal_formatter_push(T t) {
   internal_formatter_push((int)t);
 };
 
-std::string internal_formatter_function(std::string fmt,
+IOILIB_EXPORT std::string internal_formatter_function(std::string fmt,
                                         std::function<void()> f);
-std::u16string internal_formatter_function_u16(std::u16string fmt,
+IOILIB_EXPORT std::u16string internal_formatter_function_u16(std::u16string fmt,
                                                std::function<void()> f);
 /// Custom formatter function that uses Rust's instead.
 template <typename... Arg>

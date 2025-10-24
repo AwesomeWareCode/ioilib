@@ -4,6 +4,8 @@
 #include <expected>
 #include <functional>
 #include <string>
+#include <filesystem>
+#include "types.hpp"
 
 /**
   Callback for audio streams. Set bytes here accordingly
@@ -20,21 +22,21 @@ class AudioStream {
   friend class AudioContext;
 
 public:
-  ~AudioStream() {};
+  IOILIB_EXPORT ~AudioStream() {};
 
   /**
       Set the callback for the audio stream
     */
-  void set_callback(AudioCallback callback, void *userdata);
+  IOILIB_EXPORT void set_callback(AudioCallback callback, void *userdata);
 
   /**
     Get the stream's volume
   */
-  double volume();
+  IOILIB_EXPORT double volume();
   /**
     Set the stream's volume
   */
-  void set_volume(double vol);
+  IOILIB_EXPORT void set_volume(double vol);
 };
 
 class Sound {
@@ -43,10 +45,10 @@ class Sound {
   friend class AudioContext;
 
 public:
-  double volume();
-  void set_volume(double vol);
-  void play();
-  ~Sound();
+  IOILIB_EXPORT double volume();
+  IOILIB_EXPORT void set_volume(double vol);
+  IOILIB_EXPORT void play();
+  IOILIB_EXPORT ~Sound();
 };
 
 /**
@@ -58,18 +60,18 @@ class AudioContext {
 
 public:
   // Create a new AudioContext.
-  static AudioContext *create();
+  IOILIB_EXPORT static AudioContext *create();
 
   // Create a new stream to upload audio into.
-  AudioStream *new_stream(uint32_t channels, uint32_t rate, double volume);
+  IOILIB_EXPORT AudioStream *new_stream(uint32_t channels, uint32_t rate, double volume);
 
   // Whether the audio context has actually been loaded. The AudioContext
   // functions don't throw errors, so this returns false if the OS's audio
   // library is missing.
-  bool loaded();
+  IOILIB_EXPORT bool loaded();
 
-  std::expected<Sound, std::string>
-  load_sound_from_file(const char *st, uint32_t channels, uint32_t rate);
+  IOILIB_EXPORT std::expected<Sound, std::string>
+  load_sound_from_file(std::filesystem::path st, uint32_t channels, uint32_t rate);
 
-  ~AudioContext() {};
+  IOILIB_EXPORT ~AudioContext() {};
 };
