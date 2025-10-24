@@ -4,29 +4,66 @@
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
 
-class CommandPool : public HasVulkanRenderer {
-  VkCommandPool mPool;
-  VkCommandBuffer mBuffer;
-  size_t mIndex;
+extern "C" {
+struct rs_CommandPool *rs_CommandPool_create(struct rs_VSetup *, VkSurfaceKHR);
+void rs_CommandPool_drop(struct rs_CommandPool *, struct rs_VSetup *);
+void rs_CommandPool_push_framebuffer(struct rs_CommandPool *, VkFramebuffer fb);
+void rs_CommandPool_clear_framebuffers(struct rs_CommandPool *,
+                                       struct rs_VSetup *);
+VkCommandBuffer rs_CommandPool_buffer(struct rs_CommandPool *);
+void rs_CommandPool_transition_image(struct rs_CommandPool *,
+                                     struct rs_VSetup *, VkImage img,
+                                     VkImageLayout oldLayout,
+                                     VkImageLayout newLayout);
+}
 
-protected:
-  CommandPool() {};
+class CommandPool : public HasVulkanRenderer {
+  struct rs_CommandPool *mRS;
+
   void transition_image(VkImage img, VkImageLayout oldLayout,
-                        VkImageLayout newLayout);
+                        VkImageLayout newLayout) {
+    rs_CommandPool_transition_image(mRS, renderer()->setup()->mRS, img,
+                                    oldLayout, newLayout);
+  };
 
 public:
-  std::list<VkFramebuffer> framebuffers;
+  static CommandPool *create(VulkanRenderer *r) {
+    CommandPool *th = new CommandPool();
 
-  static CommandPool *create(VulkanRenderer *r);
-  void alloc_buffers(VkCommandBufferLevel level, VkCommandBuffer *buffers,
-                     uint32_t num);
-  void free_buffers(VkCommandBuffer *buffers, uint32_t num);
-  ~CommandPool();
+    th->set_renderer(r);
 
-  VkCommandBuffer buffer() { return mBuffer; }
-  void transition_image_vtex(VulkanTexture *tex, VkImageLayout newLayout);
-  void transition_image_swapchain(SwapchainImage *tex, VkImageLayout newLayout);
+    th->mRS = rs_CommandPool_create(r->setup()->mRS, r->window()->vk_surface());
 
-  void untransition_image_vtex(VulkanTexture *tex);
-  void untransition_image_swapchain(SwapchainImage *tex);
+    return th;
+  };
+  ~CommandPool() { rs_CommandPool_drop(this->mRS, renderer()->setup()->mRS); };
+
+  VkCommandBuffer buffer() { return rs_CommandPool_buffer(this->mRS); };
+  void push_framebuffer(VkFramebuffer fb) {
+    rs_CommandPool_push_framebuffer(this->mRS, fb);
+  }
+  void clear_framebuffers() {
+    rs_CommandPool_clear_framebuffers(this->mRS, renderer()->setup()->mRS);
+  }
+
+  void transition_image_vtex(VulkanTexture *tex, VkImageLayout newLayout) {
+    this->transition_image(tex->image(), tex->old_layout(), newLayout);
+    tex->register_cur_layout(newLayout);
+  };
+  void transition_image_swapchain(SwapchainImage *tex,
+                                  VkImageLayout newLayout) {
+
+    this->transition_image(tex->image, tex->old_layout(), newLayout);
+    tex->register_cur_layout(newLayout);
+  };
+
+  void untransition_image_vtex(VulkanTexture *tex) {
+    transition_image_vtex(tex, tex->old_layout());
+    tex->unregister_cur_layout();
+  }
+
+  void untransition_image_swapchain(SwapchainImage *tex) {
+    transition_image_swapchain(tex, tex->old_layout());
+    tex->unregister_cur_layout();
+  }
 };

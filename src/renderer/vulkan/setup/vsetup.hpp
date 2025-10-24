@@ -37,6 +37,8 @@ class VSetup : public HasVulkanRenderer {
 
   ~VSetup();
 
+  friend class CommandPool;
+
 public:
   static VSetup *create(VulkanRenderer *, size_t idx);
 

@@ -1,12 +1,11 @@
 use std::{
     alloc::{Layout, alloc},
-    collections::HashSet,
     ptr::null_mut,
 };
 
 use vulkanalia::{
     Device,
-    vk::{self, DeviceV1_0, EntryV1_0, InstanceV1_0},
+    vk::{self, DeviceV1_0, InstanceV1_0},
 };
 
 use crate::instance_holder::VkInstanceHolder;
@@ -25,10 +24,10 @@ unsafe extern "C" {
 }
 
 #[repr(C)]
-struct QueueFamilies {
-    graphics_family: i32,
-    present_family: i32,
-    present_support: vk::Bool32,
+pub struct QueueFamilies {
+    pub graphics_family: i32,
+    pub present_family: i32,
+    // present_support: vk::Bool32,
 }
 
 pub struct VSetup {
@@ -40,7 +39,7 @@ pub struct VSetup {
 }
 
 impl VSetup {
-    fn new(inst: &'static mut VkInstanceHolder, surface: vk::SurfaceKHR, idx: usize) -> Self {
+    pub fn new(inst: &'static mut VkInstanceHolder, surface: vk::SurfaceKHR, idx: usize) -> Self {
         // choose physical device
         let mut physical_device_len = 0;
 
@@ -86,8 +85,9 @@ impl VSetup {
         const QUEUE_PRIORITY: f32 = 1.0;
 
         let mut queue_create_infos = vec![];
-        let families =
-            unsafe { vsetup_get_queue_families(surface, physical_devices[physical_device_index]) };
+
+        let families = VSetup::get_queue_families(surface, physical_devices[physical_device_index]);
+
         if families.graphics_family != -1 {
             queue_create_infos.push(
                 vk::DeviceQueueCreateInfoBuilder::default()
@@ -153,20 +153,27 @@ impl VSetup {
         }
     }
 
-    fn physical_device(&self) -> vk::PhysicalDevice {
+    pub fn physical_device(&self) -> vk::PhysicalDevice {
         self.physical_devices[self.physical_device_index]
     }
-    fn physical_device_num(&self) -> usize {
+    pub fn physical_device_num(&self) -> usize {
         self.physical_devices.len()
     }
-    fn graphics_queue(&self) -> vk::Queue {
+    pub fn graphics_queue(&self) -> vk::Queue {
         self.graphics_queue.unwrap()
     }
-    fn present_queue(&self) -> vk::Queue {
+    pub fn present_queue(&self) -> vk::Queue {
         self.present_queue.unwrap()
     }
-    fn logical_device(&self) -> vk::Device {
-        self.logical_device.handle()
+    pub fn logical_device(&self) -> &Device {
+        &self.logical_device
+    }
+
+    pub fn get_queue_families(
+        surface: vk::SurfaceKHR,
+        device: vk::PhysicalDevice,
+    ) -> QueueFamilies {
+        unsafe { vsetup_get_queue_families(surface, device) }
     }
 }
 
@@ -229,5 +236,5 @@ pub extern "C" fn rs_vsetup_logical_device(setup: *mut VSetup) -> vk::Device {
     assert!(setup.is_aligned());
 
     let setup = unsafe { setup.as_mut() }.unwrap();
-    return setup.logical_device();
+    return setup.logical_device().handle();
 }
