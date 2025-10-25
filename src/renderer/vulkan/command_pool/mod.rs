@@ -69,7 +69,7 @@ impl CommandPool {
             .base_mip_level(0)
             .level_count(1)
             .base_array_layer(0)
-            .level_count(1);
+            .layer_count(1);
 
         let barrier = vk::ImageMemoryBarrierBuilder::default()
             .old_layout(old_layout)
@@ -83,8 +83,8 @@ impl CommandPool {
                 PipelineStageFlags::TRANSFER,
                 PipelineStageFlags::TRANSFER,
                 DependencyFlags::empty(),
-                &[MemoryBarrier::default()],
-                &[BufferMemoryBarrier::default()],
+                &[] as &[MemoryBarrier],
+                &[] as &[BufferMemoryBarrier],
                 &[barrier],
             )
         };
