@@ -141,7 +141,7 @@ void VulkanRenderer::set_shader(Shader *shader) {
     VkImageView attachments[] = {imageViews[i]};
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
+        .renderPass = vshader->mRenderPass,
         .attachmentCount = 1,
         .pAttachments = attachments,
         .width = extent.width,

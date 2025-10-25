@@ -11,7 +11,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-      .renderPass = vshader->mRenderPass->inner(),
+      .renderPass = vshader->mRenderPass,
       .framebuffer = self->mFramebuffers[self->mImageIndex],
       .renderArea =
           {

@@ -2,7 +2,6 @@
 
 #include "../vulkan.hpp"
 #include "buffer/vertex.hpp"
-#include "render_pass/render_pass.hpp"
 #include <ioilib/shader.hpp>
 #include <ioilib/types.hpp>
 #include <string>
@@ -26,7 +25,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VkDescriptorPool mDescPool = nullptr;
   std::vector<VkDescriptorSet> mDescSets;
 
-  RenderPass *mRenderPass = nullptr;
+  VkRenderPass mRenderPass = nullptr;
 
   VkShaderModule mShaderModule = nullptr;
 

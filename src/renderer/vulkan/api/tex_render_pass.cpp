@@ -17,7 +17,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
     VkFramebufferCreateInfo framebufferInfo{
         .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
+        .renderPass = vshader->mRenderPass,
         .attachmentCount = 1,
         .pAttachments = attachments,
         .width = (uint32_t)img->width(),
@@ -37,7 +37,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-        .renderPass = vshader->mRenderPass->inner(),
+        .renderPass = vshader->mRenderPass,
         .framebuffer = framebuffer,
         .renderArea =
             {

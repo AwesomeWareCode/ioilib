@@ -282,7 +282,52 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   VK_CMD(vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr,
                                 &this->mPipelineLayout));
 
-  this->mRenderPass = RenderPass::create(this->renderer(), format);
+  VkAttachmentDescription colorAttachment{
+      .format = format,
+      .samples = VK_SAMPLE_COUNT_1_BIT,
+      .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,   // we don't really care about the
+                                               // state of the previous load op.
+      .storeOp = VK_ATTACHMENT_STORE_OP_STORE, // we want the rendered contents
+                                               // to be readable later.
+
+      .stencilLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
+      .stencilStoreOp = VK_ATTACHMENT_STORE_OP_STORE,
+
+      .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
+      .finalLayout = VK_IMAGE_LAYOUT_GENERAL,
+  };
+
+  // We only want to do one subpass, post-processing shit is done by the shader.
+  VkAttachmentReference colorAttachmentRef{
+      .attachment = 0,
+      .layout = VK_IMAGE_LAYOUT_GENERAL,
+  };
+
+  VkSubpassDescription subpass{
+      .colorAttachmentCount = 1,
+      .pColorAttachments = &colorAttachmentRef,
+  };
+
+  VkSubpassDependency dependency{};
+  dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+  dependency.dstSubpass = 0;
+  dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  dependency.srcAccessMask = 0;
+  dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+  dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+  dependency.dependencyFlags = 0;
+
+  VkRenderPassCreateInfo renderPassInfo{
+      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
+      .attachmentCount = 1,
+      .pAttachments = &colorAttachment,
+      .subpassCount = 1,
+      .pSubpasses = &subpass,
+      .dependencyCount = 1,
+      .pDependencies = &dependency,
+  };
+
+  VK_CMD(vkCreateRenderPass(device, &renderPassInfo, nullptr, &mRenderPass));
 
   VkGraphicsPipelineCreateInfo pipelineInfo{
       .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
@@ -297,7 +342,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .pColorBlendState = &colorBlending,
       .pDynamicState = &dynamicState,
       .layout = this->mPipelineLayout,
-      .renderPass = this->mRenderPass->inner(),
+      .renderPass = this->mRenderPass,
       .subpass = 0,
       .basePipelineHandle = VK_NULL_HANDLE,
       .basePipelineIndex = -1,
@@ -390,6 +435,7 @@ void VulkanShader::destroy() {
   for (int i = 0; i < mDescLayouts.size(); i++) {
     vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
   }
+  // vkDestroyRenderPass(device, mRenderPass, nullptr);
 }
 VulkanShader::VulkanShader() {}
 
