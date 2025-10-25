@@ -1,8 +1,8 @@
 use std::collections::LinkedList;
 
 use vulkanalia::vk::{
-    self, BufferMemoryBarrier, CommandBufferLevel, DependencyFlags, DeviceV1_0, ImageAspectFlags,
-    MemoryBarrier, PipelineStageFlags,
+    self, AccessFlags, BufferMemoryBarrier, CommandBufferLevel, DependencyFlags, DeviceV1_0,
+    HasBuilder, ImageAspectFlags, MemoryBarrier, PipelineStageFlags,
 };
 
 use crate::setup::VSetup;
@@ -29,13 +29,13 @@ impl CommandPool {
             }
         };
 
-        let pool_info = vk::CommandPoolCreateInfoBuilder::default()
+        let pool_info = vk::CommandPoolCreateInfo::builder()
             .flags(vk::CommandPoolCreateFlags::RESET_COMMAND_BUFFER)
             .queue_family_index(family);
 
         let pool = unsafe { logical_device.create_command_pool(&pool_info, None) }.unwrap();
 
-        let alloc_info = vk::CommandBufferAllocateInfoBuilder::default()
+        let alloc_info = vk::CommandBufferAllocateInfo::builder()
             .command_pool(pool)
             .level(CommandBufferLevel::PRIMARY)
             .command_buffer_count(1);
@@ -64,18 +64,22 @@ impl CommandPool {
         old_layout: vk::ImageLayout,
         new_layout: vk::ImageLayout,
     ) {
-        let subresource_range = vk::ImageSubresourceRangeBuilder::default()
-            .aspect_mask(ImageAspectFlags::COLOR)
-            .base_mip_level(0)
-            .level_count(1)
-            .base_array_layer(0)
-            .level_count(1);
-
-        let barrier = vk::ImageMemoryBarrierBuilder::default()
+        let barrier = vk::ImageMemoryBarrier::builder()
+            .src_access_mask(AccessFlags::empty())
+            .dst_access_mask(AccessFlags::empty())
             .old_layout(old_layout)
             .new_layout(new_layout)
+            .src_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
+            .dst_queue_family_index(vk::QUEUE_FAMILY_IGNORED)
             .image(img)
-            .subresource_range(subresource_range);
+            .subresource_range(
+                vk::ImageSubresourceRange::builder()
+                    .aspect_mask(ImageAspectFlags::COLOR)
+                    .base_mip_level(0)
+                    .level_count(1)
+                    .base_array_layer(0)
+                    .layer_count(1),
+            );
 
         unsafe {
             setup.logical_device().cmd_pipeline_barrier(
@@ -83,8 +87,8 @@ impl CommandPool {
                 PipelineStageFlags::TRANSFER,
                 PipelineStageFlags::TRANSFER,
                 DependencyFlags::empty(),
-                &[MemoryBarrier::default()],
-                &[BufferMemoryBarrier::default()],
+                &[] as &[MemoryBarrier],
+                &[] as &[BufferMemoryBarrier],
                 &[barrier],
             )
         };
@@ -152,8 +156,8 @@ extern "C" fn rs_CommandPool_transition_image(
     cmd_pool: *mut CommandPool,
     setup: *mut VSetup,
     img: vk::Image,
-    old_layout: vk::ImageLayout,
-    new_layout: vk::ImageLayout,
+    old_layout: i32,
+    new_layout: i32,
 ) {
     assert!(!cmd_pool.is_null());
     assert!(cmd_pool.is_aligned());
@@ -164,7 +168,13 @@ extern "C" fn rs_CommandPool_transition_image(
 
     let cmd_pool = unsafe { cmd_pool.as_mut() }.unwrap();
 
-    cmd_pool.transition_image(setup, img, old_layout, new_layout);
+    // println!("{} {}", old_layout, new_layout);
+    cmd_pool.transition_image(
+        setup,
+        img,
+        vk::ImageLayout::from_raw(old_layout),
+        vk::ImageLayout::from_raw(new_layout),
+    );
 }
 
 #[unsafe(no_mangle)]

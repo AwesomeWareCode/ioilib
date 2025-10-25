@@ -1,6 +1,7 @@
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
 
 use vulkanalia::loader::LibloadingLoader;
+use vulkanalia::vk::{ApplicationInfo, HasBuilder};
 use vulkanalia::{
     Entry, Instance,
     vk::{self, EntryV1_0, ExtDebugUtilsExtensionInstanceCommands, Handle, InstanceV1_0},
@@ -21,9 +22,7 @@ pub extern "C" fn new_instance_holder(
     let allocator = unsafe { allocator.as_ref() };
 
     #[cfg(not(target_os = "windows"))]
-    let loader = unsafe {
-        LibloadingLoader::new("libvulkan.so").unwrap()
-    };
+    let loader = unsafe { LibloadingLoader::new("libvulkan.so").unwrap() };
     #[cfg(target_os = "windows")]
     let loader = unsafe { LibloadingLoader::new("vulkan-1.dll").unwrap() };
 
@@ -66,18 +65,26 @@ pub extern "C" fn new_instance_holder(
             );
         }
     }
+
+    let application_info = vk::ApplicationInfo::builder()
+        .application_name(b"Vulkan Tutorial\0")
+        .application_version(vk::make_version(1, 1, 0))
+        .engine_name(b"No Engine\0")
+        .engine_version(vk::make_version(1, 0, 0))
+        .api_version(vk::make_version(1, 1, 0));
     let instance = unsafe {
         entry.create_instance(
-            &vk::InstanceCreateInfoBuilder::default()
+            &vk::InstanceCreateInfo::builder()
                 .enabled_extension_names(enabled_extension_names.as_slice())
-                .enabled_layer_names(enabled_layer_names.as_slice()),
+                .enabled_layer_names(enabled_layer_names.as_slice())
+                .application_info(&application_info),
             allocator,
         )
     }
     .unwrap();
 
     let debug_messenger = if debug {
-        let debug_info = vk::DebugUtilsMessengerCreateInfoEXTBuilder::default()
+        let debug_info = vk::DebugUtilsMessengerCreateInfoEXT::builder()
             .message_type(
                 vk::DebugUtilsMessageTypeFlagsEXT::GENERAL
                     | vk::DebugUtilsMessageTypeFlagsEXT::VALIDATION

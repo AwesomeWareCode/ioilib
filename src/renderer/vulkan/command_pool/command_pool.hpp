@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
@@ -22,7 +23,7 @@ class CommandPool : public HasVulkanRenderer {
 
   void transition_image(VkImage img, VkImageLayout oldLayout,
                         VkImageLayout newLayout) {
-    rs_CommandPool_transition_image(mRS, renderer()->setup()->mRS, img,
+    rs_CommandPool_transition_image(mRS, renderer()->setup()->rs(), img,
                                     oldLayout, newLayout);
   };
 
@@ -32,18 +33,19 @@ public:
 
     th->set_renderer(r);
 
-    th->mRS = rs_CommandPool_create(r->setup()->mRS, r->window()->vk_surface());
+    th->mRS =
+        rs_CommandPool_create(r->setup()->rs(), r->window()->vk_surface());
 
     return th;
   };
-  ~CommandPool() { rs_CommandPool_drop(this->mRS, renderer()->setup()->mRS); };
+  ~CommandPool() { rs_CommandPool_drop(this->mRS, renderer()->setup()->rs()); };
 
   VkCommandBuffer buffer() { return rs_CommandPool_buffer(this->mRS); };
   void push_framebuffer(VkFramebuffer fb) {
     rs_CommandPool_push_framebuffer(this->mRS, fb);
   }
   void clear_framebuffers() {
-    rs_CommandPool_clear_framebuffers(this->mRS, renderer()->setup()->mRS);
+    rs_CommandPool_clear_framebuffers(this->mRS, renderer()->setup()->rs());
   }
 
   void transition_image_vtex(VulkanTexture *tex, VkImageLayout newLayout) {

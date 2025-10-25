@@ -108,8 +108,8 @@ public:
 };
 
 class SwapchainImage {
-  VkImageLayout mOldLayout;
-  VkImageLayout mCurLayout;
+  VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  VkImageLayout mCurLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
 public:
   uint32_t index;

@@ -37,8 +37,6 @@ class VSetup : public HasVulkanRenderer {
 
   ~VSetup();
 
-  friend class CommandPool;
-
 public:
   static VSetup *create(VulkanRenderer *, size_t idx);
 
@@ -67,6 +65,8 @@ public:
   static std::vector<VkPhysicalDevice>
   physical_devices(VkInstance inst, VkSurfaceKHR surface,
                    uint32_t *suitableIndex);
+
+  struct rs_VSetup *rs() { return mRS; }
 };
 
 // The device extensions that we wanna check for support for.

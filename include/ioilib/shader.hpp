@@ -140,6 +140,7 @@ class ShaderBuilder {
   std::unordered_map<std::string, Variable> mVariables;
 
   friend class VulkanRenderer;
+  friend class VulkanShader;
 
 public:
   IOILIB_EXPORT ShaderBuilder();

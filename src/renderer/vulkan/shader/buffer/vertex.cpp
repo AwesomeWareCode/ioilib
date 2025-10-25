@@ -5,7 +5,8 @@
 #include <cstring>
 #include <vulkan/vulkan_core.h>
 
-VkVertexInputBindingDescription Vertex::binding_desc() {
+extern "C" {
+VkVertexInputBindingDescription vertex_binding_desc() {
   VkVertexInputBindingDescription desc{
       .binding = 0,
       .stride = sizeof(Vertex),
@@ -15,25 +16,26 @@ VkVertexInputBindingDescription Vertex::binding_desc() {
   return desc;
 }
 
-std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
+void vertex_attr_desc(VkVertexInputAttributeDescription *a,
+                      VkVertexInputAttributeDescription *b,
+                      VkVertexInputAttributeDescription *c) {
   std::array<VkVertexInputAttributeDescription, 3> attr_desc{};
 
-  attr_desc[0].binding = 0;
-  attr_desc[0].location = 0;
-  attr_desc[0].format = VK_FORMAT_R32G32B32_SFLOAT;
-  attr_desc[0].offset = offsetof(Vertex, mPos);
+  a->binding = 0;
+  a->location = 0;
+  a->format = VK_FORMAT_R32G32B32_SFLOAT;
+  a->offset = offsetof(Vertex, mPos);
 
-  attr_desc[1].binding = 0;
-  attr_desc[1].location = 1;
-  attr_desc[1].format = VK_FORMAT_R32G32B32_SFLOAT;
-  attr_desc[1].offset = offsetof(Vertex, mColor);
+  b->binding = 0;
+  b->location = 1;
+  b->format = VK_FORMAT_R32G32B32_SFLOAT;
+  b->offset = offsetof(Vertex, mColor);
 
-  attr_desc[2].binding = 0;
-  attr_desc[2].location = 2;
-  attr_desc[2].format = VK_FORMAT_R32G32_SFLOAT;
-  attr_desc[2].offset = offsetof(Vertex, mTexCoord);
-
-  return attr_desc;
+  c->binding = 0;
+  c->location = 2;
+  c->format = VK_FORMAT_R32G32_SFLOAT;
+  c->offset = offsetof(Vertex, mTexCoord);
+}
 }
 
 VertexBuffer::VertexBuffer(VulkanRenderer *renderer) : mRenderer(renderer) {

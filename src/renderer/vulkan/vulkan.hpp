@@ -72,7 +72,6 @@ class VulkanRenderer : public Renderer,
                               }};
 
   std::vector<VkFramebuffer> mFramebuffers;
-  std::vector<Texture *> mFrametextures;
 
   int mKnownWidth = 0;
   int mKnownHeight = 0;
@@ -98,6 +97,8 @@ class VulkanRenderer : public Renderer,
   friend class VulkanShader;
 
 public:
+  std::vector<Texture *> mFrametextures;
+
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
   void init(size_t idx);

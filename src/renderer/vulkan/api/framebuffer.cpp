@@ -11,7 +11,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
 
   VkRenderPassBeginInfo renderInfo{
       .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
-      .renderPass = vshader->mRenderPass->inner(),
+      .renderPass = vshader->render_pass(),
       .framebuffer = self->mFramebuffers[self->mImageIndex],
       .renderArea =
           {
@@ -27,7 +27,7 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
                        VK_SUBPASS_CONTENTS_INLINE);
 
   vkCmdBindPipeline(self->command_pool()->buffer(),
-                    VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->mPipeline);
+                    VK_PIPELINE_BIND_POINT_GRAPHICS, vshader->pipeline());
 
   VkViewport viewport{
       .x = 0.0f,
@@ -56,11 +56,12 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   vkCmdBindIndexBuffer(self->command_pool()->buffer(), indexBuffer, 0,
                        VK_INDEX_TYPE_UINT16);
 
-  if (self->mImageIndex < vshader->mDescSets.size()) {
+  if (self->mImageIndex < vshader->desc_set_size()) {
+    auto desc = vshader->desc_get(self->mImageIndex);
+
     vkCmdBindDescriptorSets(
         self->command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-        vshader->mPipelineLayout, 0, 1,
-        &vshader->mDescSets.at(self->mImageIndex), 0, nullptr);
+        vshader->pipeline_layout(), 0, 1, &desc, 0, nullptr);
 
     vkCmdDrawIndexed(self->command_pool()->buffer(), 6, 1, 0, 0, 0);
   }

@@ -304,11 +304,8 @@ void VulkanTexture::sampler_setup() {
   // we wanna enable anistropy based on whether the gpu supports it.
   // ...which it most likely does. but we can technically live with out it
   // so fuck it we'll allow it to be optional.
-  samplerInfo.anisotropyEnable = (filter == VK_FILTER_NEAREST)
-                                     ? false
-                                     : mSupportedFeatures.samplerAnisotropy;
-  samplerInfo.maxAnisotropy =
-      (filter == VK_FILTER_NEAREST) ? 0 : mProps.limits.maxSamplerAnisotropy;
+  samplerInfo.anisotropyEnable = false;
+  samplerInfo.maxAnisotropy = 0;
 
   samplerInfo.borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK;
 
@@ -641,7 +638,7 @@ void VulkanTexture::draw_quads() {
 
     vkCmdBindDescriptorSets(
         command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-        vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
+        vshader->pipeline_layout(), 0, 1, &mDescSet, 0, nullptr);
 
     vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
 

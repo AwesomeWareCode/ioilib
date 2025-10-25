@@ -3,6 +3,7 @@ use std::{
     ptr::null_mut,
 };
 
+use vulkanalia::vk::HasBuilder;
 use vulkanalia::{
     Device,
     vk::{self, DeviceV1_0, InstanceV1_0},
@@ -90,7 +91,7 @@ impl VSetup {
 
         if families.graphics_family != -1 {
             queue_create_infos.push(
-                vk::DeviceQueueCreateInfoBuilder::default()
+                vk::DeviceQueueCreateInfo::builder()
                     .queue_family_index(families.graphics_family as u32)
                     .queue_priorities(&[QUEUE_PRIORITY]),
             );
@@ -99,14 +100,14 @@ impl VSetup {
             if families.graphics_family != -1 {
                 if families.graphics_family != families.present_family {
                     queue_create_infos.push(
-                        vk::DeviceQueueCreateInfoBuilder::default()
+                        vk::DeviceQueueCreateInfo::builder()
                             .queue_family_index(families.present_family as u32)
                             .queue_priorities(&[QUEUE_PRIORITY]),
                     );
                 }
             } else {
                 queue_create_infos.push(
-                    vk::DeviceQueueCreateInfoBuilder::default()
+                    vk::DeviceQueueCreateInfo::builder()
                         .queue_family_index(families.present_family as u32)
                         .queue_priorities(&[QUEUE_PRIORITY]),
                 );
@@ -121,7 +122,7 @@ impl VSetup {
 
         let wh = vk::KHR_SWAPCHAIN_EXTENSION.name;
         let what = vec![wh.as_ptr()];
-        let create_info = vk::DeviceCreateInfoBuilder::default()
+        let create_info = vk::DeviceCreateInfo::builder()
             .queue_create_infos(queue_create_infos.as_slice())
             .enabled_extension_names(&what)
             .enabled_features(&features);
