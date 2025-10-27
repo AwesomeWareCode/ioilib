@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
