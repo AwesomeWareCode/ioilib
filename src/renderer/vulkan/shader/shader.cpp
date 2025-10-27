@@ -140,7 +140,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   auto device = this->renderer()->setup()->logical_device();
 
   if (mRenderPass != nullptr) {
-    delete mRenderPass;
+    vkDestroyRenderPass(device, mRenderPass, nullptr);
   }
 
   std::vector<VkDynamicState> dynamicStates = {VK_DYNAMIC_STATE_VIEWPORT,
