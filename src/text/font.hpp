@@ -1,3 +1,4 @@
+#include "ankerl/unordered_dense.h"
 #include "ioilib/types.hpp"
 #include <hairetsu.h>
 #include <list>
@@ -21,7 +22,7 @@ public:
   Vec2 cursor = Vec2(0, 0);
   double curHighestHeight = 0;
 
-  std::unordered_map<std::string, std::optional<IDK>> coordMap;
+  ankerl::unordered_dense::map<std::string, std::optional<IDK>> coordMap;
   std::list<Texture *> scratchTextures;
 
   ~FontInternal() {

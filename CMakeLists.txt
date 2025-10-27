@@ -17,6 +17,7 @@ set(EXECUTABLE_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
 # because we are so lazy that it starts to take effort: get a glob of every file in the src directory, and then filter out the platform directory and add it back later based on the platform.
 FILE(GLOB_RECURSE _SOURCES src/*.cpp src/*.c)
 list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
+list(FILTER _SOURCES EXCLUDE REGEX "target/(.*)$")
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
     FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/*.c)
@@ -42,6 +43,9 @@ corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vu
 set(RUST_LINK_ARGS internal_rust_format image_rs gamepad_rs vulkan_backend_rs)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
+# unordered_dense
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/include)
 
 # glslang
 set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
@@ -118,7 +122,7 @@ elseif(MINGW)
 else()
     find_package(Vulkan REQUIRED)
     target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
-    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -msse2 -mavx2)
+    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -msse2 -mavx2 -Wno-nullability-completeness)
     include_directories(${Vulkan_INCLUDE_DIRS})
     include_directories(/usr/include/pipewire-0.3)
     include_directories(/usr/include/spa-0.2)
