@@ -201,6 +201,9 @@ Texture *VulkanRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
   case TextureFormat::R32G32B32A32_SFLOAT:
     f = VK_FORMAT_R32G32B32A32_SFLOAT;
     break;
+  case TextureFormat::R8G8B8A8_SRGB:
+    f = VK_FORMAT_R8G8B8A8_SRGB;
+    break;
   };
 
   return internal_load_texture_blank(width, height, length, f);
