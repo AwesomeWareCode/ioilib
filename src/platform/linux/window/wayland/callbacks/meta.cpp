@@ -22,11 +22,6 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     self->mXDGWMBase = (struct xdg_wm_base *)wl_registry_bind(
         registry, name, &xdg_wm_base_interface, 1);
     xdg_wm_base_add_listener(self->mXDGWMBase, &self->mXDGWMBaseListener, self);
-  } else if (inter == wl_shell_surface_interface.name) {
-    self->mShellSurface = (struct wl_shell_surface *)wl_registry_bind(
-        registry, name, &wl_shell_surface_interface, 1);
-    wl_shell_surface_add_listener(self->mShellSurface,
-                                  &self->mShellSurfaceListener, self);
   } else if (inter == zxdg_decoration_manager_v1_interface.name) {
     self->mDecorationManager =
         (struct zxdg_decoration_manager_v1 *)wl_registry_bind(

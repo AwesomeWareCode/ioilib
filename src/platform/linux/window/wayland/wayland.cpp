@@ -1,5 +1,4 @@
-#ifdef __linux__
-#include "wl_types.hpp"
+#include "wayland.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdarg>
 #include <dlfcn.h>
@@ -310,4 +309,3 @@ WaylandFuncTable::WaylandFuncTable() {
           "'libwayland-client.so' not found.");
   };
 }
-#endif

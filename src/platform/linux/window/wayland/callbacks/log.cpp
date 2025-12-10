@@ -1,4 +1,3 @@
-#ifdef __linux__
 #include "../window.hpp"
 #include "ioilib/utils/print.hpp"
 #include <csignal>
@@ -11,4 +10,3 @@ void WaylandWindow::logger(const char *fmt, va_list args) {
   println("\033[1;33m[WAYLAND]\033[0m {}", buf);
   // panic("\033[1;33m[WAYLAND]\033[0m {}", buf);
 };
-#endif

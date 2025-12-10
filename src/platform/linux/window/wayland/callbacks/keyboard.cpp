@@ -1,4 +1,3 @@
-#ifdef __linux__
 #include "../window.hpp"
 #include <cstddef>
 #include <cstdint>
@@ -14,10 +13,7 @@ void WaylandWindow::keyboard_handle_enter(void *data,
   WaylandWindow *self = (WaylandWindow *)data;
 
   uint32_t *key;
-  for (key = (uint32_t *)(keys)->data;
-       (keys)->size != 0 &&
-       (const char *)key < ((const char *)(keys)->data + (keys)->size);
-       (key)++) {
+  wl_array_for_each(key, keys) {
     char buf[128];
     xkb_keysym_t sym = xkb_state_key_get_one_sym(self->mXKBState, *key + 8);
     xkb_keysym_get_name(sym, buf, sizeof(buf));
@@ -55,8 +51,8 @@ void WaylandWindow::keyboard_handle_key(void *data,
   }
 
   if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-    self->keyStateMap.insert_or_assign(
-        syms_out[0], BITWISE_BUTTON_DOWN | BITWISE_BUTTON_PRESSED);
+    self->keyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_DOWN |
+                                                        BITWISE_BUTTON_PRESSED);
   } else {
     self->keyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_RELEASED);
   }
@@ -92,4 +88,3 @@ void WaylandWindow::keyboard_handle_keymap(void *data,
   self->mXKBKeymap = xkb_keymap;
   self->mXKBState = xkb_state;
 }
-#endif

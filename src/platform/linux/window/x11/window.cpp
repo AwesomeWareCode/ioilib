@@ -1,3 +1,4 @@
+#ifdef IOILIB_DEBUG
 #include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/types.hpp"
@@ -294,3 +295,4 @@ Renderer *X11Window::get_renderer(size_t idx) {
   r->init(idx);
   return r;
 };
+#endif

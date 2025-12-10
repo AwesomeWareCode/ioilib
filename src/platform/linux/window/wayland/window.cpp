@@ -5,7 +5,7 @@
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
-#include "wl_types.hpp"
+#include "wayland.hpp"
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>

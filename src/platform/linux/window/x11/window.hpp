@@ -1,3 +1,4 @@
+#ifdef IOILIB_DEBUG
 #pragma once
 
 #include "../../../shared/window.hpp"
@@ -80,3 +81,4 @@ public:
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 };
+#endif

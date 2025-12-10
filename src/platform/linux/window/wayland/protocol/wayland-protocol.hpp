@@ -3,7 +3,7 @@
 #ifndef WAYLAND_CLIENT_PROTOCOL_H
 #define WAYLAND_CLIENT_PROTOCOL_H
 
-#include "../wl_types.hpp"
+#include "../wayland.hpp"
 #include <stddef.h>
 #include <stdint.h>
 

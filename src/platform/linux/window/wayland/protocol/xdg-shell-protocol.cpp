@@ -28,7 +28,7 @@
  * DEALINGS IN THE SOFTWARE.
  */
 
-#include "../wl_types.hpp"
+#include "../wayland.hpp"
 #include "xdg-shell-client-protocol.hpp"
 #include <stdbool.h>
 #include <stdint.h>

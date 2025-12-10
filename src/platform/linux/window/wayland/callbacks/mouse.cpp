@@ -1,5 +1,3 @@
-#include "ioilib/utils/print.hpp"
-#ifdef __linux__
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
@@ -72,4 +70,3 @@ void WaylandWindow::pointer_axis(void *data, struct wl_pointer *, uint32_t,
     break;
   };
 }
-#endif

@@ -1,3 +1,4 @@
+#ifdef IOILIB_DEBUG
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 
@@ -23,3 +24,4 @@ void X11Window::take_screenshot(std::string fileName) {
   panic("unimplemented");
 };
 void X11Window::open_url(std::string url) { panic("unimplemented"); };
+#endif

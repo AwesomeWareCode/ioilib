@@ -28,7 +28,7 @@
  */
 
 #include "wayland-protocol.hpp"
-#include "../wl_types.hpp"
+#include "../wayland.hpp"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>

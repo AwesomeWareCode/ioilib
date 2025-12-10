@@ -1,6 +1,5 @@
 #include "../window.hpp"
 #include "ioilib/utils/print.hpp"
-#include <stdexcept>
 #include <vector>
 
 bool WaylandWindow::is_fullscreen() {

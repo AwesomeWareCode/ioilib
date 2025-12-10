@@ -24,7 +24,7 @@
  */
 
 #include "xdg-decoration-v1.hpp"
-#include "../wl_types.hpp"
+#include "../wayland.hpp"
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>

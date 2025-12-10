@@ -1,9 +1,10 @@
-#include <xcb/xproto.h>
+#ifdef IOILIB_DEBUG
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <xcb/xcb_cursor.h>
+#include <xcb/xproto.h>
 
 Vec2 X11Window::get_mouse_position() { return mMousePosition; }
 Vec2 X11Window::get_mouse_delta() { return mMouseDelta; }
@@ -48,3 +49,4 @@ void X11Window::set_mouse_cursor(MouseCursor cursor) {
     xcb_change_window_attributes(mConn, mWindow, XCB_CW_CURSOR, &xcursor);
   }
 }
+#endif

@@ -23,7 +23,7 @@
  */
 
 #include "cursor-shape-v1.hpp"
-#include "../wl_types.hpp"
+#include "../wayland.hpp"
 #include <cstddef>
 #include <stdbool.h>
 #include <stdint.h>

@@ -28,7 +28,6 @@ class WaylandWindow : public DesktopPlatform {
   struct wl_compositor *mCompositor = nullptr;
   struct xdg_wm_base *mXDGWMBase = nullptr;
   struct wl_surface *mSurface = nullptr;
-  struct wl_shell_surface *mShellSurface = nullptr;
   struct wl_pointer *mPointer = nullptr;
   struct wl_keyboard *mKeyboard = nullptr;
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
@@ -74,10 +73,6 @@ class WaylandWindow : public DesktopPlatform {
       .modifiers = keyboard_handle_modifiers,
       .repeat_info = keyboard_handle_repeat_info,
   };
-  struct wl_shell_surface_listener mShellSurfaceListener = {
-      .ping = shell_surface_ping,
-      .configure = shell_surface_configure,
-      .popup_done = shell_surface_popup_done};
   struct zxdg_toplevel_decoration_v1_listener mDecorationListener = {
       .configure = decoration_configure,
   };
