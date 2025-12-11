@@ -47,8 +47,8 @@ void VulkanRenderer::begin_rendering() {
 
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
-  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
-                                             VK_IMAGE_LAYOUT_GENERAL);
+  command_pool()->transition_image_swapchain(
+      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
 
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
@@ -56,6 +56,7 @@ void VulkanRenderer::begin_rendering() {
 void VulkanRenderer::end_rendering() {
   execute_draw_commands();
   execute_meta_commands();
+  clear_commands();
 
   for (auto tex : mDrawnTextures) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
@@ -66,13 +67,14 @@ void VulkanRenderer::end_rendering() {
   mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
 
   for (auto tex : this->mLoadedTextures) {
-    reinterpret_cast<VulkanTexture *>(tex)->mBufferIndex = 0;
+    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
+    vtex->mBufferIndex = 0;
   }
   this->draw_framebuffer_as_blit(this);
   this->end_texture_render();
 
   command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
-                                             VK_IMAGE_LAYOUT_GENERAL);
+                                             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   vkEndCommandBuffer(command_pool()->buffer());
 
@@ -81,7 +83,7 @@ void VulkanRenderer::end_rendering() {
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_2_VERTEX_SHADER_BIT};
+  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT};
   submitInfo.waitSemaphoreCount = 1;
   submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
   submitInfo.pWaitDstStageMask = waitStages;

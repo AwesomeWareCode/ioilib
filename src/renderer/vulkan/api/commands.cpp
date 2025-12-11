@@ -6,6 +6,7 @@ void deleteDrawTextureState(class draw_texture_state *);
 
 void VulkanRenderer::execute_draw_commands() {
   auto drawTexState = create_draw_texture_state();
+  bool updateTextureMissed = false;
 
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
@@ -19,6 +20,7 @@ void VulkanRenderer::execute_draw_commands() {
     }
     case VRC::Type::UpdateTexture: {
       update_texture_command_execute(cmd);
+
       break;
     }
     case VRC::Type::Screenshot: {
@@ -32,12 +34,7 @@ void VulkanRenderer::execute_draw_commands() {
   }
 
   flushRenderPass(this, drawTexState);
-
-  mCommands.resize(0);
   deleteDrawTextureState(drawTexState);
 }
 
-void VulkanRenderer::execute_meta_commands() {
-  image_copy_command_execute();
-  //
-}
+void VulkanRenderer::execute_meta_commands() { image_copy_command_execute(); }

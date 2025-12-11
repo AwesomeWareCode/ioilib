@@ -71,6 +71,7 @@ impl CommandPool {
             .base_array_layer(0)
             .layer_count(1);
 
+        // println!("{:?} {:?}", old_layout, new_layout);
         let barrier = vk::ImageMemoryBarrierBuilder::default()
             .old_layout(old_layout)
             .new_layout(new_layout)

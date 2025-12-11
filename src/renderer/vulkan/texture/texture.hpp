@@ -50,7 +50,7 @@ private:
   bool mNeedsCopy = false;
 
   VkImageLayout mCurLayout = VK_IMAGE_LAYOUT_GENERAL;
-  VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_GENERAL;
+  VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
   VulkanTexture(VulkanRenderer *renderer, VkImage img, Vec2 geometry, VkFormat);
 
@@ -88,8 +88,10 @@ public:
   // Register a new current image layout for the VulkanTexture.
   // This does not actually change it. See CommandPool::transition_image.
   void register_cur_layout(VkImageLayout val) {
-    mOldLayout = mCurLayout;
-    mCurLayout = val;
+    if (val != mCurLayout) {
+      mOldLayout = mCurLayout;
+      mCurLayout = val;
+    }
   }
   // Unregister the current image layout for the VulkanTexture, setting it back
   // to what it was before the current one was registered. This does not

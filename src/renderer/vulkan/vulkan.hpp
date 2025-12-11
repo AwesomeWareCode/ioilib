@@ -64,6 +64,8 @@ class VulkanRenderer : public Renderer,
   std::vector<Texture *> mLoadedTextures;
   std::list<Texture *> mDrawnTextures;
 
+  bool mInTexRenderPass;
+
   VkClearValue mClearColor = {.color = {
                                   0.0f,
                                   0.0f,
@@ -80,6 +82,7 @@ class VulkanRenderer : public Renderer,
   void resize();
   void execute_draw_commands();
   void execute_meta_commands();
+  void clear_commands() { mCommands.resize(0); }
 
   void clear_command_execute(VRC cmd);
   void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);

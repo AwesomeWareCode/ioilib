@@ -309,7 +309,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   };
 
   VkSubpassDependency dependency{};
-  dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+  dependency.srcSubpass = VK_SUBPASS_CONTENTS_INLINE;
   dependency.dstSubpass = 0;
   dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
   dependency.srcAccessMask = 0;

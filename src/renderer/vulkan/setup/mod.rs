@@ -115,7 +115,7 @@ impl VSetup {
 
         // No features because we wanna support Vulkan 1.0.
         let features = vk::PhysicalDeviceFeatures {
-            sampler_anisotropy: vk::FALSE,
+            sampler_anisotropy: vk::TRUE,
             ..Default::default()
         };
 
