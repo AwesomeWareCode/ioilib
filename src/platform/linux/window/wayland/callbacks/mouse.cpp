@@ -1,5 +1,6 @@
 #include "../window.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <linux/input-event-codes.h>
 

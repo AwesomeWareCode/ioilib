@@ -1,5 +1,5 @@
-#include "ioilib/utils/print.hpp"
 #include "../window.hpp"
+#include "ioilib/utils/print.hpp"
 
 Vec2 WaylandWindow::get_window_position() {
   panic("get_window_position unimplemented on wayland");
@@ -14,6 +14,7 @@ void WaylandWindow::set_window_max_size(int width, int height) {
 void WaylandWindow::set_window_size(int width, int height) {
   mWidth = width;
   mHeight = height;
+  println("resizing to {} {}", width, height);
 }
 
 void WaylandWindow::set_window_position(Vec2 pos) {

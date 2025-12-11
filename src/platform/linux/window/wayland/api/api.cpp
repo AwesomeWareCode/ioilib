@@ -2,37 +2,41 @@
 #include "ioilib/utils/print.hpp"
 #include <vector>
 
-bool WaylandWindow::is_fullscreen() {
-  panic("is_fullscreen unimplemented on wayland");
-}
-bool WaylandWindow::is_hidden() { panic("is_hidden unimplemented on wayland"); }
-bool WaylandWindow::is_minimized() {
-  panic("is_minimized unimplemented on wayland");
-}
-bool WaylandWindow::is_maximized() {
-  panic("is_maximized unimplemented on wayland");
-}
+bool WaylandWindow::is_fullscreen() { return mFlags.fullscreenMode; }
+bool WaylandWindow::is_hidden() { return mFlags.windowHidden; }
+bool WaylandWindow::is_minimized() { return mFlags.windowMinimized; }
+bool WaylandWindow::is_maximized() { return mFlags.windowMaximized; }
 bool WaylandWindow::is_focused() {
   panic("is_focused unimplemented on wayland");
 }
 void WaylandWindow::toggle_fullscreen() {
-  panic("toggle_fullscreen unimplemented on wayland");
+  mFlags.fullscreenMode = !mFlags.fullscreenMode;
+  this->apply_flags();
 }
 void WaylandWindow::toggle_borderless_windowed() {
-  panic("toggle_borderless_windowed unimplemented on wayland");
+  mFlags.windowUndecorated = !mFlags.windowUndecorated;
+  this->apply_flags();
 }
-void WaylandWindow::maximize() { panic("maximize unimplemented on wayland"); }
-void WaylandWindow::minimize() { panic("minimize unimplemented on wayland"); }
-void WaylandWindow::restore() { panic("restore unimplemented on wayland"); }
+void WaylandWindow::maximize() {
+  mFlags.windowMaximized = true;
+  this->apply_flags();
+}
+void WaylandWindow::minimize() {
+  mFlags.windowMinimized = true;
+  this->apply_flags();
+}
+void WaylandWindow::restore() {
+  this->set_window_size(mLastKnownWidth, mLastKnownHeight);
+}
 void WaylandWindow::set_window_icon(Image image) {
   panic("set_window_icon unimplemented on wayland");
 }
 void WaylandWindow::set_window_title(std::string title) {
-  panic("set_window_title unimplemented on wayland");
+  xdg_toplevel_set_title(mXDGTopLevel, title.c_str());
 }
 
 void WaylandWindow::set_window_opacity(float opacity) {
-  panic("set_window_opacity unimplemented on wayland");
+  // panic("set_window_opacity unimplemented on wayland");
 }
 
 std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {

@@ -10,8 +10,43 @@
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
 #include <string>
-#include <unordered_map>
 #include <xkbcommon/xkbcommon.h>
+
+class WaylandOutput {
+private:
+  struct wl_output *mOutput;
+
+public:
+  WaylandOutput(struct wl_output *output);
+  ~WaylandOutput();
+  struct wl_output *wl_output() { return mOutput; };
+
+  // Whether this is the output the window belongs to/
+  bool current;
+
+  // output width
+  int32_t width;
+
+  // output height
+  int32_t height;
+
+  // x position within the global compositor space
+  int32_t x;
+  // y position within the global compositor space
+  int32_t y;
+  // width in millimeters of the output
+  int32_t physical_width;
+  // height in millimeters of the output
+  int32_t physical_height;
+  // subpixel orientation of the output
+  int32_t subpixel;
+  // textual description of the manufacturer
+  std::string make;
+  // textual description of the model
+  std::string model;
+  // additional transformation applied to buffer contents during presentation
+  std::string transform;
+};
 
 class WaylandWindow : public DesktopPlatform {
   void *mWaylandLib = nullptr;
@@ -19,17 +54,24 @@ class WaylandWindow : public DesktopPlatform {
   WindowFlags mFlags;
   int mWidth = 640;
   int mHeight = 480;
-  struct xdg_surface *mXDGSurface = nullptr;
+  int mLastKnownWidth = 0, mLastKnownHeight = 0;
+
   struct wl_registry *mRegistry = nullptr;
   struct wl_display *mDisplay = nullptr;
-  struct xdg_toplevel *mXDGTopLevel = nullptr;
+
   struct wl_seat *mSeat = nullptr;
-  struct wl_shm *mShm = nullptr;
   struct wl_compositor *mCompositor = nullptr;
-  struct xdg_wm_base *mXDGWMBase = nullptr;
   struct wl_surface *mSurface = nullptr;
+  std::vector<WaylandOutput *> mOutputs;
+  struct wl_output *mCurrentOutput = nullptr;
+
   struct wl_pointer *mPointer = nullptr;
   struct wl_keyboard *mKeyboard = nullptr;
+
+  struct xdg_surface *mXDGSurface = nullptr;
+  struct xdg_toplevel *mXDGTopLevel = nullptr;
+  struct xdg_wm_base *mXDGWMBase = nullptr;
+
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
   struct wp_cursor_shape_manager_v1 *mCursorShape = nullptr;
@@ -47,24 +89,27 @@ class WaylandWindow : public DesktopPlatform {
   vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
-  struct xdg_surface_listener mXDGSurfaceListener = {
-      .configure = xdg_surface_handle_configure};
+  struct wl_registry_listener mRegistryListener = {
+      .global = handle_global, .global_remove = handle_global_remove};
+
+  struct wl_output_listener mOutputListener = {
+      .geometry = output_geometry,
+      .mode = output_mode,
+  };
+  struct wl_surface_listener mSurfaceListener = {
+      .enter = surface_enter,
+      .leave = surface_leave,
+  };
+
+  struct wl_seat_listener mSeatListener = (wl_seat_listener){
+      .capabilities = seat_handle_capabilities, .name = seat_name};
   struct wl_pointer_listener mPointerListener = {
       .enter = pointer_enter,
       .leave = pointer_leave,
       .motion = pointer_motion,
       .button = pointer_button,
       .axis = pointer_axis,
-      .frame = pointer_frame,
   };
-  struct xdg_toplevel_listener mXDGToplevelListener = {
-      .configure = xdg_toplevel_configure, .close = xdg_toplevel_handle_close};
-  struct xdg_wm_base_listener mXDGWMBaseListener = {
-      .ping = xdg_wm_base_handle_ping};
-  struct wl_seat_listener mSeatListener = (wl_seat_listener){
-      .capabilities = seat_handle_capabilities, .name = seat_name};
-  struct wl_registry_listener mRegistryListener = {
-      .global = handle_global, .global_remove = handle_global_remove};
   struct wl_keyboard_listener mKeyboardListener = {
       .keymap = keyboard_handle_keymap,
       .enter = keyboard_handle_enter,
@@ -73,6 +118,14 @@ class WaylandWindow : public DesktopPlatform {
       .modifiers = keyboard_handle_modifiers,
       .repeat_info = keyboard_handle_repeat_info,
   };
+
+  struct xdg_surface_listener mXDGSurfaceListener = {
+      .configure = xdg_surface_handle_configure};
+  struct xdg_toplevel_listener mXDGToplevelListener = {
+      .configure = xdg_toplevel_configure, .close = xdg_toplevel_handle_close};
+  struct xdg_wm_base_listener mXDGWMBaseListener = {
+      .ping = xdg_wm_base_handle_ping};
+
   struct zxdg_toplevel_decoration_v1_listener mDecorationListener = {
       .configure = decoration_configure,
   };
@@ -128,17 +181,21 @@ class WaylandWindow : public DesktopPlatform {
   static void keyboard_handle_repeat_info(void *data,
                                           struct wl_keyboard *keyboard,
                                           int rate, int delay);
-  static void shell_surface_ping(void *data,
-                                 struct wl_shell_surface *shell_surface,
-                                 uint32_t serial);
-  static void shell_surface_configure(void *data,
-                                      struct wl_shell_surface *shell_surface,
-                                      uint32_t edges, int32_t width,
-                                      int32_t height);
-  static void shell_surface_popup_done(void *data,
-                                       struct wl_shell_surface *shell_surface);
 
-  static void pointer_frame(void *data, struct wl_pointer *wl_pointer) {};
+  static void output_geometry(void *data, struct wl_output *wl_output,
+                              int32_t x, int32_t y, int32_t physical_width,
+                              int32_t physical_height, int32_t subpixel,
+                              const char *make, const char *model,
+                              int32_t transform);
+  static void output_mode(void *data, struct wl_output *wl_output,
+                          uint32_t flags, int32_t width, int32_t height,
+                          int32_t refresh);
+
+  static void surface_enter(void *data, struct wl_surface *wl_surface,
+                            struct wl_output *output);
+
+  static void surface_leave(void *data, struct wl_surface *wl_surface,
+                            struct wl_output *output);
 
   static void decoration_configure(
       void *data,
@@ -152,6 +209,8 @@ class WaylandWindow : public DesktopPlatform {
   void *shm_data = nullptr;
 
   bool flush_display();
+
+  void apply_flags();
 
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);

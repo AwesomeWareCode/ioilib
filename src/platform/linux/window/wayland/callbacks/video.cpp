@@ -1,6 +1,4 @@
-#ifdef __linux__
-#include "ioilib/utils/print.hpp"
-#include "window.hpp"
+#include "../window.hpp"
 
 void WaylandWindow::xdg_toplevel_configure(void *data,
                                            struct xdg_toplevel *xdg_toplevel,
@@ -22,9 +20,7 @@ void WaylandWindow::xdg_toplevel_configure(void *data,
 
 void WaylandWindow::decoration_configure(
     void *data, struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration_v1,
-    uint32_t mode) {
-  println("decoration configure");
-}
+    uint32_t mode) {}
 
 void WaylandWindow::xdg_toplevel_handle_close(
     void *data, struct xdg_toplevel *xdg_toplevel) {
@@ -58,13 +54,47 @@ void WaylandWindow::xdg_surface_handle_configure(
   self->configured = true;
 }
 
-void WaylandWindow::shell_surface_ping(void *data,
-                                       struct wl_shell_surface *shell_surface,
-                                       uint32_t serial) {};
-void WaylandWindow::shell_surface_configure(
-    void *data, struct wl_shell_surface *shell_surface, uint32_t edges,
-    int32_t width, int32_t height) {};
+WaylandOutput::WaylandOutput(struct wl_output *output) : mOutput(output) {};
 
-void WaylandWindow::shell_surface_popup_done(
-    void *data, struct wl_shell_surface *shell_surface) {};
-#endif
+WaylandOutput::~WaylandOutput() { wl_output_release(mOutput); }
+
+void WaylandWindow::output_geometry(void *data, struct wl_output *wl_output,
+                                    int32_t x, int32_t y,
+                                    int32_t physical_width,
+                                    int32_t physical_height, int32_t subpixel,
+                                    const char *make, const char *model,
+                                    int32_t transform) {
+  WaylandOutput *output = (WaylandOutput *)data;
+
+  output->x = x;
+  output->y = y;
+  output->physical_width = physical_width;
+  output->physical_height = physical_height;
+  output->subpixel = subpixel;
+  output->make = make;
+  output->model = model;
+  output->transform = transform;
+};
+
+void WaylandWindow::output_mode(void *data, struct wl_output *wl_output,
+                                uint32_t flags, int32_t width, int32_t height,
+                                int32_t refresh) {
+  WaylandOutput *output = (WaylandOutput *)data;
+
+  output->width = width;
+  output->height = height;
+};
+
+void WaylandWindow::surface_enter(void *data, struct wl_surface *wl_surface,
+                                  struct wl_output *output) {
+  WaylandWindow *self = (WaylandWindow *)data;
+  self->mCurrentOutput = output;
+};
+
+void WaylandWindow::surface_leave(void *data, struct wl_surface *wl_surface,
+                                  struct wl_output *output) {
+  WaylandWindow *self = (WaylandWindow *)data;
+  if (self->mCurrentOutput == output) {
+    self->mCurrentOutput = nullptr;
+  }
+};

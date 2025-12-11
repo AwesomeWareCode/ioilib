@@ -8,10 +8,7 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
 
   std::string inter = std::string(interface);
 
-  if (inter == wl_shm_interface.name) {
-    self->mShm =
-        (struct wl_shm *)wl_registry_bind(registry, name, &wl_shm_interface, 1);
-  } else if (inter == wl_seat_interface.name) {
+  if (inter == wl_seat_interface.name) {
     self->mSeat = (struct wl_seat *)wl_registry_bind(registry, name,
                                                      &wl_seat_interface, 1);
     wl_seat_add_listener(self->mSeat, &self->mSeatListener, self);
@@ -29,6 +26,12 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
   } else if (inter == wp_cursor_shape_manager_v1_interface.name) {
     self->mCursorShape = (struct wp_cursor_shape_manager_v1 *)wl_registry_bind(
         registry, name, &wp_cursor_shape_manager_v1_interface, 1);
+  } else if (inter == wl_output_interface.name) {
+    struct wl_output *output_raw = (struct wl_output *)wl_registry_bind(
+        registry, name, &wl_output_interface, 1);
+    WaylandOutput *output = new WaylandOutput(output_raw);
+    wl_output_add_listener(output_raw, &self->mOutputListener, output);
+    self->mOutputs.push_back(output);
   } else {
     println("unhandled interface: {}\n", inter.c_str());
   }

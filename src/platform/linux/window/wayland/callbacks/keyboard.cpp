@@ -41,20 +41,24 @@ void WaylandWindow::keyboard_handle_key(void *data,
   // xkb_keysym_get_name(sym, buf, sizeof(buf));
 
   auto layout = xkb_state_key_get_layout(self->mXKBState, keycode);
-  auto level =
+  auto level_num =
       xkb_keymap_num_levels_for_key(self->mXKBKeymap, keycode, layout) - 1;
-  const xkb_keysym_t *syms_out;
-  xkb_keymap_key_get_syms_by_level(self->mXKBKeymap, keycode, layout, level,
-                                   &syms_out);
-  if (syms_out == NULL) {
-    return;
-  }
-
-  if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
-    self->keyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_DOWN |
-                                                        BITWISE_BUTTON_PRESSED);
-  } else {
-    self->keyStateMap.insert_or_assign(syms_out[0], BITWISE_BUTTON_RELEASED);
+  for (int level = 0; level <= level_num; level++) {
+    const xkb_keysym_t *syms_out;
+    int sym_num = xkb_keymap_key_get_syms_by_level(self->mXKBKeymap, keycode,
+                                                   layout, level, &syms_out);
+    if (syms_out == NULL) {
+      return;
+    }
+    for (int sym_idx = 0; sym_idx < sym_num; sym_idx++) {
+      if (state == WL_KEYBOARD_KEY_STATE_PRESSED) {
+        self->keyStateMap.insert_or_assign(
+            syms_out[sym_idx], BITWISE_BUTTON_DOWN | BITWISE_BUTTON_PRESSED);
+      } else {
+        self->keyStateMap.insert_or_assign(syms_out[sym_idx],
+                                           BITWISE_BUTTON_RELEASED);
+      }
+    }
   }
 };
 

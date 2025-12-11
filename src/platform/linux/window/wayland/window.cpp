@@ -7,7 +7,6 @@
 #include "protocol/xdg-shell-client-protocol.hpp"
 #include "wayland.hpp"
 #include <cstddef>
-#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -42,9 +41,10 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   }
 
   // Check that all globals we require are available
-  if (mShm == NULL || mCompositor == NULL || mXDGWMBase == NULL ||
-      mSeat == NULL) {
-    panic("no wl_shm, wl_compositor, wl_seat, or xdg_wm_base support\n");
+  if (mCompositor == NULL || mXDGWMBase == NULL) {
+    panic("unsupported wayland compositor; wl_compositor and xdg_wm_base must "
+          "be supported at the bare "
+          "minimum\n");
   }
 
   wl_log_set_handler_client(WaylandWindow::logger);
@@ -55,6 +55,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   mSurface = wl_compositor_create_surface(mCompositor);
   mXDGSurface = xdg_wm_base_get_xdg_surface(mXDGWMBase, mSurface);
   mXDGTopLevel = xdg_surface_get_toplevel(mXDGSurface);
+
+  wl_surface_add_listener(mSurface, &mSurfaceListener, this);
 
   xdg_surface_add_listener(mXDGSurface, &mXDGSurfaceListener, this);
   xdg_toplevel_add_listener(mXDGTopLevel, &mXDGToplevelListener, this);
@@ -69,7 +71,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
   // Perform the initial commit and wait for the first configure event
   wl_surface_commit(mSurface);
-  while (wl_display_dispatch(mDisplay) != -1 && !configured) {
+  while (wl_display_dispatch(mDisplay) != -1 && !configured &&
+         !mCurrentOutput) {
   }
 
   // setup decorations if we can
@@ -108,11 +111,18 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
   VK_CMD(vkCreateWaylandSurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 
+  apply_flags();
+
   wl_surface_commit(mSurface);
 }
 
 WaylandWindow::~WaylandWindow() {
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
+
+  for (auto output : mOutputs) {
+    delete output;
+  }
+
   xdg_toplevel_destroy(mXDGTopLevel);
   xdg_surface_destroy(mXDGSurface);
   wl_surface_destroy(mSurface);
@@ -193,4 +203,31 @@ void WaylandWindow::finish() {
   this->reset_state_map();
 
   mMouseWheelMove = Vec2(0, 0);
+}
+
+void WaylandWindow::apply_flags() {
+  if (mFlags.fullscreenMode) {
+    xdg_toplevel_set_fullscreen(mXDGTopLevel, mCurrentOutput);
+  } else {
+    xdg_toplevel_unset_fullscreen(mXDGTopLevel);
+  }
+  if (mDecorationManager != nullptr) {
+    if (mFlags.windowUndecorated) {
+      zxdg_toplevel_decoration_v1_set_mode(
+          mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE);
+    } else {
+      zxdg_toplevel_decoration_v1_set_mode(
+          mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+    }
+  }
+  if (mFlags.windowMaximized) {
+    mLastKnownWidth = mWidth;
+    mLastKnownHeight = mHeight;
+    xdg_toplevel_set_maximized(mXDGTopLevel);
+  }
+  if (mFlags.windowMinimized) {
+    mLastKnownWidth = mWidth;
+    mLastKnownHeight = mHeight;
+    xdg_toplevel_set_minimized(mXDGTopLevel);
+  }
 }
