@@ -310,6 +310,9 @@ public:
   /// Return a resized copy of the image
   IOILIB_EXPORT Image resize(uint32_t width, uint32_t height,
                              ImageFilterType filter);
+
+  /// Save the image to the given path
+  IOILIB_EXPORT void save(std::string path);
 };
 
 enum class TextureFormat : uint8_t {
@@ -373,6 +376,9 @@ public:
 
   /// Copy this texture to another texture
   virtual void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) = 0;
+
+  /// Get an Image containing this texture's memory.
+  virtual Image to_image();
 };
 
 class Font {

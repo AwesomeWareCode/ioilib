@@ -221,3 +221,10 @@ Image Image::resize(uint32_t width, uint32_t height, ImageFilterType filter) {
 }
 
 Image::~Image() { ir_free(this->inner); }
+
+void Image::save(std::string path) {
+  auto buf = this->image_slice();
+
+  ir_save_buffer(path.c_str(), buf.data(), buf.size(), this->width(),
+                 this->height(), IR_EXTENDED_COLOR_TYPE_RGBA8);
+}
