@@ -36,12 +36,12 @@ void Win32Window::set_window_max_size(int width, int height) {
 void Win32Window::set_window_size(int width, int height) {
   panic("unimplemented on win32: set_window_size");
 }
-Vec2 Win32Window::get_window_position() {
-  panic("unimplemented on win32: get_window_position");
-}
-void Win32Window::set_window_position(Vec2 pos) {
-  panic("unimplemented on win32: set_window_position");
-}
+// Vec2 Win32Window::get_window_position() {
+//   panic("unimplemented on win32: get_window_position");
+// }
+// void Win32Window::set_window_position(Vec2 pos) {
+//   panic("unimplemented on win32: set_window_position");
+// }
 std::vector<uint8_t> Win32Window::get_clipboard_contents() {
   panic("unimplemented on win32: get_clipboard_contents");
 }

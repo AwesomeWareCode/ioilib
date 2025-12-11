@@ -30,6 +30,6 @@ void X11Window::set_window_size(int width, int height) {
   mWidth = width;
   mHeight = height;
 };
-Vec2 X11Window::get_window_position() { return mPosition; };
-void X11Window::set_window_position(Vec2 pos) { panic("unimplemented"); };
+// Vec2 X11Window::get_window_position() { return mPosition; };
+// void X11Window::set_window_position(Vec2 pos) { panic("unimplemented"); };
 #endif
