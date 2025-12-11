@@ -2,6 +2,7 @@
 
 #include "types.hpp"
 #include <cstdint>
+#include <functional>
 #include <vector>
 
 class Renderer {
@@ -83,6 +84,10 @@ public:
   /// working implementation of loading/drawing textures.
   IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY,
                                int fontSize, Color color);
+
+  /// Take a screenshot of the renderer and execute the function with the
+  /// resulting Image as an argument.
+  virtual void screenshot(void (*)(Image *)) = 0;
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation

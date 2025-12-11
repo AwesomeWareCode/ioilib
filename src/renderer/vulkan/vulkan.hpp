@@ -84,6 +84,7 @@ class VulkanRenderer : public Renderer,
   void clear_command_execute(VRC cmd);
   void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);
   void update_texture_command_execute(VRC cmd);
+  void screenshot_command_execute(VRC cmd);
   void image_copy_command_execute();
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
@@ -170,6 +171,8 @@ public:
   Shader *shader_from_builder(class ShaderBuilder &builder) override;
 
   size_t gpu_num() override;
+
+  void screenshot(void (*)(Image *)) override;
 };
 
 class HasVulkanRenderer {

@@ -26,6 +26,14 @@ public:
 
     UpdateTexture(Texture *texture) : texture(texture) {};
   };
+
+  class Screenshot {
+
+  public:
+    void (*function)(Image *);
+
+    Screenshot(void (*f)(Image *)) : function(f) {};
+  };
 };
 
 // Vulkan Renderer Command
@@ -38,12 +46,14 @@ public:
     ClearBackground,
     DrawTexture,
     UpdateTexture,
+    Screenshot,
   } type;
   union Variant {
     uint8_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
     VRCT::UpdateTexture c;
+    VRCT::Screenshot d;
   } variant;
 
 private:
@@ -62,6 +72,9 @@ public:
   };
   static VRC update_texture_cmd(Texture *dstTexture, VRCT::UpdateTexture var) {
     return VRC(dstTexture, Type::UpdateTexture, Variant{.c = var});
+  }
+  static VRC screenshot(VRCT::Screenshot var) {
+    return VRC(nullptr, Type::Screenshot, Variant{.d = var});
   }
 };
 

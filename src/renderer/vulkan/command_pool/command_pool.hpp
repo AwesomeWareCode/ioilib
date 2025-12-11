@@ -21,12 +21,6 @@ void rs_CommandPool_transition_image(struct rs_CommandPool *,
 class CommandPool : public HasVulkanRenderer {
   struct rs_CommandPool *mRS;
 
-  void transition_image(VkImage img, VkImageLayout oldLayout,
-                        VkImageLayout newLayout) {
-    rs_CommandPool_transition_image(mRS, renderer()->setup()->mRS, img,
-                                    oldLayout, newLayout);
-  };
-
 public:
   static CommandPool *create(VulkanRenderer *r) {
     CommandPool *th = new CommandPool();
@@ -46,6 +40,12 @@ public:
   void clear_framebuffers() {
     rs_CommandPool_clear_framebuffers(this->mRS, renderer()->setup()->mRS);
   }
+
+  void transition_image(VkImage img, VkImageLayout oldLayout,
+                        VkImageLayout newLayout) {
+    rs_CommandPool_transition_image(mRS, renderer()->setup()->mRS, img,
+                                    oldLayout, newLayout);
+  };
 
   void transition_image_vtex(VulkanTexture *tex, VkImageLayout newLayout) {
     this->transition_image(tex->image(), tex->old_layout(), newLayout);

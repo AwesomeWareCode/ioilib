@@ -187,3 +187,7 @@ int64_t VulkanRenderer::fps() { return mFPS; };
 void VulkanRenderer::set_target_fps(int64_t fps) {
   mMaxTime = 1.0 / (double)fps;
 };
+
+void VulkanRenderer::screenshot(void (*f)(Image *)) {
+  mCommands.push_back(VRC::screenshot(VRCT::Screenshot(f)));
+}

@@ -378,7 +378,12 @@ public:
   virtual void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) = 0;
 
   /// Get an Image containing this texture's memory.
-  virtual Image to_image();
+  ///
+  /// This only works for textures that you've copied your own data to (or
+  /// loaded from an image). If you use draw commands to draw to this texture,
+  /// they will not show up in the result. Consider Renderer::screenshot
+  /// instead.
+  virtual Image to_image() = 0;
 };
 
 class Font {

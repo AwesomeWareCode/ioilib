@@ -21,6 +21,10 @@ void VulkanRenderer::execute_draw_commands() {
       update_texture_command_execute(cmd);
       break;
     }
+    case VRC::Type::Screenshot: {
+      screenshot_command_execute(cmd);
+      break;
+    }
     default: {
       break;
     }
