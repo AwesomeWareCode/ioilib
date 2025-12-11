@@ -106,8 +106,6 @@ public:
   virtual void set_window_max_size(int width, int height) = 0;
   /// Set the window's size
   virtual void set_window_size(int width, int height) = 0;
-  /// Set the window's opacity
-  virtual void set_window_opacity(float opacity) = 0;
   /// Get the window's current position
   virtual Vec2 get_window_position() = 0;
   /// Set the window's current position

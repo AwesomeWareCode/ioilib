@@ -90,10 +90,6 @@ void WaylandWindow::set_window_title(std::string title) {
   xdg_toplevel_set_title(mXDGTopLevel, title.c_str());
 }
 
-void WaylandWindow::set_window_opacity(float opacity) {
-  // panic("set_window_opacity unimplemented on wayland");
-}
-
 std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {
   panic("get_clipboard_contents unimplemented on wayland");
 }
