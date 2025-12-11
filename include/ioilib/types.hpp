@@ -291,10 +291,6 @@ public:
 
   // View the samples as a slice.
   //
-  // The generic given to this function must match the image's pixel format; due
-  // to the limitations of pixel formats returned, it will only ever be a
-  // uint8_t, a uint16_t, and a float
-  //
   // The slice is not limited to the region of the image and not all sample
   // indices are valid indices into this buffer. See image_mut_slice as an
   // alternative.

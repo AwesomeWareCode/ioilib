@@ -4,7 +4,7 @@ use image::imageops::FilterType;
 use image::{ColorType, DynamicImage, ExtendedColorType, FlatSamples, ImageError, ImageFormat};
 
 use crate::{
-    ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples, ERR_STR,
+    ERR_STR, ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples,
 };
 
 pub fn color_type_to_ffi(col_type: Option<ColorType>) -> ir_color_type {

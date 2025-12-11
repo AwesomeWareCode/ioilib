@@ -2,15 +2,17 @@
 
 #include "../../../shared/window.hpp"
 #include "ioilib/types.hpp"
-#include "protocol/cursor-shape-v1.hpp"
-#include "protocol/wayland-protocol.hpp"
-#include "protocol/xdg-decoration-v1.hpp"
-#include "protocol/xdg-shell-client-protocol.hpp"
 #include <cstdint>
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
 #include <string>
 #include <xkbcommon/xkbcommon.h>
+
+#include "protocol/cursor-shape-v1.hpp"
+#include "protocol/wayland-protocol.hpp"
+#include "protocol/xdg-decoration-v1.hpp"
+#include "protocol/xdg-shell-client-protocol.hpp"
+#include "protocol/xdg-toplevel-v1.hpp"
 
 class WaylandOutput {
 private:
@@ -65,6 +67,10 @@ class WaylandWindow : public DesktopPlatform {
   std::vector<WaylandOutput *> mOutputs;
   struct wl_output *mCurrentOutput = nullptr;
 
+  struct wl_shm *mShm = nullptr;
+  struct wl_shm_pool *mShmPool = nullptr;
+  std::vector<uint32_t> mShmFormats;
+
   struct wl_pointer *mPointer = nullptr;
   struct wl_keyboard *mKeyboard = nullptr;
 
@@ -74,6 +80,12 @@ class WaylandWindow : public DesktopPlatform {
 
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
+
+  struct xdg_toplevel_icon_manager_v1 *mIconManager = nullptr;
+  struct xdg_toplevel_icon_v1 *mIcon = nullptr;
+  struct wl_buffer *mIconBuffer;
+  int mIconFD = -1;
+
   struct wp_cursor_shape_manager_v1 *mCursorShape = nullptr;
 
   struct xkb_context *mXKBContext = nullptr;
@@ -201,6 +213,8 @@ class WaylandWindow : public DesktopPlatform {
       void *data,
       struct zxdg_toplevel_decoration_v1 *zxdg_toplevel_decoration_v1,
       uint32_t mode);
+
+  static void wl_shm_format(void *data, struct wl_shm *wl_shm, uint32_t format);
 
   static void logger(const char *fmt, va_list args);
 

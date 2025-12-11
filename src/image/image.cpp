@@ -191,7 +191,7 @@ std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = ir_image_as_slice(this->inner, &out);
   auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-  //free(arr);
+  // free(arr);
   return vec;
 }
 
@@ -206,11 +206,7 @@ std::vector<uint8_t> Image::image_slice() {
   assert(arr);
   if (arr != NULL) {
     auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-    for (auto v : vec) {
-      print("{},", v);
-    }
-    print("\n");
-    ir_free(arr);
+    // ir_free(arr);
     return vec;
   } else {
     panic("ERROR GETTING IMAGE SLICE: {}", ir_get_error());

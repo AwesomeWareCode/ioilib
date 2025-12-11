@@ -15,6 +15,10 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
   } else if (inter == wl_compositor_interface.name) {
     self->mCompositor = (struct wl_compositor *)wl_registry_bind(
         registry, name, &wl_compositor_interface, 1);
+  } else if (inter == wl_shm_interface.name) {
+    self->mShm =
+        (struct wl_shm *)wl_registry_bind(registry, name, &wl_shm_interface, 1);
+    ;
   } else if (inter == xdg_wm_base_interface.name) {
     self->mXDGWMBase = (struct xdg_wm_base *)wl_registry_bind(
         registry, name, &xdg_wm_base_interface, 1);
@@ -32,6 +36,10 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     WaylandOutput *output = new WaylandOutput(output_raw);
     wl_output_add_listener(output_raw, &self->mOutputListener, output);
     self->mOutputs.push_back(output);
+  } else if (inter == xdg_toplevel_icon_manager_v1_interface.name) {
+    self->mIconManager =
+        (struct xdg_toplevel_icon_manager_v1 *)wl_registry_bind(
+            registry, name, &xdg_toplevel_icon_manager_v1_interface, 1);
   } else {
     println("unhandled interface: {}\n", inter.c_str());
   }

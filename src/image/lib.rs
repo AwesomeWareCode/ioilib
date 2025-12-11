@@ -100,7 +100,6 @@ pub union ir_samples {
     c: *mut f32,
 }
 
-#[repr(C)]
 pub struct ir_image {
     samples: ir_samples,
     samples_len: usize,
