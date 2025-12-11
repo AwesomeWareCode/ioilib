@@ -21,6 +21,6 @@ public:
   ~Buffer();
 
   void update(VkDevice device, const void *buf, size_t size);
-  // void copy_to(Buffer *dstBuffer, VkDeviceSize size);
+  void map_memory(void *data, size_t size);
   VkBuffer buffer;
 };

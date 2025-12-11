@@ -722,3 +722,14 @@ void VulkanTexture::desc_setup() {
   };
   vkUpdateDescriptorSets(device, 1, &descWrite, 0, nullptr);
 }
+
+Image VulkanTexture::to_image() {
+  auto width = this->width();
+  auto height = this->height();
+  std::vector<uint8_t> data;
+  data.resize(width * height * 4);
+
+  mBuffer->map_memory(data.data(), data.size());
+
+  return Image::from_raw(width, height, data);
+}

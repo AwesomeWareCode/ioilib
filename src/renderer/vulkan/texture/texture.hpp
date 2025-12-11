@@ -81,6 +81,8 @@ public:
   void set_shader(Shader *shader) override;
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
 
+  Image to_image() override;
+
   VkImage image() { return mImage; }
 
   // Register a new current image layout for the VulkanTexture.
