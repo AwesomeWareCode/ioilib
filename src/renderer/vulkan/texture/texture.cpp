@@ -646,9 +646,8 @@ void VulkanTexture::draw_quads() {
         command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
         vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
 
-    command_pool->transition_image_vtex(this, VK_IMAGE_LAYOUT_GENERAL);
-    vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
     command_pool->untransition_image_vtex(this);
+    vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
 
     ++mBufferIndex;
   } else {
