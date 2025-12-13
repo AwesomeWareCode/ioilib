@@ -122,7 +122,7 @@ UniformBuffer::UniformBuffer(VulkanRenderer *renderer,
 void UniformBuffer::update() {
   int i = 0;
   for (auto var : mVariables) {
-    memcpy(mMappedMemory + i, var.value().u8, 1);
+    memcpy(mMappedMemory + i, var.value().u8, var.size());
     i += var.size();
   }
 };

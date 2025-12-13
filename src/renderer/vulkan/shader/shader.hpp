@@ -40,6 +40,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VulkanShader();
 
   VertexBuffer *vertex_buffer() { return mVertexBuffer; }
+  UniformBuffer *uniform_buffer() { return mUniformBuffer; }
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,
                       VkFormat format);
