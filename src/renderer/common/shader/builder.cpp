@@ -10,11 +10,17 @@ ShaderBuilder &ShaderBuilder::frag_shader(std::string val) {
   this->mFragShader = val;
   return *this;
 };
-ShaderBuilder &ShaderBuilder::variable(std::string key, Variable value) {
-  this->mVariables.insert_or_assign(key, value);
+ShaderBuilder &ShaderBuilder::variable(Variable value) {
+  this->mVariables.push_back(value);
   return *this;
 };
 
 IOILIB_EXPORT Shader *ShaderBuilder::build(Renderer *renderer) {
+  if (mFragShader.empty()) {
+    mFragShader = Shader::default_frag();
+  }
+  if (mVertShader.empty()) {
+    mVertShader = Shader::default_vert();
+  }
   return renderer->shader_from_builder(*this);
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../vulkan.hpp"
+#include "buffer/uniform.hpp"
 #include "buffer/vertex.hpp"
 #include <ioilib/shader.hpp>
 #include <ioilib/types.hpp>
@@ -12,8 +13,6 @@
 class VulkanShader : public Shader, public HasVulkanRenderer {
   std::string vertShader;
   std::string fragShader;
-  std::unordered_map<std::string, Variable> mVariables;
-  Variable mVariablesRaw[256];
 
   std::vector<uint32_t> vertBuffer;
   std::vector<uint32_t> fragBuffer;
@@ -33,6 +32,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VkShaderModule fragShaderModule = nullptr;
   VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
   VertexBuffer *mVertexBuffer;
+  UniformBuffer *mUniformBuffer;
 
   friend class VulkanRenderer;
   friend class VulkanTexture;

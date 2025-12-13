@@ -2,8 +2,8 @@
 #include <cstdint>
 
 #define VAR_FUNC_GEN(tyname, unname, ty)                                       \
-  Variable Variable::operator=(ty val) { return Variable(val); };              \
-  Variable::Variable(ty val) {                                                 \
+  Variable Variable::operator=(ty *val) { return Variable(val); };             \
+  Variable::Variable(ty *val) {                                                \
     mType = tyname;                                                            \
     unname = val;                                                              \
   };

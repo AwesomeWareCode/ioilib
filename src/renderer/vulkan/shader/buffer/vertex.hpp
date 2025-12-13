@@ -16,17 +16,16 @@ class Vertex {
   alignas(16) Vec2 mTexCoord;
 
 public:
+  Vec3 *pos() { return &mPos; }
+  Vec3 *color() { return &mColor; }
+  Vec2 *tex_coord() { return &mTexCoord; }
   Vertex()
       : mPos(Vec3(0, 0, 0)), mColor(Vec3(0, 0, 0)), mTexCoord(Vec2(0, 0)) {};
 
   Vertex(Vec3 pos, Vec3 color, Vec2 texCoord)
       : mPos(pos), mColor(color), mTexCoord(texCoord) {};
 
-  Vec3 pos() { return mPos; }
-  Vec3 color() { return mColor; }
-
   static VkVertexInputBindingDescription binding_desc();
-
   static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
 
   bool operator==(const Vertex &rhs) const = delete;

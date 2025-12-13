@@ -4,17 +4,19 @@
 #include <cstdio>
 #include <mutex>
 
-static char vertShader[] = "#version 450\n"
-                           "layout(location = 0) in vec3 inPosition;\n"
-                           "layout(location = 1) in vec3 inColor;\n"
-                           "layout(location = 2) in vec2 inTexCoord;\n"
-                           "layout(location = 0) out vec3 fragColor;\n"
-                           "layout(location = 1) out vec2 fragTexCoord;\n"
-                           "void main() {\n"
-                           "  gl_Position = vec4(inPosition.xy, 0.5, 1.0);\n"
-                           "  fragColor = inColor;\n"
-                           "  fragTexCoord = inTexCoord;\n"
-                           "}";
+static char vertShader[] =
+    "#version 450\n"
+    "layout(location = 0) in vec3 inPosition;\n"
+    "layout(location = 1) in vec3 inColor;\n"
+    "layout(location = 2) in vec2 inTexCoord;\n"
+    "layout(binding = 1) uniform UniformBufferObject{int test;} ubo;\n"
+    "layout(location = 0) out vec3 fragColor;\n"
+    "layout(location = 1) out vec2 fragTexCoord;\n"
+    "void main() {\n"
+    "  gl_Position = vec4(inPosition.xy, 0.5, 1.0);\n"
+    "  fragColor = inColor;\n"
+    "  fragTexCoord = inTexCoord;\n"
+    "}";
 
 static char fragShader[] =
     "#version 450\n"
@@ -36,12 +38,12 @@ static Shader *get(Renderer *);
 typedef Shader *(*shaderGetFuncSig)(Renderer *);
 static shaderGetFuncSig shaderGetFunc = init_and_get;
 
+std::string Shader::default_frag() { return fragShader; }
+std::string Shader::default_vert() { return vertShader; }
+
 static Shader *init_and_get(Renderer *r) {
   gMutex.lock();
-  gShader =
-      ShaderBuilder().vert_shader(vertShader).frag_shader(fragShader).build(r);
-  memset((void *)vertShader, 0, sizeof(vertShader));
-  memset((void *)fragShader, 0, sizeof(fragShader));
+  gShader = ShaderBuilder().build(r);
   gMutex.unlock();
   shaderGetFunc = get;
   return gShader;

@@ -624,6 +624,10 @@ void VulkanTexture::draw_quads() {
   auto command_pool = mRenderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
+  if (vshader != nullptr) {
+    vshader->mUniformBuffer->update();
+  }
+
   if (mBufferIndex < mBuffers.size()) {
     if (mVertices.size() == 0) {
       return;

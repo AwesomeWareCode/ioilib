@@ -9,13 +9,9 @@
 #include <cstdint>
 #include <cstdlib>
 #include <glslang_c_shader_types.h>
-#include <mutex>
 #include <resource_limits_c.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
-
-std::mutex procInitLock;
-bool procInited = false;
 
 // compile source to spir-v
 std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
@@ -99,12 +95,8 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
 
   vshader->vertShader = builder.mVertShader;
   vshader->fragShader = builder.mFragShader;
-  vshader->mVariables = builder.mVariables;
 
-  int i = 0;
-  for (auto var : vshader->mVariables) {
-    vshader->mVariablesRaw[i++] = var.second;
-  }
+  vshader->mUniformBuffer = new UniformBuffer(this, builder.mVariables);
 
   vshader->vertBuffer =
       glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder.mVertShader.c_str());
@@ -186,15 +178,21 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   this->mShaderStages[0] = vertShaderStageInfo;
   this->mShaderStages[1] = fragShaderStageInfo;
 
-  auto bindingDesc = Vertex::binding_desc();
-  auto attrDesc = Vertex::attr_desc();
+  std::vector<VkVertexInputBindingDescription> binding_descs;
+  std::vector<VkVertexInputAttributeDescription> attr_descs;
+
+  binding_descs.push_back(Vertex::binding_desc());
+  // binding_descs.push_back(mUniformBuffer->binding_desc());
+
+  auto vattrs = Vertex::attr_desc();
+  attr_descs.insert(attr_descs.end(), vattrs.begin(), vattrs.end());
 
   VkPipelineVertexInputStateCreateInfo vertexInputInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
-      .vertexBindingDescriptionCount = 1,
-      .pVertexBindingDescriptions = &bindingDesc,
-      .vertexAttributeDescriptionCount = static_cast<uint32_t>(attrDesc.size()),
-      .pVertexAttributeDescriptions = attrDesc.data(),
+      .vertexBindingDescriptionCount = (uint32_t)binding_descs.size(),
+      .pVertexBindingDescriptions = binding_descs.data(),
+      .vertexAttributeDescriptionCount = (uint32_t)(attr_descs.size()),
+      .pVertexAttributeDescriptions = attr_descs.data(),
   };
 
   VkPipelineInputAssemblyStateCreateInfo inputAssembly{
@@ -274,8 +272,8 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 
   VkPipelineLayoutCreateInfo pipelineLayoutInfo{};
   pipelineLayoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
-  pipelineLayoutInfo.setLayoutCount = 1;
-  pipelineLayoutInfo.pSetLayouts = &mDescLayouts.at(0);
+  pipelineLayoutInfo.setLayoutCount = MAX_FRAMES_IN_FLIGHT;
+  pipelineLayoutInfo.pSetLayouts = mDescLayouts.data();
   pipelineLayoutInfo.pushConstantRangeCount = 0;
   pipelineLayoutInfo.pPushConstantRanges = nullptr;
 
@@ -357,40 +355,54 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 void VulkanShader::desc_setup() {
   auto device = this->renderer()->setup()->logical_device();
 
-  VkDescriptorSetLayoutBinding layoutBinding = {
-      .binding = 0,
-      .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-      .descriptorCount = 1,
-      .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
-      .pImmutableSamplers = nullptr,
+  std::array<VkDescriptorSetLayoutBinding, 2> bindings = {
+      VkDescriptorSetLayoutBinding{
+          .binding = 0,
+          .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+          .descriptorCount = 1,
+          .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+          .pImmutableSamplers = nullptr,
+      },
+      VkDescriptorSetLayoutBinding{
+          .binding = 1,
+          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .descriptorCount = 1,
+          .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+          .pImmutableSamplers = nullptr,
+      },
   };
 
   VkDescriptorSetLayoutCreateInfo descLayoutInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-      .bindingCount = 1,
-      .pBindings = &layoutBinding,
+      .bindingCount = bindings.size(),
+      .pBindings = bindings.data(),
   };
 
-  this->mDescLayouts.resize(MAX_FRAMES_IN_FLIGHT);
+  mDescLayouts.resize(MAX_FRAMES_IN_FLIGHT);
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
     VK_CMD(vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
-                                       &this->mDescLayouts[i]));
+                                       &mDescLayouts[i]));
   }
-  VkDescriptorPoolSize poolSize{
-      .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-      .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+
+  std::array<VkDescriptorPoolSize, 2> pool_sizes = {
+      VkDescriptorPoolSize{
+          .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+          .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+      },
+      VkDescriptorPoolSize{
+          .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+      },
   };
 
   VkDescriptorPoolCreateInfo poolCreate{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
       .maxSets = MAX_FRAMES_IN_FLIGHT,
-      .poolSizeCount = 1,
-      .pPoolSizes = &poolSize,
+      .poolSizeCount = pool_sizes.size(),
+      .pPoolSizes = pool_sizes.data(),
   };
 
   VK_CMD(vkCreateDescriptorPool(device, &poolCreate, nullptr, &mDescPool));
-
-  // desc setup
 
   VkDescriptorSetAllocateInfo allocInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
@@ -411,17 +423,34 @@ void VulkanShader::desc_setup() {
         .imageView = swapImage->mImageView,
         .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
     };
-
-    VkWriteDescriptorSet descWrite{
-        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-        .dstSet = mDescSets[i],
-        .dstBinding = 0,
-        .dstArrayElement = 0,
-        .descriptorCount = 1,
-        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-        .pImageInfo = &imgInfo,
+    VkDescriptorBufferInfo bufInfo{
+        .buffer = mUniformBuffer->buffer(),
+        .offset = 0,
+        .range = mUniformBuffer->size(),
     };
-    vkUpdateDescriptorSets(device, 1, &descWrite, 0, nullptr);
+
+    std::array<VkWriteDescriptorSet, 2> descWrite = {
+        VkWriteDescriptorSet{
+            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+            .dstSet = mDescSets[i],
+            .dstBinding = 0,
+            .dstArrayElement = 0,
+            .descriptorCount = 1,
+            .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+            .pImageInfo = &imgInfo,
+        },
+        VkWriteDescriptorSet{
+            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+            .dstSet = mDescSets[i],
+            .dstBinding = 1,
+            .dstArrayElement = 0,
+            .descriptorCount = 1,
+            .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+            .pBufferInfo = &bufInfo,
+        },
+    };
+    vkUpdateDescriptorSets(device, descWrite.size(), descWrite.data(), 0,
+                           nullptr);
   }
 }
 
@@ -432,9 +461,8 @@ void VulkanShader::destroy() {
   vkDestroyPipelineLayout(device, mPipelineLayout, nullptr);
 
   vkDestroyDescriptorPool(device, mDescPool, nullptr);
-  for (int i = 0; i < mDescLayouts.size(); i++) {
-    vkDestroyDescriptorSetLayout(device, mDescLayouts[i], nullptr);
-  }
+  // vkDestroyDescriptorSetLayout(device, mDescLayoutVertex, nullptr);
+  // vkDestroyDescriptorSetLayout(device, mDescLayoutUniform, nullptr);
   // vkDestroyRenderPass(device, mRenderPass, nullptr);
 }
 VulkanShader::VulkanShader() {}

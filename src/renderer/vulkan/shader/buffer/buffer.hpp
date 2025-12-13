@@ -18,6 +18,8 @@ class Buffer {
 public:
   // Buffer() : mRenderer(nullptr) {};
 
+  VmaAllocation allocation() { return mAllocation; }
+  VkDeviceMemory device_memory() { return mBufferMemory; }
   ~Buffer();
 
   void update(VkDevice device, const void *buf, size_t size);
