@@ -95,7 +95,6 @@ UniformBuffer::UniformBuffer(VulkanRenderer *renderer,
     case Variable::Type::KeyboardKey:
     case Variable::Type::MouseButton:
     case Variable::Type::MouseCursor:
-    case Variable::Type::BlendMode:
     case Variable::Type::GamepadButton:
     case Variable::Type::GamepadAxis:
       attr = gen_attr_desc<uint8_t>(i++);

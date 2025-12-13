@@ -533,13 +533,3 @@ enum class MouseCursor : uint8_t {
   ResizeAll = 9,  // The omnidirectional resize/move cursor shape
   NotAllowed = 10 // The operation-not-allowed shape
 };
-
-// Color blending modes (pre-defined)
-enum class BlendMode : uint8_t {
-  Alpha = 0,        // Blend textures considering alpha (default)
-  Additive,         // Blend textures adding Colors
-  Multiplied,       // Blend textures multiplying Colors
-  AddColors,        // Blend textures adding Colors (alternative)
-  SubtractColors,   // Blend textures subtracting Colors (alternative)
-  AlphaPreMultiply, // Blend premultiplied textures considering alpha
-};

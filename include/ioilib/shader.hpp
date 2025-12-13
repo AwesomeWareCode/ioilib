@@ -31,7 +31,6 @@ class Variable {
     KeyboardKey,
     MouseButton,
     MouseCursor,
-    BlendMode,
     GamepadButton,
     GamepadAxis,
   };
@@ -57,7 +56,6 @@ class Variable {
     KeyboardKey *keyboard_key;
     MouseButton *mouse_button;
     MouseCursor *mouse_cursor;
-    BlendMode *blend_mode;
     GamepadButton *gamepad_button;
     GamepadAxis *gamepad_axis;
 
@@ -112,7 +110,6 @@ public:
     case Variable::Type::KeyboardKey:
     case Variable::Type::MouseButton:
     case Variable::Type::MouseCursor:
-    case Variable::Type::BlendMode:
     case Variable::Type::GamepadButton:
     case Variable::Type::GamepadAxis:
       return sizeof(uint8_t);
@@ -142,7 +139,6 @@ public:
   Variable operator=(KeyboardKey *);
   Variable operator=(MouseButton *);
   Variable operator=(MouseCursor *);
-  Variable operator=(BlendMode *);
   Variable operator=(GamepadButton *);
   Variable operator=(GamepadAxis *);
 
@@ -167,7 +163,6 @@ public:
   Variable(KeyboardKey *);
   Variable(MouseButton *);
   Variable(MouseCursor *);
-  Variable(BlendMode *);
   Variable(GamepadButton *);
   Variable(GamepadAxis *);
 

@@ -30,7 +30,6 @@ VAR_FUNC_GEN(Variable::Type::TextureWrap, mValue.texture_wrap, TextureWrap)
 VAR_FUNC_GEN(Variable::Type::KeyboardKey, mValue.keyboard_key, KeyboardKey)
 VAR_FUNC_GEN(Variable::Type::MouseButton, mValue.mouse_button, MouseButton)
 VAR_FUNC_GEN(Variable::Type::MouseCursor, mValue.mouse_cursor, MouseCursor)
-VAR_FUNC_GEN(Variable::Type::BlendMode, mValue.blend_mode, BlendMode)
 VAR_FUNC_GEN(Variable::Type::GamepadButton, mValue.gamepad_button,
              GamepadButton)
 VAR_FUNC_GEN(Variable::Type::GamepadAxis, mValue.gamepad_axis, GamepadAxis)
