@@ -29,17 +29,9 @@ void VulkanRenderer::image_copy_command_execute() {
         .extent = VkExtent3D({(uint32_t)srcTexture->width(),
                               (uint32_t)srcTexture->height(), 1})};
 
-    command_pool()->transition_image_vtex(srcTexture,
-                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-    command_pool()->transition_image_vtex(destTexture,
-                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-
     vkCmdCopyImage(command_pool()->buffer(), srcTexture->mImage,
                    VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, destTexture->mImage,
                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion);
-
-    command_pool()->untransition_image_vtex(srcTexture);
-    command_pool()->untransition_image_vtex(destTexture);
   }
 
   mTextureCopyCommands.erase(mTextureCopyCommands.begin(),
