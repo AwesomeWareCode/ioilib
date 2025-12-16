@@ -31,8 +31,6 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 
   update_texture(tex, imageData);
 
-  mLoadedTextures.push_back(tex);
-
   tex->set_shader(default_shader());
 
   return tex;
@@ -120,8 +118,6 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
     command_pool()->transition_image_vtex(
         tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
   }
-
-  mLoadedTextures.push_back(tex);
 
   return tex;
 };
@@ -236,7 +232,6 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   this->view_setup();
   this->sampler_setup();
 
-  memset(mBuffers.data(), 0, sizeof(size_t) * mBuffers.size());
   int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
 }
 
@@ -336,10 +331,6 @@ void VulkanTexture::sampler_destroy() {
 };
 
 void VulkanTexture::destroy() {
-  if (!mDoDestroy) {
-    return;
-  }
-
   auto device = mRenderer->setup()->logical_device();
 
   vkDeviceWaitIdle(device);
@@ -357,12 +348,7 @@ void VulkanTexture::destroy() {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
 
-  for (auto buf : mBuffers) {
-    if (buf == nullptr) {
-      break;
-    }
-    delete buf;
-  }
+  delete mVertexBuffer;
 }
 
 void VulkanTexture::resize(int width, int height) {
@@ -628,41 +614,41 @@ void VulkanTexture::draw_quads() {
     vshader->mUniformBuffer->update();
   }
 
-  if (mBufferIndex < mBuffers.size()) {
-    if (mVertices.size() == 0) {
-      return;
-    }
-
-    if (mBuffers.at(mBufferIndex) == nullptr) {
-      mBuffers.at(mBufferIndex) = new VertexBuffer(mRenderer);
-    }
-    mBuffers.at(mBufferIndex)->set_vertices(mVertices.data(), mVertices.size());
-    mBuffers.at(mBufferIndex)->set_indices(mIndices.data(), mIndices.size());
-
-    auto buffer = mBuffers.at(mBufferIndex);
-
-    vkCmdBindVertexBuffers(command_pool->buffer(), 0, 1,
-                           &buffer->vertexBuffer->buffer, offsets);
-    vkCmdBindIndexBuffer(command_pool->buffer(), buffer->indexBuffer->buffer, 0,
-                         VK_INDEX_TYPE_UINT16);
-
-    vkCmdBindDescriptorSets(
-        command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-        vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
-
-    command_pool->untransition_image_vtex(this);
-    vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
-
-    ++mBufferIndex;
-  } else {
-    println("refusing to draw texture a {}nth time! investigate!",
-            mBufferIndex);
+  // if (mBufferIndex < mVertexBuffers.size()) {
+  if (mVertices.size() == 0) {
+    return;
   }
+
+  if (mVertexBuffer == nullptr) {
+    mVertexBuffer = new VertexBuffer(mRenderer);
+  }
+  mVertexBuffer->set_vertices(mVertices.data(), mVertices.size());
+  mVertexBuffer->set_indices(mIndices.data(), mIndices.size());
+
+  vkCmdBindVertexBuffers(command_pool->buffer(), 0, 1,
+                         &mVertexBuffer->vertexBuffer->buffer, offsets);
+  vkCmdBindIndexBuffer(command_pool->buffer(),
+                       mVertexBuffer->indexBuffer->buffer, 0,
+                       VK_INDEX_TYPE_UINT16);
+
+  vkCmdBindDescriptorSets(
+      command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
+      vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
+
+  command_pool->untransition_image_vtex(this);
+  vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
+
+  //   ++mBufferIndex;
+  // } else {
+  //   println("refusing to draw texture a {}nth time! investigate!",
+  //           mBufferIndex);
+  // }
 }
 void VulkanTexture::reset_quads() {
   mVertices.erase(mVertices.begin(), mVertices.end());
   mIndices.erase(mIndices.begin(), mIndices.end());
   mVertIndex = 0;
+  mBufferIndex = 0;
 }
 
 void VulkanTexture::desc_setup() {

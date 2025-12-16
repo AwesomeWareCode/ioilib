@@ -14,8 +14,6 @@ private:
   VulkanRenderer *mRenderer;
   VulkanShader *mShader = nullptr;
 
-  bool mDoDestroy = true;
-
   VkFormat mFormat;
   VkPhysicalDeviceFeatures mSupportedFeatures;
   VkPhysicalDeviceProperties mProps;
@@ -35,7 +33,7 @@ private:
   VkDescriptorPool mDescPool = nullptr;
   VkDescriptorSet mDescSet = nullptr;
 
-  std::array<VertexBuffer *, 16384> mBuffers;
+  VertexBuffer *mVertexBuffer = NULL;
   int mBufferIndex = 0;
 
   int mVertIndex = 0;

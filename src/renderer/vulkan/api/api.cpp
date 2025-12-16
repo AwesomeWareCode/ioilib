@@ -58,18 +58,6 @@ void VulkanRenderer::end_rendering() {
   execute_meta_commands();
   clear_commands();
 
-  for (auto tex : mDrawnTextures) {
-    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    if (vtex->mShader != nullptr) {
-    }
-    vtex->mBufferIndex = 0;
-  }
-  mDrawnTextures.erase(mDrawnTextures.begin(), mDrawnTextures.end());
-
-  for (auto tex : this->mLoadedTextures) {
-    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    vtex->mBufferIndex = 0;
-  }
   this->draw_framebuffer_as_blit(this);
   this->end_texture_render();
 

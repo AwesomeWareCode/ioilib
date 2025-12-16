@@ -17,7 +17,7 @@
 #include <vector>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
-#define MAX_FRAMES_IN_FLIGHT 4
+#define MAX_FRAMES_IN_FLIGHT 8
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
@@ -39,7 +39,7 @@ class VulkanRenderer : public Renderer,
   bool mFullySetup = false;
   bool mInCommandBuffer = false;
 
-  SwapchainImage *mCurrentSwapchainImage;
+  SwapchainImage *mCurrentSwapchainImage = NULL;
   std::vector<VkSemaphore> mImageAvaliableSemaphores;
   std::vector<VkSemaphore> mRenderFinishedSemaphores;
 
@@ -61,8 +61,6 @@ class VulkanRenderer : public Renderer,
 
   std::vector<VRC> mCommands;
   std::vector<TextureCopyCommand> mTextureCopyCommands;
-  std::vector<Texture *> mLoadedTextures;
-  std::list<Texture *> mDrawnTextures;
 
   bool mInTexRenderPass;
 

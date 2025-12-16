@@ -1,8 +1,8 @@
-use std::collections::LinkedList;
+use std::{collections::LinkedList, os::raw::c_void};
 
 use vulkanalia::vk::{
-    self, BufferMemoryBarrier, CommandBufferLevel, DependencyFlags, DeviceV1_0, ImageAspectFlags,
-    MemoryBarrier, PipelineStageFlags,
+    self, BufferMemoryBarrier, CommandBufferLevel, DependencyFlags, DeviceV1_0, Handle,
+    ImageAspectFlags, MemoryBarrier, PipelineStageFlags,
 };
 
 use crate::setup::VSetup;
@@ -161,6 +161,10 @@ extern "C" fn rs_CommandPool_transition_image(
 
     assert!(!setup.is_null());
     assert!(setup.is_aligned());
+
+    assert!(!img.is_null());
+    assert!((img.as_raw() as *mut c_void).is_aligned());
+
     let setup = unsafe { setup.as_mut() }.unwrap();
 
     let cmd_pool = unsafe { cmd_pool.as_mut() }.unwrap();

@@ -50,13 +50,6 @@ void VulkanRenderer::init(size_t idx) {
   this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
   this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
-  for (auto tex : this->mLoadedTextures) {
-    auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    if (!vtex->mReady) {
-      vtex->mReady = true;
-    }
-  }
-
   auto win = window();
 
   for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
@@ -116,15 +109,6 @@ void VulkanRenderer::resize() {
     auto vshader = reinterpret_cast<VulkanShader *>(this->mShader);
     vshader->reload();
     this->set_shader(vshader);
-  }
-
-  for (auto tex : mLoadedTextures) {
-    auto vtexture = reinterpret_cast<VulkanTexture *>(tex);
-    if (vtexture->mShader != nullptr) {
-      auto vshader = reinterpret_cast<VulkanShader *>(vtexture->mShader);
-      vshader->reload();
-      vtexture->set_shader(vshader);
-    }
   }
 
   this->mKnownWidth = win->width();
