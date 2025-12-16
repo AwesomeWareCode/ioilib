@@ -8,7 +8,7 @@ use vulkanalia::{
     vk::{self, DeviceV1_0, InstanceV1_0},
 };
 
-use crate::instance_holder::VkInstanceHolder;
+use crate::vulkan::instance_holder::VkInstanceHolder;
 
 unsafe extern "C" {
     fn vsetup_get_physical_devices(

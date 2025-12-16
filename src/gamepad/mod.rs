@@ -1,5 +1,3 @@
-#![allow(dead_code)]
-
 use std::{
     ffi::CString,
     os::raw::{c_char, c_void},
@@ -150,7 +148,7 @@ extern "C" fn gilrs_get_gamepads(
         })
         .collect::<Vec<_>>();
 
-    if(gamepads.len() == 0) {
+    if (gamepads.len() == 0) {
         return null_mut();
     }
 

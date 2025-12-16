@@ -35,12 +35,7 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Corrosion)
 
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/utils/format/Cargo.toml)
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/image/Cargo.toml)
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/gamepad/Cargo.toml)
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/Cargo.toml)
-
-set(RUST_LINK_ARGS internal_rust_format image_rs gamepad_rs vulkan_backend_rs)
+corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/Cargo.toml)
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 # unordered_dense
@@ -100,7 +95,7 @@ add_library(${PROJECT_NAME} SHARED ${SOURCES})
 add_dependencies(${PROJECT_NAME} hairetsu_build)
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ${GLSLANG_LINK_ARGS} ${RUST_LINK_ARGS})
+target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ioilib_rust ${GLSLANG_LINK_ARGS})
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)

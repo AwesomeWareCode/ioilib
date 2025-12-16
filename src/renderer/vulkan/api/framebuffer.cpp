@@ -56,16 +56,6 @@ void VulkanRenderer::draw_framebuffer_as_quad(VulkanRenderer *self) {
   vkCmdBindIndexBuffer(self->command_pool()->buffer(), indexBuffer, 0,
                        VK_INDEX_TYPE_UINT16);
 
-  if (self->mImageIndex < vshader->mDescSets.size()) {
-    // vkCmdBindDescriptorSets(
-    //     self->command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-    //     vshader->mPipelineLayout, 0, 1,
-    //     &vshader->mDescSets.at(self->mImageIndex), 0, nullptr);
-
-    // self->command_pool()->untransition_image_vtex(vtexture);
-    // vkCmdDrawIndexed(self->command_pool()->buffer(), 6, 1, 0, 0, 0);
-  }
-
   vkCmdEndRenderPass(self->command_pool()->buffer());
 };
 

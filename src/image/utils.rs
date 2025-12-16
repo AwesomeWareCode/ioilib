@@ -3,7 +3,7 @@ use std::ptr::null_mut;
 use image::imageops::FilterType;
 use image::{ColorType, DynamicImage, ExtendedColorType, FlatSamples, ImageError, ImageFormat};
 
-use crate::{
+use crate::image::{
     ERR_STR, ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples,
 };
 

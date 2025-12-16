@@ -59,7 +59,6 @@ UniformBuffer::UniformBuffer(VulkanRenderer *renderer,
       attr = gen_attr_desc<int16_t>(i++);
       break;
     case Variable::Type::U16:
-      mSize += sizeof(uint16_t);
       attr = gen_attr_desc<uint16_t>(i++);
       break;
     case Variable::Type::I32:

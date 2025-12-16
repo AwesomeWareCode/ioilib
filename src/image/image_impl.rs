@@ -2,7 +2,7 @@ use std::{os::raw::c_void, ptr::null_mut};
 
 use image::{DynamicImage, ImageBuffer, Rgba, imageops::FilterType};
 
-use crate::{ir_color_type, ir_filter_type, ir_image, utils::image_to_ffi};
+use crate::image::{ir_color_type, ir_filter_type, ir_image, utils::image_to_ffi};
 
 #[repr(C)]
 pub struct ir_image_extents {

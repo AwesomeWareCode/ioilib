@@ -5,7 +5,7 @@ use vulkanalia::vk::{
     ImageAspectFlags, MemoryBarrier, PipelineStageFlags,
 };
 
-use crate::setup::VSetup;
+use crate::vulkan::setup::VSetup;
 
 pub struct CommandPool {
     pool: vk::CommandPool,

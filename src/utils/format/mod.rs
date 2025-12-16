@@ -1,11 +1,3 @@
-// #![no_std]
-#![allow(unsafe_op_in_unsafe_fn)]
-#![allow(static_mut_refs)] // haha weeee :3
-#![feature(formatting_options)]
-#![allow(dead_code)]
-#![feature(c_variadic)]
-#![feature(allocator_api)]
-
 extern crate alloc;
 
 use alloc::{

@@ -10,7 +10,7 @@ class UniformBuffer {
   std::vector<Variable> mVariables;
 
   Buffer *mBuffer;
-  VkDeviceSize mSize;
+  VkDeviceSize mSize = 0;
   uint8_t *mMappedMemory = nullptr;
   VkVertexInputBindingDescription mBindingDesc;
   std::vector<VkVertexInputAttributeDescription> mAttrDescs;
