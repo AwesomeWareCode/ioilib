@@ -1,7 +1,9 @@
 #include "font.hpp"
-#include "hairetsu.h"
+#include "fontdue.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <format>
@@ -15,29 +17,24 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
     font->mInternel->texture->set_shader(this->default_shader());
   }
   Vec2 pos = Vec2(posX, posY);
+  int i = 0;
   for (char ch : text) {
     auto fontKey =
         std::format("{}{}{}{}{}", fontSize, ch, color.r, color.g, color.b);
     if (!font->mInternel->coordMap.contains(fontKey)) {
-      ha_face_set_px(font->mInternel->face, fontSize);
 
-      auto glyph_id = ha_font_find_glyph(font->mInternel->font, ch);
-      ha_glyph_t *glyph =
-          ha_face_get_glyph(font->mInternel->face, glyph_id, HA_GLYPH_TYPE_ANY);
-      if (glyph == NULL) {
-        continue;
-      }
-
-      uint32_t length;
-      uint32_t width;
-      uint32_t height;
+      metrics metrics;
       uint8_t *data;
-      ha_glyph_rasterize(glyph, &data, &length, &width, &height);
+      size_t data_size;
+      fd_rasterize(font->mInternel->font, ch, fontSize, &metrics, &data,
+                   &data_size);
+
+      size_t width = metrics.width;
+      size_t height = metrics.height;
 
       if (width == 0 || height == 0) {
         std::optional<IDK> none = {};
         font->mInternel->coordMap.insert_or_assign(fontKey, none);
-        ha_glyph_free(glyph);
         continue;
       }
 
@@ -45,13 +42,12 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       std::vector<uint8_t> data_converted;
 
       int n = 0;
-      for (n = 0; n < length; n++) {
+      for (n = 0; n < data_size; n++) {
         data_converted.push_back(color.b);
         data_converted.push_back(color.g);
         data_converted.push_back(color.r);
         data_converted.push_back(data[n]);
       }
-      ha_release(data);
 
       auto texture = load_texture_blank_ex(width, height, width * height * 4,
                                            TextureFormat::R8G8B8A8_UNORM);
@@ -66,13 +62,13 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         font->mInternel->curHighestHeight = height;
       }
 
-      ha_glyph_metrics_t glyph_metrics = ha_glyph_get_metrics(glyph);
+      // println("{}", metrics.);
+
       IDK idk = {
           .rect = Rectangle(font->mInternel->cursor.x,
                             font->mInternel->cursor.y, width, height),
-          .baseline = glyph_metrics.bounds.max.y - fontSize,
+          .baseline = ((int32_t)metrics.height - fontSize) + metrics.ymin,
       };
-      ha_glyph_free(glyph);
 
       font->mInternel->coordMap.insert_or_assign(fontKey, idk);
 
@@ -98,7 +94,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
             font->mInternel->texture, coord,
             Rectangle(pos.x, pos.y - baseline, coord.width, coord.height),
             Color::white());
-        pos.x += coord.width;
+        pos.x += coord.width + 3;
       } else {
         pos.x += fontSize / 2.0;
       }

@@ -1,12 +1,6 @@
 [submodule "glslang"]
 	path = submodules/glslang
 	url = https://github.com/KhronosGroup/glslang
-[submodule "src/text/hairetsu"]
-	path = submodules/hairetsu
-	url = https://github.com/Inochi2D/hairetsu
-[submodule "src/text/nurt"]
-	path = src/text/nurt
-	url = https://github.com/Inochi2D/nurt
 [submodule "submodules/unordered_dense"]
 	path = submodules/unordered_dense
 	url = https://github.com/martinus/unordered_dense

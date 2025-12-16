@@ -7,6 +7,8 @@
 #![feature(c_variadic)]
 #![feature(allocator_api)]
 
+use std::ffi::c_void;
+
 #[path = "./renderer/vulkan/mod.rs"]
 mod vulkan;
 
@@ -18,3 +20,11 @@ mod image;
 
 #[path = "./gamepad/mod.rs"]
 mod gamepad;
+
+#[path = "./text/mod.rs"]
+mod text;
+
+#[unsafe(no_mangle)]
+pub extern "C" fn ioilib_rust_type_free(ty: *mut c_void) {
+    let _ = unsafe { Box::from_raw(ty.as_mut().unwrap()) };
+}

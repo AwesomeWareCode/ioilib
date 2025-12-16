@@ -1,22 +1,17 @@
+#include "../utils/ioilib_rust.h"
 #include "ankerl/unordered_dense.h"
+#include "fontdue.h"
 #include "ioilib/types.hpp"
-#include <hairetsu.h>
 #include <list>
 
 typedef struct {
   Rectangle rect;
-  double baseline;
+  int32_t baseline;
 } IDK;
-typedef struct {
-  ha_fontfile_t *file;
-  size_t counter;
-} FontMultiReference;
 
 class Font::FontInternal {
 public:
-  struct ha_font *font = nullptr;
-  struct ha_face *face = nullptr;
-  FontMultiReference *ref;
+  fontdue_font font;
 
   Texture *texture = nullptr;
   Vec2 cursor = Vec2(0, 0);
@@ -26,8 +21,6 @@ public:
   std::list<Texture *> scratchTextures;
 
   ~FontInternal() {
-    ha_release(face);
-    ha_release(font);
     for (auto tex : scratchTextures) {
       delete tex;
     }

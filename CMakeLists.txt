@@ -59,50 +59,13 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Publi
 
 set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 
-# hairetsu
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-    set(HAIRETSU_BUILD_FLAG debug)
-else()
-    set(HAIRETSU_BUILD_FLAG release)
-endif()
-
-set(HAIRETSU_ARGS build --build=${HAIRETSU_BUILD_FLAG} --config=none-dynamic --root=${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu)
-
-if(MSVC)
-    set(HAIRETSU_OUTPUT hairetsu.dll)
-    add_custom_command(
-    OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.dll" "${CMAKE_BINARY_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.lib" "${CMAKE_BINARY_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.exp" "${CMAKE_BINARY_DIR}"
-    COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/hairetsu.pdb" "${CMAKE_BINARY_DIR}"
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
-)
-else()
-    set(HAIRETSU_OUTPUT libhairetsu.so)
-    add_custom_command(
-    OUTPUT ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT}
-    COMMAND dub ${HAIRETSU_ARGS} --compiler=ldc2 --force
-    COMMAND cp "${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/out/libhairetsu.so" "${CMAKE_BINARY_DIR}"
-    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/
-)
-endif()
-
-message(STATUS ${COPY_COMMAND})
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/hairetsu/include/)
-
-add_custom_target(hairetsu_build ALL DEPENDS ${CMAKE_BINARY_DIR}/${HAIRETSU_OUTPUT})
-
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
+target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     COMMAND ${CMAKE_STRIP} ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/$<TARGET_FILE_NAME:${PROJECT_NAME}>)
 
-add_dependencies(${PROJECT_NAME} hairetsu_build)
-
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ioilib_rust ${GLSLANG_LINK_ARGS})
 set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
