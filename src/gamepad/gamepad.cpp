@@ -1,9 +1,10 @@
+#include "../utils/ioilib_rust.h"
 #include <ioilib/utils/print.hpp>
 #include <ioilib/window.hpp>
 
 extern "C" {
 struct gilrs_state *gilrs_internal_setup();
-void gilrs_free(void *);
+#define gilrs_free(g) ioilib_rust_type_free(g);
 void gilrs_state_update(struct gilrs_state *);
 
 struct gamepad_inner **gilrs_get_gamepads(struct gilrs_state *, size_t *);

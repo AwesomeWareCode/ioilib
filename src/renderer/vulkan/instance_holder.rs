@@ -108,12 +108,7 @@ pub extern "C" fn new_instance_holder(
         debug,
     }))
 }
-#[unsafe(no_mangle)]
-pub extern "C" fn instance_holder_free(holder: *mut VkInstanceHolder) {
-    assert!(holder.is_aligned());
-    assert!(!holder.is_null());
-    let _ = unsafe { Box::from_raw(holder.as_mut().unwrap()) };
-}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn instance_holder_get_instance(holder: *mut VkInstanceHolder) -> vk::Instance {
     assert!(holder.is_aligned());

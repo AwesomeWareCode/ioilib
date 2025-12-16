@@ -1,14 +1,16 @@
 #include "vsetup.hpp"
+#include "../../../utils/ioilib_rust.h"
 #include <cstdlib>
 #include <vulkan/vulkan_core.h>
 
 extern "C" {
 struct rs_VSetup *rs_vsetup_new(vkInstanceHolder, VkSurfaceKHR, size_t idx);
-void rs_vsetup_free(struct rs_VSetup *);
 VkQueue rs_vsetup_graphics_queue(struct rs_VSetup *);
 VkQueue rs_vsetup_present_queue(struct rs_VSetup *);
 VkDevice rs_vsetup_logical_device(struct rs_VSetup *);
 }
+
+#define rs_vsetup_free(x) ioilib_rust_type_free(x)
 
 VSetup *VSetup::create(VulkanRenderer *renderer, size_t idx) {
   VSetup *th = new VSetup();

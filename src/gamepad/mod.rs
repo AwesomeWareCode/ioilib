@@ -79,11 +79,6 @@ extern "C" fn gilrs_internal_setup() -> *mut GamepadState {
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn gilrs_free(ptr: *mut c_void) {
-    let _ = unsafe { Box::from_raw(ptr) };
-}
-
-#[unsafe(no_mangle)]
 extern "C" fn gilrs_state_update(state: *mut GamepadState) {
     if state.is_null() {
         return;
