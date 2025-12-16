@@ -96,6 +96,7 @@ add_dependencies(${PROJECT_NAME} hairetsu_build)
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 target_link_libraries(${PROJECT_NAME} PUBLIC hairetsu ioilib_rust ${GLSLANG_LINK_ARGS})
+set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 
 if (CMAKE_BUILD_TYPE STREQUAL "Debug")
     target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
