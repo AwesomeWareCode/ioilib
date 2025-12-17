@@ -1097,13 +1097,17 @@ int xkb_state_led_index_is_active(struct xkb_state *state,
   return _xkb_state_led_index_is_active(state, idx);
 }
 static void *xkb_library = NULL;
+static bool _has_xkb = false;
 
 void xkb_library_setup() {
   if (xkb_library != NULL) {
     return;
   }
   xkb_library = dlopen("libxkbcommon.so", RTLD_LAZY | RTLD_GLOBAL);
-  assert(xkb_library);
+  if (!xkb_library) {
+    printf("libxkbcommon.so not found.");
+    return;
+  }
 
   bool libloading_debug = getenv("DEBUG_LIBLOADING") != NULL;
 
@@ -1233,7 +1237,11 @@ void xkb_library_setup() {
   LIBLOAD(xkb_state_layout_index_is_active);
   LIBLOAD(xkb_state_led_name_is_active);
   LIBLOAD(xkb_state_led_index_is_active);
+
+  _has_xkb = true;
 }
+
+bool has_xkb() { return _has_xkb; }
 
 #ifdef __cplusplus
 }

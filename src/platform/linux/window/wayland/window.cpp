@@ -49,7 +49,12 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
   wl_log_set_handler_client(WaylandWindow::logger);
 
-  mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+  if (has_xkb()) {
+    mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+  } else {
+    println("[WARNING] libxkbcommon was not found! There will be no keyboard "
+            "support! ...What kind of Linux distro are you on???");
+  }
 
   // Create a wl_surface, a xdg_surface and a xdg_toplevel
   mSurface = wl_compositor_create_surface(mCompositor);

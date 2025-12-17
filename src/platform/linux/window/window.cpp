@@ -3,10 +3,7 @@
 #include "ioilib/utils/print.hpp"
 #include "wayland/window.hpp"
 #include "x11/window.hpp"
-
-extern "C" {
-void xkb_library_setup();
-}
+#include "xkb.h"
 
 Window *WindowBuilder::build(std::string title) {
   xkb_library_setup();

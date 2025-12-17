@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../../../shared/window.hpp"
+#include "../xkb.h"
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <ioilib/window.hpp>

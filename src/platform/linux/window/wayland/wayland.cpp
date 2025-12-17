@@ -1,6 +1,5 @@
 #include "wayland.hpp"
 #include "ioilib/utils/print.hpp"
-#include <cstdarg>
 #include <dlfcn.h>
 #include <stdarg.h>
 

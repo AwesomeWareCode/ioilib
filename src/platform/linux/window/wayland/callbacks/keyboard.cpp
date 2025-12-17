@@ -12,6 +12,10 @@ void WaylandWindow::keyboard_handle_enter(void *data,
                                           struct wl_array *keys) {
   WaylandWindow *self = (WaylandWindow *)data;
 
+  if (!has_xkb()) {
+    return;
+  }
+
   uint32_t *key;
   wl_array_for_each(key, keys) {
     char buf[128];
@@ -31,6 +35,9 @@ void WaylandWindow::keyboard_handle_key(void *data,
                                         uint32_t serial, uint32_t time,
                                         uint32_t key, uint32_t state) {
   WaylandWindow *self = (WaylandWindow *)data;
+  if (!has_xkb()) {
+    return;
+  }
   if (!self->mXKBKeymap) {
     return;
   }
@@ -75,9 +82,9 @@ void WaylandWindow::keyboard_handle_keymap(void *data,
                                            uint32_t format, int fd,
                                            uint32_t size) {
   WaylandWindow *self = (WaylandWindow *)data;
-  // if (!self->mXKBState || !self->mXKBKeymap) {
-  //   return;
-  // }
+  if (!has_xkb()) {
+    return;
+  }
   assert(format == WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1);
   char *map_shm = (char *)mmap(NULL, size, PROT_READ, MAP_SHARED, fd, 0);
   assert(map_shm != MAP_FAILED);

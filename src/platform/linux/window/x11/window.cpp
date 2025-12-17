@@ -62,23 +62,25 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   }
 
   errno = 0;
-  mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-  if (mXKBContext == nullptr) {
-    panic("failure getting xkb context: {}", strerror(errno));
+  if (has_xkb()) {
+    mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    if (mXKBContext == nullptr) {
+      panic("failure getting xkb context: {}", strerror(errno));
+    }
+
+    xkb_x11_setup_xkb_extension(
+        mConn, XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION,
+        XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS, NULL, NULL, NULL, NULL);
+
+    int32_t key_dev_id = xkb_x11_get_core_keyboard_device_id(mConn);
+    if (key_dev_id == -1) {
+      panic("failure getting keyboard device id: {}", strerror(errno));
+    }
+
+    mXKBKeymap = xkb_x11_keymap_new_from_device(mXKBContext, mConn, key_dev_id,
+                                                XKB_KEYMAP_COMPILE_NO_FLAGS);
+    mXKBState = xkb_x11_state_new_from_device(mXKBKeymap, mConn, key_dev_id);
   }
-
-  xkb_x11_setup_xkb_extension(
-      mConn, XKB_X11_MIN_MAJOR_XKB_VERSION, XKB_X11_MIN_MINOR_XKB_VERSION,
-      XKB_X11_SETUP_XKB_EXTENSION_NO_FLAGS, NULL, NULL, NULL, NULL);
-
-  int32_t key_dev_id = xkb_x11_get_core_keyboard_device_id(mConn);
-  if (key_dev_id == -1) {
-    panic("failure getting keyboard device id: {}", strerror(errno));
-  }
-
-  mXKBKeymap = xkb_x11_keymap_new_from_device(mXKBContext, mConn, key_dev_id,
-                                              XKB_KEYMAP_COMPILE_NO_FLAGS);
-  mXKBState = xkb_x11_state_new_from_device(mXKBKeymap, mConn, key_dev_id);
 
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
@@ -219,6 +221,10 @@ void X11Window::event_handle(uint8_t ev_type) {
   case XCB_KEY_PRESS: {
     xcb_key_press_event_t *ev = (xcb_key_press_event_t *)mEvent;
 
+    if (!has_xkb()) {
+      break;
+    }
+
     auto keycode = ev->detail;
 
     auto layout = xkb_state_key_get_layout(this->mXKBState, keycode);
@@ -241,6 +247,11 @@ void X11Window::event_handle(uint8_t ev_type) {
   }
   case XCB_KEY_RELEASE: {
     xcb_key_release_event_t *ev = (xcb_key_release_event_t *)mEvent;
+
+    if (!has_xkb()) {
+      break;
+    }
+
     auto keycode = ev->detail;
 
     auto layout = xkb_state_key_get_layout(this->mXKBState, keycode);
