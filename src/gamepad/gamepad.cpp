@@ -33,8 +33,9 @@ void Window::internal_gamepad_setup() {
 #ifdef __linux__
   /* If libudev.so is not present at runtime, bail and don't allow gamepads to
    * be used. */
-  void *lib = dlopen("libudev.so", 0);
+  void *lib = dlopen("libudev.so", RTLD_LAZY | RTLD_GLOBAL);
   if (!lib) {
+    println("libudev.so not found, there will be no gamepad support");
     mGamepadsSupported = false;
     return;
   }
