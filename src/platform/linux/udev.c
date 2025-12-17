@@ -4,6 +4,7 @@
  */
 
 #include <dlfcn.h>
+#include <stdlib.h>
 #include <sys/types.h>
 
 #include <assert.h>
@@ -146,25 +147,33 @@ struct udev_list_entry *(*_udev_hwdb_get_properties_list_entry)(
     struct udev_hwdb *hwdb, const char *modalias, unsigned flags);
 int (*_udev_util_encode_string)(const char *str, char *str_enc, size_t len);
 
-static void *udev_library;
+static void *udev_library = NULL;
 
 struct udev *udev_new(void) {
+  if (udev_library != NULL) {
+    goto udev_new_call;
+  }
   udev_library = dlopen("libudev.so", RTLD_LAZY | RTLD_GLOBAL);
   assert(udev_library);
 
-  _udev_new = dlsym(udev_library, "udev_new");
-  printf("udev_new loaded\n");
+  bool libloading_debug = getenv("DEBUG_LIBLOADING") != NULL;
 
 #define LIBLOAD(x)                                                             \
   do {                                                                         \
-    printf(#x "...");                                                          \
+    if (libloading_debug) {                                                    \
+      printf(#x "...");                                                        \
+    }                                                                          \
     _##x = dlsym(udev_library, #x);                                            \
-    if (!_##x)                                                                 \
-      printf("not found\n");                                                   \
-    else                                                                       \
-      printf("found\n");                                                       \
+    if (libloading_debug) {                                                    \
+      if (!_##x) {                                                             \
+        printf("not found\n");                                                 \
+      } else {                                                                 \
+        printf("found\n");                                                     \
+      }                                                                        \
+    };                                                                         \
   } while (0)
 
+  LIBLOAD(udev_new);
   LIBLOAD(udev_ref);
   LIBLOAD(udev_unref);
   LIBLOAD(udev_get_userdata);
@@ -249,6 +258,11 @@ struct udev *udev_new(void) {
   LIBLOAD(udev_hwdb_get_properties_list_entry);
   LIBLOAD(udev_util_encode_string);
 
+udev_new_call:
+  assert(_udev_new && "tried to call udev_new when there's an "
+                      "unresolved reference to it. ...what the fuck kind of "
+                      "future are you seeing this in where they "
+                      "renamed/removed this function?");
   return _udev_new();
 };
 
