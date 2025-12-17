@@ -95,7 +95,7 @@ else()
     target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
     target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -Wno-nullability-completeness)
     include_directories(${Vulkan_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xkbcommon)
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES})
 
     if (CMAKE_BUILD_TYPE STREQUAL "Debug")
         target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11)

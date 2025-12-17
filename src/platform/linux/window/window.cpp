@@ -4,7 +4,13 @@
 #include "wayland/window.hpp"
 #include "x11/window.hpp"
 
+extern "C" {
+void xkb_library_setup();
+}
+
 Window *WindowBuilder::build(std::string title) {
+  xkb_library_setup();
+
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));
   if (env == "x11") {
 #ifdef IOILIB_DEBUG
