@@ -46,6 +46,8 @@ class Window {
 protected:
   // Internal state for keeping track of gamepads (which is handled within Rust)
   struct gilrs_state *mGamepadState;
+  // Whether gamepads are supported.
+  bool mGamepadsSupported = true;
   void internal_gamepad_setup();
   void gamepad_state_update();
   friend class WindowBuilder;

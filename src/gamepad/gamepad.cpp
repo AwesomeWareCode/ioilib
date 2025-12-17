@@ -2,6 +2,8 @@
 #include <ioilib/utils/print.hpp>
 #include <ioilib/window.hpp>
 
+#include <dlfcn.h>
+
 extern "C" {
 struct gilrs_state *gilrs_internal_setup();
 #define gilrs_free(g) ioilib_rust_type_free(g);
@@ -28,12 +30,31 @@ void gilrs_gamepad_set_vibration(struct gilrs_state *,
 }
 
 void Window::internal_gamepad_setup() {
+#ifdef __linux__
+  /* If libudev.so is not present at runtime, bail and don't allow gamepads to
+   * be used. */
+  void *lib = dlopen("libudev.so", 0);
+  if (!lib) {
+    mGamepadsSupported = false;
+    return;
+  }
+
+  dlclose(lib);
+#endif
+
   mGamepadState = gilrs_internal_setup();
 }
 
-void Window::gamepad_state_update() { gilrs_state_update(mGamepadState); }
+void Window::gamepad_state_update() {
+  if (mGamepadsSupported) {
+    gilrs_state_update(mGamepadState);
+  }
+}
 
 std::vector<Gamepad> Window::gamepads() {
+  if (!mGamepadsSupported) {
+    return std::vector<Gamepad>();
+  }
   size_t len;
   auto raw_gamepads = gilrs_get_gamepads(mGamepadState, &len);
   if (raw_gamepads == nullptr) {
