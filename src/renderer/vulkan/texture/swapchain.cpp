@@ -93,13 +93,13 @@ void Swapchain::setup() {
       }
     }
     if (has.mailbox) {
-      println("vsync: mailbox");
+      println("using mailbox vsync");
       mMode = VK_PRESENT_MODE_MAILBOX_KHR;
     } else if (has.immediate) {
-      println("vsync: immediate");
+      println("using immediate vsync");
       mMode = VK_PRESENT_MODE_IMMEDIATE_KHR;
     } else if (has.fifo_relaxed) {
-      println("vsync: fifo relaxed");
+      println("using \"fifo relaxed\" vsync");
       mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
     } else {
       println("Could not set vsync, no KHRs avaliable (how?)");

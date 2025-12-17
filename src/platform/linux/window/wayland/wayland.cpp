@@ -5,10 +5,7 @@
 
 WaylandFuncTable *wayland_func_table;
 
-void setup_wayland_func_table() {
-  wayland_func_table = new WaylandFuncTable();
-  println("loading wayland function table");
-}
+void setup_wayland_func_table() { wayland_func_table = new WaylandFuncTable(); }
 
 WaylandFuncTable::WaylandFuncTable() {
   mWaylandLib = dlopen("libwayland-client.so", RTLD_NOW | RTLD_GLOBAL);

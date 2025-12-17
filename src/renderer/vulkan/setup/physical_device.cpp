@@ -212,7 +212,6 @@ VSetup::physical_devices(VkInstance inst, VkSurfaceKHR surface,
   if (deviceCount == 0) {
     panic("No Vulkan devices found\n");
   }
-  println("Found {} Vulkan devices", deviceCount);
 
   std::vector<VkPhysicalDevice> devices;
   std::vector<VkPhysicalDevice> devices_sorted;
