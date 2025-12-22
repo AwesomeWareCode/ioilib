@@ -60,10 +60,10 @@ class Color {
   Color(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
 
 public:
-  int r; // red value
-  int g; // green value
-  int b; // blue value
-  int a; // alpha value
+  float r; // red value
+  float g; // green value
+  float b; // blue value
+  float a; // alpha value
 
   static Color from_rgb(int r, int g, int b, int a) {
     return Color(r, g, b, a);

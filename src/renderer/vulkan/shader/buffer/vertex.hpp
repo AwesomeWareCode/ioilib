@@ -12,17 +12,17 @@ class VulkanRenderer;
 // here.
 class Vertex {
   alignas(16) Vec3 mPos;
-  alignas(16) Vec3 mColor;
+  alignas(16) Color mColor;
   alignas(16) Vec2 mTexCoord;
 
 public:
   Vec3 *pos() { return &mPos; }
-  Vec3 *color() { return &mColor; }
+  Color *color() { return &mColor; }
   Vec2 *tex_coord() { return &mTexCoord; }
   Vertex()
-      : mPos(Vec3(0, 0, 0)), mColor(Vec3(0, 0, 0)), mTexCoord(Vec2(0, 0)) {};
+      : mPos(Vec3(0, 0, 0)), mColor(Color::white()), mTexCoord(Vec2(0, 0)) {};
 
-  Vertex(Vec3 pos, Vec3 color, Vec2 texCoord)
+  Vertex(Vec3 pos, Color color, Vec2 texCoord)
       : mPos(pos), mColor(color), mTexCoord(texCoord) {};
 
   static VkVertexInputBindingDescription binding_desc();

@@ -515,10 +515,10 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
   auto oy = (origin.y / dstHeight);
 
   std::array<Vertex, 4> verts = {
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx, sy)),
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx + sw, sy)),
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx + sw, sy + sh)),
-      Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(sx, sy + sh)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx, sy)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx + sw, sy)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx + sw, sy + sh)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx, sy + sh)),
   };
 
   verts[0].mTexCoord.x = sx;
@@ -587,9 +587,10 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
 
   // color
   for (int i = 0; i < 4; i++) {
-    verts[i].mColor.x = (tint.r / 255.0);
-    verts[i].mColor.y = (tint.g / 255.0);
-    verts[i].mColor.z = (tint.b / 255.0);
+    verts[i].mColor.r = (tint.r / 255.0);
+    verts[i].mColor.g = (tint.g / 255.0);
+    verts[i].mColor.b = (tint.b / 255.0);
+    verts[i].mColor.a = (tint.a / 255.0);
   }
 
   std::list<uint16_t> indices = {
