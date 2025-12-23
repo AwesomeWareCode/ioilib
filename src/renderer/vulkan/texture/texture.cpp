@@ -6,7 +6,6 @@
 #include "../vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -37,7 +36,8 @@ Texture *VulkanRenderer::load_texture_from_image(Image image) {
 };
 
 void VulkanTexture::set_shader(Shader *shader) {
-  auto device = mRenderer->setup()->logical_device();
+  VulkanRenderer *v = reinterpret_cast<VulkanRenderer *>(mRenderer);
+  auto device = v->setup()->logical_device();
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
 
   mShader = vshader;
@@ -49,7 +49,7 @@ void VulkanTexture::set_shader(Shader *shader) {
   if (mDescLayout != nullptr) {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
-  desc_setup();
+  desc_setup(v);
 }
 
 Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
@@ -208,7 +208,7 @@ Texture *VulkanRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
 VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
                              Vec2 geometry, VkFormat format)
     : mGeometry(geometry), mRenderer(renderer), mImage(img) {
-  auto setup = mRenderer->setup();
+  auto setup = renderer->setup();
   auto device = setup->logical_device();
   auto physDevice = setup->physical_device();
 
@@ -229,14 +229,14 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   //     Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
   // };
 
-  this->view_setup();
-  this->sampler_setup();
+  this->view_setup(renderer);
+  this->sampler_setup(renderer);
 
   int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
 }
 
-void VulkanTexture::view_setup() {
-  auto device = mRenderer->setup()->logical_device();
+void VulkanTexture::view_setup(VulkanRenderer *renderer) {
+  auto device = renderer->setup()->logical_device();
 
   VkImageViewCreateInfo viewCreateInfo{
       .sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
@@ -257,8 +257,8 @@ void VulkanTexture::view_setup() {
   VK_CMD(vkCreateImageView(device, &viewCreateInfo, nullptr, &mImageView));
 }
 
-void VulkanTexture::sampler_setup() {
-  auto device = mRenderer->setup()->logical_device();
+void VulkanTexture::sampler_setup(VulkanRenderer *renderer) {
+  auto device = renderer->setup()->logical_device();
   VkFilter filter;
   VkSamplerAddressMode addressMode;
 
@@ -326,19 +326,19 @@ void VulkanTexture::sampler_setup() {
   VK_CMD(vkCreateSampler(device, &samplerInfo, nullptr, &mSampler));
 }
 
-void VulkanTexture::sampler_destroy() {
-  auto device = mRenderer->setup()->logical_device();
+void VulkanTexture::sampler_destroy(VulkanRenderer *renderer) {
+  auto device = renderer->setup()->logical_device();
 };
 
-void VulkanTexture::destroy() {
-  auto device = mRenderer->setup()->logical_device();
+void VulkanTexture::destroy(VulkanRenderer *renderer) {
+  auto device = renderer->setup()->logical_device();
 
   vkDeviceWaitIdle(device);
 
   vkDestroySampler(device, mSampler, nullptr);
 
   vkDestroyImageView(device, mImageView, nullptr);
-  vmaDestroyImage(mRenderer->allocator(), mImage, mAllocation);
+  vmaDestroyImage(renderer->allocator(), mImage, mAllocation);
 
   if (mDescPool != nullptr) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);
@@ -351,19 +351,19 @@ void VulkanTexture::destroy() {
   delete mVertexBuffer;
 }
 
-void VulkanTexture::resize(int width, int height) {
-  auto device = mRenderer->setup()->logical_device();
+void VulkanTexture::resize(VulkanRenderer *renderer, int width, int height) {
+  auto device = renderer->setup()->logical_device();
 
-  this->destroy();
+  this->destroy(renderer);
 
   mImageCreateInfo.extent.width = width;
   mImageCreateInfo.extent.height = height;
   mGeometry.x = width;
   mGeometry.y = height;
-  VK_CMD(vmaCreateImage(mRenderer->allocator(), &mImageCreateInfo,
+  VK_CMD(vmaCreateImage(renderer->allocator(), &mImageCreateInfo,
                         &mAllocCreateInfo, &mImage, &mAllocation, nullptr));
-  this->view_setup();
-  this->sampler_setup();
+  this->view_setup(renderer);
+  this->sampler_setup(renderer);
 }
 
 void VulkanRenderer::update_texture(Texture *texture,
@@ -391,22 +391,22 @@ int VulkanTexture::width() { return mGeometry.x; };
 int VulkanTexture::height() { return mGeometry.y; };
 void VulkanTexture::set_filter(TextureFilter filter) {
   mFilter = filter;
-  sampler_destroy();
-  sampler_setup();
+  sampler_destroy(mRenderer);
+  sampler_setup(mRenderer);
   if (this->mShader) {
     set_shader(this->mShader);
   }
 };
 void VulkanTexture::set_wrap(TextureWrap wrap) {
   mWrap = wrap;
-  sampler_destroy();
-  sampler_setup();
+  sampler_destroy(mRenderer);
+  sampler_setup(mRenderer);
   if (this->mShader) {
     set_shader(this->mShader);
   }
 };
 
-VulkanTexture::~VulkanTexture() { this->destroy(); }
+VulkanTexture::~VulkanTexture() { this->destroy(mRenderer); }
 
 void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
   mRenderer->mTextureCopyCommands.push_back(TextureCopyCommand{
@@ -417,14 +417,15 @@ void VulkanTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {
   });
 }
 
-void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
+void VulkanTexture::draw_blit(VulkanRenderer *renderer,
+                              Renderer::TextureOptions opts,
                               VulkanTexture *dstImage) {
   auto source = opts.source;
   auto dest = opts.dest;
 
   auto vdimage = reinterpret_cast<VulkanTexture *>(dstImage);
 
-  auto command_pool = mRenderer->command_pool();
+  auto command_pool = renderer->command_pool();
 
   command_pool->transition_image_vtex(this,
                                       VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
@@ -486,14 +487,15 @@ void VulkanTexture::draw_blit(Renderer::TextureOptions opts,
 // that we have no offsets.
 static VkDeviceSize offsets[] = {0};
 
-void VulkanTexture::push_quads(Renderer::TextureOptions opts,
+void VulkanTexture::push_quads(VulkanRenderer *renderer,
+                               Renderer::TextureOptions opts,
                                VulkanTexture *dstImage) {
   auto source = opts.source;
   auto dest = opts.dest;
   auto tint = opts.tint;
   auto origin = opts.origin;
 
-  auto image_index = mRenderer->image_index();
+  auto image_index = renderer->image_index();
 
   auto srcWidth = width();
   auto srcHeight = height();
@@ -607,8 +609,8 @@ void VulkanTexture::push_quads(Renderer::TextureOptions opts,
   mVertIndex += verts.size();
 }
 
-void VulkanTexture::draw_quads() {
-  auto command_pool = mRenderer->command_pool();
+void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
+  auto command_pool = renderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
   if (vshader != nullptr) {
@@ -621,7 +623,7 @@ void VulkanTexture::draw_quads() {
   }
 
   if (mVertexBuffer == nullptr) {
-    mVertexBuffer = new VertexBuffer(mRenderer);
+    mVertexBuffer = new VertexBuffer(renderer);
   }
   mVertexBuffer->set_vertices(mVertices.data(), mVertices.size());
   mVertexBuffer->set_indices(mIndices.data(), mIndices.size());
@@ -652,8 +654,8 @@ void VulkanTexture::reset_quads() {
   mBufferIndex = 0;
 }
 
-void VulkanTexture::desc_setup() {
-  auto device = this->mRenderer->setup()->logical_device();
+void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
+  auto device = renderer->setup()->logical_device();
 
   std::vector<VkDescriptorSetLayoutBinding> layoutBinding = {
       VkDescriptorSetLayoutBinding{

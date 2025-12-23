@@ -84,6 +84,8 @@ void VulkanRenderer::end_tex_render_pass() {
 
 void VulkanRenderer::set_shader_pipeline(Shader *shader) {
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
-  vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-                    vshader->mPipeline);
+  if (vshader != nullptr) {
+    vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
+                      vshader->mPipeline);
+  }
 }

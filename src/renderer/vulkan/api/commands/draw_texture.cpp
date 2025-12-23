@@ -19,7 +19,7 @@ class draw_texture_state *create_draw_texture_state() {
 static void flushTextures(VulkanRenderer *renderer, draw_texture_state *state) {
   for (auto tex : state->textureBuffer) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
-    vtex->draw_quads();
+    vtex->draw_quads(renderer);
     vtex->reset_quads();
   }
   state->textureBuffer.erase(state->textureBuffer.begin(),
@@ -47,7 +47,7 @@ void VulkanRenderer::draw_texture_command_execute(
   }
 
   if (vtexture->mShader == nullptr) {
-    vtexture->draw_blit(cmd.variant.b.opts, destImage);
+    vtexture->draw_blit(this, cmd.variant.b.opts, destImage);
   } else {
     if (destImage != state->curDestTexture) {
       flushRenderPass(this, state);
@@ -67,7 +67,7 @@ void VulkanRenderer::draw_texture_command_execute(
       set_shader_pipeline(vtexture->mShader);
     }
 
-    vtexture->push_quads(cmd.variant.b.opts, destImage);
+    vtexture->push_quads(this, cmd.variant.b.opts, destImage);
     if (vtexture != state->curTexture) {
       state->curTexture = vtexture;
       state->textureBuffer.push_back(vtexture);

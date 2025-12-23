@@ -1,6 +1,7 @@
 #ifdef IOILIB_DEBUG
 #include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
+#include "../xkb.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
@@ -10,9 +11,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <iterator>
-#include <utility>
-#include <vector>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_xcb.h>
 #include <xcb/xcb.h>

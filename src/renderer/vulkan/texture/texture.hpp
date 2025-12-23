@@ -3,7 +3,6 @@
 #include "../vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include <array>
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 
@@ -11,7 +10,7 @@
 
 class VulkanTexture : public Texture {
 private:
-  VulkanRenderer *mRenderer;
+  VulkanRenderer *mRenderer = nullptr;
   VulkanShader *mShader = nullptr;
 
   VkFormat mFormat;
@@ -54,12 +53,12 @@ private:
 
   // Draw using the blit functions
 
-  void desc_setup();
-  void destroy();
-  void view_setup();
-  void sampler_setup();
-  void sampler_destroy();
-  void resize(int width, int height);
+  void desc_setup(VulkanRenderer *renderer);
+  void destroy(VulkanRenderer *renderer);
+  void view_setup(VulkanRenderer *renderer);
+  void sampler_setup(VulkanRenderer *renderer);
+  void sampler_destroy(VulkanRenderer *renderer);
+  void resize(VulkanRenderer *renderer, int width, int height);
 
   int width_quad_friendly();
 
@@ -102,10 +101,12 @@ public:
   // Return the old image layout registered with the texture.
   VkImageLayout old_layout() { return mOldLayout; }
 
-  void draw_blit(Renderer::TextureOptions opts, VulkanTexture *dstImage);
+  void draw_blit(VulkanRenderer *renderer, Renderer::TextureOptions opts,
+                 VulkanTexture *dstImage);
 
-  void push_quads(Renderer::TextureOptions opts, VulkanTexture *dstImage);
-  void draw_quads();
+  void push_quads(VulkanRenderer *renderer, Renderer::TextureOptions opts,
+                  VulkanTexture *dstImage);
+  void draw_quads(VulkanRenderer *renderer);
   void reset_quads();
 };
 

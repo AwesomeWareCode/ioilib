@@ -101,7 +101,7 @@ void VulkanRenderer::resize() {
   // recreate frame textures
   for (int i = 0; i < mFrametextures.size(); i++) {
     reinterpret_cast<VulkanTexture *>(mFrametextures[i])
-        ->resize(window()->width(), window()->height());
+        ->resize(this, window()->width(), window()->height());
   }
 
   // recreate shader (if we have one)
