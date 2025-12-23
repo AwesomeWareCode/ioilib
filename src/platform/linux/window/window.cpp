@@ -10,6 +10,22 @@ Window *WindowBuilder::build(std::string title) {
 
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));
   if (env == "x11") {
+    /*
+     Valve's Gamescope doesn't support Wayland by default, but we can force it
+    to launch our program without having to publish X11 support if we redirect
+    this environment variable (and amazingly, the game works just fine).
+
+    I think a Valve employee somewhere is going to want to have my head for
+    this.
+     */
+    if (getenv("GAMESCOPE_WAYLAND_DISPLAY") != NULL) {
+      setenv("WAYLAND_DISPLAY", getenv("GAMESCOPE_WAYLAND_DISPLAY"), 1);
+      WINDOW_BACKEND = WIN_BACKEND_WAYLAND;
+      setup_wayland_func_table();
+      auto win = new WaylandWindow(title, mFlags, mWidth, mHeight);
+      win->internal_gamepad_setup();
+      return win;
+    }
 #ifdef IOILIB_DEBUG
     WINDOW_BACKEND = WIN_BACKEND_X11;
     auto win = new X11Window(title, mFlags, mWidth, mHeight);
