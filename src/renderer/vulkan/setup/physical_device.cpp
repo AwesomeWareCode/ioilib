@@ -98,13 +98,6 @@ std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
 QueueFamilies VSetup::get_queue_families(VkSurfaceKHR surface,
                                          VkPhysicalDevice device) {
   QueueFamilies indices;
-
-  if (!device) {
-      indices.graphicsFamily = -1;
-      indices.presentFamily = -1;
-      return indices;
-  }
-
   uint32_t queueFamilyCount = 0;
 
   vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
