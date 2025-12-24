@@ -8,6 +8,7 @@
 
 // Union class representing all the engine's types, + basic C types.
 class Variable {
+public:
   enum class Type : uint8_t {
     None,
     I8,
@@ -64,11 +65,12 @@ class Variable {
     Value() { memset(this, 0, sizeof(Value)); }
   };
 
+private:
   Type mType;
   Value mValue;
 
 public:
-  Variable() {
+  IOILIB_EXPORT Variable() {
     this->mType = Type::None;
     this->mValue.u32 = 0;
   }
@@ -142,29 +144,29 @@ public:
   Variable operator=(GamepadButton *);
   Variable operator=(GamepadAxis *);
 
-  Variable(int8_t *);
-  Variable(uint8_t *);
-  Variable(int16_t *);
-  Variable(uint16_t *);
-  Variable(int32_t *);
-  Variable(uint32_t *);
-  Variable(float *);
-  Variable(double *);
-  Variable(char *);
-  Variable(Vec2 *);
-  Variable(Vec3 *);
-  Variable(Vec4 *);
-  Variable(Color *);
-  Variable(Rectangle *);
-  Variable(ImageFormat *);
-  Variable(TextureFilter *);
-  Variable(TextureWrap *);
-  Variable(Texture **);
-  Variable(KeyboardKey *);
-  Variable(MouseButton *);
-  Variable(MouseCursor *);
-  Variable(GamepadButton *);
-  Variable(GamepadAxis *);
+  IOILIB_EXPORT Variable(int8_t *);
+  IOILIB_EXPORT Variable(uint8_t *);
+  IOILIB_EXPORT Variable(int16_t *);
+  IOILIB_EXPORT Variable(uint16_t *);
+  IOILIB_EXPORT Variable(int32_t *);
+  IOILIB_EXPORT Variable(uint32_t *);
+  IOILIB_EXPORT Variable(float *);
+  IOILIB_EXPORT Variable(double *);
+  IOILIB_EXPORT Variable(char *);
+  IOILIB_EXPORT Variable(Vec2 *);
+  IOILIB_EXPORT Variable(Vec3 *);
+  IOILIB_EXPORT Variable(Vec4 *);
+  IOILIB_EXPORT Variable(Color *);
+  IOILIB_EXPORT Variable(Rectangle *);
+  IOILIB_EXPORT Variable(ImageFormat *);
+  IOILIB_EXPORT Variable(TextureFilter *);
+  IOILIB_EXPORT Variable(TextureWrap *);
+  IOILIB_EXPORT Variable(Texture **);
+  IOILIB_EXPORT Variable(KeyboardKey *);
+  IOILIB_EXPORT Variable(MouseButton *);
+  IOILIB_EXPORT Variable(MouseCursor *);
+  IOILIB_EXPORT Variable(GamepadButton *);
+  IOILIB_EXPORT Variable(GamepadAxis *);
 
   friend class VulkanShader;
   friend class UniformBuffer;

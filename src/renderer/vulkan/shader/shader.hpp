@@ -34,6 +34,13 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VertexBuffer *mVertexBuffer;
   UniformBuffer *mUniformBuffer;
 
+  struct ExtraBinding {
+    VkDescriptorSetLayoutBinding layout;
+    VkDescriptorPoolSize pool_size;
+    VkWriteDescriptorSet writeSet;
+  };
+  std::vector<ExtraBinding> mExtraBindings;
+
   friend class VulkanRenderer;
   friend class VulkanTexture;
 

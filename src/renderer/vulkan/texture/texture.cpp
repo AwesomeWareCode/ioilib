@@ -676,6 +676,9 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
         .pImmutableSamplers = nullptr,
     });
+    for (auto extra : mShader->mExtraBindings) {
+      layoutBinding.push_back(extra.layout);
+    }
   };
 
   VkDescriptorSetLayoutCreateInfo descLayoutInfo{
@@ -697,6 +700,9 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         .descriptorCount = 1,
     });
+    for (auto extra : mShader->mExtraBindings) {
+      poolSizes.push_back(extra.pool_size);
+    }
   };
 
   VkDescriptorPoolCreateInfo poolCreate{
@@ -752,6 +758,10 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         .pBufferInfo = &bufInfo,
     });
+    for (auto extra : mShader->mExtraBindings) {
+      extra.writeSet.dstSet = mDescSet;
+      descWrite.push_back(extra.writeSet);
+    }
   }
   vkUpdateDescriptorSets(device, descWrite.size(), descWrite.data(), 0,
                          nullptr);

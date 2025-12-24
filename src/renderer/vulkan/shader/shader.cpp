@@ -96,6 +96,44 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
   vshader->vertShader = builder.mVertShader;
   vshader->fragShader = builder.mFragShader;
 
+  uint32_t i = 2;
+  for (auto var : builder.mVariables) {
+    if (var.type() == Variable::Type::Texture) {
+      VulkanTexture *vtex =
+          reinterpret_cast<VulkanTexture *>(*var.value().texture);
+      VkDescriptorImageInfo *imgInfo = new VkDescriptorImageInfo{
+          .sampler = vtex->mSampler,
+          .imageView = vtex->mImageView,
+          .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
+      };
+      vshader->mExtraBindings.push_back(
+          {.layout =
+               VkDescriptorSetLayoutBinding{
+                   .binding = i,
+                   .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+                   .descriptorCount = 1,
+                   .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+                   .pImmutableSamplers = nullptr,
+               },
+           .pool_size =
+               VkDescriptorPoolSize{
+                   .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+                   .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+               },
+           .writeSet = VkWriteDescriptorSet{
+               .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+               .dstSet = NULL,
+               .dstBinding = i,
+               .dstArrayElement = 0,
+               .descriptorCount = 1,
+               .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+               .pImageInfo = imgInfo,
+           }});
+
+      i += 1;
+    }
+  }
+
   vshader->mUniformBuffer = new UniformBuffer(this, builder.mVariables);
 
   vshader->vertBuffer =
@@ -355,7 +393,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 void VulkanShader::desc_setup() {
   auto device = this->renderer()->setup()->logical_device();
 
-  std::array<VkDescriptorSetLayoutBinding, 2> bindings = {
+  std::vector<VkDescriptorSetLayoutBinding> bindings = {
       VkDescriptorSetLayoutBinding{
           .binding = 0,
           .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -372,9 +410,13 @@ void VulkanShader::desc_setup() {
       },
   };
 
+  for (auto binding : mExtraBindings) {
+    bindings.push_back(binding.layout);
+  }
+
   VkDescriptorSetLayoutCreateInfo descLayoutInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
-      .bindingCount = bindings.size(),
+      .bindingCount = (uint32_t)bindings.size(),
       .pBindings = bindings.data(),
   };
 
@@ -384,7 +426,7 @@ void VulkanShader::desc_setup() {
                                        &mDescLayouts[i]));
   }
 
-  std::array<VkDescriptorPoolSize, 2> pool_sizes = {
+  std::vector<VkDescriptorPoolSize> pool_sizes = {
       VkDescriptorPoolSize{
           .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
           .descriptorCount = MAX_FRAMES_IN_FLIGHT,
@@ -395,10 +437,14 @@ void VulkanShader::desc_setup() {
       },
   };
 
+  for (auto binding : mExtraBindings) {
+    pool_sizes.push_back(binding.pool_size);
+  }
+
   VkDescriptorPoolCreateInfo poolCreate{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
       .maxSets = MAX_FRAMES_IN_FLIGHT,
-      .poolSizeCount = pool_sizes.size(),
+      .poolSizeCount = (uint32_t)pool_sizes.size(),
       .pPoolSizes = pool_sizes.data(),
   };
 
@@ -429,7 +475,7 @@ void VulkanShader::desc_setup() {
         .range = mUniformBuffer->size(),
     };
 
-    std::array<VkWriteDescriptorSet, 2> descWrite = {
+    std::vector<VkWriteDescriptorSet> descWrite = {
         VkWriteDescriptorSet{
             .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
             .dstSet = mDescSets[i],
@@ -449,6 +495,12 @@ void VulkanShader::desc_setup() {
             .pBufferInfo = &bufInfo,
         },
     };
+
+    for (auto binding : mExtraBindings) {
+      binding.writeSet.dstSet = mDescSets[i];
+      descWrite.push_back(binding.writeSet);
+    }
+
     vkUpdateDescriptorSets(device, descWrite.size(), descWrite.data(), 0,
                            nullptr);
   }

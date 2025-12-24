@@ -26,7 +26,7 @@ VAR_FUNC_GEN(Variable::Type::ImageFormat, mValue.image_format, ImageFormat)
 VAR_FUNC_GEN(Variable::Type::TextureFilter, mValue.texture_filter,
              TextureFilter)
 VAR_FUNC_GEN(Variable::Type::TextureWrap, mValue.texture_wrap, TextureWrap)
-// VAR_FUNC_GEN(Variable::Type::Texture, mValue.texture, Texture *)
+VAR_FUNC_GEN(Variable::Type::Texture, mValue.texture, Texture *)
 VAR_FUNC_GEN(Variable::Type::KeyboardKey, mValue.keyboard_key, KeyboardKey)
 VAR_FUNC_GEN(Variable::Type::MouseButton, mValue.mouse_button, MouseButton)
 VAR_FUNC_GEN(Variable::Type::MouseCursor, mValue.mouse_cursor, MouseCursor)
