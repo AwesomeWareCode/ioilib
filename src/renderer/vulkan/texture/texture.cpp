@@ -690,13 +690,13 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
   VK_CMD(vkCreateDescriptorSetLayout(device, &descLayoutInfo, nullptr,
                                      &this->mDescLayout));
 
-  std::vector<VkDescriptorPoolSize> poolSizes = {(VkDescriptorPoolSize){
+  std::vector<VkDescriptorPoolSize> poolSizes = {VkDescriptorPoolSize{
       .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
       .descriptorCount = 1,
   }};
 
   if (mShader != NULL) {
-    poolSizes.push_back((VkDescriptorPoolSize){
+    poolSizes.push_back(VkDescriptorPoolSize{
         .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
         .descriptorCount = 1,
     });

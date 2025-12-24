@@ -99,6 +99,12 @@ QueueFamilies VSetup::get_queue_families(VkSurfaceKHR surface,
                                          VkPhysicalDevice device) {
   QueueFamilies indices;
 
+  if (!device) {
+      indices.graphicsFamily = -1;
+      indices.presentFamily = -1;
+      return indices;
+  }
+
   uint32_t queueFamilyCount = 0;
 
   vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
@@ -214,7 +220,7 @@ VSetup::physical_devices(VkInstance inst, VkSurfaceKHR surface,
   }
 
   std::vector<VkPhysicalDevice> devices;
-  std::vector<VkPhysicalDevice> devices_sorted;
+  std::vector<VkPhysicalDevice> devices_sorted = std::vector<VkPhysicalDevice>();
   devices.resize(deviceCount);
 
   VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, devices.data()));
@@ -225,6 +231,7 @@ VSetup::physical_devices(VkInstance inst, VkSurfaceKHR surface,
     auto score = physical_device_suitability(surface, device);
     if (score >= 0) {
       devices_sorted.push_back(device);
+      printf("device %p\n", device);
       if (suitableIndex != nullptr) {
         if (score >= deviceScore) {
           deviceScore = score;

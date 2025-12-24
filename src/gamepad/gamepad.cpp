@@ -2,7 +2,9 @@
 #include <ioilib/utils/print.hpp>
 #include <ioilib/window.hpp>
 
+#ifdef __linux__
 #include <dlfcn.h>
+#endif
 
 extern "C" {
 struct gilrs_state *gilrs_internal_setup();

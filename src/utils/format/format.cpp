@@ -108,6 +108,14 @@ IOILIB_EXPORT void internal_formatter_push<const char *>(const char *v) {
                    FormatterArg(FormatterType::CharArray, {.l = (char *)v}));
 }
 
+
+template <>
+IOILIB_EXPORT void internal_formatter_push<const wchar_t*>(const wchar_t* v) {
+    __formatter_push(curFormatter,
+        FormatterArg(FormatterType::CharArray, { .l = (char*)v }));
+}
+
+
 template <> 
 IOILIB_EXPORT void internal_formatter_push<float>(float v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Float, {.m = v}));
@@ -136,4 +144,9 @@ std::u16string internal_formatter_function_u16(std::u16string fmt,
   __formatter_go_w(curFormatter, fmt.c_str(), fmt.size(), out, 255);
   __formatter_free(curFormatter);
   return std::u16string(out);
+}
+
+template <typename T>
+std::enable_if_t<std::is_enum_v<T>, T> internal_formatter_push(T t) {
+    internal_formatter_push(static_cast<int>(t));
 }

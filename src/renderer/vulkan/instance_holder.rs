@@ -67,7 +67,7 @@ pub extern "C" fn new_instance_holder(
     }
 
     let application_info = vk::ApplicationInfo::builder()
-        .application_name(b"Vulkan Tutorial\0")
+        .application_name(b"ioilib application (vulkan)\0")
         .application_version(vk::make_version(1, 1, 0))
         .engine_name(b"No Engine\0")
         .engine_version(vk::make_version(1, 0, 0))
