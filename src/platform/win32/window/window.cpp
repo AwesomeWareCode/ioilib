@@ -109,9 +109,8 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
   VK_CMD(vkCreateWin32SurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 };
 Win32Window::~Win32Window() {
-  free((void *)mWndClass.lpszClassName);
-
   UnregisterClass(mWndClass.lpszClassName, mWndClass.hInstance);
+  free((void*)mWndClass.lpszClassName);
 };
 
 void Win32Window::panicWinError(const char *file, int line) {

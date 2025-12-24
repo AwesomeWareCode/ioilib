@@ -34,7 +34,7 @@ AudioContext::load_sound_from_file(std::filesystem::path st, uint32_t channels,
   result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL, NULL,
                                    &sound.inner->sound);
   if (result != MA_SUCCESS) {
-    return std::unexpected(format("failed to load sound: {}.", result));
+    return std::unexpected(format("failed to load sound: {}.", (int)result));
   };
 
   return sound;

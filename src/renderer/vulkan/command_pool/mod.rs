@@ -16,10 +16,10 @@ pub struct CommandPool {
 
 impl CommandPool {
     fn new(setup: &mut VSetup, surface: vk::SurfaceKHR) -> Self {
-        let device = setup.physical_device();
+        let mut device = setup.physical_device();
         let logical_device = setup.logical_device();
 
-        let families = VSetup::get_queue_families(surface, device);
+        let families = VSetup::get_queue_families(surface, &mut device);
 
         let family = {
             if families.graphics_family != -1 {

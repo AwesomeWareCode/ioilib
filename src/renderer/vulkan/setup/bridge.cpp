@@ -10,11 +10,16 @@ void vsetup_get_physical_devices(VkInstance inst, VkSurfaceKHR surface,
   *out = d.size();
 
   if (devices != nullptr) {
+      for (auto de : d) {
+          printf("%p\n", de);
+      }
+      //*devices = d.data();
     memcpy(devices, d.data(), d.size() * sizeof(VkPhysicalDevice));
   }
 }
 QueueFamilies vsetup_get_queue_families(VkSurfaceKHR surface,
                                         VkPhysicalDevice device) {
+    printf("> %p\n", device);
   return VSetup::get_queue_families(surface, device);
 }
 }

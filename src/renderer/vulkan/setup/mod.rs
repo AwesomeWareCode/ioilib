@@ -8,18 +8,20 @@ use vulkanalia::{
     vk::{self, DeviceV1_0, InstanceV1_0},
 };
 
+use std::os::raw::c_void;
 use crate::vulkan::instance_holder::VkInstanceHolder;
+ use vulkanalia::vk::Handle;
 
 unsafe extern "C" {
     fn vsetup_get_physical_devices(
         inst: vk::Instance,
         surface: vk::SurfaceKHR,
-        devices: *mut vk::PhysicalDevice,
+        devices: *mut *mut c_void,
         out: *mut usize,
     );
-    fn vsetup_get_queue_families(
-        surface: vk::SurfaceKHR,
-        device: vk::PhysicalDevice,
+    fn vsetup_get_queue_families<'a>(
+        surface:  *mut c_void,
+        device: *mut vk::PhysicalDevice,
     ) -> QueueFamilies;
 }
 
@@ -55,19 +57,17 @@ impl VSetup {
             panic!("Failed to find a suitable GPU to render to");
         }
 
-        let layout = Layout::array::<vk::PhysicalDevice>(physical_device_len).unwrap();
-        let devices_raw = unsafe { alloc(layout) } as *mut vk::PhysicalDevice;
+        let mut devices_raw: Vec<*mut c_void> = vec![];
+        devices_raw.resize(physical_device_len, null_mut());
         unsafe {
             vsetup_get_physical_devices(
                 inst.instance.handle(),
                 surface,
-                devices_raw,
+                devices_raw.as_mut_ptr(),
                 &mut physical_device_len,
             )
         };
-
-        let physical_devices =
-            unsafe { std::slice::from_raw_parts_mut(devices_raw, physical_device_len) };
+        let mut physical_devices = devices_raw.iter().map(|f| vk::PhysicalDevice::from_raw(*f as usize)).collect::<Vec<_>>();
 
         let mut physical_device_index = idx as isize;
         if physical_devices.len() < idx {
@@ -86,7 +86,7 @@ impl VSetup {
 
         let mut queue_create_infos = vec![];
 
-        let families = VSetup::get_queue_families(surface, physical_devices[physical_device_index]);
+        let families = VSetup::get_queue_families(surface, &mut physical_devices[physical_device_index]);
 
         if families.graphics_family != -1 {
             queue_create_infos.push(
@@ -169,11 +169,14 @@ impl VSetup {
         &self.logical_device
     }
 
-    pub fn get_queue_families(
+    pub fn get_queue_families<'a>(
         surface: vk::SurfaceKHR,
-        device: vk::PhysicalDevice,
+        device: &'a mut vk::PhysicalDevice,
     ) -> QueueFamilies {
-        unsafe { vsetup_get_queue_families(surface, device) }
+        println!("passing {:?} to get_queue_families",device);
+        let q = unsafe { vsetup_get_queue_families(surface.as_raw() as *mut c_void, device) };
+
+        q
     }
 }
 
