@@ -6,7 +6,8 @@
 #include <vulkan/vulkan_core.h>
 
 extern "C" {
-struct rs_CommandPool *rs_CommandPool_create(struct rs_VSetup *, VkSurfaceKHR);
+struct rs_CommandPool *rs_CommandPool_create(vkInstanceHolder,
+                                             struct rs_VSetup *, VkSurfaceKHR);
 void rs_CommandPool_drop(struct rs_CommandPool *, struct rs_VSetup *);
 void rs_CommandPool_push_framebuffer(struct rs_CommandPool *, VkFramebuffer fb);
 void rs_CommandPool_clear_framebuffers(struct rs_CommandPool *,
@@ -27,7 +28,8 @@ public:
 
     th->set_renderer(r);
 
-    th->mRS = rs_CommandPool_create(r->setup()->mRS, r->window()->vk_surface());
+    th->mRS = rs_CommandPool_create(r->window()->vk_instance_holder(),
+                                    r->setup()->mRS, r->window()->vk_surface());
 
     return th;
   };

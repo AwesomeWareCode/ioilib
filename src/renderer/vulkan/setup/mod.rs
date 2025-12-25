@@ -5,31 +5,25 @@ use std::{
 
 use vulkanalia::{
     Device,
-    vk::{self, DeviceV1_0, InstanceV1_0},
+    vk::{self, DeviceV1_0, InstanceV1_0, KhrSurfaceExtensionInstanceCommands},
 };
 
-use std::os::raw::c_void;
 use crate::vulkan::instance_holder::VkInstanceHolder;
- use vulkanalia::vk::Handle;
+use std::os::raw::c_void;
+use vulkanalia::vk::Handle;
 
 unsafe extern "C" {
-    fn vsetup_get_physical_devices(
-        inst: vk::Instance,
+    fn vsetup_physical_device_suitability(
         surface: vk::SurfaceKHR,
-        devices: *mut *mut c_void,
-        out: *mut usize,
-    );
-    fn vsetup_get_queue_families<'a>(
-        surface:  *mut c_void,
         device: *mut vk::PhysicalDevice,
-    ) -> QueueFamilies;
+    ) -> i32;
 }
 
 #[repr(C)]
 pub struct QueueFamilies {
     pub graphics_family: i32,
     pub present_family: i32,
-    // present_support: vk::Bool32,
+    present_support: bool,
 }
 
 pub struct VSetup {
@@ -41,33 +35,10 @@ pub struct VSetup {
 }
 
 impl VSetup {
-    pub fn new(inst: &'static mut VkInstanceHolder, surface: vk::SurfaceKHR, idx: usize) -> Self {
+    pub fn new(inst: &'static VkInstanceHolder, surface: vk::SurfaceKHR, idx: usize) -> Self {
         // choose physical device
         let mut physical_device_len = 0;
-
-        unsafe {
-            vsetup_get_physical_devices(
-                inst.instance.handle(),
-                surface,
-                null_mut(),
-                &mut physical_device_len,
-            )
-        };
-        if physical_device_len == 0 {
-            panic!("Failed to find a suitable GPU to render to");
-        }
-
-        let mut devices_raw: Vec<*mut c_void> = vec![];
-        devices_raw.resize(physical_device_len, null_mut());
-        unsafe {
-            vsetup_get_physical_devices(
-                inst.instance.handle(),
-                surface,
-                devices_raw.as_mut_ptr(),
-                &mut physical_device_len,
-            )
-        };
-        let mut physical_devices = devices_raw.iter().map(|f| vk::PhysicalDevice::from_raw(*f as usize)).collect::<Vec<_>>();
+        let mut physical_devices = VSetup::get_physical_devices(inst, surface, null_mut());
 
         let mut physical_device_index = idx as isize;
         if physical_devices.len() < idx {
@@ -86,7 +57,8 @@ impl VSetup {
 
         let mut queue_create_infos = vec![];
 
-        let families = VSetup::get_queue_families(surface, &mut physical_devices[physical_device_index]);
+        let families =
+            VSetup::get_queue_families(inst, surface, &mut physical_devices[physical_device_index]);
 
         if families.graphics_family != -1 {
             queue_create_infos.push(
@@ -170,14 +142,110 @@ impl VSetup {
     }
 
     pub fn get_queue_families<'a>(
+        inst: &'static VkInstanceHolder,
         surface: vk::SurfaceKHR,
         device: &'a mut vk::PhysicalDevice,
     ) -> QueueFamilies {
-        println!("passing {:?} to get_queue_families",device);
-        let q = unsafe { vsetup_get_queue_families(surface.as_raw() as *mut c_void, device) };
+        let mut indices: QueueFamilies = QueueFamilies {
+            graphics_family: -1,
+            present_family: -1,
+            present_support: false,
+        };
 
-        q
+        let mut i = 0;
+
+        for family in unsafe {
+            inst.instance
+                .get_physical_device_queue_family_properties(*device)
+        } {
+            if !(family.queue_flags & vk::QueueFlags::GRAPHICS).is_empty() {
+                indices.graphics_family = i;
+            }
+
+            indices.present_support = unsafe {
+                inst.instance
+                    .get_physical_device_surface_support_khr(*device, i as u32, surface)
+                    .unwrap()
+            };
+            if indices.present_support {
+                indices.present_family = i;
+            }
+            if indices.graphics_family != -1 && indices.present_family != -1 {
+                break;
+            }
+            i += 1;
+        }
+
+        return indices;
     }
+
+    pub fn get_physical_devices(
+        inst: &'static VkInstanceHolder,
+        surface: vk::SurfaceKHR,
+        suitable_index: *mut u32,
+    ) -> Vec<vk::PhysicalDevice> {
+        let devices = Box::leak(Box::new(
+            unsafe { inst.instance.enumerate_physical_devices() }.unwrap(),
+        ));
+        let mut devices_sorted = vec![];
+        let mut device_score = 0;
+        for device in devices {
+            println!("device {:?} -> ", device);
+            let score = unsafe {
+                vsetup_physical_device_suitability(
+                    surface,
+                    device.as_raw() as *mut vk::PhysicalDevice,
+                )
+            };
+            if score >= 0 {
+                devices_sorted.push(*device);
+                if score >= device_score {
+                    device_score = score;
+                    if !suitable_index.is_null() {
+                        unsafe { *suitable_index = devices_sorted.len() as u32 };
+                    }
+                }
+            }
+        }
+        return devices_sorted;
+    }
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn rs_vsetup_get_physical_devices(
+    inst: *mut VkInstanceHolder,
+    surface: vk::SurfaceKHR,
+    devices: *mut *mut vk::PhysicalDevice,
+    out: *mut usize,
+    suitable_index: *mut u32,
+) {
+    assert!(!inst.is_null());
+    assert!(inst.is_aligned());
+    let inst = unsafe { inst.as_mut() }.unwrap();
+
+    let d = Box::leak(Box::new(VSetup::get_physical_devices(
+        inst,
+        surface,
+        suitable_index,
+    )));
+    *devices = d.as_mut_ptr();
+    *out = d.len();
+}
+
+#[unsafe(no_mangle)]
+unsafe extern "C" fn rs_vsetup_get_queue_families<'a>(
+    inst: *mut VkInstanceHolder,
+    surface: vk::SurfaceKHR,
+    device: *mut vk::PhysicalDevice,
+) -> QueueFamilies {
+    assert!(!inst.is_null());
+    assert!(inst.is_aligned());
+    assert!(!device.is_null());
+    assert!(device.is_aligned());
+    let inst = unsafe { inst.as_mut() }.unwrap();
+    let device = unsafe { device.as_mut() }.unwrap();
+
+    return VSetup::get_queue_families(inst, surface, device);
 }
 
 #[unsafe(no_mangle)]

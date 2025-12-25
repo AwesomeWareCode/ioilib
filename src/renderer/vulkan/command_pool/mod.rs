@@ -5,7 +5,7 @@ use vulkanalia::vk::{
     ImageAspectFlags, MemoryBarrier, PipelineStageFlags,
 };
 
-use crate::vulkan::setup::VSetup;
+use crate::vulkan::{instance_holder::VkInstanceHolder, setup::VSetup};
 
 pub struct CommandPool {
     pool: vk::CommandPool,
@@ -15,11 +15,15 @@ pub struct CommandPool {
 }
 
 impl CommandPool {
-    fn new(setup: &mut VSetup, surface: vk::SurfaceKHR) -> Self {
+    fn new(
+        inst: &'static mut VkInstanceHolder,
+        setup: &mut VSetup,
+        surface: vk::SurfaceKHR,
+    ) -> Self {
         let mut device = setup.physical_device();
         let logical_device = setup.logical_device();
 
-        let families = VSetup::get_queue_families(surface, &mut device);
+        let families = VSetup::get_queue_families(inst, surface, &mut device);
 
         let family = {
             if families.graphics_family != -1 {
@@ -115,14 +119,18 @@ impl CommandPool {
 
 #[unsafe(no_mangle)]
 extern "C" fn rs_CommandPool_create(
+    inst: *mut VkInstanceHolder,
     setup: *mut VSetup,
     surface: vk::SurfaceKHR,
 ) -> *mut CommandPool {
+    assert!(!inst.is_null());
+    assert!(inst.is_aligned());
     assert!(!setup.is_null());
     assert!(setup.is_aligned());
+    let inst = unsafe { inst.as_mut() }.unwrap();
     let setup = unsafe { setup.as_mut() }.unwrap();
 
-    Box::leak(Box::new(CommandPool::new(setup, surface))) as *mut CommandPool
+    Box::leak(Box::new(CommandPool::new(inst, setup, surface))) as *mut CommandPool
 }
 
 #[unsafe(no_mangle)]

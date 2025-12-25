@@ -10,6 +10,12 @@
 extern "C" {
 VkPhysicalDevice rs_vsetup_physical_device(struct rs_VSetup *);
 size_t rs_vsetup_physical_device_num(struct rs_VSetup *);
+void rs_vsetup_get_physical_devices(vkInstanceHolder inst, VkSurfaceKHR surface,
+                                    VkPhysicalDevice *devices, size_t *out,
+                                    uint32_t *suitableIndex);
+QueueFamilies rs_vsetup_get_queue_families(vkInstanceHolder inst,
+                                           VkSurfaceKHR surface,
+                                           VkPhysicalDevice device);
 }
 
 VkPhysicalDevice VSetup::physical_device() {
@@ -19,50 +25,6 @@ VkPhysicalDevice VSetup::physical_device() {
 size_t VSetup::physical_device_num() {
   return rs_vsetup_physical_device_num(mRS);
 };
-
-signed int VSetup::physical_device_suitability(VkSurfaceKHR surface,
-                                               VkPhysicalDevice device) {
-  size_t score = 0;
-
-  // Get the properties and features of our graphics cards.
-  VkPhysicalDeviceProperties props;
-  VkPhysicalDeviceFeatures features;
-  vkGetPhysicalDeviceProperties(device, &props);
-  vkGetPhysicalDeviceFeatures(device, &features);
-
-  auto families = get_queue_families(surface, device);
-
-  auto swapchain_support = get_swapchain_capabilites(device, surface, families);
-
-  // Check for mandatory features. Anything not here should just not be
-  // considered suitable.
-  // We log the missing features appropriately.
-  std::vector<std::tuple<std::string, bool>> prereqs = {
-      {"support geometry shaders", features.geometryShader},
-      {"support presentation queues", families.presentSupport},
-      {"have a graphics family", families.graphicsFamily != -1},
-      {"have a present family", families.presentFamily != -1},
-      {"support the required extensions",
-       physical_device_extension_support(device)},
-      {"any supported formats", !swapchain_support.formats.empty()},
-      {"any present modes", !swapchain_support.presentModes.empty()},
-      // yeah this one should never be hit because the previous ones will
-      // guarantee this isn't valid but it's here just in case.
-      {"validly reported swapchain capabilities", swapchain_support.valid},
-  };
-  for (auto prereq : prereqs) {
-    if (!std::get<1>(prereq)) {
-      println("[WARNING] {} doesn't {}, will not be selectable\n",
-              props.deviceName, std::get<0>(prereq).c_str());
-      score = -1;
-      return -1;
-    }
-  }
-
-  score += (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
-
-  return score;
-}
 
 bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   uint32_t extensionCount;
@@ -95,43 +57,21 @@ std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
   return std::string(props.deviceName, props.deviceName + 255);
 }
 
-QueueFamilies VSetup::get_queue_families(VkSurfaceKHR surface,
+QueueFamilies VSetup::get_queue_families(vkInstanceHolder inst,
+                                         VkSurfaceKHR surface,
                                          VkPhysicalDevice device) {
-  QueueFamilies indices;
-  uint32_t queueFamilyCount = 0;
-
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
-
-  std::vector<VkQueueFamilyProperties> families =
-      std::vector<VkQueueFamilyProperties>();
-  families.resize(queueFamilyCount);
-
-  vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount,
-                                           families.data());
-
-  indices.graphicsFamily = -1;
-  indices.presentFamily = -1;
-  int i = 0;
-  for (auto family : families) {
-    if (family.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
-      indices.graphicsFamily = i;
-    }
-
-    VK_CMD(vkGetPhysicalDeviceSurfaceSupportKHR(device, i, surface,
-                                                &indices.presentSupport));
-    if (indices.presentSupport) {
-      indices.presentFamily = i;
-    }
-
-    if (indices.graphicsFamily != -1 && indices.presentFamily != -1) {
-      break;
-    }
-
-    i += 1;
-  }
-
-  return indices;
+  return rs_vsetup_get_queue_families(inst, surface, device);
 }
+
+std::vector<VkPhysicalDevice>
+VSetup::physical_devices(vkInstanceHolder inst, VkSurfaceKHR surface,
+                         uint32_t *suitableIndex) {
+  VkPhysicalDevice *devices;
+  size_t deviceCount;
+  rs_vsetup_get_physical_devices(inst, surface, devices, &deviceCount,
+                                 suitableIndex);
+  return std::vector<VkPhysicalDevice>(devices, devices + deviceCount);
+};
 
 SwapchainCapabilities VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
                                                         VkSurfaceKHR surface,
@@ -202,37 +142,48 @@ SwapchainCapabilities VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
   return swap;
 }
 
-std::vector<VkPhysicalDevice>
-VSetup::physical_devices(VkInstance inst, VkSurfaceKHR surface,
-                         uint32_t *suitableIndex) {
-  uint32_t deviceCount = 0;
-  VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
+extern "C" signed int
+vsetup_physical_device_suitability(vkInstanceHolder inst, VkSurfaceKHR surface,
+                                   VkPhysicalDevice *device) {
+  size_t score = 0;
 
-  if (deviceCount == 0) {
-    panic("No Vulkan devices found\n");
-  }
+  // Get the properties and features of our graphics cards.
+  VkPhysicalDeviceProperties props;
+  VkPhysicalDeviceFeatures features;
+  vkGetPhysicalDeviceProperties(*device, &props);
+  vkGetPhysicalDeviceFeatures(*device, &features);
 
-  std::vector<VkPhysicalDevice> devices;
-  std::vector<VkPhysicalDevice> devices_sorted = std::vector<VkPhysicalDevice>();
-  devices.resize(deviceCount);
+  auto families = VSetup::get_queue_families(inst, surface, *device);
 
-  VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, devices.data()));
+  auto swapchain_support =
+      VSetup::get_swapchain_capabilites(*device, surface, families);
 
-  size_t deviceScore = 0;
-  for (int i = 0; i < deviceCount; i++) {
-    auto device = devices[i];
-    auto score = physical_device_suitability(surface, device);
-    if (score >= 0) {
-      devices_sorted.push_back(device);
-      printf("device %p\n", device);
-      if (suitableIndex != nullptr) {
-        if (score >= deviceScore) {
-          deviceScore = score;
-          *suitableIndex = devices_sorted.size();
-        }
-      }
+  // Check for mandatory features. Anything not here should just not be
+  // considered suitable.
+  // We log the missing features appropriately.
+  std::vector<std::tuple<std::string, bool>> prereqs = {
+      {"support geometry shaders", features.geometryShader},
+      {"support presentation queues", families.presentSupport},
+      {"have a graphics family", families.graphicsFamily != -1},
+      {"have a present family", families.presentFamily != -1},
+      {"support the required extensions",
+       VSetup::physical_device_extension_support(*device)},
+      {"any supported formats", !swapchain_support.formats.empty()},
+      {"any present modes", !swapchain_support.presentModes.empty()},
+      // yeah this one should never be hit because the previous ones will
+      // guarantee this isn't valid but it's here just in case.
+      {"validly reported swapchain capabilities", swapchain_support.valid},
+  };
+  for (auto prereq : prereqs) {
+    if (!std::get<1>(prereq)) {
+      println("[WARNING] {} doesn't {}, will not be selectable\n",
+              props.deviceName, std::get<0>(prereq).c_str());
+      score = -1;
+      return -1;
     }
   }
 
-  return devices_sorted;
-};
+  score += (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
+
+  return score;
+}

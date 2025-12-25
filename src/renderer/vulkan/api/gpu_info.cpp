@@ -7,7 +7,8 @@
 
 std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
   std::vector<GPUInfo> gpus;
-  auto devices = VSetup::physical_devices(vk_instance(), vk_surface(), NULL);
+  auto devices =
+      VSetup::physical_devices(vk_instance_holder(), vk_surface(), NULL);
 
   for (int i = 0; i < devices.size(); i++) {
     auto device = devices[i];

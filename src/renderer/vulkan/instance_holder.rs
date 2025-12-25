@@ -1,12 +1,13 @@
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
 
 use vulkanalia::loader::LibloadingLoader;
-use vulkanalia::vk::{ApplicationInfo, HasBuilder};
+use vulkanalia::vk::HasBuilder;
 use vulkanalia::{
     Entry, Instance,
     vk::{self, EntryV1_0, ExtDebugUtilsExtensionInstanceCommands, Handle, InstanceV1_0},
 };
 
+#[derive(Clone)]
 pub struct VkInstanceHolder {
     pub instance: Instance,
     pub entry: Entry,

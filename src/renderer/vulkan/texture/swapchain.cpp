@@ -24,7 +24,8 @@ void Swapchain::setup() {
   auto setup = renderer->setup();
 
   auto device = setup->physical_device();
-  auto families = setup->get_queue_families(window->vk_surface(), device);
+  auto families = setup->get_queue_families(window->vk_instance_holder(),
+                                            window->vk_surface(), device);
   auto support =
       setup->get_swapchain_capabilites(device, window->vk_surface(), families);
   if (!support.valid) {

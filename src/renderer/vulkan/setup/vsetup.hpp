@@ -32,9 +32,6 @@ class VSetup : public HasVulkanRenderer {
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 
-  // Check whether a PhysicalDevice supports all the extensions
-  static bool physical_device_extension_support(VkPhysicalDevice device);
-
   ~VSetup();
 
   friend class CommandPool;
@@ -54,10 +51,6 @@ public:
   VkQueue graphics_queue();
   VkQueue present_queue();
 
-  // Get the queue families for a PhysicalDevice
-  static QueueFamilies get_queue_families(VkSurfaceKHR surface,
-                                          VkPhysicalDevice device);
-
   // Get the capabilities of a swapchain
   static SwapchainCapabilities
   get_swapchain_capabilites(VkPhysicalDevice device, VkSurfaceKHR surface,
@@ -65,8 +58,16 @@ public:
 
   // Return the array of physical devices, sorted by capability
   static std::vector<VkPhysicalDevice>
-  physical_devices(VkInstance inst, VkSurfaceKHR surface,
+  physical_devices(vkInstanceHolder inst, VkSurfaceKHR surface,
                    uint32_t *suitableIndex);
+
+  // Get the queue families for a PhysicalDevice
+  static QueueFamilies get_queue_families(vkInstanceHolder inst,
+                                          VkSurfaceKHR surface,
+                                          VkPhysicalDevice device);
+
+  // Check whether a PhysicalDevice supports all the extensions
+  static bool physical_device_extension_support(VkPhysicalDevice device);
 };
 
 // The device extensions that we wanna check for support for.
