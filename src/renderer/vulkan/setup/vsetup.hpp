@@ -9,25 +9,61 @@
 
 #pragma once
 
-struct SwapchainCapabilities {
-  bool valid = true;
-  VkSurfaceCapabilitiesKHR capabilities;
-  std::vector<VkSurfaceFormatKHR> formats;
-  std::vector<VkPresentModeKHR> presentModes;
-};
-
-struct QueueFamilies {
-  int32_t graphicsFamily;
-  int32_t presentFamily;
-  VkBool32 presentSupport;
-};
-
 class VSetup : public HasVulkanRenderer {
-  struct rs_VSetup *mRS;
+public:
+  class SwapchainCapabilities {
+    bool mValid = true;
+    VkSurfaceCapabilitiesKHR mCapabilities;
+    std::vector<VkSurfaceFormatKHR> mFormats;
+    std::vector<VkPresentModeKHR> mPresentModes;
+
+    friend class VSetup;
+    friend class WindowWithVulkan;
+
+  public:
+    VkSurfaceCapabilitiesKHR *capabilities() { return &mCapabilities; }
+    std::vector<VkSurfaceFormatKHR> *formats() { return &mFormats; }
+    std::vector<VkPresentModeKHR> *present_modes() { return &mPresentModes; }
+    bool valid() { return mValid; }
+  };
+
+  struct QueueFamilies {
+    std::optional<uint32_t> graphicsFamily;
+    std::optional<uint32_t> presentFamily;
+    VkBool32 presentSupport;
+  };
+
+private:
+  std::vector<VkPhysicalDevice>
+      mPhysicalDevices; // Devices (GPUs) that are avaliable to us.
+  size_t mPhysicalDeviceIndex = 0;
+
+  // The family indices of a device.
+
+  // The logical device that's bound to our GPU.
+  VkDevice mLogicalDevice = nullptr;
+
+  // The physical device we have selected
+  VkPhysicalDevice mPhysicalDevice = nullptr;
+
+  struct Queues {
+    VkQueue graphicsQueue = nullptr;
+    VkQueue presentQueue = nullptr;
+  } mQueues;
+
+protected:
+  VSetup() {};
+
+public:
+  static VSetup *create(VulkanRenderer *, size_t idx);
+
+  // Initialize the adequate GPUs then set on based on the given idx.
+  void choose_physical_device(size_t idx);
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
-  static signed int physical_device_suitability(VkSurfaceKHR surface,
+  static signed int physical_device_suitability(WindowWithVulkan *win,
+                                                VkSurfaceKHR vk_surface,
                                                 VkPhysicalDevice device);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
@@ -35,43 +71,37 @@ class VSetup : public HasVulkanRenderer {
   // Check whether a PhysicalDevice supports all the extensions
   static bool physical_device_extension_support(VkPhysicalDevice device);
 
-  ~VSetup();
-
-  friend class CommandPool;
-
-public:
-  static VSetup *create(VulkanRenderer *, size_t idx);
-
-  // Get the logical device
-  VkDevice logical_device();
-
   // Return the device we currently have selected.
   VkPhysicalDevice physical_device();
 
   // Return the number of physical devices
   size_t physical_device_num();
 
-  VkQueue graphics_queue();
-  VkQueue present_queue();
+  // Return the array of physical devices
+  std::vector<VkPhysicalDevice> physical_devices();
 
   // Get the queue families for a PhysicalDevice
-  static QueueFamilies get_queue_families(VkSurfaceKHR surface,
-                                          VkPhysicalDevice device);
+  static VSetup::QueueFamilies get_queue_families(WindowWithVulkan *win,
+                                                  VkPhysicalDevice device);
 
   // Get the capabilities of a swapchain
   static SwapchainCapabilities
-  get_swapchain_capabilites(VkPhysicalDevice device, VkSurfaceKHR surface,
+  get_swapchain_capabilites(VkPhysicalDevice device, WindowWithVulkan *win,
                             QueueFamilies familes);
 
-  // Return the array of physical devices, sorted by capability
-  static std::vector<VkPhysicalDevice>
-  physical_devices(VkInstance inst, VkSurfaceKHR surface,
-                   uint32_t *suitableIndex);
+  // Setup the logical device that points to our graphics card.
+  void setup_logical_device();
+
+  // Get the logical device
+  VkDevice logical_device() { return this->mLogicalDevice; }
+
+  VkQueue graphics_queue() { return this->mQueues.graphicsQueue; }
+  VkQueue present_queue() { return this->mQueues.presentQueue; }
+  ~VSetup();
 };
 
 // The device extensions that we wanna check for support for.
 const std::array<const char *, 2> deviceExtensions = {
-    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
-    VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
-
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+    // VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
 };

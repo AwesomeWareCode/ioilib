@@ -24,18 +24,17 @@ void Swapchain::setup() {
   auto setup = renderer->setup();
 
   auto device = setup->physical_device();
-  auto families = setup->get_queue_families(window->vk_surface(), device);
-  auto support =
-      setup->get_swapchain_capabilites(device, window->vk_surface(), families);
-  if (!support.valid) {
+  auto families = setup->get_queue_families(window, device);
+  auto support = setup->get_swapchain_capabilites(device, window, families);
+  if (!support.valid()) {
     panic("Unknown swapchain capabilities, this device should not be rendered "
           "to but is set to be rendered to anyways?");
   }
-  auto formats = support.formats;
-  if (formats.size() < 0) {
+  auto formats = support.formats();
+  if (formats->size() < 0) {
     panic("GPU does not support any swapchain formats");
   }
-  auto capabilities = support.capabilities;
+  auto capabilities = support.capabilities();
 
   mSwapExtent = VkExtent2D({
       .width = (uint32_t)width,
@@ -43,10 +42,10 @@ void Swapchain::setup() {
   });
 
   // Go through the available formats and select the one that's SRGB.
-  mFormat = formats.at(0);
+  mFormat = formats->at(0);
   bool formatSet = false;
   bool knownNVProblem = false;
-  for (auto f : formats) {
+  for (auto f : *formats) {
     if (f.format == VK_FORMAT_B8G8R8A8_UNORM &&
         f.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
       knownNVProblem = true;
@@ -81,7 +80,7 @@ void Swapchain::setup() {
       bool immediate = false;
       bool fifo_relaxed = false;
     } has;
-    for (auto mode : support.presentModes) {
+    for (auto mode : *support.present_modes()) {
       if (mode == VK_PRESENT_MODE_MAILBOX_KHR) {
         has.mailbox = true;
       }
@@ -112,7 +111,7 @@ void Swapchain::setup() {
   this->mSwapchainCreateInfo = {
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
       .surface = window->vk_surface(),
-      .minImageCount = capabilities.minImageCount,
+      .minImageCount = capabilities->minImageCount,
       .imageFormat = mFormat.format,
       .imageColorSpace = mFormat.colorSpace,
       .imageExtent = mSwapExtent,
@@ -122,7 +121,7 @@ void Swapchain::setup() {
                     VK_IMAGE_USAGE_TRANSFER_SRC_BIT |
                     VK_IMAGE_USAGE_SAMPLED_BIT,
       // th is how we specify no transformation.
-      .preTransform = capabilities.currentTransform,
+      .preTransform = capabilities->currentTransform,
       .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
       .presentMode = mMode,
       .clipped =
@@ -147,8 +146,8 @@ void Swapchain::setup() {
     if (families.graphicsFamily != families.presentFamily) {
       this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
       this->mSwapchainCreateInfo.queueFamilyIndexCount = 2;
-      uint32_t indices[] = {(uint32_t)families.graphicsFamily,
-                            (uint32_t)families.presentFamily};
+      uint32_t indices[] = {(uint32_t)families.graphicsFamily.value(),
+                            (uint32_t)families.presentFamily.value()};
       this->mSwapchainCreateInfo.pQueueFamilyIndices = indices;
     } else {
       this->mSwapchainCreateInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;

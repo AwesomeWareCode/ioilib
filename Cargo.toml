@@ -4,14 +4,14 @@ version = "0.0.0"
 edition = "2024"
 
 [dependencies]
-vulkanalia = { version = "0.31.0", features = ["libloading"] }
+vulkanalia = { version = "0.33.0", features = ["libloading"] }
 regex = { version = "1.11.1", default-features = false }
 widestring = { version = "1.2.0", default-features = false, features = [
     "alloc",
 ] }
 image = "0.25.6"
 parking_lot = "0.12.3"
-gilrs = { version = "0.11.0", features = ["serde"] }
+gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xinput"] }
 hashbrown = "0.16.0"
 libc = "0.2.178"
 fontdue = "0.9.3"
