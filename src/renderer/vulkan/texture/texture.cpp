@@ -300,13 +300,8 @@ void VulkanTexture::sampler_setup(VulkanRenderer *renderer) {
   samplerInfo.addressModeW = addressMode;
 
   // we wanna enable anistropy based on whether the gpu supports it.
-  // ...which it most likely does. but we can technically live with out it
-  // so fuck it we'll allow it to be optional.
-  samplerInfo.anisotropyEnable = (filter == VK_FILTER_NEAREST)
-                                     ? false
-                                     : mSupportedFeatures.samplerAnisotropy;
-  samplerInfo.maxAnisotropy =
-      (filter == VK_FILTER_NEAREST) ? 0 : mProps.limits.maxSamplerAnisotropy;
+  samplerInfo.anisotropyEnable = false;
+  samplerInfo.maxAnisotropy = 0;
 
   samplerInfo.borderColor = VK_BORDER_COLOR_INT_TRANSPARENT_BLACK;
 
@@ -475,9 +470,8 @@ void VulkanTexture::draw_blit(VulkanRenderer *renderer,
                              },
                          }};
 
-  vkCmdBlitImage(command_pool->buffer(), mImage,
-                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, vdimage->mImage,
-                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &blitRegion,
+  vkCmdBlitImage(command_pool->buffer(), mImage, vdimage->cur_layout(),
+                 vdimage->mImage, dstImage->cur_layout(), 1, &blitRegion,
                  VK_FILTER_NEAREST);
 
   command_pool->untransition_image_vtex(this);
@@ -749,15 +743,17 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .offset = 0,
         .range = uniformBuf->size(),
     };
-    descWrite.push_back(VkWriteDescriptorSet{
-        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-        .dstSet = mDescSet,
-        .dstBinding = 1,
-        .dstArrayElement = 0,
-        .descriptorCount = 1,
-        .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-        .pBufferInfo = &bufInfo,
-    });
+    if (uniformBuf->buffer() != nullptr) {
+      descWrite.push_back(VkWriteDescriptorSet{
+          .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+          .dstSet = mDescSet,
+          .dstBinding = 1,
+          .dstArrayElement = 0,
+          .descriptorCount = 1,
+          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .pBufferInfo = &bufInfo,
+      });
+    }
     for (auto extra : mShader->mExtraBindings) {
       extra.writeSet.dstSet = mDescSet;
       descWrite.push_back(extra.writeSet);

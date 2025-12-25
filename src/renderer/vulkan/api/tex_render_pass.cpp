@@ -69,8 +69,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
     vkCmdSetScissor(command_pool()->buffer(), 0, 1, &scissor);
 
-    // command_pool()->push_framebuffer(framebuffer);
-
     this->mInTexRenderPass = true;
   }
 };
