@@ -2,7 +2,6 @@
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
-VkFramebuffer framebuffer;
 
 void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
   auto extent = swapchain()->extent();
@@ -25,8 +24,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
         .layers = 1,
     };
 
-    VK_CMD(
-        vkCreateFramebuffer(device, &framebufferInfo, nullptr, &framebuffer));
+    VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                               &mRenderPassFramebuffer));
 
     if (extent.width > img->width()) {
       extent.width = img->width();
@@ -38,7 +37,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass,
-        .framebuffer = framebuffer,
+        .framebuffer = mRenderPassFramebuffer,
         .renderArea =
             {
                 .offset = {0, 0},
@@ -86,5 +85,6 @@ void VulkanRenderer::set_shader_pipeline(Shader *shader) {
     vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
                       vshader->mPipeline);
   }
-  vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
+  vkDestroyFramebuffer(mSetup->logical_device(), mRenderPassFramebuffer,
+                       nullptr);
 }

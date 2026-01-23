@@ -74,6 +74,8 @@ class VulkanRenderer : public Renderer,
   std::vector<VkFramebuffer> mFramebuffers;
   std::vector<Texture *> mFrametextures;
 
+  VkFramebuffer mRenderPassFramebuffer;
+
   int mKnownWidth = 0;
   int mKnownHeight = 0;
 
