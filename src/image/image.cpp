@@ -191,7 +191,7 @@ std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = ir_image_as_slice(this->inner, &out);
   auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-  // free(arr);
+  ioilib_rust_type_free(arr);
   return vec;
 }
 
@@ -206,7 +206,7 @@ std::vector<uint8_t> Image::image_slice() {
   assert(arr);
   if (arr != NULL) {
     auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-    // ir_free(arr);
+    ir_free(arr);
     return vec;
   } else {
     panic("ERROR GETTING IMAGE SLICE: {}", ir_get_error());
@@ -220,7 +220,7 @@ Image Image::resize(uint32_t width, uint32_t height, ImageFilterType filter) {
   return im;
 }
 
-Image::~Image() { ir_free(this->inner); }
+Image::~Image() { ir_image_free(this->inner); }
 
 void Image::save(std::string path) {
   auto buf = this->image_slice();

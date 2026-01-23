@@ -2,6 +2,7 @@
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include <vulkan/vulkan_core.h>
+VkFramebuffer framebuffer;
 
 void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
   auto extent = swapchain()->extent();
@@ -12,7 +13,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
     auto img = reinterpret_cast<VulkanTexture *>(destTex);
 
-    VkFramebuffer framebuffer;
     VkImageView attachments[] = {img->mImageView};
 
     VkFramebufferCreateInfo framebufferInfo{
@@ -86,4 +86,5 @@ void VulkanRenderer::set_shader_pipeline(Shader *shader) {
     vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
                       vshader->mPipeline);
   }
+  vkDestroyFramebuffer(mSetup->logical_device(), framebuffer, nullptr);
 }
