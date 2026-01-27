@@ -24,6 +24,10 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
         .layers = 1,
     };
 
+    if (mRenderPassFramebuffer) {
+      vkDestroyFramebuffer(device, mRenderPassFramebuffer, nullptr);
+      mRenderPassFramebuffer = nullptr;
+    }
     VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                                &mRenderPassFramebuffer));
 
@@ -85,6 +89,4 @@ void VulkanRenderer::set_shader_pipeline(Shader *shader) {
     vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
                       vshader->mPipeline);
   }
-  vkDestroyFramebuffer(mSetup->logical_device(), mRenderPassFramebuffer,
-                       nullptr);
 }
