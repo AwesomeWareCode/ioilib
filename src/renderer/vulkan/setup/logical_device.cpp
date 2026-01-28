@@ -1,41 +1,43 @@
+#include "ioilib/utils/print.hpp"
 #include "vsetup.hpp"
 #include <cstdint>
 #include <set>
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
-#include "ioilib/utils/print.hpp"
 
 void VSetup::setup_logical_device() {
   float queuePriority = 1.0f;
 
   // We wanna create a queue for each queue family.
-  std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;
+  VkDeviceQueueCreateInfo queueCreateInfos[2];
+  int queueCreateInfoSize = 0;
+
   auto families =
       get_queue_families(this->renderer()->window(), this->physical_device());
 
   if (families.graphicsFamily.has_value()) {
-    queueCreateInfos.push_back(
-        {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-         .queueFamilyIndex = families.graphicsFamily.value(),
-         .queueCount = 1,
-         .pQueuePriorities = &queuePriority});
+    queueCreateInfos[queueCreateInfoSize++] = {
+        .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+        .queueFamilyIndex = families.graphicsFamily.value(),
+        .queueCount = 1,
+        .pQueuePriorities = &queuePriority};
   }
 
   if (families.presentFamily.has_value()) {
     if (families.graphicsFamily.has_value()) {
       if (families.graphicsFamily.value() != families.presentFamily.value()) {
-        queueCreateInfos.push_back(
-            {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-             .queueFamilyIndex = families.presentFamily.value(),
-             .queueCount = 1,
-             .pQueuePriorities = &queuePriority});
+        queueCreateInfos[queueCreateInfoSize++] = {
+            .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+            .queueFamilyIndex = families.presentFamily.value(),
+            .queueCount = 1,
+            .pQueuePriorities = &queuePriority};
       }
     } else {
-      queueCreateInfos.push_back(
-          {.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
-           .queueFamilyIndex = families.presentFamily.value(),
-           .queueCount = 1,
-           .pQueuePriorities = &queuePriority});
+      queueCreateInfos[queueCreateInfoSize++] = {
+          .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
+          .queueFamilyIndex = families.presentFamily.value(),
+          .queueCount = 1,
+          .pQueuePriorities = &queuePriority};
     }
   }
 
@@ -46,8 +48,8 @@ void VSetup::setup_logical_device() {
   VkDeviceCreateInfo createInfo = {};
 
   createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-  createInfo.queueCreateInfoCount = (uint32_t)queueCreateInfos.size();
-  createInfo.pQueueCreateInfos = queueCreateInfos.data();
+  createInfo.queueCreateInfoCount = (uint32_t)queueCreateInfoSize;
+  createInfo.pQueueCreateInfos = queueCreateInfos;
   createInfo.enabledExtensionCount = (uint32_t)deviceExtensions.size();
   createInfo.ppEnabledExtensionNames = deviceExtensions.data();
   createInfo.pEnabledFeatures = &features;

@@ -7,7 +7,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
   auto extent = swapchain()->extent();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
-  if (vshader != nullptr) {
+  if (vshader != nullptr) [[likely]] {
     auto device = setup()->logical_device();
 
     auto img = reinterpret_cast<VulkanTexture *>(destTex);
@@ -76,7 +76,8 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 };
 
 void VulkanRenderer::end_tex_render_pass() {
-  if (mShader != nullptr) {
+
+  if (mShader != nullptr) [[likely]] {
     vkCmdEndRenderPass(command_pool()->buffer());
     this->mInTexRenderPass = false;
   }
@@ -84,7 +85,8 @@ void VulkanRenderer::end_tex_render_pass() {
 
 void VulkanRenderer::set_shader_pipeline(Shader *shader) {
   auto vshader = reinterpret_cast<VulkanShader *>(shader);
-  if (vshader != nullptr) {
+
+  if (vshader != nullptr) [[likely]] {
     vkCmdBindPipeline(command_pool()->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
                       vshader->mPipeline);
   }

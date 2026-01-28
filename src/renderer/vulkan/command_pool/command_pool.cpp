@@ -112,24 +112,31 @@ void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
 
 void CommandPool::transition_image_vtex(VulkanTexture *tex,
                                         VkImageLayout newLayout) {
-  this->transition_image(tex->image(), tex->old_layout(), newLayout);
-  tex->register_cur_layout(newLayout);
+  if (newLayout != tex->old_layout()) [[unlikely]] {
+    this->transition_image(tex->image(), tex->old_layout(), newLayout);
+    tex->register_cur_layout(newLayout);
+  }
 };
 void CommandPool::transition_image_swapchain(SwapchainImage *tex,
                                              VkImageLayout newLayout) {
-
-  this->transition_image(tex->image, tex->old_layout(), newLayout);
-  tex->register_cur_layout(newLayout);
+  if (newLayout != tex->old_layout()) [[unlikely]] {
+    this->transition_image(tex->image, tex->old_layout(), newLayout);
+    tex->register_cur_layout(newLayout);
+  }
 };
 
 void CommandPool::untransition_image_vtex(VulkanTexture *tex) {
-  transition_image_vtex(tex, tex->old_layout());
-  tex->unregister_cur_layout();
+  if (tex->cur_layout() != tex->old_layout()) [[unlikely]] {
+    transition_image_vtex(tex, tex->old_layout());
+    tex->unregister_cur_layout();
+  }
 }
 
 void CommandPool::untransition_image_swapchain(SwapchainImage *tex) {
-  transition_image_swapchain(tex, tex->old_layout());
-  tex->unregister_cur_layout();
+  if (tex->cur_layout() != tex->old_layout()) [[unlikely]] {
+    transition_image_swapchain(tex, tex->old_layout());
+    tex->unregister_cur_layout();
+  }
 }
 void CommandPool::begin_query(VkQueryPool queryPool, uint32_t query,
                               VkQueryControlFlags flags) {

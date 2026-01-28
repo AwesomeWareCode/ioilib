@@ -8,15 +8,15 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-VkSemaphoreCreateInfo semaphoreInfo{
+static VkSemaphoreCreateInfo semaphoreInfo{
     .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
 };
 
-VkSemaphoreCreateInfo semaphoreInfoBinary{
+static VkSemaphoreCreateInfo semaphoreInfoBinary{
     .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
     .flags = VK_SEMAPHORE_TYPE_BINARY};
 
-VkFenceCreateInfo fenceInfo{
+static VkFenceCreateInfo fenceInfo{
     .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
     .flags = VK_FENCE_CREATE_SIGNALED_BIT,
 };
@@ -41,14 +41,8 @@ void VulkanRenderer::init(size_t idx) {
 
   auto format = this->mSwapchain->format();
 
-  this->mFramebuffers.resize(MAX_FRAMES_IN_FLIGHT);
-
   // now we create multiple command pools, semaphores, and fences, based on how
   // many frames are in flight.
-
-  this->mImageAvaliableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
-  this->mRenderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
-  this->mInFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
 
   auto win = window();
 
@@ -78,7 +72,7 @@ VulkanRenderer::~VulkanRenderer() {
     delete reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
   }
 
-  if (this->mShader != nullptr) {
+  if (this->mShader != nullptr) [[likely]] {
     delete this->mShader;
   }
 
@@ -105,7 +99,8 @@ void VulkanRenderer::resize() {
   }
 
   // recreate shader (if we have one)
-  if (this->mShader != nullptr) {
+
+  if (this->mShader != nullptr) [[likely]] {
     auto vshader = reinterpret_cast<VulkanShader *>(this->mShader);
     vshader->reload();
     this->set_shader(vshader);

@@ -222,17 +222,10 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   mFilter = TextureFilter::Linear;
   mWrap = TextureWrap::Clamp;
 
-  // mVertices = {
-  //     Vertex(Vec3(0, 0, 0), Vec3(1.0f, 0.0f, 0.0f), Vec2(0.0f, 0.0f)),
-  //     Vertex(Vec3(0, 0, 0), Vec3(0.0f, 1.0f, 0.0f), Vec2(1.0f, 0.0f)),
-  //     Vertex(Vec3(0, 0, 0), Vec3(0.0f, 0.0f, 1.0f), Vec2(1.0f, 1.0f)),
-  //     Vertex(Vec3(0, 0, 0), Vec3(1.0f, 1.0f, 1.0f), Vec2(0.0f, 1.0f)),
-  // };
-
   this->view_setup(renderer);
   this->sampler_setup(renderer);
 
-  int imageSize = geometry.x * geometry.y * 4 * sizeof(uint8_t);
+  mVertexBuffer = new VertexBuffer(renderer);
 }
 
 void VulkanTexture::view_setup(VulkanRenderer *renderer) {
@@ -497,10 +490,10 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
 
   auto image_index = renderer->image_index();
 
-  auto srcWidth = width();
-  auto srcHeight = height();
-  auto dstWidth = dstImage->width() / 2.0;
-  auto dstHeight = dstImage->height() / 2.0;
+  auto srcWidth = mGeometry.x;
+  auto srcHeight = mGeometry.y;
+  auto dstWidth = dstImage->mGeometry.x / 2.0;
+  auto dstHeight = dstImage->mGeometry.y / 2.0;
 
   auto sx = (source.x / srcWidth);
   auto sy = (source.y / srcHeight);
@@ -516,86 +509,74 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   auto ox = (origin.x / dstWidth);
   auto oy = (origin.y / dstHeight);
 
-  std::array<Vertex, 4> verts = {
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx, sy)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx + sw, sy)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx + sw, sy + sh)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(sx, sy + sh)),
-  };
+  mVertScratchBuf[0].mTexCoord.x = sx;
+  mVertScratchBuf[0].mTexCoord.y = sy;
+  mVertScratchBuf[1].mTexCoord.x = sx + sw;
+  mVertScratchBuf[1].mTexCoord.y = sy;
+  mVertScratchBuf[2].mTexCoord.x = sx + sw;
+  mVertScratchBuf[2].mTexCoord.y = sy + sh;
+  mVertScratchBuf[3].mTexCoord.x = sx;
+  mVertScratchBuf[3].mTexCoord.y = sy + sh;
 
-  verts[0].mTexCoord.x = sx;
-  verts[0].mTexCoord.y = sy;
-  verts[1].mTexCoord.x = sx + sw;
-  verts[1].mTexCoord.y = sy;
-  verts[2].mTexCoord.x = sx + sw;
-  verts[2].mTexCoord.y = sy + sh;
-  verts[3].mTexCoord.x = sx;
-  verts[3].mTexCoord.y = sy + sh;
-
-  Vec3 pos[4] = {
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-  };
-
-  if (opts.rotation == 0) {
-    pos[0].x = (float)(dx - ox);
-    pos[0].y = (float)(dy - oy);
-    pos[1].x = (float)((dx + dw) - ox);
-    pos[1].y = (float)(dy - oy);
-    pos[3].x = (float)(dx - ox);
-    pos[3].y = (float)((dy + dh) - oy);
-    pos[2].x = (float)((dx + dw) - ox);
-    pos[2].y = (float)((dy + dh) - oy);
+  if (opts.rotation == 0) [[likely]] {
+    mVertPosScratchBuf[0].x = (float)(dx - ox);
+    mVertPosScratchBuf[0].y = (float)(dy - oy);
+    mVertPosScratchBuf[1].x = (float)((dx + dw) - ox);
+    mVertPosScratchBuf[1].y = (float)(dy - oy);
+    mVertPosScratchBuf[3].x = (float)(dx - ox);
+    mVertPosScratchBuf[3].y = (float)((dy + dh) - oy);
+    mVertPosScratchBuf[2].x = (float)((dx + dw) - ox);
+    mVertPosScratchBuf[2].y = (float)((dy + dh) - oy);
   } else {
     float sinRotation = sinf(opts.rotation);
     float cosRotation = cosf(opts.rotation);
 
-    pos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
-    pos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
+    mVertPosScratchBuf[0].x = dx + -ox * cosRotation - -oy * sinRotation;
+    mVertPosScratchBuf[0].y = dy + -ox * sinRotation + -oy * cosRotation;
 
-    pos[1].x = dx + (-ox + dw) * cosRotation - -oy * sinRotation;
-    pos[1].y = dy + (-ox + dw) * sinRotation + -oy * cosRotation;
+    mVertPosScratchBuf[1].x = dx + (-ox + dw) * cosRotation - -oy * sinRotation;
+    mVertPosScratchBuf[1].y = dy + (-ox + dw) * sinRotation + -oy * cosRotation;
 
-    pos[2].x = dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
-    pos[2].y = dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
+    mVertPosScratchBuf[2].x =
+        dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
+    mVertPosScratchBuf[2].y =
+        dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
 
-    pos[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
-    pos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+    mVertPosScratchBuf[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
+    mVertPosScratchBuf[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
   }
 
-  if (opts.flippedX && !opts.flippedY) {
-    verts[0].mPos = pos[1];
-    verts[1].mPos = pos[0];
-    verts[2].mPos = pos[3];
-    verts[3].mPos = pos[2];
-  } else if (!opts.flippedX && opts.flippedY) {
-    verts[0].mPos = pos[3];
-    verts[1].mPos = pos[2];
-    verts[2].mPos = pos[1];
-    verts[3].mPos = pos[0];
-  } else if (opts.flippedX && opts.flippedY) {
-    verts[0].mPos = pos[2];
-    verts[1].mPos = pos[3];
-    verts[2].mPos = pos[0];
-    verts[3].mPos = pos[1];
-  } else {
-    verts[0].mPos = pos[0];
-    verts[1].mPos = pos[1];
-    verts[2].mPos = pos[2];
-    verts[3].mPos = pos[3];
+  if (opts.flippedX && !opts.flippedY) [[unlikely]] {
+    mVertScratchBuf[0].mPos = mVertPosScratchBuf[1];
+    mVertScratchBuf[1].mPos = mVertPosScratchBuf[0];
+    mVertScratchBuf[2].mPos = mVertPosScratchBuf[3];
+    mVertScratchBuf[3].mPos = mVertPosScratchBuf[2];
+  } else if (!opts.flippedX && opts.flippedY) [[unlikely]] {
+    mVertScratchBuf[0].mPos = mVertPosScratchBuf[3];
+    mVertScratchBuf[1].mPos = mVertPosScratchBuf[2];
+    mVertScratchBuf[2].mPos = mVertPosScratchBuf[1];
+    mVertScratchBuf[3].mPos = mVertPosScratchBuf[0];
+  } else if (opts.flippedX && opts.flippedY) [[unlikely]] {
+    mVertScratchBuf[0].mPos = mVertPosScratchBuf[2];
+    mVertScratchBuf[1].mPos = mVertPosScratchBuf[3];
+    mVertScratchBuf[2].mPos = mVertPosScratchBuf[0];
+    mVertScratchBuf[3].mPos = mVertPosScratchBuf[1];
+  } else [[likely]] {
+    mVertScratchBuf[0].mPos = mVertPosScratchBuf[0];
+    mVertScratchBuf[1].mPos = mVertPosScratchBuf[1];
+    mVertScratchBuf[2].mPos = mVertPosScratchBuf[2];
+    mVertScratchBuf[3].mPos = mVertPosScratchBuf[3];
   }
 
   // color
   for (int i = 0; i < 4; i++) {
-    verts[i].mColor.r = (tint.r / 255.0);
-    verts[i].mColor.g = (tint.g / 255.0);
-    verts[i].mColor.b = (tint.b / 255.0);
-    verts[i].mColor.a = (tint.a / 255.0);
+    mVertScratchBuf[i].mColor.r = (tint.r / 255.0);
+    mVertScratchBuf[i].mColor.g = (tint.g / 255.0);
+    mVertScratchBuf[i].mColor.b = (tint.b / 255.0);
+    mVertScratchBuf[i].mColor.a = (tint.a / 255.0);
   }
 
-  std::list<uint16_t> indices = {
+  std::array<uint16_t, 6> indices = {
       uint16_t(mVertIndex + 0), //
       uint16_t(mVertIndex + 1), //
       uint16_t(mVertIndex + 2), //
@@ -605,15 +586,16 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   };
 
   mIndices.insert(mIndices.end(), indices.begin(), indices.end());
-  mVertices.insert(mVertices.end(), verts.begin(), verts.end());
-  mVertIndex += verts.size();
+  mVertices.insert(mVertices.end(), mVertScratchBuf.begin(),
+                   mVertScratchBuf.end());
+  mVertIndex += mVertScratchBuf.size();
 }
 
 void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
   auto command_pool = renderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 
-  if (vshader != nullptr) {
+  if (vshader != nullptr) [[likely]] {
     vshader->mUniformBuffer->update();
   }
 
@@ -622,9 +604,6 @@ void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
     return;
   }
 
-  if (mVertexBuffer == nullptr) {
-    mVertexBuffer = new VertexBuffer(renderer);
-  }
   mVertexBuffer->set_vertices(mVertices.data(), mVertices.size());
   mVertexBuffer->set_indices(mIndices.data(), mIndices.size());
 
@@ -640,12 +619,6 @@ void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
 
   command_pool->untransition_image_vtex(this);
   vkCmdDrawIndexed(command_pool->buffer(), mIndices.size(), 1, 0, 0, 0);
-
-  //   ++mBufferIndex;
-  // } else {
-  //   println("refusing to draw texture a {}nth time! investigate!",
-  //           mBufferIndex);
-  // }
 }
 void VulkanTexture::reset_quads() {
   mVertices.erase(mVertices.begin(), mVertices.end());
@@ -668,7 +641,7 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
 
   };
 
-  if (mShader != nullptr) {
+  if (mShader != nullptr) [[likely]] {
     layoutBinding.push_back(VkDescriptorSetLayoutBinding{
         .binding = 1,
         .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,

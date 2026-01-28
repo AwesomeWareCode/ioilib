@@ -33,17 +33,17 @@ class VulkanRenderer : public Renderer,
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
-  std::array<CommandPool *, MAX_FRAMES_IN_FLIGHT> mCommandPools = {
-      nullptr, nullptr, nullptr, nullptr};
 
   bool mFullySetup = false;
   bool mInCommandBuffer = false;
 
   SwapchainImage *mCurrentSwapchainImage = NULL;
-  std::vector<VkSemaphore> mImageAvaliableSemaphores;
-  std::vector<VkSemaphore> mRenderFinishedSemaphores;
 
-  std::vector<VkFence> mInFlightFences;
+  VkSemaphore mImageAvaliableSemaphores[MAX_FRAMES_IN_FLIGHT];
+  VkSemaphore mRenderFinishedSemaphores[MAX_FRAMES_IN_FLIGHT];
+  VkFence mInFlightFences[MAX_FRAMES_IN_FLIGHT];
+  VkFramebuffer mFramebuffers[MAX_FRAMES_IN_FLIGHT];
+  CommandPool *mCommandPools[MAX_FRAMES_IN_FLIGHT];
 
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;
   uint32_t mFPS;
@@ -71,7 +71,6 @@ class VulkanRenderer : public Renderer,
                                   0.0f,
                               }};
 
-  std::vector<VkFramebuffer> mFramebuffers;
   std::vector<Texture *> mFrametextures;
 
   int mKnownWidth = 0;

@@ -39,6 +39,19 @@ private:
   std::vector<Vertex> mVertices;
   std::vector<uint16_t> mIndices;
 
+  std::array<Vertex, 4> mVertScratchBuf = {
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+  };
+  Vec3 mVertPosScratchBuf[4] = {
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+  };
+
   Vec2 mGeometry;
 
   bool mReady = false;

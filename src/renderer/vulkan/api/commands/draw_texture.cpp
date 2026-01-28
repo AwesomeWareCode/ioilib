@@ -27,7 +27,7 @@ static void flushTextures(VulkanRenderer *renderer, draw_texture_state *state) {
 };
 
 void flushRenderPass(VulkanRenderer *renderer, draw_texture_state *state) {
-  if (state->inTextureDraw) {
+  if (state->inTextureDraw) [[likely]] {
     flushTextures(renderer, state);
     renderer->end_tex_render_pass();
     state->inTextureDraw = false;
@@ -46,9 +46,9 @@ void VulkanRenderer::draw_texture_command_execute(
     flushRenderPass(this, state);
   }
 
-  if (vtexture->mShader == nullptr) {
+  if (vtexture->mShader == nullptr) [[unlikely]] {
     vtexture->draw_blit(this, cmd.variant.b.opts, destImage);
-  } else {
+  } else [[likely]] {
     if (destImage != state->curDestTexture) {
       flushRenderPass(this, state);
 
@@ -61,7 +61,7 @@ void VulkanRenderer::draw_texture_command_execute(
         state->curDestTexture = destImage;
       }
     }
-    if (state->curShader != vtexture->mShader) {
+    if (state->curShader != vtexture->mShader) [[unlikely]] {
       state->curShader = vtexture->mShader;
       flushTextures(this, state);
       set_shader_pipeline(vtexture->mShader);
