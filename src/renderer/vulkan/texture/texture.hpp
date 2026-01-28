@@ -17,6 +17,19 @@ private:
   VkPhysicalDeviceFeatures mSupportedFeatures;
   VkPhysicalDeviceProperties mProps;
 
+  Vertex mVerts[4] = {
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+  };
+  Vec3 mPos[4] = {
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+  };
+
   VkSampler mSampler = nullptr;
 
   VkImageCreateInfo mImageCreateInfo;
@@ -34,23 +47,12 @@ private:
 
   VertexBuffer *mVertexBuffer = NULL;
   int mBufferIndex = 0;
-
   int mVertIndex = 0;
-  std::vector<Vertex> mVertices;
-  std::vector<uint16_t> mIndices;
 
-  std::array<Vertex, 4> mVertScratchBuf = {
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-  };
-  Vec3 mVertPosScratchBuf[4] = {
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-      Vec3(0, 0, 0),
-  };
+  std::array<Vertex, 1024 * 8> mVertices;
+  std::array<uint16_t, 1024 * 8> mIndices;
+  size_t mVertCursor = 0;
+  size_t mIndCursor = 0;
 
   Vec2 mGeometry;
 

@@ -12,7 +12,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
     auto img = reinterpret_cast<VulkanTexture *>(destTex);
 
-    VkFramebuffer framebuffer;
     VkImageView attachments[] = {img->mImageView};
 
     VkFramebufferCreateInfo framebufferInfo{
@@ -25,8 +24,12 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
         .layers = 1,
     };
 
-    VK_CMD(
-        vkCreateFramebuffer(device, &framebufferInfo, nullptr, &framebuffer));
+    if (mRenderPassFramebuffer) {
+      vkDestroyFramebuffer(device, mRenderPassFramebuffer, nullptr);
+      mRenderPassFramebuffer = nullptr;
+    }
+    VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                               &mRenderPassFramebuffer));
 
     if (extent.width > img->width()) {
       extent.width = img->width();
@@ -38,7 +41,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
     VkRenderPassBeginInfo renderInfo{
         .sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
         .renderPass = vshader->mRenderPass,
-        .framebuffer = framebuffer,
+        .framebuffer = mRenderPassFramebuffer,
         .renderArea =
             {
                 .offset = {0, 0},
@@ -68,8 +71,6 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
     };
 
     vkCmdSetScissor(command_pool()->buffer(), 0, 1, &scissor);
-
-    // command_pool()->push_framebuffer(framebuffer);
 
     this->mInTexRenderPass = true;
   }

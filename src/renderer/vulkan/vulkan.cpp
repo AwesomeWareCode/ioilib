@@ -108,4 +108,6 @@ void VulkanRenderer::resize() {
 
   this->mKnownWidth = win->width();
   this->mKnownHeight = win->height();
+
+  println("{} {}", win->width(), win->height());
 }

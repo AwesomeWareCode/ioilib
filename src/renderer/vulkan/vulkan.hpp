@@ -17,7 +17,7 @@
 #include <vector>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
-#define MAX_FRAMES_IN_FLIGHT 8
+#define MAX_FRAMES_IN_FLIGHT 4
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
@@ -72,6 +72,8 @@ class VulkanRenderer : public Renderer,
                               }};
 
   std::vector<Texture *> mFrametextures;
+
+  VkFramebuffer mRenderPassFramebuffer;
 
   int mKnownWidth = 0;
   int mKnownHeight = 0;

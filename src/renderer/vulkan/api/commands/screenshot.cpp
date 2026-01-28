@@ -71,7 +71,7 @@ void VulkanRenderer::screenshot_command_execute(VRC cmd) {
   };
 
   vkCmdCopyImage(command_pool->buffer(), srcImage->image,
-                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, dstImage,
+                 srcImage->cur_layout(), dstImage,
                  VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &imageCopyRegion);
 
   command_pool->transition_image(dstImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,

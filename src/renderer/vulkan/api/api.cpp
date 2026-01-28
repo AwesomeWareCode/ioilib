@@ -34,9 +34,6 @@ void VulkanRenderer::begin_rendering() {
   VK_CMD(vkWaitForFences(device, 1, &mInFlightFences[mFrameNumber], VK_TRUE,
                          UINT64_MAX));
 
-  // other stuff that needs to be waited on the fence
-  // this->command_pool()->clear_framebuffers();
-
   VK_CMD(vkResetFences(device, 1, &mInFlightFences[mFrameNumber]));
 
   this->mCurrentSwapchainImage =

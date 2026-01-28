@@ -141,6 +141,8 @@ ir_image_format ir_guess_format(uint8_t *buf, size_t buf_size);
 
 ir_image *ir_open(const char *path);
 
+void ir_image_free(ir_image *);
+
 #define ir_free(i) ioilib_rust_type_free(i)
 
 ir_image *ir_load_from_memory_with_format(uint8_t *buf, size_t buf_size,
