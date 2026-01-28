@@ -11,11 +11,8 @@
 #include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
-  std::string vertShader;
-  std::string fragShader;
-
-  std::vector<uint32_t> vertBuffer;
-  std::vector<uint32_t> fragBuffer;
+  std::string mShaderSrc;
+  std::vector<uint32_t> mShaderBuffer;
 
   VkPipelineLayout mPipelineLayout = nullptr;
   VkPipeline mPipeline = nullptr;
@@ -30,7 +27,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
 
   VkShaderModule vertShaderModule = nullptr;
   VkShaderModule fragShaderModule = nullptr;
-  VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
+  VkPipelineShaderStageCreateInfo mShaderStages[1] = {{}};
   VertexBuffer *mVertexBuffer;
   UniformBuffer *mUniformBuffer;
 
@@ -48,8 +45,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
 
   VertexBuffer *vertex_buffer() { return mVertexBuffer; }
   UniformBuffer *uniform_buffer() { return mUniformBuffer; }
-  void pipeline_setup(std::vector<uint32_t> vertBuffer,
-                      std::vector<uint32_t> fragBuffer, VkExtent2D extent,
+  void pipeline_setup(std::vector<uint32_t> buffer, VkExtent2D extent,
                       VkFormat format);
   void desc_setup();
   // void desc_setup_texture(VulkanTexture *texture);

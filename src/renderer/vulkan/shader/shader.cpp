@@ -4,88 +4,13 @@
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include "naga/naga.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
-#include <glslang_c_shader_types.h>
-#include <resource_limits_c.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
-
-// compile source to spir-v
-std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
-                                           const char *shader_src) {
-  const glslang_input_t input = {
-      .language = GLSLANG_SOURCE_GLSL,
-      .stage = stage,
-      .client = GLSLANG_CLIENT_VULKAN,
-      .client_version = GLSLANG_TARGET_VULKAN_1_0,
-      .target_language = GLSLANG_TARGET_SPV,
-      .target_language_version = GLSLANG_TARGET_SPV_1_0,
-      .code = shader_src,
-      .default_version = 100,
-      .default_profile = GLSLANG_NO_PROFILE,
-      .force_default_version_and_profile = false,
-      .forward_compatible = false,
-      .messages = GLSLANG_MSG_DEFAULT_BIT,
-      .resource = glslang_default_resource(),
-  };
-
-  glslang_shader_t *shader = glslang_shader_create(&input);
-
-  if (!glslang_shader_preprocess(shader, &input)) {
-    println("GLSL preprocessing failed\n{}\n{}",
-            glslang_shader_get_info_log(shader),
-            glslang_shader_get_info_debug_log(shader));
-    glslang_shader_delete(shader);
-    panic("");
-  }
-
-  if (!glslang_shader_parse(shader, &input)) {
-    println("GLSL parsing failed\n{}\n{}\n{}",
-            glslang_shader_get_info_log(shader),
-            glslang_shader_get_info_debug_log(shader),
-            glslang_shader_get_preprocessed_code(shader));
-    glslang_shader_delete(shader);
-    panic("");
-  }
-
-  glslang_program_t *program = glslang_program_create();
-  glslang_program_add_shader(program, shader);
-
-  if (!glslang_program_link(program, GLSLANG_MSG_SPV_RULES_BIT |
-                                         GLSLANG_MSG_VULKAN_RULES_BIT)) {
-    println("GLSL linking failed\n{}\n{}\n",
-            glslang_program_get_info_log(program),
-            glslang_program_get_info_debug_log(program));
-    glslang_program_delete(program);
-    glslang_shader_delete(shader);
-    panic("");
-  }
-
-  glslang_program_SPIRV_generate(program, stage);
-
-  struct {
-    uint32_t *bytes;
-    int size;
-  } bin{
-      .bytes = NULL,
-      .size = 0,
-  };
-
-  bin.size = glslang_program_SPIRV_get_size(program);
-  bin.bytes = (uint32_t *)malloc(bin.size * sizeof(uint32_t));
-  glslang_program_SPIRV_get(program, bin.bytes);
-
-  glslang_program_delete(program);
-  glslang_shader_delete(shader);
-
-  auto vec = std::vector<uint32_t>(bin.bytes, bin.bytes + bin.size);
-  free(bin.bytes);
-
-  return vec;
-}
 
 Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
   auto vshader = new VulkanShader();
@@ -93,8 +18,7 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
   assert(!builder.mVertShader.empty());
   assert(!builder.mFragShader.empty());
 
-  vshader->vertShader = builder.mVertShader;
-  vshader->fragShader = builder.mFragShader;
+  vshader->mShaderSrc = builder.mVertShader;
 
   uint32_t i = 2;
   for (auto var : builder.mVariables) {
@@ -136,18 +60,18 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
 
   vshader->mUniformBuffer = new UniformBuffer(this, builder.mVariables);
 
-  vshader->vertBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder.mVertShader.c_str());
-  vshader->fragBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, builder.mFragShader.c_str());
+  uint32_t *buf;
+  size_t out_len;
+  naga_translate_source(builder.mVertShader.c_str(), &buf, &out_len);
+  vshader->mShaderBuffer = std::vector<uint32_t>(buf, buf + out_len);
 
   vshader->set_renderer(this);
 
   vshader->desc_setup();
 
   auto swapchain = this->swapchain();
-  vshader->pipeline_setup(vshader->vertBuffer, vshader->fragBuffer,
-                          swapchain->extent(), swapchain->format());
+  vshader->pipeline_setup(vshader->mShaderBuffer, swapchain->extent(),
+                          swapchain->format());
 
   vshader->mVertexBuffer = new VertexBuffer(this);
 
@@ -160,12 +84,11 @@ void VulkanShader::reload() {
   this->desc_setup();
 
   auto swapchain = this->renderer()->swapchain();
-  this->pipeline_setup(this->vertBuffer, this->fragBuffer, swapchain->extent(),
+  this->pipeline_setup(this->mShaderBuffer, swapchain->extent(),
                        swapchain->format());
 }
 
-void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
-                                  std::vector<uint32_t> fragBuffer,
+void VulkanShader::pipeline_setup(std::vector<uint32_t> buffer,
                                   VkExtent2D extent, VkFormat format) {
   auto device = this->renderer()->setup()->logical_device();
 
@@ -183,38 +106,22 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 
   VkShaderModuleCreateInfo vertCreateInfo{
       .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-      .codeSize = vertBuffer.size() * sizeof(uint32_t),
-      .pCode = vertBuffer.data(),
-  };
-
-  VkShaderModuleCreateInfo fragCreateInfo{
-      .sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO,
-      .codeSize = fragBuffer.size() * sizeof(uint32_t),
-      .pCode = fragBuffer.data(),
+      .codeSize = mShaderBuffer.size(),
+      .pCode = mShaderBuffer.data(),
   };
 
   VK_CMD(vkCreateShaderModule(device, &vertCreateInfo, nullptr,
                               &this->vertShaderModule));
 
-  VK_CMD(vkCreateShaderModule(device, &fragCreateInfo, nullptr,
-                              &this->fragShaderModule));
-
   VkPipelineShaderStageCreateInfo vertShaderStageInfo{
       .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-      .stage = VK_SHADER_STAGE_VERTEX_BIT,
+      .stage = (VkShaderStageFlagBits)(VK_SHADER_STAGE_VERTEX_BIT |
+                                       VK_SHADER_STAGE_FRAGMENT_BIT),
       .module = vertShaderModule,
-      .pName = "main",
-  };
-
-  VkPipelineShaderStageCreateInfo fragShaderStageInfo{
-      .sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO,
-      .stage = VK_SHADER_STAGE_FRAGMENT_BIT,
-      .module = fragShaderModule,
-      .pName = "main",
+      .pName = "vert",
   };
 
   this->mShaderStages[0] = vertShaderStageInfo;
-  this->mShaderStages[1] = fragShaderStageInfo;
 
   std::vector<VkVertexInputBindingDescription> binding_descs;
   std::vector<VkVertexInputAttributeDescription> attr_descs;
@@ -367,7 +274,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
 
   VkGraphicsPipelineCreateInfo pipelineInfo{
       .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
-      .stageCount = 2,
+      .stageCount = 1,
       .pStages = this->mShaderStages,
       .pVertexInputState = &vertexInputInfo,
       .pInputAssemblyState = &inputAssembly,

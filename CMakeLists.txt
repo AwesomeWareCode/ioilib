@@ -46,19 +46,6 @@ include_directories(${PROJECT_NAME} PUBLIC include)
 add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/include)
 
-# glslang
-set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
-set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
-set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
-set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
-set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
-set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
-
-set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
-
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
@@ -81,9 +68,9 @@ endif()
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
 if(WIN32)
-set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
-set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
-set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
+    set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+    set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+    set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
 endif()
 
 if(MSVC)

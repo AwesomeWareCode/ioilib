@@ -1,6 +1,3 @@
-[submodule "glslang"]
-	path = submodules/glslang
-	url = https://github.com/KhronosGroup/glslang
 [submodule "submodules/unordered_dense"]
 	path = submodules/unordered_dense
 	url = https://github.com/martinus/unordered_dense
