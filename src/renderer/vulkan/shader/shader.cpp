@@ -321,8 +321,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   VkAttachmentDescription colorAttachment{
       .format = format,
       .samples = VK_SAMPLE_COUNT_1_BIT,
-      .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,   // we don't really care about the
-                                               // state of the previous load op.
+      .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
       .storeOp = VK_ATTACHMENT_STORE_OP_STORE, // we want the rendered contents
                                                // to be readable later.
 
@@ -353,20 +352,35 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
   dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
   dependency.dependencyFlags = 0;
 
-  VkRenderPassCreateInfo renderPassInfo{
-      .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
-      .attachmentCount = 1,
-      .pAttachments = &colorAttachment,
-      .subpassCount = 1,
-      .pSubpasses = &subpass,
-      .dependencyCount = 1,
-      .pDependencies = &dependency,
-  };
+  /* create render pass if we don't have dynamic rendering  */
+  VkPipelineRenderingCreateInfo inf;
+  if (!this->renderer()->mPFNvkCmdBeginRenderingKHR) {
+    VkRenderPassCreateInfo renderPassInfo{
+        .sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
+        .attachmentCount = 1,
+        .pAttachments = &colorAttachment,
+        .subpassCount = 1,
+        .pSubpasses = &subpass,
+        .dependencyCount = 1,
+        .pDependencies = &dependency,
+    };
 
-  VK_CMD(vkCreateRenderPass(device, &renderPassInfo, nullptr, &mRenderPass));
+    VK_CMD(vkCreateRenderPass(device, &renderPassInfo, nullptr, &mRenderPass));
+  } else {
+    inf = VkPipelineRenderingCreateInfo{
+        .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
+        .pNext = nullptr,
+        .viewMask = 0,
+        .colorAttachmentCount = 1,
+        .pColorAttachmentFormats = &format,
+        .depthAttachmentFormat = VK_FORMAT_UNDEFINED,
+        .stencilAttachmentFormat = VK_FORMAT_UNDEFINED,
+    };
+  }
 
   VkGraphicsPipelineCreateInfo pipelineInfo{
       .sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO,
+      .pNext = this->renderer()->mPFNvkCmdBeginRenderingKHR ? &inf : nullptr,
       .stageCount = 2,
       .pStages = this->mShaderStages,
       .pVertexInputState = &vertexInputInfo,

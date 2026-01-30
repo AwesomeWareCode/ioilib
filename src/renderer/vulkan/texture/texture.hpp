@@ -100,10 +100,11 @@ public:
   // Register a new current image layout for the VulkanTexture.
   // This does not actually change it. See CommandPool::transition_image.
   void register_cur_layout(VkImageLayout val) {
-    if (val != mCurLayout) {
-      mOldLayout = mCurLayout;
-      mCurLayout = val;
-    }
+    mOldLayout = mCurLayout;
+    mCurLayout = val;
+
+    // println("(texture) mOldLayout: {}, mCurLayout {}",
+    // string_VkImageLayout(mOldLayout), string_VkImageLayout(mCurLayout));
   }
   // Unregister the current image layout for the VulkanTexture, setting it back
   // to what it was before the current one was registered. This does not
@@ -123,22 +124,28 @@ public:
                   VulkanTexture *dstImage);
   void draw_quads(VulkanRenderer *renderer);
   void reset_quads();
+
+  VkImageView image_view() { return mImageView; }
 };
 
 class SwapchainImage {
-  VkImageLayout mOldLayout;
-  VkImageLayout mCurLayout;
+  VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+  VkImageLayout mCurLayout = VK_IMAGE_LAYOUT_UNDEFINED;
 
 public:
   uint32_t index;
   VkImage image;
   VkImageView view;
 
+  inline VkImageView image_view() { return view; }
+
   // Register a new current image layout for the VulkanTexture.
   // This does not actually change it. See CommandPool::transition_image.
   void register_cur_layout(VkImageLayout val) {
-    mOldLayout = mCurLayout;
-    mCurLayout = val;
+    if (val != mCurLayout) {
+      mOldLayout = mCurLayout;
+      mCurLayout = val;
+    }
   }
   // Unregister the current image layout for the VulkanTexture, setting it back
   // to what it was before the current one was registered. This does not

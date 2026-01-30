@@ -1,6 +1,7 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::image_copy_command_execute() {
   for (auto cmd : mTextureCopyCommands) {
@@ -8,6 +9,15 @@ void VulkanRenderer::image_copy_command_execute() {
     auto destTexture = reinterpret_cast<VulkanTexture *>(cmd.destTexture);
     auto source = cmd.source;
     auto dest = cmd.dest;
+
+    if (srcTexture->cur_layout() == VK_IMAGE_LAYOUT_UNDEFINED) {
+      command_pool()->transition_image_vtex(srcTexture,
+                                            VK_IMAGE_LAYOUT_GENERAL);
+    }
+    if (destTexture->cur_layout() == VK_IMAGE_LAYOUT_UNDEFINED) {
+      command_pool()->transition_image_vtex(destTexture,
+                                            VK_IMAGE_LAYOUT_GENERAL);
+    }
 
     VkImageCopy blitRegion = {
         .srcSubresource =

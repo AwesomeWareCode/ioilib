@@ -62,7 +62,8 @@ class VulkanRenderer : public Renderer,
   std::vector<VRC> mCommands;
   std::vector<TextureCopyCommand> mTextureCopyCommands;
 
-  bool mInTexRenderPass;
+  PFN_vkCmdBeginRenderingKHR mPFNvkCmdBeginRenderingKHR = nullptr;
+  PFN_vkCmdEndRenderingKHR mPFNvkCmdEndRenderingKHR = nullptr;
 
   VkClearValue mClearColor = {.color = {
                                   0.0f,
@@ -92,13 +93,16 @@ class VulkanRenderer : public Renderer,
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);
 
-  static void draw_framebuffer_as_quad(VulkanRenderer *self);
-  static void draw_framebuffer_as_blit(VulkanRenderer *self);
-  std::function<void(VulkanRenderer *self)> mDrawFunc =
-      draw_framebuffer_as_blit;
+  // static void draw_framebuffer_as_quad(VulkanRenderer *self);
+  void draw_framebuffer_as_blit();
+  // std::function<void(VulkanRenderer *self)> mDrawFunc =
+  // draw_framebuffer_as_blit;
 
   friend class VulkanTexture;
   friend class VulkanShader;
+
+  friend void flushTexturesDynamic(VulkanRenderer *renderer,
+                                   draw_texture_state *state);
 
 public:
   VulkanRenderer(WindowWithVulkan *win);

@@ -26,13 +26,15 @@ VulkanRenderer::VulkanRenderer(WindowWithVulkan *win) { this->mWindow = win; }
 void VulkanRenderer::init(size_t idx) {
   this->mSetup = VSetup::create(this, idx);
 
+  auto inst = window()->vk_instance();
+
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
 
   VmaAllocatorCreateInfo vmaInfo = {
       .physicalDevice = physDevice,
       .device = device,
-      .instance = window()->vk_instance(),
+      .instance = inst,
   };
 
   VK_CMD(vmaCreateAllocator(&vmaInfo, &mAllocator));
@@ -59,6 +61,12 @@ void VulkanRenderer::init(size_t idx) {
 
     mCommandPools[i] = CommandPool::create(this);
   }
+
+  this->mPFNvkCmdBeginRenderingKHR =
+      (PFN_vkCmdBeginRendering)vkGetDeviceProcAddr(mSetup->logical_device(),
+                                                   "vkCmdBeginRenderingKHR");
+  this->mPFNvkCmdEndRenderingKHR = (PFN_vkCmdEndRendering)vkGetInstanceProcAddr(
+      inst, "vkCmdEndRenderingKHR");
 
   this->mFullySetup = true;
 }

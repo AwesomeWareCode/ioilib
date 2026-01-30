@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <memory>
+#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 CommandPool *CommandPool::create(VulkanRenderer *r) {
@@ -84,6 +85,9 @@ void CommandPool::reset_command_buffer() {
 
 void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
                                    VkImageLayout newLayout) {
+  if (newLayout == VK_IMAGE_LAYOUT_UNDEFINED) {
+    panic("new layout is undefined");
+  }
   VkImageMemoryBarrier barrier{
       .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
       .pNext = nullptr,
@@ -102,7 +106,6 @@ void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
               .baseArrayLayer = 0,
               .layerCount = 1,
           },
-
   };
 
   vkCmdPipelineBarrier(mBuffer, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
@@ -112,29 +115,25 @@ void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
 
 void CommandPool::transition_image_vtex(VulkanTexture *tex,
                                         VkImageLayout newLayout) {
-  if (newLayout != tex->old_layout()) [[unlikely]] {
-    this->transition_image(tex->image(), tex->old_layout(), newLayout);
-    tex->register_cur_layout(newLayout);
-  }
+  this->transition_image(tex->image(), tex->old_layout(), newLayout);
+  tex->register_cur_layout(newLayout);
 };
 void CommandPool::transition_image_swapchain(SwapchainImage *tex,
                                              VkImageLayout newLayout) {
-  if (newLayout != tex->old_layout()) [[unlikely]] {
-    this->transition_image(tex->image, tex->old_layout(), newLayout);
-    tex->register_cur_layout(newLayout);
-  }
+  this->transition_image(tex->image, tex->old_layout(), newLayout);
+  tex->register_cur_layout(newLayout);
 };
 
 void CommandPool::untransition_image_vtex(VulkanTexture *tex) {
-  if (tex->cur_layout() != tex->old_layout()) [[unlikely]] {
-    transition_image_vtex(tex, tex->old_layout());
-    tex->unregister_cur_layout();
+  if (tex->old_layout() != VK_IMAGE_LAYOUT_UNDEFINED) {
+    this->transition_image(tex->image(), tex->cur_layout(), tex->old_layout());
+    tex->register_cur_layout(tex->old_layout());
   }
 }
 
 void CommandPool::untransition_image_swapchain(SwapchainImage *tex) {
-  if (tex->cur_layout() != tex->old_layout()) [[unlikely]] {
-    transition_image_swapchain(tex, tex->old_layout());
-    tex->unregister_cur_layout();
+  if (tex->old_layout() != VK_IMAGE_LAYOUT_UNDEFINED) {
+    this->transition_image(tex->image, tex->cur_layout(), tex->old_layout());
+    tex->register_cur_layout(tex->old_layout());
   }
 }

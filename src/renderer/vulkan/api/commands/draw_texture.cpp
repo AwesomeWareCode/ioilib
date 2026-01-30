@@ -2,6 +2,7 @@
 #include "../../vulkan.hpp"
 #include "../vkcmd.hpp"
 #include <list>
+#include <vulkan/vulkan_core.h>
 
 class draw_texture_state {
 public:
@@ -42,8 +43,19 @@ void VulkanRenderer::draw_texture_command_execute(
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
 
-  if (destImage != state->curDestTexture) {
-    flushRenderPass(this, state);
+  if (!state->curShader) {
+    state->curShader = vtexture->mShader;
+    set_shader_pipeline(vtexture->mShader);
+  }
+
+  // if (!state->curDestTexture) {
+  //   state->curDestTexture = destImage;
+  // }
+
+  if (!mPFNvkCmdBeginRenderingKHR) [[unlikely]] {
+    if (destImage != state->curDestTexture) {
+      flushRenderPass(this, state);
+    }
   }
 
   if (vtexture->mShader == nullptr) [[unlikely]] {
@@ -53,7 +65,6 @@ void VulkanRenderer::draw_texture_command_execute(
       flushRenderPass(this, state);
 
       start_tex_render_pass(destImage);
-      set_shader_pipeline(vtexture->mShader);
 
       state->inTextureDraw = true;
 
@@ -61,6 +72,7 @@ void VulkanRenderer::draw_texture_command_execute(
         state->curDestTexture = destImage;
       }
     }
+
     if (state->curShader != vtexture->mShader) [[unlikely]] {
       state->curShader = vtexture->mShader;
       flushTextures(this, state);

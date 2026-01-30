@@ -6,6 +6,7 @@
 #include "../vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -577,13 +578,20 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
       uint16_t(mVertIndex + 0), //
   };
 
-  auto h =
-      std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
-  std::copy(mVerts, mVerts + (6 * sizeof(Vertex)),
-            mVertices.begin() + mVertCursor);
-  mIndCursor += indices.size();
-  mVertCursor += 6;
-  mVertIndex += 6;
+  if (mIndCursor < mIndices.size()) {
+    std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
+    mIndCursor += indices.size();
+  } else [[unlikely]] {
+    // println("ran out of indices space!");
+  }
+  if (mVertCursor < mVertices.size()) {
+    std::copy(mVerts, mVerts + (6 * sizeof(Vertex)),
+              mVertices.begin() + mVertCursor);
+    mVertCursor += 6;
+    mVertIndex += 6;
+  } else [[unlikely]] {
+    // println("ran out of vertices space!");
+  }
 }
 
 void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
@@ -615,7 +623,7 @@ void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
       command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
       vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
 
-  command_pool->untransition_image_vtex(this);
+  // command_pool->untransition_image_vtex(this);
   vkCmdDrawIndexed(command_pool->buffer(), mIndCursor, 1, 0, 0, 0);
 
   //   ++mBufferIndex;

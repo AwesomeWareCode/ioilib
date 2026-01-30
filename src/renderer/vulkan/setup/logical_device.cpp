@@ -1,5 +1,6 @@
 #include "ioilib/utils/print.hpp"
 #include "vsetup.hpp"
+#include <cstddef>
 #include <cstdint>
 #include <set>
 #include <stdexcept>
@@ -41,18 +42,35 @@ void VSetup::setup_logical_device() {
     }
   }
 
-  // No features because we wanna support Vulkan 1.0.
+  // If we have dynamic rendering, enable it, but otherwise we want Vulkan 1.0
+  // compatibility.
+  PFN_vkGetPhysicalDeviceFeatures2 _vkGetPhysicalDeviceFeatures2 =
+      (PFN_vkGetPhysicalDeviceFeatures2)vkGetInstanceProcAddr(
+          this->renderer()->window()->vk_instance(),
+          "vkGetPhysicalDeviceFeatures2");
+  VkPhysicalDeviceVulkan13Features features13 = {
+      .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
+      .pNext = NULL,
+  };
+  VkPhysicalDeviceFeatures2 features2 = {
+      .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+      .pNext = &features13,
+  };
+  if (_vkGetPhysicalDeviceFeatures2) {
+    _vkGetPhysicalDeviceFeatures2(physical_device(), &features2);
+  }
   VkPhysicalDeviceFeatures features{
       .samplerAnisotropy = VK_FALSE,
   };
-  VkDeviceCreateInfo createInfo = {};
-
-  createInfo.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
-  createInfo.queueCreateInfoCount = (uint32_t)queueCreateInfoSize;
-  createInfo.pQueueCreateInfos = queueCreateInfos;
-  createInfo.enabledExtensionCount = (uint32_t)deviceExtensions.size();
-  createInfo.ppEnabledExtensionNames = deviceExtensions.data();
-  createInfo.pEnabledFeatures = &features;
+  VkDeviceCreateInfo createInfo = {
+      .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+      .pNext = _vkGetPhysicalDeviceFeatures2 ? &features2 : NULL,
+      .queueCreateInfoCount = (uint32_t)queueCreateInfoSize,
+      .pQueueCreateInfos = queueCreateInfos,
+      .enabledExtensionCount = (uint32_t)deviceExtensions.size(),
+      .ppEnabledExtensionNames = deviceExtensions.data(),
+      .pEnabledFeatures = _vkGetPhysicalDeviceFeatures2 ? NULL : &features,
+  };
 
   VK_CMD(
       vkCreateDevice(physical_device(), &createInfo, nullptr, &mLogicalDevice));

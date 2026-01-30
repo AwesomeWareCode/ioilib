@@ -46,7 +46,7 @@ void VulkanRenderer::begin_rendering() {
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
   command_pool()->transition_image_swapchain(
-      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
 
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
@@ -56,7 +56,8 @@ void VulkanRenderer::end_rendering() {
   execute_meta_commands();
   clear_commands();
 
-  this->draw_framebuffer_as_blit(this);
+  this->draw_framebuffer_as_blit();
+
   this->end_texture_render();
 
   command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
@@ -119,33 +120,35 @@ void VulkanRenderer::set_shader(Shader *shader) {
   auto imageCount = this->swapchain()->imageCount();
   auto imageViews = this->swapchain()->views();
 
-  // Recreate the framebuffers.
-  auto device = mSetup->logical_device();
-  for (int i = 0; i < imageCount; i++) {
-    if (mFramebuffers[i] != NULL) {
-      vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
+  // Recreate the framebuffers (if dynamic rendering).
+  if (!mPFNvkCmdBeginRenderingKHR) {
+    auto device = mSetup->logical_device();
+    for (int i = 0; i < imageCount; i++) {
+      if (mFramebuffers[i] != NULL) {
+        vkDestroyFramebuffer(device, mFramebuffers[i], nullptr);
+      }
+
+      VkImageView attachments[] = {imageViews[i]};
+      VkFramebufferCreateInfo framebufferInfo{
+          .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
+          .renderPass = vshader->mRenderPass,
+          .attachmentCount = 1,
+          .pAttachments = attachments,
+          .width = extent.width,
+          .height = extent.height,
+          .layers = 1,
+      };
+
+      VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
+                                 &mFramebuffers[i]));
     }
-
-    VkImageView attachments[] = {imageViews[i]};
-    VkFramebufferCreateInfo framebufferInfo{
-        .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
-        .renderPass = vshader->mRenderPass,
-        .attachmentCount = 1,
-        .pAttachments = attachments,
-        .width = extent.width,
-        .height = extent.height,
-        .layers = 1,
-    };
-
-    VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
-                               &mFramebuffers[i]));
   }
-  mDrawFunc = draw_framebuffer_as_quad;
+  // mDrawFunc = draw_framebuffer_as_quad;
 }
 
 void VulkanRenderer::reset_shader() {
   mShader = nullptr;
-  mDrawFunc = draw_framebuffer_as_blit;
+  // mDrawFunc = draw_framebuffer_as_blit;
 }
 
 void VulkanRenderer::clear_background(Color color) {

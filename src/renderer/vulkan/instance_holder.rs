@@ -27,6 +27,12 @@ pub extern "C" fn new_instance_holder(
     let loader = unsafe { LibloadingLoader::new("vulkan-1.dll").unwrap() };
 
     let entry = unsafe { Entry::new(loader).unwrap() };
+
+    let available_extensions = unsafe { entry.enumerate_instance_extension_properties(None) }
+        .unwrap()
+        .iter()
+        .map(|l| l.extension_name)
+        .collect::<HashSet<_>>();
     let available_layers = unsafe { entry.enumerate_instance_layer_properties() }
         .unwrap()
         .iter()
@@ -45,11 +51,16 @@ pub extern "C" fn new_instance_holder(
         surface_ext.as_ptr(),
         #[cfg(target_os = "windows")]
         win32_ext.as_ptr(),
-        #[cfg(target_os = "linux")]
-        xcb_ext.as_ptr(),
-        #[cfg(target_os = "linux")]
-        wayland_ext.as_ptr(),
     ];
+    #[cfg(target_os = "linux")]
+    {
+        if available_extensions.contains(&xcb_ext) {
+            enabled_extension_names.push(xcb_ext.as_ptr());
+        }
+        if available_extensions.contains(&wayland_ext) {
+            enabled_extension_names.push(wayland_ext.as_ptr());
+        }
+    }
     let mut enabled_layer_names = vec![];
     if debug {
         enabled_extension_names.push(vk::EXT_DEBUG_UTILS_EXTENSION.name.as_ptr());

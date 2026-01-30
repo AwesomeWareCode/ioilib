@@ -19,6 +19,7 @@ void VulkanRenderer::execute_draw_commands() {
       break;
     }
     case VRC::Type::UpdateTexture: {
+      flushRenderPass(this, drawTexState);
       update_texture_command_execute(cmd);
 
       break;

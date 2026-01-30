@@ -38,8 +38,6 @@ private:
       mPhysicalDevices; // Devices (GPUs) that are avaliable to us.
   size_t mPhysicalDeviceIndex = 0;
 
-  // The family indices of a device.
-
   // The logical device that's bound to our GPU.
   VkDevice mLogicalDevice = nullptr;
 
@@ -101,7 +99,11 @@ public:
 };
 
 // The device extensions that we wanna check for support for.
-const std::array<const char *, 2> deviceExtensions = {
-    VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+const std::array<const char *, 5> deviceExtensions = {
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+    VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+    VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
+    VK_KHR_DEPTH_STENCIL_RESOLVE_EXTENSION_NAME,
+    VK_KHR_CREATE_RENDERPASS_2_EXTENSION_NAME,
     // VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
 };
