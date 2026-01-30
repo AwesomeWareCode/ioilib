@@ -4,12 +4,8 @@
 #include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::draw_framebuffer_as_blit() {
-  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(this->mSelTex);
-
-  this->command_pool()->transition_image_vtex(
-      vtexture, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  this->command_pool()->transition_image_swapchain(
-      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  VulkanTexture *vtexture =
+      reinterpret_cast<VulkanTexture *>(mFrametextures.at(mImageIndex));
 
   auto destWidth = (int32_t)this->mSwapchain->width();
   auto destHeight = (int32_t)this->mSwapchain->height();
@@ -46,8 +42,4 @@ void VulkanRenderer::draw_framebuffer_as_blit() {
                  vtexture->cur_layout(), this->mCurrentSwapchainImage->image,
                  this->mCurrentSwapchainImage->cur_layout(), 1, &blitRegion,
                  VK_FILTER_NEAREST);
-
-  this->command_pool()->untransition_image_vtex(vtexture);
-  this->command_pool()->transition_image_swapchain(
-      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 };

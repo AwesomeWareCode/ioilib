@@ -45,9 +45,6 @@ void VulkanRenderer::begin_rendering() {
 
   this->begin_texture_render(mFrametextures.at(mImageIndex));
 
-  command_pool()->transition_image_swapchain(
-      this->mCurrentSwapchainImage, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 };
 
@@ -56,16 +53,19 @@ void VulkanRenderer::end_rendering() {
   execute_meta_commands();
   clear_commands();
 
-  this->draw_framebuffer_as_blit();
-
   this->end_texture_render();
 
-  command_pool()->transition_image_swapchain(this->mCurrentSwapchainImage,
-                                             VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+  auto commandPool = command_pool();
+
+  commandPool->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  this->draw_framebuffer_as_blit();
+  commandPool->transition_image_swapchain(this->mCurrentSwapchainImage,
+                                          VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
 
   vkEndCommandBuffer(command_pool()->buffer());
 
-  auto commandBuffer = command_pool()->buffer();
+  auto commandBuffer = commandPool->buffer();
 
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;

@@ -468,8 +468,8 @@ void VulkanTexture::draw_blit(VulkanRenderer *renderer,
                  vdimage->mImage, dstImage->cur_layout(), 1, &blitRegion,
                  VK_FILTER_NEAREST);
 
-  command_pool->untransition_image_vtex(this);
-  command_pool->untransition_image_vtex(vdimage);
+  // command_pool->untransition_image_vtex(this);
+  // command_pool->untransition_image_vtex(vdimage);
 };
 // For some reason we need an array that starts with NULL, this tells Vulkan
 // that we have no offsets.

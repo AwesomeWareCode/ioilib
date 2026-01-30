@@ -28,11 +28,13 @@ pub extern "C" fn new_instance_holder(
 
     let entry = unsafe { Entry::new(loader).unwrap() };
 
+    #[cfg(debug_assertions)]
     let available_extensions = unsafe { entry.enumerate_instance_extension_properties(None) }
         .unwrap()
         .iter()
         .map(|l| l.extension_name)
         .collect::<HashSet<_>>();
+
     let available_layers = unsafe { entry.enumerate_instance_layer_properties() }
         .unwrap()
         .iter()
@@ -51,7 +53,12 @@ pub extern "C" fn new_instance_holder(
         surface_ext.as_ptr(),
         #[cfg(target_os = "windows")]
         win32_ext.as_ptr(),
+        #[cfg(not(debug_assertions))]
+        #[cfg(target_os = "linux")]
+        wayland_ext.as_ptr(),
     ];
+
+    #[cfg(debug_assertions)]
     #[cfg(target_os = "linux")]
     {
         if available_extensions.contains(&xcb_ext) {
@@ -82,7 +89,7 @@ pub extern "C" fn new_instance_holder(
         .application_version(vk::make_version(1, 1, 0))
         .engine_name(b"No Engine\0")
         .engine_version(vk::make_version(1, 0, 0))
-        .api_version(vk::make_version(1, 1, 0));
+        .api_version(vk::make_version(1, 3, 0));
     let instance = unsafe {
         entry.create_instance(
             &vk::InstanceCreateInfo::builder()

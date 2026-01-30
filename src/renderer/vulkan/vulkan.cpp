@@ -69,6 +69,9 @@ void VulkanRenderer::init(size_t idx) {
       inst, "vkCmdEndRenderingKHR");
 
   this->mFullySetup = true;
+
+  mFuckingFramebuffer = this->load_texture_blank(win->width(), win->height());
+  mFuckingFramebuffer->set_filter(TextureFilter::Point);
 }
 
 VulkanRenderer::~VulkanRenderer() {

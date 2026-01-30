@@ -18,12 +18,6 @@ void VulkanRenderer::execute_draw_commands() {
       draw_texture_command_execute(cmd, drawTexState);
       break;
     }
-    case VRC::Type::UpdateTexture: {
-      flushRenderPass(this, drawTexState);
-      update_texture_command_execute(cmd);
-
-      break;
-    }
     case VRC::Type::Screenshot: {
       screenshot_command_execute(cmd);
       break;
@@ -38,4 +32,18 @@ void VulkanRenderer::execute_draw_commands() {
   deleteDrawTextureState(drawTexState);
 }
 
-void VulkanRenderer::execute_meta_commands() { image_copy_command_execute(); }
+void VulkanRenderer::execute_meta_commands() {
+  for (VRC cmd : mCommands) {
+    switch (cmd.type) {
+    case VRC::Type::UpdateTexture: {
+      update_texture_command_execute(cmd);
+
+      break;
+    }
+    default: {
+      break;
+    }
+    };
+  }
+  image_copy_command_execute();
+}
