@@ -337,7 +337,10 @@ void VulkanTexture::destroy(VulkanRenderer *renderer) {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
 
-  delete mVertexBuffer;
+  if (mVertexBuffer != nullptr) {
+    delete mVertexBuffer;
+    mVertexBuffer = nullptr;
+  }
 }
 
 void VulkanTexture::resize(VulkanRenderer *renderer, int width, int height) {
