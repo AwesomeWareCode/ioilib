@@ -5,8 +5,8 @@
 #include <ioilib/utils/print.hpp>
 
 #ifdef WIN32
-#include <locale>
 #include <codecvt>
+#include <locale>
 #endif
 
 std::expected<Sound, std::string>
@@ -30,9 +30,9 @@ AudioContext::load_sound_from_file(std::filesystem::path st, uint32_t channels,
 
   auto str = st.string();
 
-  //println("loading {}", st);
-  result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL, NULL,
-                                   &sound.inner->sound);
+  // println("loading {}", st);
+  result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL,
+                                   NULL, &sound.inner->sound);
   if (result != MA_SUCCESS) {
     return std::unexpected(format("failed to load sound: {}.", (int)result));
   };
@@ -54,7 +54,18 @@ double Sound::volume() { return 0.0; }
 void Sound::set_volume(double vol) {}
 
 void Sound::play() {
+  if (ma_sound_seek_to_second(&this->inner->sound, 0) != MA_SUCCESS) {
+    panic("failed to seek sound.");
+  };
   if (ma_sound_start(&this->inner->sound) != MA_SUCCESS) {
     panic("failed to play sound.");
   };
+}
+void Sound::stop() {
+  if (ma_sound_stop(&this->inner->sound) != MA_SUCCESS) {
+    panic("failed to stop sound.");
+  };
+}
+void Sound::set_looping(bool loop) {
+  ma_sound_set_looping(&this->inner->sound, loop);
 }

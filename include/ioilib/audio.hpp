@@ -1,11 +1,11 @@
 #pragma once
 
+#include "types.hpp"
 #include <cstdint>
 #include <expected>
+#include <filesystem>
 #include <functional>
 #include <string>
-#include <filesystem>
-#include "types.hpp"
 
 /**
   Callback for audio streams. Set bytes here accordingly
@@ -22,7 +22,7 @@ class AudioStream {
   friend class AudioContext;
 
 public:
-  IOILIB_EXPORT ~AudioStream() {};
+  IOILIB_EXPORT ~AudioStream(){};
 
   /**
       Set the callback for the audio stream
@@ -48,6 +48,9 @@ public:
   IOILIB_EXPORT double volume();
   IOILIB_EXPORT void set_volume(double vol);
   IOILIB_EXPORT void play();
+  IOILIB_EXPORT void stop();
+  IOILIB_EXPORT void set_looping(bool loop);
+
   IOILIB_EXPORT ~Sound();
 };
 
@@ -63,7 +66,8 @@ public:
   IOILIB_EXPORT static AudioContext *create();
 
   // Create a new stream to upload audio into.
-  IOILIB_EXPORT AudioStream *new_stream(uint32_t channels, uint32_t rate, double volume);
+  IOILIB_EXPORT AudioStream *new_stream(uint32_t channels, uint32_t rate,
+                                        double volume);
 
   // Whether the audio context has actually been loaded. The AudioContext
   // functions don't throw errors, so this returns false if the OS's audio
@@ -71,7 +75,8 @@ public:
   IOILIB_EXPORT bool loaded();
 
   IOILIB_EXPORT std::expected<Sound, std::string>
-  load_sound_from_file(std::filesystem::path st, uint32_t channels, uint32_t rate);
+  load_sound_from_file(std::filesystem::path st, uint32_t channels,
+                       uint32_t rate);
 
-  IOILIB_EXPORT ~AudioContext() {};
+  IOILIB_EXPORT ~AudioContext(){};
 };
