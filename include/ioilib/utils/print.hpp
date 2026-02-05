@@ -4,12 +4,7 @@
 #include <iostream>
 #include <string>
 
-/* TODO: Have panic be a proper template function so we can avoid this. */
-#ifdef WIN32
-void _____internal_ioilib_win32_message_box_panic_func_____(std::string str);
-#else
-#include <signal.h>
-#endif
+void _____internal_ioilib_message_box_panic_func_____(std::string str);
 
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void print(const std::string fmt, Args... args) {
@@ -63,19 +58,17 @@ template <typename... Args> void println(const std::u16string fmt) {
 #if defined(_WIN32) && !defined(__GNUC__)
 /// Custom panic function that uses Rust's println instead.
 #define panic(args, ...)                                                       \
-  _____internal_ioilib_win32_message_box_panic_func_____(                      \
+  _____internal_ioilib_message_box_panic_func_____(                            \
       ::format(args, __VA_ARGS__));                                            \
   __assume(false);
 #elif defined(_WIN32) && defined(__GNUC__)
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
-  _____internal_ioilib_win32_message_box_panic_func_____(::format(args));      \
+  _____internal_ioilib_message_box_panic_func_____(::format(args));            \
   __builtin_unreachable();
 #else
 /// Custom panic function that uses Rust's println instead.
 #define panic(args...)                                                         \
-  println(args);                                                               \
-  raise(SIGTRAP);                                                              \
-  exit(SIGTRAP);                                                               \
+  _____internal_ioilib_message_box_panic_func_____(::format(args));            \
   __builtin_unreachable();
 #endif

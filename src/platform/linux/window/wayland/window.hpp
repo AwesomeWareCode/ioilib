@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
+#include <signal.h>
 #include <string>
 #include <xkbcommon/xkbcommon.h>
 
