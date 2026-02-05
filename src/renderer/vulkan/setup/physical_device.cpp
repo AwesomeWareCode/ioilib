@@ -126,8 +126,8 @@ bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
   VK_CMD(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
                                               exts));
 
-  std::set<std::string> requiredExtensions(deviceExtensions.begin(),
-                                           deviceExtensions.end());
+  std::set<std::string> requiredExtensions(deviceExtensionsBare.begin(),
+                                           deviceExtensionsBare.end());
 
   for (unsigned int i = 0; i < extensionCount; i++) {
     requiredExtensions.erase(exts[i].extensionName);

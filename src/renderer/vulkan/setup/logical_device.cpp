@@ -67,13 +67,27 @@ void VSetup::setup_logical_device() {
       .pNext = _vkGetPhysicalDeviceFeatures2 ? &features2 : NULL,
       .queueCreateInfoCount = (uint32_t)queueCreateInfoSize,
       .pQueueCreateInfos = queueCreateInfos,
-      .enabledExtensionCount = (uint32_t)deviceExtensions.size(),
-      .ppEnabledExtensionNames = deviceExtensions.data(),
+      .enabledExtensionCount = (uint32_t)deviceExtensionsFull.size(),
+      .ppEnabledExtensionNames = deviceExtensionsFull.data(),
       .pEnabledFeatures = _vkGetPhysicalDeviceFeatures2 ? NULL : &features,
   };
 
-  VK_CMD(
-      vkCreateDevice(physical_device(), &createInfo, nullptr, &mLogicalDevice));
+  VkResult res =
+      vkCreateDevice(physical_device(), &createInfo, nullptr, &mLogicalDevice);
+  if (res != VK_SUCCESS) {
+    VkDeviceCreateInfo createInfo = {
+        .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+        .pNext = _vkGetPhysicalDeviceFeatures2 ? &features2 : NULL,
+        .queueCreateInfoCount = (uint32_t)queueCreateInfoSize,
+        .pQueueCreateInfos = queueCreateInfos,
+        .enabledExtensionCount = (uint32_t)deviceExtensionsBare.size(),
+        .ppEnabledExtensionNames = deviceExtensionsBare.data(),
+        .pEnabledFeatures = _vkGetPhysicalDeviceFeatures2 ? NULL : &features,
+    };
+
+    VK_CMD(vkCreateDevice(physical_device(), &createInfo, nullptr,
+                          &mLogicalDevice));
+  }
 
   // Get the queues.
 

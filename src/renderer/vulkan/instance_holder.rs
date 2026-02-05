@@ -1,7 +1,7 @@
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
 
 use vulkanalia::loader::LibloadingLoader;
-use vulkanalia::vk::{ApplicationInfo, HasBuilder};
+use vulkanalia::vk::HasBuilder;
 use vulkanalia::{
     Entry, Instance,
     vk::{self, EntryV1_0, ExtDebugUtilsExtensionInstanceCommands, Handle, InstanceV1_0},
@@ -89,7 +89,7 @@ pub extern "C" fn new_instance_holder(
         .application_version(vk::make_version(1, 1, 0))
         .engine_name(b"No Engine\0")
         .engine_version(vk::make_version(1, 0, 0))
-        .api_version(vk::make_version(1, 3, 0));
+        .api_version(vk::make_version(1, 1, 0));
     let instance = unsafe {
         entry.create_instance(
             &vk::InstanceCreateInfo::builder()

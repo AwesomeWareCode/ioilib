@@ -7,6 +7,8 @@
 /* TODO: Have panic be a proper template function so we can avoid this. */
 #ifdef WIN32
 void _____internal_ioilib_win32_message_box_panic_func_____(std::string str);
+#else
+#include <signal.h>
 #endif
 
 /// Custom print function that uses Rust's instead.
