@@ -13,17 +13,24 @@ public:
 
 class QTUI : public UILibrary {
   void *mQtCore = nullptr;
+  void *mQt6Core = nullptr;
   void *mQt6Widgets = nullptr;
 
   void (*mConstructorQApplication)(QApplication *, int &, char **,
                                    int) = nullptr;
   void (*mConstructorQMainWindow)(QMainWindow *, void *, long) = nullptr;
-  void (*mConstructorQLabel)(QLabel *, QWidget *, QFlags<Qt::WindowType>);
-  QString (*mQStringFromUTF8)(const char *, long long);
+  void (*mConstructorQLabel)(QLabel *, QWidget *,
+                             QFlags<Qt::WindowType>) = nullptr;
+  void (*mConstructorQByteArray)(QByteArray *, const char *) = nullptr;
+  void (*mConstructorQString)(QString *, QChar *) = nullptr;
+  void (*mConstructorQChar)(QChar *, char) = nullptr;
+
+  QString (*mQStringFromAscii)(const char *, int size) = nullptr;
 
   void (*mQApplicationExec)(QApplication *) = nullptr;
   void (*mQMainWindowSetVisible)(QMainWindow *, bool) = nullptr;
   void (*mQLabelSetText)(QLabel *, QString const &) = nullptr;
+  void (*mQLabelSetTextFormat)(QLabel *, Qt::TextFormat) = nullptr;
 
 public:
   bool load() override;

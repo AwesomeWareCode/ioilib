@@ -7,14 +7,16 @@ mod utils;
 use image::flat::SampleLayout as ir_layout;
 use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
 use parking_lot::Mutex;
-use std::ffi::CStr;
+use std::ffi::{CStr, CString};
 use std::os::raw::c_void;
 use std::ptr::null_mut;
+use std::sync::LazyLock;
 use utils::{
     ext_col_type_ffi_to_real, image_format_ffi_to_real, image_to_ffi, ir_color_type_to_real,
 };
 
-static ERR_STR: Mutex<String> = Mutex::new(String::new());
+static ERR_STR: LazyLock<Mutex<CString>> =
+    LazyLock::new(|| Mutex::new(CString::new(String::new()).unwrap()));
 
 #[repr(C)]
 pub enum ir_image_format {
@@ -218,7 +220,7 @@ pub extern "C" fn ir_save_buffer(
     let col_type = ext_col_type_ffi_to_real(color_type);
 
     if let Err(err) = image::save_buffer(st, buf, width, height, col_type) {
-        *ERR_STR.lock() = err.to_string();
+        *ERR_STR.lock() = CString::new(err.to_string()).unwrap();
     };
 }
 #[unsafe(no_mangle)]
@@ -239,7 +241,7 @@ pub extern "C" fn ir_save_buffer_with_format(
     let fmt = image_format_ffi_to_real(fmt);
 
     if let Err(err) = image::save_buffer_with_format(st, buf, width, height, col_type, fmt) {
-        *ERR_STR.lock() = err.to_string();
+        *ERR_STR.lock() = CString::new(err.to_string()).unwrap();
     };
 }
 
@@ -253,7 +255,7 @@ pub extern "C" fn ir_image_blank(width: u32, height: u32) -> *mut ir_image {
 }
 
 #[unsafe(no_mangle)]
-pub extern "C" fn ir_get_error() -> *const u8 {
+pub extern "C" fn ir_get_error() -> *const i8 {
     ERR_STR.lock().as_ptr()
 }
 

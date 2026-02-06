@@ -174,7 +174,7 @@ fn formatter_go_gen(fmtter: *mut Formatter, fmt: String) -> String {
                 }
                 PrintType::CharArray => {
                     let st_raw = unsafe { CStr::from_ptr(val.i) };
-                    let h = st_raw.to_str().unwrap().to_string();
+                    let h = st_raw.to_string_lossy().to_string();
                     <String as Display>::fmt(&h, f).unwrap();
                 }
                 PrintType::Int64 => {
@@ -185,7 +185,7 @@ fn formatter_go_gen(fmtter: *mut Formatter, fmt: String) -> String {
                 }
                 PrintType::ConstCharArray => {
                     let st_raw = unsafe { CString::from_raw(val.l) };
-                    let h = st_raw.to_str().unwrap().to_string();
+                    let h = st_raw.to_string_lossy().to_string();
                     <String as Display>::fmt(&h, f).unwrap();
                 }
                 PrintType::Float => {

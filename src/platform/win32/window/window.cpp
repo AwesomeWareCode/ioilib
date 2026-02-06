@@ -7,6 +7,7 @@
 #include "ioilib/window.hpp"
 #include "window.hpp"
 #include <errhandlingapi.h>
+#include <ioilib/utils/panic.hpp>
 #include <libloaderapi.h>
 #include <string>
 #include <vulkan/vulkan_win32.h>

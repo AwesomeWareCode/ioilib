@@ -1,3 +1,4 @@
+use std::ffi::CString;
 use std::ptr::null_mut;
 
 use image::imageops::FilterType;
@@ -73,7 +74,7 @@ pub fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
             )))
         }
         Err(err) => {
-            *ERR_STR.lock() = err.to_string();
+            *ERR_STR.lock() = CString::new(err.to_string()).unwrap();
             null_mut()
         }
     }

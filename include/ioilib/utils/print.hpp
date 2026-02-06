@@ -4,7 +4,8 @@
 #include <iostream>
 #include <string>
 
-void _____internal_ioilib_message_box_panic_func_____(std::string str);
+/* not directly used but included for compatibility */
+#include "panic.hpp"
 
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void print(const std::string fmt, Args... args) {
@@ -48,27 +49,3 @@ void println(const std::u16string fmt, Args... args) {
 template <typename... Args> void println(const std::u16string fmt) {
   print("{}\n", fmt.c_str());
 };
-
-#ifdef WIN32
-#define __panic_signal SIGSEGV
-#else
-#define __panic_signal SIGTRAP
-#endif
-
-#if defined(_WIN32) && !defined(__GNUC__)
-/// Custom panic function that uses Rust's println instead.
-#define panic(args, ...)                                                       \
-  _____internal_ioilib_message_box_panic_func_____(                            \
-      ::format(args, __VA_ARGS__));                                            \
-  __assume(false);
-#elif defined(_WIN32) && defined(__GNUC__)
-/// Custom panic function that uses Rust's println instead.
-#define panic(args...)                                                         \
-  _____internal_ioilib_message_box_panic_func_____(::format(args));            \
-  __builtin_unreachable();
-#else
-/// Custom panic function that uses Rust's println instead.
-#define panic(args...)                                                         \
-  _____internal_ioilib_message_box_panic_func_____(::format(args));            \
-  __builtin_unreachable();
-#endif
