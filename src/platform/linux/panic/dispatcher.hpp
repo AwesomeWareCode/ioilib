@@ -2,8 +2,10 @@
 #include <array>
 #include <string>
 
-#include <Qt/QtCore>
-#include <Qt/QtGui>
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QFrame>
+#include <QtWidgets/QMainWindow>
+#include <QtWidgets/QMessageBox>
 
 class UILibrary {
 public:
@@ -16,6 +18,7 @@ class QTUI : public UILibrary {
   void *mQt6Core = nullptr;
   void *mQt6Widgets = nullptr;
 
+  const char *(*mQVersion)();
   void (*mConstructorQApplication)(QApplication *, int &, char **,
                                    int) = nullptr;
   void (*mConstructorQMainWindow)(QMainWindow *, void *, long) = nullptr;
@@ -23,10 +26,8 @@ class QTUI : public UILibrary {
                               QFlags<Qt::WindowType>) = nullptr;
   void (*mConstructorQMessageBox)(QMessageBox *, QWidget *) = nullptr;
   void (*mConstructorQByteArray)(QByteArray *, const char *) = nullptr;
-  void (*mConstructorQString)(QString *, QChar *) = nullptr;
-  void (*mConstructorQChar)(QChar *, char) = nullptr;
 
-  QString (*mQStringFromUtf8)(const char *, int size) = nullptr;
+  QString (*mQStringFromUtf8)(QByteArrayView arr) = nullptr;
 
   void (*mQApplicationExec)(QApplication *) = nullptr;
   void (*mQWidgetSetVisible)(QWidget *, bool) = nullptr;
