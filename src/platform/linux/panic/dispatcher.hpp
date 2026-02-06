@@ -19,18 +19,25 @@ class QTUI : public UILibrary {
   void (*mConstructorQApplication)(QApplication *, int &, char **,
                                    int) = nullptr;
   void (*mConstructorQMainWindow)(QMainWindow *, void *, long) = nullptr;
-  void (*mConstructorQLabel)(QLabel *, QWidget *,
-                             QFlags<Qt::WindowType>) = nullptr;
+  void (*mConstructorQWidget)(QWidget *, QWidget *,
+                              QFlags<Qt::WindowType>) = nullptr;
+  void (*mConstructorQMessageBox)(QMessageBox *, QWidget *) = nullptr;
   void (*mConstructorQByteArray)(QByteArray *, const char *) = nullptr;
   void (*mConstructorQString)(QString *, QChar *) = nullptr;
   void (*mConstructorQChar)(QChar *, char) = nullptr;
 
-  QString (*mQStringFromAscii)(const char *, int size) = nullptr;
+  QString (*mQStringFromUtf8)(const char *, int size) = nullptr;
 
   void (*mQApplicationExec)(QApplication *) = nullptr;
-  void (*mQMainWindowSetVisible)(QMainWindow *, bool) = nullptr;
-  void (*mQLabelSetText)(QLabel *, QString const &) = nullptr;
-  void (*mQLabelSetTextFormat)(QLabel *, Qt::TextFormat) = nullptr;
+  void (*mQWidgetSetVisible)(QWidget *, bool) = nullptr;
+
+  void (*mQMessageBoxSetText)(QMessageBox *, QString const &) = nullptr;
+  void (*mQWidgetSetLayout)(QWidget *, QLayout *);
+
+  void (*mQWidgetSetFixedSize)(QWidget *, int x, int y) = nullptr;
+  void (*mQWidgetSetSizePolicy)(QWidget *, QSizePolicy::Policy);
+
+  void (*mQSetFrameRect)(QFrame *, QRect const &) = nullptr;
 
 public:
   bool load() override;

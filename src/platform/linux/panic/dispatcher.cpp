@@ -5,13 +5,13 @@
 
 void _____internal_ioilib_message_box_panic_func_____(std::string str) {
   bool windowShown = false;
-  // for (auto lib : attemptedLibraries) {
-  //   if (lib->load()) {
-  //     lib->show_window(str);
-  //     windowShown = true;
-  //     break;
-  //   }
-  // }
+  for (auto lib : attemptedLibraries) {
+    if (lib->load()) {
+      lib->show_window(str);
+      windowShown = true;
+      break;
+    }
+  }
   if (!windowShown) {
     println("{}", str.c_str());
   }
