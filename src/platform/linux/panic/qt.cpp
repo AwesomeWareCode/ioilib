@@ -59,9 +59,7 @@ void QTUI::show_window(std::string str) {
    * For reasons beyond my comprehension, QString is not QString. Instead, the
    * setText function actually expects this struct. I have no idea why, but it's
    * one of those situations where I've been at this for 8+ hours so I don't
-   * care. Look, we'll put zero padding corresponding to the size so that if the
-   * signature ever drastically changes then worst case scenario the message box
-   * will be blank.
+   * care.
    */
   struct qStringExpected {
     void *vtable_ptr;
