@@ -1,5 +1,10 @@
 #include "dialog.hpp"
 
+#include <QtWidgets/QApplication>
+#include <QtWidgets/QFrame>
+#include <QtWidgets/QMainWindow>
+#include <QtWidgets/QMessageBox>
+
 #include <dlfcn.h>
 #include <ioilib/utils/print.hpp>
 #include <memory.h>
@@ -14,6 +19,38 @@ std::mutex gFuncMutex;
 
 void (*gQArrayDataDeallocate)(QArrayData *data, qsizetype objectSize,
                               qsizetype alignment) = nullptr;
+
+class QTUIPrivate {
+  void *mQt6Core = nullptr;
+  void *mQt6Widgets = nullptr;
+
+  class QApplication *mQApplication = nullptr;
+  class QMessageBox *mQMessageBox = nullptr;
+
+  const char *(*mQVersion)();
+  void (*mConstructorQApplication)(QApplication *, int &, char **,
+                                   int) = nullptr;
+  void (*mConstructorQMessageBox)(QMessageBox *, class QWidget *) = nullptr;
+
+  void (*mDestructorQApplication)(QApplication *) = nullptr;
+  void (*mDestructorQMessageBox)(QMessageBox *) = nullptr;
+
+  class QString (*mQStringFromUtf8)(class QByteArrayView arr) = nullptr;
+
+  void (*mQApplicationExec)(QApplication *) = nullptr;
+  void (*mQWidgetSetVisible)(class QWidget *, bool) = nullptr;
+
+  void (*mQMessageBoxSetText)(QMessageBox *, QString const &) = nullptr;
+  void (*mQWidgetSetLayout)(QWidget *, class QLayout *) = nullptr;
+
+  QTUIPrivate() {}
+  ~QTUIPrivate() {
+    dlclose(mQt6Core);
+    dlclose(mQt6Widgets);
+  }
+
+  friend class QTUI;
+};
 
 extern "C" void
 _ZN10QArrayData10deallocateEPS_xx(QArrayData *data, qsizetype objectSize,
@@ -32,52 +69,59 @@ bool QTUI::load() {
     return false;                                                              \
   };
 
-  mQt6Core = dlopen("libQt6Core.so", RTLD_LAZY);
-  if (!mQt6Core) {
+  mPrivate = new QTUIPrivate();
+
+  mPrivate->mQt6Core = dlopen("libQt6Core.so", RTLD_LAZY);
+  if (!mPrivate->mQt6Core) {
     println("libQt6Core.so not found");
     return false;
   }
 
-  mQt6Widgets = dlopen("libQt6Widgets.so", RTLD_LAZY);
-  if (!mQt6Widgets) {
+  mPrivate->mQt6Widgets = dlopen("libQt6Widgets.so", RTLD_LAZY);
+  if (!mPrivate->mQt6Widgets) {
     println("libQt6Widgets.so not found");
     return false;
   }
 
   /* global functions that we need to have "defined" to make C++ happy */
   gFuncMutex.lock();
-  FUNC_LOAD(gQArrayDataDeallocate, mQt6Core, _ZN10QArrayData10deallocateEPS_xx);
+  FUNC_LOAD(gQArrayDataDeallocate, mPrivate->mQt6Core,
+            _ZN10QArrayData10deallocateEPS_xx);
   gFuncMutex.unlock();
 
-  FUNC_LOAD(mConstructorQApplication, mQt6Widgets, _ZN12QApplicationC2ERiPPci);
-  FUNC_LOAD(mConstructorQMessageBox, mQt6Widgets, _ZN11QMessageBoxC2EP7QWidget);
+  FUNC_LOAD(mPrivate->mConstructorQApplication, mPrivate->mQt6Widgets,
+            _ZN12QApplicationC2ERiPPci);
+  FUNC_LOAD(mPrivate->mConstructorQMessageBox, mPrivate->mQt6Widgets,
+            _ZN11QMessageBoxC2EP7QWidget);
 
-  FUNC_LOAD(mDestructorQApplication, mQt6Widgets, _ZN12QApplicationD0Ev);
-  FUNC_LOAD(mDestructorQMessageBox, mQt6Widgets, _ZN11QMessageBoxD0Ev);
+  FUNC_LOAD(mPrivate->mDestructorQApplication, mPrivate->mQt6Widgets,
+            _ZN12QApplicationD0Ev);
+  FUNC_LOAD(mPrivate->mDestructorQMessageBox, mPrivate->mQt6Widgets,
+            _ZN11QMessageBoxD0Ev);
 
-  FUNC_LOAD(mQApplicationExec, mQt6Widgets, _ZN12QApplication4execEv);
-  FUNC_LOAD(mQWidgetSetVisible, mQt6Widgets, _ZN7QWidget10setVisibleEb)
-  FUNC_LOAD(mQMessageBoxSetText, mQt6Widgets,
+  FUNC_LOAD(mPrivate->mQApplicationExec, mPrivate->mQt6Widgets,
+            _ZN12QApplication4execEv);
+  FUNC_LOAD(mPrivate->mQWidgetSetVisible, mPrivate->mQt6Widgets,
+            _ZN7QWidget10setVisibleEb)
+  FUNC_LOAD(mPrivate->mQMessageBoxSetText, mPrivate->mQt6Widgets,
             _ZN11QMessageBox7setTextERK7QString);
 
-  FUNC_LOAD(mQWidgetSetLayout, mQt6Widgets, _ZN7QWidget9setLayoutEP7QLayout);
+  FUNC_LOAD(mPrivate->mQWidgetSetLayout, mPrivate->mQt6Widgets,
+            _ZN7QWidget9setLayoutEP7QLayout);
 
-  FUNC_LOAD(mQStringFromUtf8, mQt6Core, _ZN7QString8fromUtf8E14QByteArrayView);
-  FUNC_LOAD(mQSetFrameRect, mQt6Widgets, _ZN6QFrame12setFrameRectERK5QRect);
-  FUNC_LOAD(mQWidgetSetFixedSize, mQt6Widgets, _ZN7QWidget12setFixedSizeEii);
-  FUNC_LOAD(mQWidgetSetSizePolicy, mQt6Widgets,
-            _ZN7QWidget13setSizePolicyE11QSizePolicy);
+  FUNC_LOAD(mPrivate->mQStringFromUtf8, mPrivate->mQt6Core,
+            _ZN7QString8fromUtf8E14QByteArrayView);
 
 #define CPP_CONSTRUCTOR(type, name, args...)                                   \
   name = (type *)(malloc(sizeof(type)));                                       \
-  mConstructor##type(name, args);
+  mPrivate->mConstructor##type(name, args);
 
   int argc = 1;
   char *argv[] = {(char *)"Error", 0};
 
-  CPP_CONSTRUCTOR(QApplication, mQApplication, argc, argv,
+  CPP_CONSTRUCTOR(QApplication, mPrivate->mQApplication, argc, argv,
                   QT_VERSION | 0x01000000);
-  CPP_CONSTRUCTOR(QMessageBox, mQMessageBox, nullptr);
+  CPP_CONSTRUCTOR(QMessageBox, mPrivate->mQMessageBox, nullptr);
 
 #undef CPP_CONSTRUCTOR
 
@@ -85,24 +129,23 @@ bool QTUI::load() {
 }
 
 void QTUI::show_window(std::string str) {
-  mQMessageBoxSetText(mQMessageBox,
-                      mQStringFromUtf8(QByteArrayView(str.data(), str.size())));
-  mQWidgetSetVisible(mQMessageBox, true);
+  mPrivate->mQMessageBoxSetText(
+      mPrivate->mQMessageBox,
+      mPrivate->mQStringFromUtf8(QByteArrayView(str.data(), str.size())));
+  mPrivate->mQWidgetSetVisible(mPrivate->mQMessageBox, true);
 
-  mQApplicationExec(mQApplication);
+  mPrivate->mQApplicationExec(mPrivate->mQApplication);
 };
 
 QTUI::~QTUI() {
-#define CPP_DESTRUCTOR(type, name) mDestructor##type(name);
+#define CPP_DESTRUCTOR(type, name) mPrivate->mDestructor##type(name);
 
   int argc = 1;
   char *argv[] = {(char *)"Error", 0};
 
-  CPP_DESTRUCTOR(QApplication, mQApplication);
-  CPP_DESTRUCTOR(QMessageBox, mQMessageBox);
+  CPP_DESTRUCTOR(QApplication, mPrivate->mQApplication);
+  CPP_DESTRUCTOR(QMessageBox, mPrivate->mQMessageBox);
 
 #undef CPP_CONSTRUCTOR
-
-  dlclose(mQt6Core);
-  dlclose(mQt6Widgets);
+  delete mPrivate;
 }

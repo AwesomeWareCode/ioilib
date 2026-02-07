@@ -97,9 +97,17 @@ elseif(MINGW)
     target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions)
     target_link_libraries(${PROJECT_NAME} PRIVATE vulkan-1 ws2_32)
 else()
+    # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
+    find_package(PkgConfig REQUIRED)
+
+    pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+    target_include_directories(${PROJECT_NAME} PRIVATE ${GTK_INCLUDE_DIRS})
+
+    include_directories(/usr/include/qt6/)
+
     find_package(Vulkan REQUIRED)
     target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
-    include_directories(/usr/include/qt6/)
+
     target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
     include_directories(${Vulkan_INCLUDE_DIRS})
     target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES})
