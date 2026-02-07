@@ -10,14 +10,14 @@
  * crashes. On Linux, that means loading in Qt/GTK at runtime based on whatever
  * the user has installed, since it doesn't have a real native UI.
  */
-class DialogBox {
+class Dialog {
   class DialogBoxPrivate *mPrivate;
 
 public:
-  ~DialogBox();
+  ~Dialog();
 
   /* create the message box */
-  static DialogBox create();
+  static Dialog create();
 
   /* show the message box */
   void show(std::string str);

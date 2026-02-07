@@ -1,7 +1,7 @@
 #include "dialog.hpp"
 
-DialogBox DialogBox::create() {
-  auto msg = DialogBox();
+Dialog Dialog::create() {
+  auto msg = Dialog();
   msg.mPrivate = nullptr;
   for (auto lib : attemptedLibraries) {
     if (lib->load()) {
@@ -15,6 +15,6 @@ DialogBox DialogBox::create() {
   return msg;
 };
 
-void DialogBox::show(std::string str) { this->mPrivate->show_window(str); };
+void Dialog::show(std::string str) { this->mPrivate->show_window(str); };
 
-DialogBox::~DialogBox() { delete mPrivate; }
+Dialog::~Dialog() { delete mPrivate; }
