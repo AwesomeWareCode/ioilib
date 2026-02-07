@@ -178,9 +178,3 @@ Window *WindowBuilder::build(std::string title) {
   win->internal_gamepad_setup();
   return win;
 }
-
-void _____internal_ioilib_message_box_panic_func_____(std::string str) {
-  std::wstring wstr = std::wstring(str.begin(), str.end());
-  MessageBoxW(NULL, wstr.c_str(), NULL, MB_OK);
-  exit(0);
-};

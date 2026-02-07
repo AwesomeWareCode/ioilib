@@ -1,31 +1,43 @@
 #pragma once
+
 #include <array>
 #include <string>
+
+#include <ioilib/dialog.hpp>
+#include <ioilib/utils/print.hpp>
 
 #include <QtWidgets/QApplication>
 #include <QtWidgets/QFrame>
 #include <QtWidgets/QMainWindow>
 #include <QtWidgets/QMessageBox>
 
-class UILibrary {
+class DialogBoxPrivate {
 public:
   virtual bool load() = 0;
   virtual void show_window(std::string str) = 0;
+  virtual ~DialogBoxPrivate() {};
 };
 
-class QTUI : public UILibrary {
-  void *mQtCore = nullptr;
+class TerminalDialogBox : public DialogBoxPrivate {
+public:
+  bool load() override { return true; };
+  void show_window(std::string str) override { println("{}", str.c_str()); };
+};
+
+class QTUI : public DialogBoxPrivate {
   void *mQt6Core = nullptr;
   void *mQt6Widgets = nullptr;
+
+  QApplication *mQApplication = nullptr;
+  QMessageBox *mQMessageBox = nullptr;
 
   const char *(*mQVersion)();
   void (*mConstructorQApplication)(QApplication *, int &, char **,
                                    int) = nullptr;
-  void (*mConstructorQMainWindow)(QMainWindow *, void *, long) = nullptr;
-  void (*mConstructorQWidget)(QWidget *, QWidget *,
-                              QFlags<Qt::WindowType>) = nullptr;
   void (*mConstructorQMessageBox)(QMessageBox *, QWidget *) = nullptr;
-  void (*mConstructorQByteArray)(QByteArray *, const char *) = nullptr;
+
+  void (*mDestructorQApplication)(QApplication *) = nullptr;
+  void (*mDestructorQMessageBox)(QMessageBox *) = nullptr;
 
   QString (*mQStringFromUtf8)(QByteArrayView arr) = nullptr;
 
@@ -43,8 +55,17 @@ class QTUI : public UILibrary {
 public:
   bool load() override;
   void show_window(std::string str) override;
+  ~QTUI() override;
 };
 
-static const std::array<UILibrary *, 1> attemptedLibraries = {
+// class GTKUI : public DialogBoxPrivate {
+// public:
+//   bool load() override;
+//   void show_window(std::string str) override;
+//   ~GTKUI() override {};
+// };
+
+static const std::array<DialogBoxPrivate *, 1> attemptedLibraries = {
     new QTUI(),
+    // new GTKUI(),
 };

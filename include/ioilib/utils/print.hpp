@@ -5,7 +5,7 @@
 #include <string>
 
 /* not directly used but included for compatibility */
-#include "panic.hpp"
+#include <ioilib/utils/panic.hpp>
 
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void print(const std::string fmt, Args... args) {
