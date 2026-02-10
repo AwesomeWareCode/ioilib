@@ -5,7 +5,7 @@
 
 class GTKUIPrivate {
   void *mGTK = nullptr;
-  class GTKUIPrivate *mPrivate;
+  class GTKUIPrivate *mPrivate = nullptr;
 
   bool (*m_gtk_init_check)(int *argc, char ***argv);
   GtkWidget *(*m_gtk_message_dialog_new)(GtkWindow *parent, int flags, int type,
@@ -16,7 +16,7 @@ class GTKUIPrivate {
   void (*m_gtk_widget_destroy)(GtkWidget *widget) = nullptr;
 
   GTKUIPrivate() {}
-  ~GTKUIPrivate() { dlclose(mGTK); }
+  ~GTKUIPrivate() { if(mGTK) { dlclose(mGTK); } }
 
   friend class GTKUI;
 };
