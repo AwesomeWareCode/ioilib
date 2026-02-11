@@ -214,8 +214,6 @@ bool WaylandWindow::flush_display() {
 }
 
 void WaylandWindow::prepare() {
-  enum { DISPLAY_FD, KEYREPEAT_FD, CURSOR_FD, LIBDECOR_FD };
-
   do {
     wl_display_dispatch_pending(mDisplay);
   } while (wl_display_prepare_read(mDisplay) != 0);
