@@ -64,6 +64,12 @@ public:
   /// loop.
   virtual void finish() = 0;
 
+  /// Get the position of the window
+  virtual Vec2 position() = 0;
+
+  /// Set the position of the window
+  virtual void set_position(Vec2 v) = 0;
+
   /// Get the width of the window
   virtual int width() = 0;
 

@@ -1,12 +1,10 @@
 #pragma once
 
 #include "../../../shared/window.hpp"
-#include "../xkb.h"
 #include "ioilib/types.hpp"
 #include <cstdint>
 #include <ioilib/window.hpp>
 #include <linux/input-event-codes.h>
-#include <signal.h>
 #include <string>
 #include <xkbcommon/xkbcommon.h>
 
@@ -16,6 +14,7 @@
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
 #include "protocol/xdg-toplevel-v1.hpp"
+#include "protocol/xx-zones-v1.hpp"
 
 class WaylandOutput {
 private:
@@ -84,6 +83,13 @@ class WaylandWindow : public DesktopPlatform {
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
 
+  struct xx_zone_manager_v1 *mZoneManager = nullptr;
+  struct xx_zone_v1 *mZone = nullptr;
+  struct xx_zone_item_v1 *mZoneItem = nullptr;
+  Vec2 mZonePosition = Vec2(0, 0);
+  Vec2 mZoneWidth = Vec2(0, 0);
+  bool mZoneSetup = false;
+
   bool mDRMAvaliable = false;
   struct wp_drm_lease_v1 *mDRMLease = nullptr;
   struct wp_drm_lease_device_v1 *mDRMLeaseDevice = nullptr;
@@ -111,6 +117,13 @@ class WaylandWindow : public DesktopPlatform {
 
   vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
+
+  struct xx_zone_item_v1_listener mZoneListener = {
+      .frame_extents = zones_frame_extents,
+      .position = zones_position,
+      .position_failed = zones_position_failed,
+      .closed = zones_closed,
+  };
 
   struct wl_registry_listener mRegistryListener = {
       .global = handle_global, .global_remove = handle_global_remove};
@@ -280,6 +293,17 @@ class WaylandWindow : public DesktopPlatform {
   drm_device_released(void *data,
                       struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
 
+  static void zones_frame_extents(void *data,
+                                  struct xx_zone_item_v1 *xx_zone_item_v1,
+                                  int32_t top, int32_t bottom, int32_t left,
+                                  int32_t right);
+  static void zones_position(void *data,
+                             struct xx_zone_item_v1 *xx_zone_item_v1, int32_t x,
+                             int32_t y);
+  static void zones_position_failed(void *data,
+                                    struct xx_zone_item_v1 *xx_zone_item_v1);
+  static void zones_closed(void *data, struct xx_zone_item_v1 *xx_zone_item_v1);
+
   bool configured = false;
   bool running = true;
   void *shm_data = nullptr;
@@ -316,8 +340,8 @@ public:
   void set_window_min_size(int width, int height) override;
   void set_window_max_size(int width, int height) override;
   void set_window_size(int width, int height) override;
-  // Vec2 get_window_position() override;
-  // void set_window_position(Vec2 pos) override;
+  Vec2 position() override;
+  void set_position(Vec2 pos) override;
   std::vector<uint8_t> get_clipboard_contents() override;
   std::string get_key_name(KeyboardKey key) override;
   Vec2 get_mouse_position() override;

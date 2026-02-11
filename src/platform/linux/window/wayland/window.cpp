@@ -1,6 +1,7 @@
 #include "window.hpp"
 #include "../../../../renderer/vulkan/setup/vsetup.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
+#include "../xkb.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
@@ -90,8 +91,36 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
   // Perform the initial commit and wait for the first configure event
   wl_surface_commit(mSurface);
-  while (wl_display_dispatch(mDisplay) != -1 && !configured &&
-         !mCurrentOutput) {
+  while (wl_display_dispatch(mDisplay) != -1 && !configured) {
+  }
+
+  // setup window movement if we can
+  if (mZoneManager) {
+    mZoneItem = xx_zone_manager_v1_get_zone_item(mZoneManager, mXDGTopLevel);
+    xx_zone_item_v1_add_listener(mZoneItem, &mZoneListener, this);
+
+    // If no outputs were given, pass null and let the compositor choose.
+    if (mOutputs.empty()) {
+      mZone = xx_zone_manager_v1_get_zone(mZoneManager, nullptr);
+      xx_zone_v1_add_item(mZone, mZoneItem);
+    } else {
+      // Otherwise, cycle through the outputs and rely on whether the position
+      // is negative to know whether this is the current zone.
+      for (auto output : mOutputs) {
+        mZone = xx_zone_manager_v1_get_zone(mZoneManager, output->wl_output());
+        xx_zone_v1_add_item(mZone, mZoneItem);
+
+        wl_surface_commit(mSurface);
+        while (wl_display_dispatch(mDisplay) != -1 && !configured) {
+        }
+
+        if (mZonePosition.x < 0 || mZonePosition.y < 0) {
+          xx_zone_v1_remove_item(mZone, mZoneItem);
+        } else {
+          break;
+        };
+      }
+    }
   }
 
   // setup decorations if we can
@@ -180,8 +209,6 @@ WaylandWindow::~WaylandWindow() {
   vkDestroySurfaceKHR(inst, mVKSurface, nullptr);
 
   vkDestroyInstance(inst, nullptr);
-
-  // wl_buffer_destroy(buffer);
 }
 
 bool WaylandWindow::should_close() {
