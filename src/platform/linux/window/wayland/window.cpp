@@ -99,28 +99,9 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
     mZoneItem = xx_zone_manager_v1_get_zone_item(mZoneManager, mXDGTopLevel);
     xx_zone_item_v1_add_listener(mZoneItem, &mZoneListener, this);
 
-    // If no outputs were given, pass null and let the compositor choose.
-    if (mOutputs.empty()) {
-      mZone = xx_zone_manager_v1_get_zone(mZoneManager, nullptr);
-      xx_zone_v1_add_item(mZone, mZoneItem);
-    } else {
-      // Otherwise, cycle through the outputs and rely on whether the position
-      // is negative to know whether this is the current zone.
-      for (auto output : mOutputs) {
-        mZone = xx_zone_manager_v1_get_zone(mZoneManager, output->wl_output());
-        xx_zone_v1_add_item(mZone, mZoneItem);
-
-        wl_surface_commit(mSurface);
-        while (wl_display_dispatch(mDisplay) != -1 && !configured) {
-        }
-
-        if (mZonePosition.x < 0 || mZonePosition.y < 0) {
-          xx_zone_v1_remove_item(mZone, mZoneItem);
-        } else {
-          break;
-        };
-      }
-    }
+    mZone =
+        xx_zone_manager_v1_get_zone(mZoneManager, this->get_current_output());
+    xx_zone_v1_add_item(mZone, mZoneItem);
   }
 
   // setup decorations if we can
@@ -259,7 +240,7 @@ void WaylandWindow::finish() {
 
 void WaylandWindow::apply_flags() {
   if (mFlags.fullscreenMode) {
-    xdg_toplevel_set_fullscreen(mXDGTopLevel, mCurrentOutput);
+    xdg_toplevel_set_fullscreen(mXDGTopLevel, get_current_output());
   } else {
     xdg_toplevel_unset_fullscreen(mXDGTopLevel);
   }
@@ -282,4 +263,34 @@ void WaylandWindow::apply_flags() {
     mLastKnownHeight = mHeight;
     xdg_toplevel_set_minimized(mXDGTopLevel);
   }
+}
+
+struct wl_output *WaylandWindow::get_current_output() {
+  if (mOutputs.empty() || !mZoneManager) {
+    return nullptr;
+  } else {
+    struct xx_zone_v1 *zone = nullptr;
+
+    if (!mZoneItem) {
+      mZoneItem = xx_zone_manager_v1_get_zone_item(mZoneManager, mXDGTopLevel);
+      xx_zone_item_v1_add_listener(mZoneItem, &mZoneListener, this);
+    }
+
+    for (auto output : mOutputs) {
+      zone = xx_zone_manager_v1_get_zone(mZoneManager, output->wl_output());
+      xx_zone_v1_add_item(zone, mZoneItem);
+
+      wl_surface_commit(mSurface);
+      while (wl_display_dispatch(mDisplay) != -1 && !configured) {
+      }
+
+      if (mZonePosition.x < 0 || mZonePosition.y < 0 ||
+          mZonePosition.x > output->width || mZonePosition.y > output->height) {
+        xx_zone_v1_remove_item(zone, mZoneItem);
+      } else {
+        return output->wl_output();
+      };
+    }
+  }
+  return nullptr;
 }

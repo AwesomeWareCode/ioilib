@@ -7,7 +7,8 @@
 #include <signal.h>
 #endif
 
-template <typename... Args> void panic(const std::string fmt, Args... args) {
+template <typename... Args>
+[[noreturn]] void panic(const std::string fmt, Args... args) {
   Dialog::create().show(::format(fmt, args...));
 #if defined(_WIN32) && !defined(__GNUC__)
   exit(0);

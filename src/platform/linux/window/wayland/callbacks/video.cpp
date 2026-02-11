@@ -87,14 +87,14 @@ void WaylandWindow::output_mode(void *data, struct wl_output *wl_output,
 
 void WaylandWindow::surface_enter(void *data, struct wl_surface *wl_surface,
                                   struct wl_output *output) {
-  WaylandWindow *self = (WaylandWindow *)data;
-  self->mCurrentOutput = output;
+  // WaylandWindow *self = (WaylandWindow *)data;
+  // self->mCurrentOutput = output;
 };
 
 void WaylandWindow::surface_leave(void *data, struct wl_surface *wl_surface,
                                   struct wl_output *output) {
-  WaylandWindow *self = (WaylandWindow *)data;
-  if (self->mCurrentOutput == output) {
-    self->mCurrentOutput = nullptr;
-  }
+  // WaylandWindow *self = (WaylandWindow *)data;
+  // if (self->mCurrentOutput == output) {
+  //   self->mCurrentOutput = nullptr;
+  // }
 };

@@ -1,6 +1,6 @@
 #include "../window.hpp"
-#include "ioilib/utils/print.hpp"
 #include <fcntl.h>
+#include <ioilib/utils/panic.hpp>
 #include <sys/mman.h>
 #include <vector>
 

@@ -67,7 +67,6 @@ class WaylandWindow : public DesktopPlatform {
   struct wl_compositor *mCompositor = nullptr;
   struct wl_surface *mSurface = nullptr;
   std::vector<WaylandOutput *> mOutputs;
-  struct wl_output *mCurrentOutput = nullptr;
 
   struct wl_shm *mShm = nullptr;
   struct wl_shm_pool *mShmPool = nullptr;
@@ -311,6 +310,10 @@ class WaylandWindow : public DesktopPlatform {
   bool flush_display();
 
   void apply_flags();
+
+  // Use window positioning as a hack to tell which monitor the window is on.
+  // Returns null if not found or if the compositor doesn't support xx_zones.
+  struct wl_output *get_current_output();
 
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);
