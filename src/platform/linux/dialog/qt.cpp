@@ -1,9 +1,9 @@
 #include "dialog.hpp"
 
-#include <QtWidgets/QApplication>
-#include <QtWidgets/QFrame>
-#include <QtWidgets/QMainWindow>
-#include <QtWidgets/QMessageBox>
+#include <QApplication>
+#include <QFrame>
+#include <QMainWindow>
+#include <QMessageBox>
 
 #include <dlfcn.h>
 #include <ioilib/utils/print.hpp>
