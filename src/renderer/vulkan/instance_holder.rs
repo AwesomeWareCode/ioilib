@@ -48,6 +48,8 @@ pub extern "C" fn new_instance_holder(
     let xcb_ext = vk::KHR_XCB_SURFACE_EXTENSION.name;
     #[cfg(target_os = "linux")]
     let wayland_ext = vk::KHR_WAYLAND_SURFACE_EXTENSION.name;
+    #[cfg(target_os = "linux")]
+    let drm_disp_ext = vk::EXT_ACQUIRE_DRM_DISPLAY_EXTENSION.name;
 
     let mut enabled_extension_names = vec![
         surface_ext.as_ptr(),
@@ -56,6 +58,9 @@ pub extern "C" fn new_instance_holder(
         #[cfg(not(debug_assertions))]
         #[cfg(target_os = "linux")]
         wayland_ext.as_ptr(),
+        #[cfg(not(debug_assertions))]
+        #[cfg(target_os = "linux")]
+        drm_disp_ext.as_ptr(),
     ];
 
     #[cfg(debug_assertions)]

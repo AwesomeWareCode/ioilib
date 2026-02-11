@@ -1,21 +1,22 @@
-#include <ioilib/dialog.hpp>
-
 #pragma once
 
+#include <ioilib/dialog.hpp>
+#include <ioilib/utils/format.hpp>
+
+#ifndef _WIN32
+#include <signal.h>
+#endif
+
+template <typename... Args> void panic(const std::string fmt, Args... args) {
+  Dialog::create().show(::format(fmt, args...));
 #if defined(_WIN32) && !defined(__GNUC__)
-#define panic(args, ...)                                                       \
-  Dialog::create().show(::format(args));                                       \
-  exit(0);                                                                     \
+  exit(0);
   __assume(false);
 #elif defined(_WIN32) && defined(__GNUC__)
-#define panic(args...)                                                         \
-  ::Dialog::create().show(::format(args));                                     \
-  exit(0);                                                                     \
+  exit(0);
   __builtin_unreachable();
 #else
-#include <signal.h>
-#define panic(args...)                                                         \
-  ::Dialog::create().show(::format(args));                                     \
-  raise(SIGTRAP);                                                              \
+  raise(SIGTRAP);
   __builtin_unreachable();
 #endif
+}

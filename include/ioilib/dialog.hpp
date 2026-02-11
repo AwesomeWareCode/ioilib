@@ -1,5 +1,6 @@
 #pragma once
 
+#include "utils/export.hpp"
 #include <string>
 
 /*
@@ -14,11 +15,11 @@ class Dialog {
   class DialogBoxPrivate *mPrivate;
 
 public:
-  ~Dialog();
+  IOILIB_EXPORT ~Dialog();
 
   /* create the message box */
-  static Dialog create();
+  IOILIB_EXPORT static Dialog create();
 
   /* show the message box */
-  void show(std::string str);
+  IOILIB_EXPORT void show(std::string str);
 };

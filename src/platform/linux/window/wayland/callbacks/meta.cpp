@@ -40,6 +40,11 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     self->mIconManager =
         (struct xdg_toplevel_icon_manager_v1 *)wl_registry_bind(
             registry, name, &xdg_toplevel_icon_manager_v1_interface, 1);
+  } else if (inter == wp_drm_lease_device_v1_interface.name) {
+    self->mDRMLeaseDevice = (struct wp_drm_lease_device_v1 *)wl_registry_bind(
+        registry, name, &wp_drm_lease_device_v1_interface, 1);
+    wp_drm_lease_device_v1_add_listener(self->mDRMLeaseDevice,
+                                        &self->mDRMLeaseListener, self);
   } else {
 #ifdef IOILIB_DEBUG
     println("unhandled interface: {}\n", inter.c_str());

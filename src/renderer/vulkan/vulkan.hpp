@@ -113,6 +113,8 @@ class VulkanRenderer : public Renderer,
                                    draw_texture_state *state);
 
 public:
+  VkDisplayKHR drmDisplay;
+
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
   void init(size_t idx);

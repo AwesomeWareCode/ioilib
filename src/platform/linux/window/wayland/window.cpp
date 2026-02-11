@@ -1,4 +1,5 @@
 #include "window.hpp"
+#include "../../../../renderer/vulkan/setup/vsetup.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
@@ -18,6 +19,19 @@
 Renderer *WaylandWindow::get_renderer(size_t idx) {
   auto r = new VulkanRenderer(this);
   r->init(idx);
+
+  // if (mDRMDeviceFD != -1) {
+  //   PFN_vkGetDrmDisplayEXT _vkGetDrmDisplayEXT =
+  //       (PFN_vkGetDrmDisplayEXT)vkGetInstanceProcAddr(vk_instance(),
+  //                                                     "vkGetDrmDisplayEXT");
+
+  //   if (_vkGetDrmDisplayEXT) {
+  //     _vkGetDrmDisplayEXT(r->setup()->physical_device(), mDRMDeviceFD,
+  //                         mDRMConnectorID, &r->drmDisplay);
+  //     printf("drm display %p\n", r->drmDisplay);
+  //   }
+  // }
+
   return r;
 };
 
@@ -81,7 +95,7 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   }
 
   // setup decorations if we can
-  if (mDecorationManager != nullptr) {
+  if (mDecorationManager) {
     mToplevelDecoration = zxdg_decoration_manager_v1_get_toplevel_decoration(
         mDecorationManager, mXDGTopLevel);
 
@@ -90,6 +104,37 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
     zxdg_toplevel_decoration_v1_set_mode(
         mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
+  }
+
+  // setup drm if we can
+  if (mDRMLeaseDevice && mDRMLeaseConnector) {
+    println("drm device and connector found.\n");
+    // mDRMLeaseRequest =
+    //     wp_drm_lease_device_v1_create_lease_request(mDRMLeaseDevice);
+    // wp_drm_lease_request_v1_request_connector(mDRMLeaseRequest,
+    //                                           mDRMLeaseConnector);
+
+    // mDRMLease = wp_drm_lease_request_v1_submit(mDRMLeaseRequest);
+
+    // if (mDRMLeaseConnector) {
+    //   printf("drm connector %p\n", mDRMLeaseConnector);
+    //   mDRMAvaliable = true;
+    // }
+  }
+
+  // Wait up to a second for the DRM connector ID, give up if nothing.
+  if (mDRMAvaliable) {
+    auto now = std::chrono::system_clock::now();
+    println("waiting for drm fd...");
+    while (mDRMDeviceFD == -1) {
+      if ((std::chrono::system_clock::now() - now).count() >= 1000000000) {
+        println("gave up.");
+        break;
+      }
+    }
+    if (mDRMDeviceFD != -1) {
+      println("drm fd {}", mDRMDeviceFD);
+    }
   }
 
   // in Debug mode, we want to request validation layers.
@@ -170,36 +215,13 @@ bool WaylandWindow::flush_display() {
 
 void WaylandWindow::prepare() {
   enum { DISPLAY_FD, KEYREPEAT_FD, CURSOR_FD, LIBDECOR_FD };
-  struct pollfd fd{wl_display_get_fd(mDisplay), POLLIN};
-  int timeout = 500;
 
-  while (wl_display_prepare_read(mDisplay) != 0) {
-    if (wl_display_dispatch_pending(mDisplay) > 0) {
-      return;
-    }
-  }
+  do {
+    wl_display_dispatch_pending(mDisplay);
+  } while (wl_display_prepare_read(mDisplay) != 0);
 
-  // If an error other than EAGAIN happens, we have likely been disconnected
-  // from the Wayland session
-  if (!flush_display()) {
-    wl_display_cancel_read(mDisplay);
-
-    running = false;
-    return;
-  }
-
-  if (!poll(&fd, 1, timeout)) {
-    wl_display_cancel_read(mDisplay);
-    return;
-  }
-
-  if (fd.revents & POLLIN) {
-    wl_display_read_events(mDisplay);
-    if (wl_display_dispatch_pending(mDisplay) > 0) {
-    }
-  } else {
-    wl_display_cancel_read(mDisplay);
-  }
+  wl_display_read_events(mDisplay);
+  wl_display_dispatch_pending(mDisplay);
 
   this->gamepad_state_update();
 }

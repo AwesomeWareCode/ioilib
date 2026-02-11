@@ -11,6 +11,7 @@
 #include <xkbcommon/xkbcommon.h>
 
 #include "protocol/cursor-shape-v1.hpp"
+#include "protocol/drm-lease-v1.hpp"
 #include "protocol/wayland-protocol.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
@@ -83,6 +84,14 @@ class WaylandWindow : public DesktopPlatform {
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
 
+  bool mDRMAvaliable = false;
+  struct wp_drm_lease_v1 *mDRMLease = nullptr;
+  struct wp_drm_lease_device_v1 *mDRMLeaseDevice = nullptr;
+  struct wp_drm_lease_request_v1 *mDRMLeaseRequest = nullptr;
+  struct wp_drm_lease_connector_v1 *mDRMLeaseConnector = nullptr;
+  uint32_t mDRMDeviceFD = -1;
+  uint32_t mDRMConnectorID = -1;
+
   struct xdg_toplevel_icon_manager_v1 *mIconManager = nullptr;
   struct xdg_toplevel_icon_v1 *mIcon = nullptr;
   struct wl_buffer *mIconBuffer;
@@ -142,6 +151,20 @@ class WaylandWindow : public DesktopPlatform {
 
   struct zxdg_toplevel_decoration_v1_listener mDecorationListener = {
       .configure = decoration_configure,
+  };
+
+  struct wp_drm_lease_device_v1_listener mDRMLeaseListener = {
+      .drm_fd = drm_device_drm_fd,
+      .connector = drm_device_connector,
+      .done = drm_device_done,
+      .released = drm_device_released,
+  };
+  struct wp_drm_lease_connector_v1_listener mDRMListener = {
+      .name = drm_name,
+      .description = drm_description,
+      .connector_id = drm_connector_id,
+      .done = drm_done,
+      .withdrawn = drm_withdrawn,
   };
 
   static void handle_global(void *data, struct wl_registry *registry,
@@ -219,6 +242,43 @@ class WaylandWindow : public DesktopPlatform {
   static void wl_shm_format(void *data, struct wl_shm *wl_shm, uint32_t format);
 
   static void logger(const char *fmt, va_list args);
+
+  static void
+  drm_name(void *data,
+           struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
+           const char *name);
+  static void
+  drm_description(void *data,
+                  struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
+                  const char *description);
+  static void
+  drm_connector_id(void *data,
+                   struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
+                   uint32_t connector_id);
+  static void
+  drm_done(void *data,
+           struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1);
+  static void
+  drm_withdrawn(void *data,
+                struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1);
+  static void
+  drm_released(void *data,
+               struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
+
+  static void
+  drm_device_drm_fd(void *data,
+                    struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1,
+                    int32_t fd);
+  static void
+  drm_device_connector(void *data,
+                       struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1,
+                       struct wp_drm_lease_connector_v1 *id);
+  static void
+  drm_device_done(void *data,
+                  struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
+  static void
+  drm_device_released(void *data,
+                      struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
 
   bool configured = false;
   bool running = true;
