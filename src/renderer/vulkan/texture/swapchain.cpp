@@ -212,6 +212,10 @@ void Swapchain::recreate() {
     }
   }
 
+  if (mSwapchain) {
+    vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
+  }
+
   this->mSwapExtent = VkExtent2D{
       .width = (uint32_t)window->width(),
       .height = (uint32_t)window->height(),
@@ -219,6 +223,8 @@ void Swapchain::recreate() {
 
   this->mSwapchainCreateInfo.imageExtent = mSwapExtent;
   this->mSwapchainCreateInfo.oldSwapchain = this->mSwapchain;
+
+  VK_CMD(vkDeviceWaitIdle(logical_device));
 
   VK_CMD(vkCreateSwapchainKHR(logical_device, &mSwapchainCreateInfo, nullptr,
                               &mSwapchain));

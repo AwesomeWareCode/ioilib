@@ -6,14 +6,12 @@ void WaylandWindow::xdg_toplevel_configure(void *data,
                                            struct wl_array *states) {
   WaylandWindow *self = (WaylandWindow *)data;
 
-  if (self->mFlags.windowResizable) {
-    if (width != 0 && height != 0) {
-      self->mWidth = width;
-      self->mHeight = height;
-    }
-
-    wl_surface_commit(self->mSurface);
+  if (width != 0 && height != 0) {
+    self->mWidth = width;
+    self->mHeight = height;
   }
+
+  wl_surface_commit(self->mSurface);
 
   return;
 };
