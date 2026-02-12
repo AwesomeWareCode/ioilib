@@ -3,7 +3,6 @@
 #include "texture.hpp"
 #include <cstddef>
 #include <cstdint>
-#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 Swapchain *Swapchain::create(VulkanRenderer *renderer) {

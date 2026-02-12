@@ -15,7 +15,6 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan_core.h>
 
 /*
@@ -206,7 +205,6 @@ public:
   do {                                                                         \
     VkResult res = cmd;                                                        \
     if (res != VK_SUCCESS) {                                                   \
-      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__,                      \
-            string_VkResult(res));                                             \
+      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, (int)res);           \
     }                                                                          \
   } while (0);

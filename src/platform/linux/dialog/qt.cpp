@@ -2,9 +2,9 @@
 #include "dialog.hpp"
 
 #define OPAQUE_TYPE(x, num)                                                    \
-  typedef struct {                                                             \
+  class x {                                                                    \
     uint8_t padding[num];                                                      \
-  } x;
+  };
 
 OPAQUE_TYPE(QApplication, 16)
 OPAQUE_TYPE(QArrayData, 16)
