@@ -1,13 +1,29 @@
+// #include "QtCore/qbytearrayview.h"
 #include "dialog.hpp"
 
-#include <QApplication>
-#include <QFrame>
-#include <QMainWindow>
-#include <QMessageBox>
+#define OPAQUE_TYPE(x, num)                                                    \
+  typedef struct {                                                             \
+    uint8_t padding[num];                                                      \
+  } x;
+
+OPAQUE_TYPE(QApplication, 16)
+OPAQUE_TYPE(QArrayData, 16)
+OPAQUE_TYPE(QMessageBox, 40)
+OPAQUE_TYPE(QString, 24)
+OPAQUE_TYPE(QWidget, 40)
+
+class QByteArrayView {
+  size_t m_size;
+  const char *m_data;
+
+public:
+  QByteArrayView(char *data, size_t size) : m_size(size), m_data(data) {};
+};
 
 #include <dlfcn.h>
 #include <ioilib/utils/print.hpp>
 #include <memory.h>
+#include <mutex>
 
 const char qt_version_tag = '\0';
 extern "C" void _Z9qt_assertPKcS0_i(char const *, char const *,
@@ -17,28 +33,28 @@ extern "C" void _Z9qt_assertPKcS0_i(char const *, char const *,
 
 std::mutex gFuncMutex;
 
-void (*gQArrayDataDeallocate)(QArrayData *data, qsizetype objectSize,
-                              qsizetype alignment) = nullptr;
+void (*gQArrayDataDeallocate)(QArrayData *data, size_t objectSize,
+                              size_t alignment) = nullptr;
 
 class QTUIPrivate {
   void *mQt6Core = nullptr;
   void *mQt6Widgets = nullptr;
 
-  class QApplication *mQApplication = nullptr;
-  class QMessageBox *mQMessageBox = nullptr;
+  QApplication *mQApplication = nullptr;
+  QMessageBox *mQMessageBox = nullptr;
 
   const char *(*mQVersion)();
   void (*mConstructorQApplication)(QApplication *, int &, char **,
                                    int) = nullptr;
-  void (*mConstructorQMessageBox)(QMessageBox *, class QWidget *) = nullptr;
+  void (*mConstructorQMessageBox)(QMessageBox *, QWidget *) = nullptr;
 
   void (*mDestructorQApplication)(QApplication *) = nullptr;
   void (*mDestructorQMessageBox)(QMessageBox *) = nullptr;
 
-  class QString (*mQStringFromUtf8)(class QByteArrayView arr) = nullptr;
+  QString (*mQStringFromUtf8)(QByteArrayView arr) = nullptr;
 
   void (*mQApplicationExec)(QApplication *) = nullptr;
-  void (*mQWidgetSetVisible)(class QWidget *, bool) = nullptr;
+  void (*mQWidgetSetVisible)(QWidget *, bool) = nullptr;
 
   void (*mQMessageBoxSetText)(QMessageBox *, QString const &) = nullptr;
   void (*mQWidgetSetLayout)(QWidget *, class QLayout *) = nullptr;
@@ -52,9 +68,9 @@ class QTUIPrivate {
   friend class QTUI;
 };
 
-extern "C" void
-_ZN10QArrayData10deallocateEPS_xx(QArrayData *data, qsizetype objectSize,
-                                  qsizetype alignment) noexcept {
+extern "C" void _ZN10QArrayData10deallocateEPS_xx(QArrayData *data,
+                                                  size_t objectSize,
+                                                  size_t alignment) noexcept {
   gFuncMutex.lock();
   if (!gQArrayDataDeallocate) {
     gQArrayDataDeallocate(data, objectSize, alignment);
@@ -120,7 +136,7 @@ bool QTUI::load() {
   char *argv[] = {(char *)"Error", 0};
 
   CPP_CONSTRUCTOR(QApplication, mPrivate->mQApplication, argc, argv,
-                  QT_VERSION | 0x01000000);
+                  ((6 << 16) | (10 << 8) | (1)) | 0x01000000);
   CPP_CONSTRUCTOR(QMessageBox, mPrivate->mQMessageBox, nullptr);
 
 #undef CPP_CONSTRUCTOR
@@ -132,7 +148,7 @@ void QTUI::show_window(std::string str) {
   mPrivate->mQMessageBoxSetText(
       mPrivate->mQMessageBox,
       mPrivate->mQStringFromUtf8(QByteArrayView(str.data(), str.size())));
-  mPrivate->mQWidgetSetVisible(mPrivate->mQMessageBox, true);
+  mPrivate->mQWidgetSetVisible((QWidget *)mPrivate->mQMessageBox, true);
 
   mPrivate->mQApplicationExec(mPrivate->mQApplication);
 };

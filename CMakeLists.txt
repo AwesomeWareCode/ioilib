@@ -103,9 +103,6 @@ else()
     pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
     target_include_directories(${PROJECT_NAME} PRIVATE ${GTK_INCLUDE_DIRS})
 
-    include_directories(/usr/include/qt6/)
-    include_directories(/usr/include/qt6/QtWidgets/)
-
     find_package(Vulkan REQUIRED)
     target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
 
