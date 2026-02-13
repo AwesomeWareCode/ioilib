@@ -30,7 +30,11 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
 endif()
 
+ifdef(WIN32)
+set(Rust_TOOLCHAIN nightly-x86_64-pc-windows-gnu)
+else()
 set(Rust_TOOLCHAIN nightly)
+endif()
 include(FetchContent)
 FetchContent_Declare(
     Corrosion
