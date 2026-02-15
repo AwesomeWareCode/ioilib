@@ -109,7 +109,7 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   VkResult res;
   if ((res = fpCreateXcbSurfaceKHR(inst, &info, nullptr, &mVKSurface)) !=
       VK_SUCCESS) {
-    panic("Failed to create Vulkan surface from xcb: {}", string_VkResult(res));
+    panic("Failed to create Vulkan surface from xcb: {}", (int)(res));
   }
 }
 

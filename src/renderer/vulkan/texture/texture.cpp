@@ -95,8 +95,13 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   VkImage vk_img;
   VmaAllocation alloc;
 
+  uint8_t *imageData = (uint8_t *)malloc(length);
+  memset(imageData, 0, length);
+
+  mTextureLoadMutex.lock();
   VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
                         nullptr));
+  mTextureLoadMutex.unlock();
 
   assert(alloc);
 
@@ -106,10 +111,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   tex->mImageCreateInfo = imgInfo;
   tex->mAllocCreateInfo = allocInfo;
 
-  uint8_t *imageData = (uint8_t *)malloc(length);
-  memset(imageData, 0, length);
   update_texture(tex, std::vector<uint8_t>(imageData, imageData + length));
-  free(imageData);
 
   if (this->mFullySetup) {
     tex->set_shader(default_shader());
@@ -119,6 +121,8 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
     command_pool()->transition_image_vtex(
         tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
   }
+
+  free(imageData);
 
   return tex;
 };
@@ -375,8 +379,10 @@ void VulkanRenderer::update_texture(Texture *texture,
   std::memcpy(data, imageData.data(), imageData.size());
   vmaUnmapMemory(mAllocator, vtexture->mBuffer->mAllocation);
 
+  mCommandBufferMutex.lock();
   mCommands.push_back(
       VRC::update_texture_cmd(mSelTex, VRCT::UpdateTexture(vtexture)));
+  mCommandBufferMutex.unlock();
 };
 
 int VulkanTexture::width() { return mGeometry.x; };

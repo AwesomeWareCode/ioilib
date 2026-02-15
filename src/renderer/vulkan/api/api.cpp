@@ -152,13 +152,17 @@ void VulkanRenderer::reset_shader() {
 }
 
 void VulkanRenderer::clear_background(Color color) {
+  mCommandBufferMutex.lock();
   mCommands.push_back(
       VRC::clear_background_cmd(mSelTex, VRCT::ClearBackground(color)));
+  mCommandBufferMutex.unlock();
 };
 
 void VulkanRenderer::draw_texture_opt(TextureOptions options) {
+  mCommandBufferMutex.lock();
   mCommands.push_back(
       VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
+  mCommandBufferMutex.unlock();
 };
 
 void VulkanRenderer::begin_texture_render(Texture *target) {
@@ -180,5 +184,7 @@ void VulkanRenderer::set_target_fps(int64_t fps) {
 };
 
 void VulkanRenderer::screenshot(void (*f)(Image *)) {
+  mCommandBufferMutex.lock();
   mCommands.push_back(VRC::screenshot(VRCT::Screenshot(f)));
+  mCommandBufferMutex.unlock();
 }

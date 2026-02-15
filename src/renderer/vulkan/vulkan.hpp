@@ -61,6 +61,9 @@ class VulkanRenderer : public Renderer,
 
   VmaAllocator mAllocator;
 
+  std::mutex mCommandBufferMutex;
+  std::mutex mTextureLoadMutex;
+
   // texture to be drawn back to the swap chain
   Texture *mSelTex;
   // it's actually a reference to a stack of textures, and the latest is used.
@@ -89,7 +92,11 @@ class VulkanRenderer : public Renderer,
   void resize();
   void execute_draw_commands();
   void execute_meta_commands();
-  void clear_commands() { mCommands.resize(0); }
+  void clear_commands() {
+    mCommandBufferMutex.lock();
+    mCommands.resize(0);
+    mCommandBufferMutex.unlock();
+  }
 
   void clear_command_execute(VRC cmd);
   void draw_texture_command_execute(VRC cmd, class draw_texture_state *state);

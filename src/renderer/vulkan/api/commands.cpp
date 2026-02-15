@@ -8,6 +8,7 @@ void VulkanRenderer::execute_draw_commands() {
   auto drawTexState = create_draw_texture_state();
   bool updateTextureMissed = false;
 
+  mCommandBufferMutex.lock();
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
     case VRC::Type::ClearBackground: {
@@ -27,17 +28,18 @@ void VulkanRenderer::execute_draw_commands() {
     }
     };
   }
+  mCommandBufferMutex.unlock();
 
   flushRenderPass(this, drawTexState);
   deleteDrawTextureState(drawTexState);
 }
 
 void VulkanRenderer::execute_meta_commands() {
+  mCommandBufferMutex.lock();
   for (VRC cmd : mCommands) {
     switch (cmd.type) {
     case VRC::Type::UpdateTexture: {
       update_texture_command_execute(cmd);
-
       break;
     }
     default: {
@@ -45,5 +47,6 @@ void VulkanRenderer::execute_meta_commands() {
     }
     };
   }
+  mCommandBufferMutex.unlock();
   image_copy_command_execute();
 }
