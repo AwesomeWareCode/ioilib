@@ -231,9 +231,6 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
   this->sampler_setup(renderer);
 
   mVertexBuffer = new VertexBuffer(renderer);
-
-  mVertices.resize(1024 * 2);
-  mIndices.resize(1024 * 2);
 }
 
 void VulkanTexture::view_setup(VulkanRenderer *renderer) {
@@ -590,18 +587,22 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
       uint16_t(mVertIndex + 0), //
   };
 
-  if ((mIndCursor + indices.size()) > mIndices.size()) [[unlikely]] {
-    mIndices.resize(mIndices.size() * 2);
+  if (mIndCursor < mIndices.size()) {
+    std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
+    mIndCursor += indices.size();
+  } else [[unlikely]] {
+    panic("Renderer ran out of indices space. Most likely, one texture was "
+          "drawn too many times (the limit is 2048).");
   }
-  std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
-  mIndCursor += indices.size();
-  if ((mVertCursor + 6) > mVertices.size()) [[unlikely]] {
-    mVertices.resize(mVertices.size() * 2);
+  if (mVertCursor < mVertices.size()) {
+    std::copy(mVerts, mVerts + (6 * sizeof(Vertex)),
+              mVertices.begin() + mVertCursor);
+    mVertCursor += 6;
+    mVertIndex += 6;
+  } else [[unlikely]] {
+    panic("Renderer ran out of vertices space. Most likely, one texture was "
+          "drawn too many times (the limit is 2048).");
   }
-  std::copy(mVerts, mVerts + (6 * sizeof(Vertex)),
-            mVertices.begin() + mVertCursor);
-  mVertCursor += 6;
-  mVertIndex += 6;
 }
 
 void VulkanTexture::draw_quads(VulkanRenderer *renderer) {

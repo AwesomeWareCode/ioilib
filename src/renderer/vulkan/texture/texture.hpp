@@ -49,8 +49,8 @@ private:
   int mBufferIndex = 0;
   int mVertIndex = 0;
 
-  std::vector<Vertex> mVertices;
-  std::vector<uint16_t> mIndices;
+  std::array<Vertex, 1024 * 12> mVertices;
+  std::array<uint16_t, 1024 * 12> mIndices;
   size_t mVertCursor = 0;
   size_t mIndCursor = 0;
 
@@ -60,7 +60,6 @@ private:
 
   Buffer *mBuffer = nullptr;
   bool mNeedsCopy = false;
-  void *mData = nullptr;
 
   VkImageLayout mCurLayout = VK_IMAGE_LAYOUT_GENERAL;
   VkImageLayout mOldLayout = VK_IMAGE_LAYOUT_UNDEFINED;

@@ -16,7 +16,11 @@ class GTKUIPrivate {
   void (*m_gtk_widget_destroy)(GtkWidget *widget) = nullptr;
 
   GTKUIPrivate() {}
-  ~GTKUIPrivate() { if(mGTK) { dlclose(mGTK); } }
+  ~GTKUIPrivate() {
+    if (mGTK) {
+      dlclose(mGTK);
+    }
+  }
 
   friend class GTKUI;
 };
@@ -48,7 +52,7 @@ void GTKUI::show_window(std::string str) {
   GtkWidget *dialog = mPrivate->m_gtk_message_dialog_new(
       nullptr, GTK_DIALOG_DESTROY_WITH_PARENT, GTK_MESSAGE_ERROR,
       GTK_BUTTONS_CLOSE, "%s", str.c_str());
-  mPrivate->m_gtk_dialog_run(GTK_DIALOG(dialog));
+  mPrivate->m_gtk_dialog_run((GtkDialog *)(dialog));
   mPrivate->m_gtk_widget_destroy(dialog);
 }
 
