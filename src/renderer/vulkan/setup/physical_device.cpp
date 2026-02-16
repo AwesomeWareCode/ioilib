@@ -3,15 +3,12 @@
 #include <array>
 #include <cstdint>
 #include <cstdlib>
-#include <functional>
 #include <set>
 #include <tuple>
 #include <vulkan/vulkan_core.h>
 
-void VSetup::choose_physical_device(size_t idx) {
-  auto win = renderer()->window();
+void VSetup::choose_physical_device(size_t idx, WindowWithVulkan *win) {
   auto inst = win->vk_instance();
-  auto surface = win->vk_surface();
 
   uint32_t deviceCount = 0;
   VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
@@ -29,7 +26,7 @@ void VSetup::choose_physical_device(size_t idx) {
   size_t deviceScore = 0;
   for (int i = 0; i < deviceCount; i++) {
     auto device = devices[i];
-    auto score = physical_device_suitability(win, surface, device);
+    auto score = physical_device_suitability(win, device);
     if (score >= 0) {
       mPhysicalDevices.push_back(device);
       if (score >= deviceScore) {
@@ -71,7 +68,6 @@ void VSetup::choose_physical_device(size_t idx) {
 }
 
 signed int VSetup::physical_device_suitability(WindowWithVulkan *win,
-                                               VkSurfaceKHR vk_surface,
                                                VkPhysicalDevice device) {
   size_t score = 0;
 
@@ -128,6 +124,28 @@ bool VSetup::physical_device_extension_support(VkPhysicalDevice device) {
 
   std::set<std::string> requiredExtensions(deviceExtensionsBare.begin(),
                                            deviceExtensionsBare.end());
+
+  for (unsigned int i = 0; i < extensionCount; i++) {
+    requiredExtensions.erase(exts[i].extensionName);
+  }
+
+  free(exts);
+
+  return requiredExtensions.empty();
+}
+bool VSetup::physical_device_extension_support_drm(VkPhysicalDevice device) {
+  uint32_t extensionCount;
+  VK_CMD(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
+                                              nullptr));
+
+  VkExtensionProperties *exts = (VkExtensionProperties *)malloc(
+      extensionCount * sizeof(VkExtensionProperties));
+
+  VK_CMD(vkEnumerateDeviceExtensionProperties(device, nullptr, &extensionCount,
+                                              exts));
+
+  std::set<std::string> requiredExtensions(deviceExtensionsDRM.begin(),
+                                           deviceExtensionsDRM.end());
 
   for (unsigned int i = 0; i < extensionCount; i++) {
     requiredExtensions.erase(exts[i].extensionName);

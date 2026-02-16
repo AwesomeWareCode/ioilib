@@ -108,9 +108,9 @@ else()
 
     target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
     include_directories(${Vulkan_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} gbm)
 
     if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-        target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11)
+        target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
     endif()
 endif()

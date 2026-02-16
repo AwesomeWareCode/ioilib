@@ -9,6 +9,7 @@
 #include <array>
 #include <cassert>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <list>
@@ -119,10 +120,9 @@ class VulkanRenderer : public Renderer,
                                    draw_texture_state *state);
 
 public:
-  VkDisplayKHR drmDisplay;
-
   VulkanRenderer(WindowWithVulkan *win);
   ~VulkanRenderer();
+
   void init(size_t idx);
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
 

@@ -1,9 +1,12 @@
 #include "ioilib/window.hpp"
 #include "../../shared/window.hpp"
-#include "ioilib/utils/print.hpp"
+#include "drm/window.hpp"
 #include "wayland/window.hpp"
-#include "x11/window.hpp"
 #include "xkb.h"
+
+#ifdef IOILIB_DEBUG
+#include "x11/window.hpp"
+#endif
 
 Window *WindowBuilder::build(std::string title) {
   xkb_library_setup();
@@ -43,9 +46,29 @@ Window *WindowBuilder::build(std::string title) {
     auto win = new WaylandWindow(title, mFlags, mWidth, mHeight);
     win->internal_gamepad_setup();
     return win;
+  } else if (env == "tty") {
+    WINDOW_BACKEND = WIN_BACKEND_KMSDRM;
+    auto win = DRMWindow::init(title, mFlags, mWidth, mHeight);
+    if (win.has_value()) {
+      win.value()->internal_gamepad_setup();
+      return win.value();
+    } else {
+      panic("Failed to be able to create a DRM session");
+    }
   } else {
-    panic("Unknown XDG_SESSION_TYPE value '{}'. Are you running an X11 or "
-          "Wayland session?",
+    if (env.empty()) {
+      WINDOW_BACKEND = WIN_BACKEND_KMSDRM;
+      auto win = DRMWindow::init(title, mFlags, mWidth, mHeight);
+      if (win.has_value()) {
+        win.value()->internal_gamepad_setup();
+        return win.value();
+      } else {
+        panic("Not only is XDG_SESSION_TYPE not set but we failed to be able "
+              "to create a DRM session");
+      }
+    }
+    panic("Unknown XDG_SESSION_TYPE value '{}'. Are you running a "
+          "Wayland session or under a TTY?",
           env.c_str());
   }
 }

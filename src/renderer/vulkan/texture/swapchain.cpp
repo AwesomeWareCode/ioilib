@@ -100,7 +100,11 @@ void Swapchain::setup() {
       println("using \"fifo relaxed\" vsync");
       mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
     } else {
-      println("Could not set vsync, no KHRs avaliable (how?)");
+      println("Could not set vsync, no KHRs avaliable");
+      for (auto mode : *support.present_modes()) {
+        mMode = mode;
+        break;
+      }
     }
   }
   if (mMode != VK_PRESENT_MODE_MAILBOX_KHR && atLeastWeHaveFifoRelaxed) {

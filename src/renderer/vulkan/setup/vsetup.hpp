@@ -1,5 +1,6 @@
 #include "../../../platform/shared/window.hpp"
 #include "../vulkan.hpp"
+#include "ioilib/window.hpp"
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -50,24 +51,24 @@ private:
   } mQueues;
 
 protected:
-  VSetup() {};
-
 public:
+  VSetup() {};
   static VSetup *create(VulkanRenderer *, size_t idx);
 
   // Initialize the adequate GPUs then set on based on the given idx.
-  void choose_physical_device(size_t idx);
+  void choose_physical_device(size_t idx, WindowWithVulkan *);
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
   static signed int physical_device_suitability(WindowWithVulkan *win,
-                                                VkSurfaceKHR vk_surface,
                                                 VkPhysicalDevice device);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 
   // Check whether a PhysicalDevice supports all the extensions
   static bool physical_device_extension_support(VkPhysicalDevice device);
+
+  static bool physical_device_extension_support_drm(VkPhysicalDevice device);
 
   // Return the device we currently have selected.
   VkPhysicalDevice physical_device();
@@ -108,5 +109,17 @@ const std::array<const char *, 5> deviceExtensionsFull = {
     VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
     VK_KHR_DEPTH_STENCIL_RESOLVE_EXTENSION_NAME,
     VK_KHR_CREATE_RENDERPASS_2_EXTENSION_NAME,
-    // VK_KHR_FORMAT_FEATURE_FLAGS_2_EXTENSION_NAME,
+};
+
+const std::array<const char *, 10> deviceExtensionsDRM = {
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME,
+    VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+    VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
+    VK_KHR_DEPTH_STENCIL_RESOLVE_EXTENSION_NAME,
+    VK_KHR_CREATE_RENDERPASS_2_EXTENSION_NAME,
+    VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME,
+    VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME,
+    VK_EXT_IMAGE_DRM_FORMAT_MODIFIER_EXTENSION_NAME,
+    VK_KHR_IMAGE_FORMAT_LIST_EXTENSION_NAME, // required by drm ext
+    VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME,
 };

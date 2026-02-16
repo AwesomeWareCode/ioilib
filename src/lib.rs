@@ -12,6 +12,10 @@ use std::ffi::c_void;
 #[path = "./renderer/vulkan/mod.rs"]
 mod vulkan;
 
+#[cfg(target_os = "linux")]
+#[path = "./platform/linux/window/drm/drm.rs"]
+mod drm;
+
 #[path = "./utils/format/mod.rs"]
 mod format;
 

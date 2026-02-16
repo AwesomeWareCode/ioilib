@@ -28,6 +28,7 @@ pub extern "C" fn new_instance_holder(
 
     let entry = unsafe { Entry::new(loader).unwrap() };
 
+    /* see comment below for why this is under debug. */
     #[cfg(debug_assertions)]
     let available_extensions = unsafe { entry.enumerate_instance_extension_properties(None) }
         .unwrap()
@@ -49,32 +50,50 @@ pub extern "C" fn new_instance_holder(
     #[cfg(target_os = "linux")]
     let wayland_ext = vk::KHR_WAYLAND_SURFACE_EXTENSION.name;
     #[cfg(target_os = "linux")]
-    let drm_disp_ext = vk::EXT_ACQUIRE_DRM_DISPLAY_EXTENSION.name;
+    let drm_acquire_disp_ext = vk::EXT_ACQUIRE_DRM_DISPLAY_EXTENSION.name;
+    #[cfg(target_os = "linux")]
+    let drm_direct_disp_ext = vk::EXT_DIRECT_MODE_DISPLAY_EXTENSION.name;
+    #[cfg(target_os = "linux")]
+    let drm_disp_ext = vk::KHR_DISPLAY_EXTENSION.name;
 
     let mut enabled_extension_names = vec![
         surface_ext.as_ptr(),
         #[cfg(target_os = "windows")]
         win32_ext.as_ptr(),
+        /*
+         * So this is weird, uh... certain programs like RenderDoc don't like it when we try to ask for the Wayland KHR because it doesn't support it. So we should just check if the extensions are avaliable, right? But as you saw above, we call the function for even checking avaliable extensions under debug builds only. By calling that function at all, it fucks up Mangohud (an important enough program in Linux gaming that we want to support it) into thinking we are an OpenGL program, resulting in it trying to get an EGL pointer and crashing. Honestly wonder if I should go to their repo and report this, but I'm lazy so it's not that big of a loss to just do this instead. ~ioi_xd
+         */
         #[cfg(not(debug_assertions))]
         #[cfg(target_os = "linux")]
         wayland_ext.as_ptr(),
         #[cfg(not(debug_assertions))]
         #[cfg(target_os = "linux")]
+        drm_acquire_disp_ext.as_ptr(),
+        #[cfg(target_os = "linux")]
+        drm_direct_disp_ext.as_ptr(),
+        #[cfg(target_os = "linux")]
         drm_disp_ext.as_ptr(),
     ];
 
+    let mut enabled_layer_names = vec![];
     #[cfg(debug_assertions)]
-    #[cfg(target_os = "linux")]
-    {
+    if debug {
         if available_extensions.contains(&xcb_ext) {
             enabled_extension_names.push(xcb_ext.as_ptr());
         }
         if available_extensions.contains(&wayland_ext) {
             enabled_extension_names.push(wayland_ext.as_ptr());
         }
-    }
-    let mut enabled_layer_names = vec![];
-    if debug {
+        if available_extensions.contains(&drm_acquire_disp_ext) {
+            enabled_extension_names.push(drm_acquire_disp_ext.as_ptr());
+        }
+        if available_extensions.contains(&drm_direct_disp_ext) {
+            enabled_extension_names.push(drm_direct_disp_ext.as_ptr());
+        }
+        if available_extensions.contains(&drm_disp_ext) {
+            enabled_extension_names.push(drm_disp_ext.as_ptr());
+        }
+
         enabled_extension_names.push(vk::EXT_DEBUG_UTILS_EXTENSION.name.as_ptr());
 
         const VALIDATION_LAYER: vk::ExtensionName =

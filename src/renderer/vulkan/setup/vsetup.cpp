@@ -9,7 +9,7 @@ VSetup *VSetup::create(VulkanRenderer *renderer, size_t idx) {
 
   th->mPhysicalDevices = std::vector<VkPhysicalDevice>();
 
-  th->choose_physical_device(idx);
+  th->choose_physical_device(idx, renderer->window());
   th->setup_logical_device();
 
   return th;
