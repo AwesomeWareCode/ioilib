@@ -51,7 +51,9 @@ Sound::~Sound() {
 
 double Sound::volume() { return 0.0; }
 
-void Sound::set_volume(double vol) {}
+void Sound::set_volume(double vol) {
+  ma_sound_set_volume(&this->inner->sound, vol);
+}
 
 void Sound::play() {
   if (ma_sound_seek_to_second(&this->inner->sound, 0) != MA_SUCCESS) {
