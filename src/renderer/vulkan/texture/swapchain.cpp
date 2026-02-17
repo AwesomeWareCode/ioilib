@@ -77,6 +77,7 @@ void Swapchain::setup() {
     struct {
       bool mailbox = false;
       bool immediate = false;
+      bool fifo = false;
       bool fifo_relaxed = false;
     } has;
     for (auto mode : *support.present_modes()) {
@@ -85,6 +86,9 @@ void Swapchain::setup() {
       }
       if (mode == VK_PRESENT_MODE_IMMEDIATE_KHR) {
         has.immediate = true;
+      }
+      if (mode == VK_PRESENT_MODE_FIFO_KHR) {
+        has.fifo = true;
       }
       if (mode == VK_PRESENT_MODE_FIFO_RELAXED_KHR) {
         has.fifo_relaxed = true;
@@ -99,12 +103,11 @@ void Swapchain::setup() {
     } else if (has.fifo_relaxed) {
       println("using \"fifo relaxed\" vsync");
       mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
+    } else if (has.fifo) {
+      println("using \"fifo\" vsync");
+      mMode = VK_PRESENT_MODE_FIFO_KHR;
     } else {
       println("Could not set vsync, no KHRs avaliable");
-      for (auto mode : *support.present_modes()) {
-        mMode = mode;
-        break;
-      }
     }
   }
   if (mMode != VK_PRESENT_MODE_MAILBOX_KHR && atLeastWeHaveFifoRelaxed) {
