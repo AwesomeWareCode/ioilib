@@ -30,6 +30,9 @@ typedef struct dispatch_table_t {
   void (*get_mouse_wheel_move)(drm_window_rs *, float *x, float *y);
 } dispatch_table;
 dispatch_table drm_window_dp_table();
+
+bool populate_libinput_table();
+bool populate_gbm_table();
 }
 
 class DRMWindow : public DesktopPlatform {
@@ -58,6 +61,12 @@ public:
 
   static std::optional<DRMWindow *> init(std::string title, WindowFlags flags,
                                          int width, int height) {
+    if (!populate_libinput_table()) {
+      return {};
+    }
+    if (!populate_gbm_table()) {
+      return {};
+    }
     auto d = new DRMWindow(title, flags, width, height);
 
     d->mVkGetDrmDisplayEXT = (PFN_vkGetDrmDisplayEXT)vkGetInstanceProcAddr(
