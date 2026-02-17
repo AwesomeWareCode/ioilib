@@ -37,7 +37,7 @@ class Win32Window : public DesktopPlatform {
 
 public:
   Win32Window(std::string title, WindowFlags flags, int width, int height);
-  ~Win32Window();
+  ~Win32Window() override;
 
   Renderer *get_renderer(size_t gpu_idx) override;
   void prepare() override;

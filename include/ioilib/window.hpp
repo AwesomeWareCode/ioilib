@@ -53,6 +53,8 @@ protected:
   friend class WindowBuilder;
 
 public:
+  virtual ~Window() {};
+
   /// Grab the renderer that the Window will use, using the nth gpu.
   virtual Renderer *get_renderer(size_t gpu_idx) = 0;
 

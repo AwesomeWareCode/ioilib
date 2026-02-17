@@ -317,7 +317,7 @@ class WaylandWindow : public DesktopPlatform {
 
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);
-  ~WaylandWindow();
+  ~WaylandWindow() override;
   WaylandWindow(const WaylandWindow &) = delete;
   WaylandWindow &operator=(const WaylandWindow &) = delete;
   Renderer *get_renderer(size_t idx) override;
