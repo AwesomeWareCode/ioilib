@@ -1,23 +1,21 @@
-#include "../../../../renderer/vulkan/setup/vsetup.hpp"
-#include "../../../../renderer/vulkan/vulkan.hpp"
 #include "../../../shared/window.hpp"
+#include "../xkb.h"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/panic.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
 #include <ioilib/window.hpp>
 #include <optional>
 #include <vector>
 #include <vulkan/vulkan_core.h>
+#include <xkbcommon/xkbcommon.h>
 
 extern "C" {
 typedef struct drm_window_rs_t drm_window_rs;
-drm_window_rs *new_drm_window(const char *card, int width, int height);
+drm_window_rs *new_drm_window(const char *card, void *window);
 void drop_drm_window(drm_window_rs *);
 typedef struct dispatch_table_t {
   void (*prepare)(drm_window_rs *);
-  void (*wait_vblank)(drm_window_rs *);
-  void (*set_crtc)(drm_window_rs *);
+  void (*finish)(drm_window_rs *);
   int32_t (*drm_fd)(drm_window_rs *);
   uint32_t (*connector_id)(drm_window_rs *);
   uint32_t (*plane_index)(drm_window_rs *);
@@ -62,9 +60,19 @@ class DRMWindow : public DesktopPlatform {
 #else
     mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-  };
+    if (has_xkb()) {
+      mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+      mXKBKeymap = xkb_keymap_new_from_names(mXKBContext, nullptr,
+                                             XKB_KEYMAP_COMPILE_NO_FLAGS);
+      mXKBState = xkb_state_new(mXKBKeymap);
+    }
+  }
 
 public:
+  struct xkb_context *mXKBContext = nullptr;
+  struct xkb_keymap *mXKBKeymap = nullptr;
+  struct xkb_state *mXKBState = nullptr;
+
   static std::optional<DRMWindow *> init(std::string title, WindowFlags flags,
                                          int width, int height) {
     auto d = new DRMWindow(title, flags, width, height);
@@ -83,181 +91,8 @@ public:
   DRMWindow(const DRMWindow &) = delete;
   DRMWindow &operator=(const DRMWindow &) = delete;
 
-  Renderer *get_renderer(size_t idx) override {
-    auto inst = instance_holder_get_instance(mVkInstanceHolder);
+  Renderer *get_renderer(size_t idx) override;
 
-    // enumerate physical devices to find the one matching the given
-    // gbm device.
-    std::vector<VkPhysicalDevice> physDevices;
-    uint32_t physDeviceNum;
-    VK_CMD(vkEnumeratePhysicalDevices(inst, &physDeviceNum, NULL));
-    physDevices.resize(physDeviceNum);
-    VK_CMD(
-        vkEnumeratePhysicalDevices(inst, &physDeviceNum, physDevices.data()));
-
-    if (physDevices.size() < 0) {
-      panic("ioilib: no physical devices found.");
-    }
-
-    VkPhysicalDevice physDevice = nullptr;
-    char pciName[16];
-
-    for (uint32_t i = 0; i < physDeviceNum; i++) {
-      VkPhysicalDeviceProperties deviceProperties;
-      vkGetPhysicalDeviceProperties(physDevices[i], &deviceProperties);
-      if (VSetup::physical_device_extension_support_drm(physDevices[i])) {
-        println("setting up on {}", deviceProperties.deviceName);
-
-        VkPhysicalDevicePCIBusInfoPropertiesEXT pci_props = {
-            .sType =
-                VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PCI_BUS_INFO_PROPERTIES_EXT,
-        };
-        VkPhysicalDeviceProperties2KHR props = {
-            .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2_KHR,
-            .pNext = &pci_props,
-        };
-        vkGetPhysicalDeviceProperties2(physDevices[i], &props);
-        snprintf(pciName, 16, "%04X:%02X:%02X.%01X", pci_props.pciDomain,
-                 pci_props.pciBus, pci_props.pciDevice, pci_props.pciFunction);
-        physDevice = physDevices[i];
-        break;
-      };
-    }
-
-    if (!physDevice) {
-      println("No DRM-capable Vulkan devices found.");
-    }
-
-    mDRMWindowRS = new_drm_window(pciName, 0, 0);
-
-    // Get display property
-    uint32_t displayPropertyCount = 0;
-    vkGetPhysicalDeviceDisplayPropertiesKHR(physDevice, &displayPropertyCount,
-                                            NULL);
-    VkDisplayPropertiesKHR *pDisplayProperties =
-        new VkDisplayPropertiesKHR[displayPropertyCount];
-    vkGetPhysicalDeviceDisplayPropertiesKHR(physDevice, &displayPropertyCount,
-                                            pDisplayProperties);
-
-    println("displayPropertyCount: {}", displayPropertyCount);
-
-    // Get plane property
-    uint32_t planePropertyCount;
-    vkGetPhysicalDeviceDisplayPlanePropertiesKHR(physDevice,
-                                                 &planePropertyCount, NULL);
-    VkDisplayPlanePropertiesKHR *pPlaneProperties =
-        new VkDisplayPlanePropertiesKHR[planePropertyCount];
-    vkGetPhysicalDeviceDisplayPlanePropertiesKHR(
-        physDevice, &planePropertyCount, pPlaneProperties);
-
-    println("planePropertyCount: {}", planePropertyCount);
-
-    VkDisplayKHR display = VK_NULL_HANDLE;
-    VkDisplayModeKHR displayMode;
-    VkDisplayModePropertiesKHR *pModeProperties;
-    bool foundMode = false;
-
-    for (uint32_t i = 0; i < displayPropertyCount; ++i) {
-      display = pDisplayProperties[i].display;
-      uint32_t modeCount;
-      vkGetDisplayModePropertiesKHR(physDevice, display, &modeCount, NULL);
-      pModeProperties = new VkDisplayModePropertiesKHR[modeCount];
-      vkGetDisplayModePropertiesKHR(physDevice, display, &modeCount,
-                                    pModeProperties);
-
-      for (uint32_t j = 0; j < modeCount; ++j) {
-        const VkDisplayModePropertiesKHR *mode = &pModeProperties[j];
-
-        if (mode->parameters.visibleRegion.width == this->width() &&
-            mode->parameters.visibleRegion.height == this->height()) {
-          displayMode = mode->displayMode;
-          foundMode = true;
-          break;
-        }
-      }
-      if (foundMode) {
-        break;
-      }
-      delete[] pModeProperties;
-    }
-
-    if (!foundMode) {
-      panic("Can't find a display and a display mode!");
-    }
-
-    // Search for a best plane we can use
-    uint32_t bestPlaneIndex = UINT32_MAX;
-    VkDisplayKHR *pDisplays = NULL;
-    for (uint32_t i = 0; i < planePropertyCount; i++) {
-      uint32_t planeIndex = i;
-      uint32_t displayCount;
-      vkGetDisplayPlaneSupportedDisplaysKHR(physDevice, planeIndex,
-                                            &displayCount, NULL);
-      if (pDisplays) {
-        delete[] pDisplays;
-      }
-      pDisplays = new VkDisplayKHR[displayCount];
-      vkGetDisplayPlaneSupportedDisplaysKHR(physDevice, planeIndex,
-                                            &displayCount, pDisplays);
-
-      // Find a display that matches the current plane
-      bestPlaneIndex = UINT32_MAX;
-      for (uint32_t j = 0; j < displayCount; j++) {
-        if (display == pDisplays[j]) {
-          bestPlaneIndex = i;
-          break;
-        }
-      }
-      if (bestPlaneIndex != UINT32_MAX) {
-        break;
-      }
-    }
-
-    if (bestPlaneIndex == UINT32_MAX) {
-      panic("Can't find a plane for displaying!");
-    }
-
-    VkDisplayPlaneCapabilitiesKHR planeCap;
-    vkGetDisplayPlaneCapabilitiesKHR(physDevice, displayMode, bestPlaneIndex,
-                                     &planeCap);
-    VkDisplayPlaneAlphaFlagBitsKHR alphaMode =
-        (VkDisplayPlaneAlphaFlagBitsKHR)0;
-
-    if (planeCap.supportedAlpha &
-        VK_DISPLAY_PLANE_ALPHA_PER_PIXEL_PREMULTIPLIED_BIT_KHR) {
-      alphaMode = VK_DISPLAY_PLANE_ALPHA_PER_PIXEL_PREMULTIPLIED_BIT_KHR;
-    } else if (planeCap.supportedAlpha &
-               VK_DISPLAY_PLANE_ALPHA_PER_PIXEL_BIT_KHR) {
-      alphaMode = VK_DISPLAY_PLANE_ALPHA_PER_PIXEL_BIT_KHR;
-    } else if (planeCap.supportedAlpha &
-               VK_DISPLAY_PLANE_ALPHA_GLOBAL_BIT_KHR) {
-      alphaMode = VK_DISPLAY_PLANE_ALPHA_GLOBAL_BIT_KHR;
-    } else if (planeCap.supportedAlpha &
-               VK_DISPLAY_PLANE_ALPHA_OPAQUE_BIT_KHR) {
-      alphaMode = VK_DISPLAY_PLANE_ALPHA_OPAQUE_BIT_KHR;
-    }
-
-    VkDisplaySurfaceCreateInfoKHR surfaceInfo{};
-    surfaceInfo.sType = VK_STRUCTURE_TYPE_DISPLAY_SURFACE_CREATE_INFO_KHR;
-    surfaceInfo.pNext = NULL;
-    surfaceInfo.flags = 0;
-    surfaceInfo.displayMode = displayMode;
-    surfaceInfo.planeIndex = bestPlaneIndex;
-    surfaceInfo.planeStackIndex =
-        pPlaneProperties[bestPlaneIndex].currentStackIndex;
-    surfaceInfo.transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-    surfaceInfo.globalAlpha = 1.0;
-    surfaceInfo.alphaMode = alphaMode;
-    surfaceInfo.imageExtent.width = this->width();
-    surfaceInfo.imageExtent.height = this->height();
-
-    vkCreateDisplayPlaneSurfaceKHR(inst, &surfaceInfo, NULL, &mVKSurface);
-
-    auto r = new VulkanRenderer(this);
-    r->init(idx);
-
-    return r;
-  };
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override {
     return instance_holder_get_instance(this->mVkInstanceHolder);
@@ -265,11 +100,7 @@ public:
   VkSurfaceKHR vk_surface() override { return mVKSurface; };
 
   void prepare() override { mDispatchTable.prepare(mDRMWindowRS); };
-  void finish() override {
-    mDispatchTable.wait_vblank(mDRMWindowRS);
-
-    // mDispatchTable.set_crtc(mDRMWindowRS);
-  };
+  void finish() override { mDispatchTable.finish(mDRMWindowRS); };
   int width() override { return mDispatchTable.width(mDRMWindowRS); };
   int height() override { return mDispatchTable.height(mDRMWindowRS); };
   bool should_close() override {

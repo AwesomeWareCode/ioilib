@@ -1,6 +1,6 @@
 use std::{
     ffi::CString,
-    os::raw::{c_char, c_void},
+    os::raw::{c_char},
     ptr::null_mut,
 };
 
