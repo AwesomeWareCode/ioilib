@@ -1,51 +1,42 @@
 use std::{
     ffi::{CStr, c_void},
     fs::{File, OpenOptions},
-    os::{
-        fd::AsRawFd,
-        raw::{c_char, c_int},
-        unix::fs::OpenOptionsExt,
-    },
+    os::{fd::AsRawFd, raw::c_char, unix::fs::OpenOptionsExt},
     sync::Arc,
 };
 
-use drm::control::{
-    self, AtomicCommitFlags, Device as ControlDevice, atomic::AtomicModeReq, connector::State,
-};
-use drm::{Device, control::PageFlipFlags};
+use drm::Device;
+use drm::control::{Device as ControlDevice, connector::State};
 
 use gbm::{BufferObjectFlags, Device as GBMDevice, Surface};
 use hashbrown::HashMap;
 
-// use input::event::{
-//     KeyboardEvent,
-//     pointer::{Axis, PointerScrollEvent},
-// };
-// use input::ffi::{libinput_event_keyboard_get_key, libinput_event_keyboard_get_key_state};
-// use input::{AsRaw, Libinput, LibinputInterface};
+use input::event::KeyboardEvent;
+use input::ffi::{libinput_event_keyboard_get_key, libinput_event_keyboard_get_key_state};
+use input::{AsRaw, Libinput, LibinputInterface};
 use libc::{O_RDONLY, O_RDWR, O_WRONLY};
 
-// struct InputInterface;
+struct InputInterface;
 
-// impl LibinputInterface for InputInterface {
-//     fn open_restricted(
-//         &mut self,
-//         path: &std::path::Path,
-//         flags: i32,
-//     ) -> Result<std::os::unix::prelude::OwnedFd, i32> {
-//         OpenOptions::new()
-//             .custom_flags(flags)
-//             .read((flags & O_RDONLY != 0) | (flags & O_RDWR != 0))
-//             .write((flags & O_WRONLY != 0) | (flags & O_RDWR != 0))
-//             .open(path)
-//             .map(|file| file.into())
-//             .map_err(|err| err.raw_os_error().unwrap())
-//     }
+impl LibinputInterface for InputInterface {
+    fn open_restricted(
+        &mut self,
+        path: &std::path::Path,
+        flags: i32,
+    ) -> Result<std::os::unix::prelude::OwnedFd, i32> {
+        OpenOptions::new()
+            .custom_flags(flags)
+            .read((flags & O_RDONLY != 0) | (flags & O_RDWR != 0))
+            .write((flags & O_WRONLY != 0) | (flags & O_RDWR != 0))
+            .open(path)
+            .map(|file| file.into())
+            .map_err(|err| err.raw_os_error().unwrap())
+    }
 
-//     fn close_restricted(&mut self, fd: std::os::unix::prelude::OwnedFd) {
-//         let _ = File::from(fd);
-//     }
-// }
+    fn close_restricted(&mut self, fd: std::os::unix::prelude::OwnedFd) {
+        let _ = File::from(fd);
+    }
+}
 
 #[derive(Debug)]
 struct Card(std::fs::File);
@@ -103,7 +94,7 @@ struct DRMWindow {
     crtc: drm::control::crtc::Handle,
     plane: drm::control::plane::Handle,
     framebuffers: HashMap<u64, drm::control::framebuffer::Handle>,
-    // input: Libinput,
+    input: Libinput,
     window: *mut c_void,
 }
 
@@ -136,12 +127,8 @@ impl DRMWindow {
             .unwrap()
             .iter()
             .filter(|plane_handle| {
-                let plane = card.get_plane(**plane_handle).unwrap();
-
-                let compatible_crtcs = handles.filter_crtcs(plane.possible_crtcs());
-
                 let properties = card.get_properties(**plane_handle).unwrap();
-                for (&id, &value) in properties.iter() {
+                for (&id, _) in properties.iter() {
                     let Ok(info) = card.get_property(id) else {
                         continue;
                     };
@@ -175,16 +162,8 @@ impl DRMWindow {
             )
             .unwrap();
 
-        // let mut input = Libinput::new_with_udev(InputInterface);
-        // input.udev_assign_seat("seat0").unwrap();
-
-        // let xkb_keymap = Keymap::new_from_names(
-        //     Context::new(ContextFlags::NO_FLAGS).unwrap(),
-        //     None,
-        //     CompileFlags::NO_FLAGS,
-        // )
-        // .unwrap();
-        // let xkb_state = xkbcommon_rs::State::new(xkb_keymap.clone());
+        let mut input = Libinput::new_with_udev(InputInterface);
+        input.udev_assign_seat("seat0").unwrap();
 
         Self {
             width,
@@ -196,7 +175,7 @@ impl DRMWindow {
             crtc,
             framebuffers: HashMap::new(),
             plane,
-            // input,
+            input,
             window,
             mouse_x: 0.0,
             mouse_y: 0.0,
@@ -204,56 +183,32 @@ impl DRMWindow {
     }
 
     unsafe extern "C" fn prepare(s: *mut Self) {
-        // (*s).input.dispatch().unwrap();
-        // for ev in &mut (*s).input {
-        //     match ev {
-        //         input::Event::Keyboard(keyboard_event) => match keyboard_event {
-        //             KeyboardEvent::Key(keyboard_key_event) => {
-        //                 let key = unsafe {
-        //                     libinput_event_keyboard_get_key(keyboard_key_event.as_raw() as *mut _)
-        //                 } + 8;
-        //                 let state = unsafe {
-        //                     libinput_event_keyboard_get_key_state(
-        //                         keyboard_key_event.as_raw() as *mut _
-        //                     )
-        //                 };
-        //                 drm_libinput_key_to_cpp((*s).window, key, state);
-        //             }
-        //             _ => {}
-        //         },
-        //         input::Event::Pointer(pointer_event) => match pointer_event {
-        //             input::event::PointerEvent::Motion(event) => {}
-        //             input::event::PointerEvent::MotionAbsolute(event) => {
-        //                 (*s).mouse_x = event.absolute_x() as f32;
-        //                 (*s).mouse_y = event.absolute_y() as f32;
-        //             }
-        //             input::event::PointerEvent::Button(event) => {
-        //                 drm_libinput_mouse_click_to_cpp(
-        //                     (*s).window,
-        //                     event.button() as u32,
-        //                     event.button_state() as u32,
-        //                 );
-        //             }
-        //             input::event::PointerEvent::ScrollWheel(event) => {
-        //                 event.scroll_value(Axis::Vertical);
-        //             }
-        //             input::event::PointerEvent::ScrollFinger(event) => {
-        //                 event.scroll_value(Axis::Vertical);
-        //             }
-        //             input::event::PointerEvent::ScrollContinuous(event) => {
-        //                 event.scroll_value(Axis::Vertical);
-        //             }
-        //             _ => {}
-        //         },
-        //         _ => {}
-        //     }
-        // }
+        (*s).input.dispatch().unwrap();
+        for ev in &mut (*s).input {
+            match ev {
+                input::Event::Keyboard(keyboard_event) => match keyboard_event {
+                    KeyboardEvent::Key(keyboard_key_event) => {
+                        let key = unsafe {
+                            libinput_event_keyboard_get_key(keyboard_key_event.as_raw() as *mut _)
+                        } + 8;
+                        let state = unsafe {
+                            libinput_event_keyboard_get_key_state(
+                                keyboard_key_event.as_raw() as *mut _
+                            )
+                        };
+                        drm_libinput_key_to_cpp((*s).window, key, state);
+                    }
+                    _ => {}
+                },
+                _ => {}
+            }
+        }
     }
     unsafe extern "C" fn finish(s: *mut Self) {
         (*s).gbm_device
             .wait_vblank(
-                drm::VblankWaitTarget::Absolute(1),
-                drm::VblankWaitFlags::empty(),
+                drm::VblankWaitTarget::Relative(1),
+                drm::VblankWaitFlags::NEXT_ON_MISS,
                 0,
                 0,
             )
@@ -264,7 +219,6 @@ impl DRMWindow {
             .gbm_device
             .0
             .as_raw_fd();
-        println!("returning {}", fd);
         return fd;
     }
     unsafe extern "C" fn connector_id(s: *mut Self) -> u32 {
@@ -334,5 +288,4 @@ extern "C" fn drm_window_dp_table() -> DRMWindowDispatchTable {
 
 unsafe extern "C" {
     fn drm_libinput_key_to_cpp(window: *mut c_void, key: u32, state: u32);
-    fn drm_libinput_mouse_click_to_cpp(window: *mut c_void, button: u32, state: u32);
 }

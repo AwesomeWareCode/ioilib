@@ -1,8 +1,27 @@
-#include "../../../../renderer/vulkan/vulkan.hpp"
-#include "../../../../renderer/vulkan/setup/vsetup.hpp"
 #include "window.hpp"
+#include "../../../../renderer/vulkan/setup/vsetup.hpp"
+#include "../../../../renderer/vulkan/vulkan.hpp"
+#include <cstdint>
 
-Renderer *DRMWindow::get_renderer(size_t idx) {
+DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
+                     int height)
+    : mFlags(flags), mDispatchTable(drm_window_dp_table()) {
+#ifdef IOILIB_DEBUG
+  mVkInstanceHolder = new_instance_holder(nullptr, true);
+#else
+  mVkInstanceHolder = new_instance_holder(nullptr, false);
+#endif
+
+  if (has_xkb()) {
+    mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    mXKBKeymap = xkb_keymap_new_from_names(mXKBContext, nullptr,
+                                           XKB_KEYMAP_COMPILE_NO_FLAGS);
+    mXKBState = xkb_state_new(mXKBKeymap);
+  }
+
+  tcgetattr(0, &mTermiosOld);
+  cfmakeraw(&mTermios);
+  tcsetattr(0, TCSANOW, &mTermios);
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   // enumerate physical devices to find the one matching the given
@@ -48,7 +67,6 @@ Renderer *DRMWindow::get_renderer(size_t idx) {
 
   mDRMWindowRS = new_drm_window(pciName, this);
 
-  // Get display property
   uint32_t displayPropertyCount = 0;
   vkGetPhysicalDeviceDisplayPropertiesKHR(physDevice, &displayPropertyCount,
                                           NULL);
@@ -57,9 +75,6 @@ Renderer *DRMWindow::get_renderer(size_t idx) {
   vkGetPhysicalDeviceDisplayPropertiesKHR(physDevice, &displayPropertyCount,
                                           pDisplayProperties);
 
-  println("displayPropertyCount: {}", displayPropertyCount);
-
-  // Get plane property
   uint32_t planePropertyCount;
   vkGetPhysicalDeviceDisplayPlanePropertiesKHR(physDevice, &planePropertyCount,
                                                NULL);
@@ -67,8 +82,6 @@ Renderer *DRMWindow::get_renderer(size_t idx) {
       new VkDisplayPlanePropertiesKHR[planePropertyCount];
   vkGetPhysicalDeviceDisplayPlanePropertiesKHR(physDevice, &planePropertyCount,
                                                pPlaneProperties);
-
-  println("planePropertyCount: {}", planePropertyCount);
 
   VkDisplayKHR display = VK_NULL_HANDLE;
   VkDisplayModeKHR displayMode;
@@ -152,22 +165,25 @@ Renderer *DRMWindow::get_renderer(size_t idx) {
     alphaMode = VK_DISPLAY_PLANE_ALPHA_OPAQUE_BIT_KHR;
   }
 
-  VkDisplaySurfaceCreateInfoKHR surfaceInfo{};
-  surfaceInfo.sType = VK_STRUCTURE_TYPE_DISPLAY_SURFACE_CREATE_INFO_KHR;
-  surfaceInfo.pNext = NULL;
-  surfaceInfo.flags = 0;
-  surfaceInfo.displayMode = displayMode;
-  surfaceInfo.planeIndex = bestPlaneIndex;
-  surfaceInfo.planeStackIndex =
-      pPlaneProperties[bestPlaneIndex].currentStackIndex;
-  surfaceInfo.transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
-  surfaceInfo.globalAlpha = 1.0;
-  surfaceInfo.alphaMode = alphaMode;
-  surfaceInfo.imageExtent.width = this->width();
-  surfaceInfo.imageExtent.height = this->height();
+  VkDisplaySurfaceCreateInfoKHR surfaceInfo{
+      .sType = VK_STRUCTURE_TYPE_DISPLAY_SURFACE_CREATE_INFO_KHR,
+      .pNext = NULL,
+      .flags = 0,
+      .displayMode = displayMode,
+      .planeIndex = bestPlaneIndex,
+      .planeStackIndex = pPlaneProperties[bestPlaneIndex].currentStackIndex,
+      .transform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR,
+      .globalAlpha = 1.0,
+      .alphaMode = alphaMode,
+      .imageExtent = {
+          .width = (uint32_t)this->width(),
+          .height = (uint32_t)this->height(),
+      }};
 
   vkCreateDisplayPlaneSurfaceKHR(inst, &surfaceInfo, NULL, &mVKSurface);
+}
 
+Renderer *DRMWindow::get_renderer(size_t idx) {
   auto r = new VulkanRenderer(this);
   r->init(idx);
 

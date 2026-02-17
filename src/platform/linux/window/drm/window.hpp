@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <ioilib/window.hpp>
 #include <optional>
+#include <termios.h>
 #include <vector>
 #include <vulkan/vulkan_core.h>
 #include <xkbcommon/xkbcommon.h>
@@ -45,28 +46,10 @@ class DRMWindow : public DesktopPlatform {
 
   PFN_vkGetDrmDisplayEXT mVkGetDrmDisplayEXT = nullptr;
 
-  DRMWindow(std::string title, WindowFlags flags, int width, int height)
-      : mFlags(flags), mDispatchTable(drm_window_dp_table()) {
-    // in Debug mode, we want to request validation layers.
-#ifdef IOILIB_DEBUG
-#define ENABLE_VALIDATION true
-#else
-#define ENABLE_VALIDATION false
-#endif
+  struct termios mTermios;
+  struct termios mTermiosOld;
 
-    println("debug build: {}", ENABLE_VALIDATION ? "true" : "false");
-#ifdef IOILIB_DEBUG
-    mVkInstanceHolder = new_instance_holder(nullptr, true);
-#else
-    mVkInstanceHolder = new_instance_holder(nullptr, false);
-#endif
-    if (has_xkb()) {
-      mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
-      mXKBKeymap = xkb_keymap_new_from_names(mXKBContext, nullptr,
-                                             XKB_KEYMAP_COMPILE_NO_FLAGS);
-      mXKBState = xkb_state_new(mXKBKeymap);
-    }
-  }
+  DRMWindow(std::string title, WindowFlags flags, int width, int height);
 
 public:
   struct xkb_context *mXKBContext = nullptr;
@@ -87,7 +70,11 @@ public:
       return d;
     }
   }
-  ~DRMWindow() { drop_drm_window(mDRMWindowRS); };
+  ~DRMWindow() override {
+    drop_drm_window(mDRMWindowRS);
+    tcflush(0, TCIOFLUSH);
+    tcsetattr(0, TCSANOW, &mTermiosOld);
+  };
   DRMWindow(const DRMWindow &) = delete;
   DRMWindow &operator=(const DRMWindow &) = delete;
 
