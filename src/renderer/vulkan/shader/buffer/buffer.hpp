@@ -1,6 +1,6 @@
 #include "../../vulkan.hpp"
+#include "../../vulkan_functions.h"
 #include <memory>
-#include <vulkan/vulkan_core.h>
 #pragma once
 
 class Buffer {

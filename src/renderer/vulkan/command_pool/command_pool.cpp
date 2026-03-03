@@ -1,12 +1,9 @@
 #include "command_pool.hpp"
 #include "../setup/vsetup.hpp"
-#include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
+#include "../vulkan_functions.h"
 #include <cassert>
 #include <cstdint>
-#include <cstdlib>
-#include <memory>
-#include <vulkan/vulkan_core.h>
+#include <ioilib/utils/panic.hpp>
 
 CommandPool *CommandPool::create(VulkanRenderer *r) {
   CommandPool *th = new CommandPool();

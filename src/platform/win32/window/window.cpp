@@ -1,13 +1,12 @@
+#include "../../../renderer/vulkan/vulkan.hpp"
 #include <cassert>
 #include <cstddef>
-// #include <minwindef.h>
-#include "../../../renderer/vulkan/vulkan.hpp"
 
-#include "ioilib/utils/print.hpp"
 #include "ioilib/window.hpp"
 #include "window.hpp"
 #include <errhandlingapi.h>
 #include <ioilib/utils/panic.hpp>
+#include <ioilib/utils/print.hpp>
 #include <libloaderapi.h>
 #include <string>
 #include <vulkan/vulkan_win32.h>
@@ -15,7 +14,7 @@
 #include <winuser.h>
 
 #define VK_USE_PLATFORM_WIN32_KHR
-#include <vulkan/vulkan.h>
+#include "../../../renderer/vulkan/vulkan_functions.h"
 
 Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
                          int height) {
@@ -98,6 +97,10 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
+  if (!load_vulkan_functions(inst)) {
+    panic("Vulkan Library (vulkan-1.dll) not found. Note that OpenGL is not "
+          "yet supported.");
+  };
 
   VkWin32SurfaceCreateInfoKHR createInfo{
       .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,

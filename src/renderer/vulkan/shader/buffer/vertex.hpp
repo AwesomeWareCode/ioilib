@@ -1,9 +1,7 @@
 #pragma once
 
 #include "buffer.hpp"
-#include "ioilib/renderer.hpp"
 #include <ioilib/types.hpp>
-#include <vulkan/vulkan_core.h>
 
 class VulkanRenderer;
 

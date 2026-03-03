@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../vulkan.hpp"
+#include "../vulkan_functions.h"
 #include "buffer/uniform.hpp"
 #include "buffer/vertex.hpp"
 #include <ioilib/shader.hpp>
@@ -8,7 +9,6 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 class VulkanShader : public Shader, public HasVulkanRenderer {
   std::string vertShader;

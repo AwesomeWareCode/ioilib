@@ -4,6 +4,7 @@
 #include "../setup/vsetup.hpp"
 #include "../shader/shader.hpp"
 #include "../vulkan.hpp"
+#include "../vulkan_functions.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
@@ -15,7 +16,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 const auto now = std::chrono::system_clock::now();
 

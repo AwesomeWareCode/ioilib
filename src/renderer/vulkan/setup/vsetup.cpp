@@ -1,6 +1,6 @@
 #include "vsetup.hpp"
+#include "../vulkan_functions.h"
 #include <cstdlib>
-#include <vulkan/vulkan_core.h>
 
 VSetup *VSetup::create(VulkanRenderer *renderer, size_t idx) {
   VSetup *th = new VSetup();

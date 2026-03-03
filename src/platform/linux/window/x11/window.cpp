@@ -1,6 +1,7 @@
 #ifdef IOILIB_DEBUG
 #include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
+#include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
@@ -11,7 +12,6 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
-#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_xcb.h>
 #include <xcb/xcb.h>
 #include <xcb/xcb_icccm.h>
@@ -92,6 +92,10 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
+  if (!load_vulkan_functions(inst)) {
+    panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
+          "yet supported.");
+  };
 
   PFN_vkCreateXcbSurfaceKHR fpCreateXcbSurfaceKHR =
       (PFN_vkCreateXcbSurfaceKHR)vkGetInstanceProcAddr(inst,

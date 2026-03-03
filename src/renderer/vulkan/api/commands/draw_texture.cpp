@@ -2,7 +2,6 @@
 #include "../../vulkan.hpp"
 #include "../vkcmd.hpp"
 #include <list>
-#include <vulkan/vulkan_core.h>
 
 class draw_texture_state {
 public:

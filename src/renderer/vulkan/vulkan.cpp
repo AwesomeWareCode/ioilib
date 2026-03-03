@@ -1,13 +1,13 @@
 #include "vulkan.hpp"
 #include "command_pool/command_pool.hpp"
-#include "ioilib/window.hpp"
 #include "setup/vsetup.hpp"
 #include "shader/shader.hpp"
 #include "texture/texture.hpp"
+#include "vulkan_functions.h"
 #include <cassert>
 #include <cstddef>
+#include <ioilib/utils/print.hpp>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 static VkSemaphoreCreateInfo semaphoreInfo{
     .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
@@ -32,9 +32,15 @@ void VulkanRenderer::init(size_t idx) {
   auto device = setup()->logical_device();
   auto physDevice = setup()->physical_device();
 
+  VmaVulkanFunctions vkFunctions = {
+      ._vkGetInstanceProcAddr = IL_VK_TABLE._vkGetInstanceProcAddr,
+      ._vkGetDeviceProcAddr = IL_VK_TABLE._vkGetDeviceProcAddr,
+  };
+
   VmaAllocatorCreateInfo vmaInfo = {
       .physicalDevice = physDevice,
       .device = device,
+      .pVulkanFunctions = &vkFunctions,
       .instance = inst,
   };
 

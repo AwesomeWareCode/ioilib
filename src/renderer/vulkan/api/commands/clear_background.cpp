@@ -1,7 +1,7 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
-#include <vulkan/vulkan_core.h>
+#include "../../vulkan_functions.h"
 
 void VulkanRenderer::clear_command_execute(VRC cmd) {
   Color color = cmd.variant.a.color;

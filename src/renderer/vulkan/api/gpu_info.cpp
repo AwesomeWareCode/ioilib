@@ -1,9 +1,7 @@
 #include "../../../platform/shared/window.hpp"
 #include "../setup/vsetup.hpp"
-#include "ioilib/utils/print.hpp"
 #include "ioilib/window.hpp"
 #include <cstdlib>
-#include <vulkan/vulkan_core.h>
 
 std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
   std::vector<GPUInfo> gpus;

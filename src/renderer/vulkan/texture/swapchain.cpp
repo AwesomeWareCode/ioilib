@@ -1,9 +1,9 @@
 #include "../setup/vsetup.hpp"
+#include "../vulkan_functions.h"
 #include "ioilib/utils/print.hpp"
 #include "texture.hpp"
 #include <cstddef>
 #include <cstdint>
-#include <vulkan/vulkan_core.h>
 
 Swapchain *Swapchain::create(VulkanRenderer *renderer) {
   Swapchain *th = new Swapchain(renderer);

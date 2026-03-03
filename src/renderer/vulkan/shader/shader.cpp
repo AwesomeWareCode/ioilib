@@ -1,6 +1,7 @@
 #include "shader.hpp"
 #include "../setup/vsetup.hpp"
 #include "../texture/texture.hpp"
+#include "../vulkan_functions.h"
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
@@ -11,7 +12,6 @@
 #include <glslang_c_shader_types.h>
 #include <resource_limits_c.h>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 // compile source to spir-v
 std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,

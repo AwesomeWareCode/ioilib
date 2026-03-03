@@ -3,7 +3,6 @@
 #include <array>
 #include <cstdint>
 #include <cstring>
-#include <vulkan/vulkan_core.h>
 
 VkVertexInputBindingDescription Vertex::binding_desc() {
   VkVertexInputBindingDescription desc{

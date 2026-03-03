@@ -1,6 +1,6 @@
 #include "window.hpp"
-#include "../../../../renderer/vulkan/setup/vsetup.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
+#include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
@@ -161,6 +161,10 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
+  if (!load_vulkan_functions(inst)) {
+    panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
+          "yet supported.");
+  };
 
   VkWaylandSurfaceCreateInfoKHR createInfo = (VkWaylandSurfaceCreateInfoKHR){
       .sType = VK_STRUCTURE_TYPE_WAYLAND_SURFACE_CREATE_INFO_KHR,
@@ -168,6 +172,10 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
       .flags = 0,
       .display = mDisplay,
       .surface = mSurface};
+
+  PFN_vkCreateWaylandSurfaceKHR vkCreateWaylandSurfaceKHR =
+      (PFN_vkCreateWaylandSurfaceKHR)vkGetInstanceProcAddr(
+          inst, "vkCreateWaylandSurfaceKHR");
 
   VK_CMD(vkCreateWaylandSurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 
@@ -200,7 +208,7 @@ bool WaylandWindow::should_close() {
 // vkb::Instance WaylandWindow::vkb() { return this->mVKBInst; }
 VkInstance WaylandWindow::vk_instance() {
   return instance_holder_get_instance(this->mVkInstanceHolder);
-}
+};
 VkSurfaceKHR WaylandWindow::vk_surface() { return this->mVKSurface; }
 int WaylandWindow::width() { return this->mWidth; }
 int WaylandWindow::height() { return this->mHeight; }

@@ -3,13 +3,13 @@
 #include "../shader/shader.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
-#include "ioilib/types.hpp"
+#include "../vulkan_functions.h"
 #include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
-#include <vulkan/vulkan_core.h>
+#include <ioilib/types.hpp>
+#include <ioilib/utils/panic.hpp>
 
 static VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO{
     .sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,

@@ -1,5 +1,4 @@
 #include "../../../shared/window.hpp"
-#include "../xkb.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdint>
@@ -7,8 +6,14 @@
 #include <optional>
 #include <termios.h>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 #include <xkbcommon/xkbcommon.h>
+
+/* ignore clang's warnings about these being "unused imports", they need to be
+ * placed here to avoid macro conflicts */
+#include "../../../../renderer/vulkan/setup/vsetup.hpp"
+#include "../../../../renderer/vulkan/vulkan.hpp"
+
+#include "../../../../renderer/vulkan/vulkan_functions.h"
 
 extern "C" {
 typedef struct drm_window_rs_t drm_window_rs;

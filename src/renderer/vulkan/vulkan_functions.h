@@ -1,0 +1,1895 @@
+#pragma once
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include <vulkan/vulkan_core.h>
+
+typedef struct ioilib_vulkan_table_t {
+  PFN_vkCreateInstance _vkCreateInstance;
+  PFN_vkDestroyInstance _vkDestroyInstance;
+  PFN_vkEnumeratePhysicalDevices _vkEnumeratePhysicalDevices;
+  PFN_vkGetPhysicalDeviceFeatures _vkGetPhysicalDeviceFeatures;
+  PFN_vkGetPhysicalDeviceFormatProperties _vkGetPhysicalDeviceFormatProperties;
+  PFN_vkGetPhysicalDeviceImageFormatProperties
+      _vkGetPhysicalDeviceImageFormatProperties;
+  PFN_vkGetPhysicalDeviceProperties _vkGetPhysicalDeviceProperties;
+  PFN_vkGetPhysicalDeviceQueueFamilyProperties
+      _vkGetPhysicalDeviceQueueFamilyProperties;
+  PFN_vkGetPhysicalDeviceMemoryProperties _vkGetPhysicalDeviceMemoryProperties;
+  PFN_vkGetInstanceProcAddr _vkGetInstanceProcAddr;
+  PFN_vkGetDeviceProcAddr _vkGetDeviceProcAddr;
+  PFN_vkCreateDevice _vkCreateDevice;
+  PFN_vkDestroyDevice _vkDestroyDevice;
+  PFN_vkEnumerateInstanceExtensionProperties
+      _vkEnumerateInstanceExtensionProperties;
+  PFN_vkEnumerateDeviceExtensionProperties
+      _vkEnumerateDeviceExtensionProperties;
+  PFN_vkEnumerateInstanceLayerProperties _vkEnumerateInstanceLayerProperties;
+  PFN_vkEnumerateDeviceLayerProperties _vkEnumerateDeviceLayerProperties;
+  PFN_vkGetDeviceQueue _vkGetDeviceQueue;
+  PFN_vkQueueSubmit _vkQueueSubmit;
+  PFN_vkQueueWaitIdle _vkQueueWaitIdle;
+  PFN_vkDeviceWaitIdle _vkDeviceWaitIdle;
+  PFN_vkAllocateMemory _vkAllocateMemory;
+  PFN_vkFreeMemory _vkFreeMemory;
+  PFN_vkMapMemory _vkMapMemory;
+  PFN_vkUnmapMemory _vkUnmapMemory;
+  PFN_vkFlushMappedMemoryRanges _vkFlushMappedMemoryRanges;
+  PFN_vkInvalidateMappedMemoryRanges _vkInvalidateMappedMemoryRanges;
+  PFN_vkGetDeviceMemoryCommitment _vkGetDeviceMemoryCommitment;
+  PFN_vkBindBufferMemory _vkBindBufferMemory;
+  PFN_vkBindImageMemory _vkBindImageMemory;
+  PFN_vkGetBufferMemoryRequirements _vkGetBufferMemoryRequirements;
+  PFN_vkGetImageMemoryRequirements _vkGetImageMemoryRequirements;
+  PFN_vkGetImageSparseMemoryRequirements _vkGetImageSparseMemoryRequirements;
+  PFN_vkGetPhysicalDeviceSparseImageFormatProperties
+      _vkGetPhysicalDeviceSparseImageFormatProperties;
+  PFN_vkQueueBindSparse _vkQueueBindSparse;
+  PFN_vkCreateFence _vkCreateFence;
+  PFN_vkDestroyFence _vkDestroyFence;
+  PFN_vkResetFences _vkResetFences;
+  PFN_vkGetFenceStatus _vkGetFenceStatus;
+  PFN_vkWaitForFences _vkWaitForFences;
+  PFN_vkCreateSemaphore _vkCreateSemaphore;
+  PFN_vkDestroySemaphore _vkDestroySemaphore;
+  PFN_vkCreateQueryPool _vkCreateQueryPool;
+  PFN_vkDestroyQueryPool _vkDestroyQueryPool;
+  PFN_vkGetQueryPoolResults _vkGetQueryPoolResults;
+  PFN_vkCreateBuffer _vkCreateBuffer;
+  PFN_vkDestroyBuffer _vkDestroyBuffer;
+  PFN_vkCreateImage _vkCreateImage;
+  PFN_vkDestroyImage _vkDestroyImage;
+  PFN_vkGetImageSubresourceLayout _vkGetImageSubresourceLayout;
+  PFN_vkCreateImageView _vkCreateImageView;
+  PFN_vkDestroyImageView _vkDestroyImageView;
+  PFN_vkCreateCommandPool _vkCreateCommandPool;
+  PFN_vkDestroyCommandPool _vkDestroyCommandPool;
+  PFN_vkResetCommandPool _vkResetCommandPool;
+  PFN_vkAllocateCommandBuffers _vkAllocateCommandBuffers;
+  PFN_vkFreeCommandBuffers _vkFreeCommandBuffers;
+  PFN_vkBeginCommandBuffer _vkBeginCommandBuffer;
+  PFN_vkEndCommandBuffer _vkEndCommandBuffer;
+  PFN_vkResetCommandBuffer _vkResetCommandBuffer;
+  PFN_vkCmdCopyBuffer _vkCmdCopyBuffer;
+  PFN_vkCmdCopyImage _vkCmdCopyImage;
+  PFN_vkCmdCopyBufferToImage _vkCmdCopyBufferToImage;
+  PFN_vkCmdCopyImageToBuffer _vkCmdCopyImageToBuffer;
+  PFN_vkCmdUpdateBuffer _vkCmdUpdateBuffer;
+  PFN_vkCmdFillBuffer _vkCmdFillBuffer;
+  PFN_vkCmdPipelineBarrier _vkCmdPipelineBarrier;
+  PFN_vkCmdBeginQuery _vkCmdBeginQuery;
+  PFN_vkCmdEndQuery _vkCmdEndQuery;
+  PFN_vkCmdResetQueryPool _vkCmdResetQueryPool;
+  PFN_vkCmdWriteTimestamp _vkCmdWriteTimestamp;
+  PFN_vkCmdCopyQueryPoolResults _vkCmdCopyQueryPoolResults;
+  PFN_vkCmdExecuteCommands _vkCmdExecuteCommands;
+  PFN_vkCreateEvent _vkCreateEvent;
+  PFN_vkDestroyEvent _vkDestroyEvent;
+  PFN_vkGetEventStatus _vkGetEventStatus;
+  PFN_vkSetEvent _vkSetEvent;
+  PFN_vkResetEvent _vkResetEvent;
+  PFN_vkCreateBufferView _vkCreateBufferView;
+  PFN_vkDestroyBufferView _vkDestroyBufferView;
+  PFN_vkCreateShaderModule _vkCreateShaderModule;
+  PFN_vkDestroyShaderModule _vkDestroyShaderModule;
+  PFN_vkCreatePipelineCache _vkCreatePipelineCache;
+  PFN_vkDestroyPipelineCache _vkDestroyPipelineCache;
+  PFN_vkGetPipelineCacheData _vkGetPipelineCacheData;
+  PFN_vkMergePipelineCaches _vkMergePipelineCaches;
+  PFN_vkCreateComputePipelines _vkCreateComputePipelines;
+  PFN_vkDestroyPipeline _vkDestroyPipeline;
+  PFN_vkCreatePipelineLayout _vkCreatePipelineLayout;
+  PFN_vkDestroyPipelineLayout _vkDestroyPipelineLayout;
+  PFN_vkCreateSampler _vkCreateSampler;
+  PFN_vkDestroySampler _vkDestroySampler;
+  PFN_vkCreateDescriptorSetLayout _vkCreateDescriptorSetLayout;
+  PFN_vkDestroyDescriptorSetLayout _vkDestroyDescriptorSetLayout;
+  PFN_vkCreateDescriptorPool _vkCreateDescriptorPool;
+  PFN_vkDestroyDescriptorPool _vkDestroyDescriptorPool;
+  PFN_vkResetDescriptorPool _vkResetDescriptorPool;
+  PFN_vkAllocateDescriptorSets _vkAllocateDescriptorSets;
+  PFN_vkFreeDescriptorSets _vkFreeDescriptorSets;
+  PFN_vkUpdateDescriptorSets _vkUpdateDescriptorSets;
+  PFN_vkCmdBindPipeline _vkCmdBindPipeline;
+  PFN_vkCmdBindDescriptorSets _vkCmdBindDescriptorSets;
+  PFN_vkCmdClearColorImage _vkCmdClearColorImage;
+  PFN_vkCmdDispatch _vkCmdDispatch;
+  PFN_vkCmdDispatchIndirect _vkCmdDispatchIndirect;
+  PFN_vkCmdSetEvent _vkCmdSetEvent;
+  PFN_vkCmdResetEvent _vkCmdResetEvent;
+  PFN_vkCmdWaitEvents _vkCmdWaitEvents;
+  PFN_vkCmdPushConstants _vkCmdPushConstants;
+  PFN_vkCreateGraphicsPipelines _vkCreateGraphicsPipelines;
+  PFN_vkCreateFramebuffer _vkCreateFramebuffer;
+  PFN_vkDestroyFramebuffer _vkDestroyFramebuffer;
+  PFN_vkCreateRenderPass _vkCreateRenderPass;
+  PFN_vkDestroyRenderPass _vkDestroyRenderPass;
+  PFN_vkGetRenderAreaGranularity _vkGetRenderAreaGranularity;
+  PFN_vkCmdSetViewport _vkCmdSetViewport;
+  PFN_vkCmdSetScissor _vkCmdSetScissor;
+  PFN_vkCmdSetLineWidth _vkCmdSetLineWidth;
+  PFN_vkCmdSetDepthBias _vkCmdSetDepthBias;
+  PFN_vkCmdSetBlendConstants _vkCmdSetBlendConstants;
+  PFN_vkCmdSetDepthBounds _vkCmdSetDepthBounds;
+  PFN_vkCmdSetStencilCompareMask _vkCmdSetStencilCompareMask;
+  PFN_vkCmdSetStencilWriteMask _vkCmdSetStencilWriteMask;
+  PFN_vkCmdSetStencilReference _vkCmdSetStencilReference;
+  PFN_vkCmdBindIndexBuffer _vkCmdBindIndexBuffer;
+  PFN_vkCmdBindVertexBuffers _vkCmdBindVertexBuffers;
+  PFN_vkCmdDraw _vkCmdDraw;
+  PFN_vkCmdDrawIndexed _vkCmdDrawIndexed;
+  PFN_vkCmdDrawIndirect _vkCmdDrawIndirect;
+  PFN_vkCmdDrawIndexedIndirect _vkCmdDrawIndexedIndirect;
+  PFN_vkCmdBlitImage _vkCmdBlitImage;
+  PFN_vkCmdClearDepthStencilImage _vkCmdClearDepthStencilImage;
+  PFN_vkCmdClearAttachments _vkCmdClearAttachments;
+  PFN_vkCmdResolveImage _vkCmdResolveImage;
+  PFN_vkCmdBeginRenderPass _vkCmdBeginRenderPass;
+  PFN_vkCmdNextSubpass _vkCmdNextSubpass;
+  PFN_vkCmdEndRenderPass _vkCmdEndRenderPass;
+  PFN_vkEnumerateInstanceVersion _vkEnumerateInstanceVersion;
+  PFN_vkBindBufferMemory2 _vkBindBufferMemory2;
+  PFN_vkBindImageMemory2 _vkBindImageMemory2;
+  PFN_vkGetDeviceGroupPeerMemoryFeatures _vkGetDeviceGroupPeerMemoryFeatures;
+  PFN_vkCmdSetDeviceMask _vkCmdSetDeviceMask;
+  PFN_vkEnumeratePhysicalDeviceGroups _vkEnumeratePhysicalDeviceGroups;
+  PFN_vkGetImageMemoryRequirements2 _vkGetImageMemoryRequirements2;
+  PFN_vkGetBufferMemoryRequirements2 _vkGetBufferMemoryRequirements2;
+  PFN_vkGetImageSparseMemoryRequirements2 _vkGetImageSparseMemoryRequirements2;
+  PFN_vkGetPhysicalDeviceFeatures2 _vkGetPhysicalDeviceFeatures2;
+  PFN_vkGetPhysicalDeviceProperties2 _vkGetPhysicalDeviceProperties2;
+  PFN_vkGetPhysicalDeviceFormatProperties2
+      _vkGetPhysicalDeviceFormatProperties2;
+  PFN_vkGetPhysicalDeviceImageFormatProperties2
+      _vkGetPhysicalDeviceImageFormatProperties2;
+  PFN_vkGetPhysicalDeviceQueueFamilyProperties2
+      _vkGetPhysicalDeviceQueueFamilyProperties2;
+  PFN_vkGetPhysicalDeviceMemoryProperties2
+      _vkGetPhysicalDeviceMemoryProperties2;
+  PFN_vkGetPhysicalDeviceSparseImageFormatProperties2
+      _vkGetPhysicalDeviceSparseImageFormatProperties2;
+  PFN_vkTrimCommandPool _vkTrimCommandPool;
+  PFN_vkGetDeviceQueue2 _vkGetDeviceQueue2;
+  PFN_vkGetPhysicalDeviceExternalBufferProperties
+      _vkGetPhysicalDeviceExternalBufferProperties;
+  PFN_vkGetPhysicalDeviceExternalFenceProperties
+      _vkGetPhysicalDeviceExternalFenceProperties;
+  PFN_vkGetPhysicalDeviceExternalSemaphoreProperties
+      _vkGetPhysicalDeviceExternalSemaphoreProperties;
+  PFN_vkCmdDispatchBase _vkCmdDispatchBase;
+  PFN_vkCreateDescriptorUpdateTemplate _vkCreateDescriptorUpdateTemplate;
+  PFN_vkDestroyDescriptorUpdateTemplate _vkDestroyDescriptorUpdateTemplate;
+  PFN_vkUpdateDescriptorSetWithTemplate _vkUpdateDescriptorSetWithTemplate;
+  PFN_vkGetDescriptorSetLayoutSupport _vkGetDescriptorSetLayoutSupport;
+  PFN_vkCreateSamplerYcbcrConversion _vkCreateSamplerYcbcrConversion;
+  PFN_vkDestroySamplerYcbcrConversion _vkDestroySamplerYcbcrConversion;
+  PFN_vkResetQueryPool _vkResetQueryPool;
+  PFN_vkGetSemaphoreCounterValue _vkGetSemaphoreCounterValue;
+  PFN_vkWaitSemaphores _vkWaitSemaphores;
+  PFN_vkSignalSemaphore _vkSignalSemaphore;
+  PFN_vkGetBufferDeviceAddress _vkGetBufferDeviceAddress;
+  PFN_vkGetBufferOpaqueCaptureAddress _vkGetBufferOpaqueCaptureAddress;
+  PFN_vkGetDeviceMemoryOpaqueCaptureAddress
+      _vkGetDeviceMemoryOpaqueCaptureAddress;
+  PFN_vkCmdDrawIndirectCount _vkCmdDrawIndirectCount;
+  PFN_vkCmdDrawIndexedIndirectCount _vkCmdDrawIndexedIndirectCount;
+  PFN_vkCreateRenderPass2 _vkCreateRenderPass2;
+  PFN_vkCmdBeginRenderPass2 _vkCmdBeginRenderPass2;
+  PFN_vkCmdNextSubpass2 _vkCmdNextSubpass2;
+  PFN_vkCmdEndRenderPass2 _vkCmdEndRenderPass2;
+  PFN_vkGetPhysicalDeviceToolProperties _vkGetPhysicalDeviceToolProperties;
+  PFN_vkCreatePrivateDataSlot _vkCreatePrivateDataSlot;
+  PFN_vkDestroyPrivateDataSlot _vkDestroyPrivateDataSlot;
+  PFN_vkSetPrivateData _vkSetPrivateData;
+  PFN_vkGetPrivateData _vkGetPrivateData;
+  PFN_vkCmdPipelineBarrier2 _vkCmdPipelineBarrier2;
+  PFN_vkCmdWriteTimestamp2 _vkCmdWriteTimestamp2;
+  PFN_vkQueueSubmit2 _vkQueueSubmit2;
+  PFN_vkCmdCopyBuffer2 _vkCmdCopyBuffer2;
+  PFN_vkCmdCopyImage2 _vkCmdCopyImage2;
+  PFN_vkCmdCopyBufferToImage2 _vkCmdCopyBufferToImage2;
+  PFN_vkCmdCopyImageToBuffer2 _vkCmdCopyImageToBuffer2;
+  PFN_vkGetDeviceBufferMemoryRequirements _vkGetDeviceBufferMemoryRequirements;
+  PFN_vkGetDeviceImageMemoryRequirements _vkGetDeviceImageMemoryRequirements;
+  PFN_vkGetDeviceImageSparseMemoryRequirements
+      _vkGetDeviceImageSparseMemoryRequirements;
+  PFN_vkCmdSetEvent2 _vkCmdSetEvent2;
+  PFN_vkCmdResetEvent2 _vkCmdResetEvent2;
+  PFN_vkCmdWaitEvents2 _vkCmdWaitEvents2;
+  PFN_vkCmdBlitImage2 _vkCmdBlitImage2;
+  PFN_vkCmdResolveImage2 _vkCmdResolveImage2;
+  PFN_vkCmdBeginRendering _vkCmdBeginRendering;
+  PFN_vkCmdEndRendering _vkCmdEndRendering;
+  PFN_vkCmdSetCullMode _vkCmdSetCullMode;
+  PFN_vkCmdSetFrontFace _vkCmdSetFrontFace;
+  PFN_vkCmdSetPrimitiveTopology _vkCmdSetPrimitiveTopology;
+  PFN_vkCmdSetViewportWithCount _vkCmdSetViewportWithCount;
+  PFN_vkCmdSetScissorWithCount _vkCmdSetScissorWithCount;
+  PFN_vkCmdBindVertexBuffers2 _vkCmdBindVertexBuffers2;
+  PFN_vkCmdSetDepthTestEnable _vkCmdSetDepthTestEnable;
+  PFN_vkCmdSetDepthWriteEnable _vkCmdSetDepthWriteEnable;
+  PFN_vkCmdSetDepthCompareOp _vkCmdSetDepthCompareOp;
+  PFN_vkCmdSetDepthBoundsTestEnable _vkCmdSetDepthBoundsTestEnable;
+  PFN_vkCmdSetStencilTestEnable _vkCmdSetStencilTestEnable;
+  PFN_vkCmdSetStencilOp _vkCmdSetStencilOp;
+  PFN_vkCmdSetRasterizerDiscardEnable _vkCmdSetRasterizerDiscardEnable;
+  PFN_vkCmdSetDepthBiasEnable _vkCmdSetDepthBiasEnable;
+  PFN_vkCmdSetPrimitiveRestartEnable _vkCmdSetPrimitiveRestartEnable;
+  PFN_vkMapMemory2 _vkMapMemory2;
+  PFN_vkUnmapMemory2 _vkUnmapMemory2;
+  PFN_vkGetDeviceImageSubresourceLayout _vkGetDeviceImageSubresourceLayout;
+  PFN_vkGetImageSubresourceLayout2 _vkGetImageSubresourceLayout2;
+  PFN_vkCopyMemoryToImage _vkCopyMemoryToImage;
+  PFN_vkCopyImageToMemory _vkCopyImageToMemory;
+  PFN_vkCopyImageToImage _vkCopyImageToImage;
+  PFN_vkTransitionImageLayout _vkTransitionImageLayout;
+  PFN_vkCmdPushDescriptorSet _vkCmdPushDescriptorSet;
+  PFN_vkCmdPushDescriptorSetWithTemplate _vkCmdPushDescriptorSetWithTemplate;
+  PFN_vkCmdBindDescriptorSets2 _vkCmdBindDescriptorSets2;
+  PFN_vkCmdPushConstants2 _vkCmdPushConstants2;
+  PFN_vkCmdPushDescriptorSet2 _vkCmdPushDescriptorSet2;
+  PFN_vkCmdPushDescriptorSetWithTemplate2 _vkCmdPushDescriptorSetWithTemplate2;
+  PFN_vkCmdSetLineStipple _vkCmdSetLineStipple;
+  PFN_vkCmdBindIndexBuffer2 _vkCmdBindIndexBuffer2;
+  PFN_vkGetRenderingAreaGranularity _vkGetRenderingAreaGranularity;
+  PFN_vkCmdSetRenderingAttachmentLocations
+      _vkCmdSetRenderingAttachmentLocations;
+  PFN_vkCmdSetRenderingInputAttachmentIndices
+      _vkCmdSetRenderingInputAttachmentIndices;
+  PFN_vkDestroySurfaceKHR _vkDestroySurfaceKHR;
+  PFN_vkGetPhysicalDeviceSurfaceSupportKHR
+      _vkGetPhysicalDeviceSurfaceSupportKHR;
+  PFN_vkGetPhysicalDeviceSurfaceCapabilitiesKHR
+      _vkGetPhysicalDeviceSurfaceCapabilitiesKHR;
+  PFN_vkGetPhysicalDeviceSurfaceFormatsKHR
+      _vkGetPhysicalDeviceSurfaceFormatsKHR;
+  PFN_vkGetPhysicalDeviceSurfacePresentModesKHR
+      _vkGetPhysicalDeviceSurfacePresentModesKHR;
+  PFN_vkCreateSwapchainKHR _vkCreateSwapchainKHR;
+  PFN_vkDestroySwapchainKHR _vkDestroySwapchainKHR;
+  PFN_vkGetSwapchainImagesKHR _vkGetSwapchainImagesKHR;
+  PFN_vkAcquireNextImageKHR _vkAcquireNextImageKHR;
+  PFN_vkQueuePresentKHR _vkQueuePresentKHR;
+  PFN_vkGetDeviceGroupPresentCapabilitiesKHR
+      _vkGetDeviceGroupPresentCapabilitiesKHR;
+  PFN_vkGetDeviceGroupSurfacePresentModesKHR
+      _vkGetDeviceGroupSurfacePresentModesKHR;
+  PFN_vkGetPhysicalDevicePresentRectanglesKHR
+      _vkGetPhysicalDevicePresentRectanglesKHR;
+  PFN_vkAcquireNextImage2KHR _vkAcquireNextImage2KHR;
+  PFN_vkGetPhysicalDeviceDisplayPropertiesKHR
+      _vkGetPhysicalDeviceDisplayPropertiesKHR;
+  PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR
+      _vkGetPhysicalDeviceDisplayPlanePropertiesKHR;
+  PFN_vkGetDisplayPlaneSupportedDisplaysKHR
+      _vkGetDisplayPlaneSupportedDisplaysKHR;
+  PFN_vkGetDisplayModePropertiesKHR _vkGetDisplayModePropertiesKHR;
+  PFN_vkCreateDisplayModeKHR _vkCreateDisplayModeKHR;
+  PFN_vkGetDisplayPlaneCapabilitiesKHR _vkGetDisplayPlaneCapabilitiesKHR;
+  PFN_vkCreateDisplayPlaneSurfaceKHR _vkCreateDisplayPlaneSurfaceKHR;
+  PFN_vkCreateSharedSwapchainsKHR _vkCreateSharedSwapchainsKHR;
+  PFN_vkGetPhysicalDeviceVideoCapabilitiesKHR
+      _vkGetPhysicalDeviceVideoCapabilitiesKHR;
+  PFN_vkGetPhysicalDeviceVideoFormatPropertiesKHR
+      _vkGetPhysicalDeviceVideoFormatPropertiesKHR;
+  PFN_vkCreateVideoSessionKHR _vkCreateVideoSessionKHR;
+  PFN_vkDestroyVideoSessionKHR _vkDestroyVideoSessionKHR;
+  PFN_vkGetVideoSessionMemoryRequirementsKHR
+      _vkGetVideoSessionMemoryRequirementsKHR;
+  PFN_vkBindVideoSessionMemoryKHR _vkBindVideoSessionMemoryKHR;
+  PFN_vkCreateVideoSessionParametersKHR _vkCreateVideoSessionParametersKHR;
+  PFN_vkUpdateVideoSessionParametersKHR _vkUpdateVideoSessionParametersKHR;
+  PFN_vkDestroyVideoSessionParametersKHR _vkDestroyVideoSessionParametersKHR;
+  PFN_vkCmdBeginVideoCodingKHR _vkCmdBeginVideoCodingKHR;
+  PFN_vkCmdEndVideoCodingKHR _vkCmdEndVideoCodingKHR;
+  PFN_vkCmdControlVideoCodingKHR _vkCmdControlVideoCodingKHR;
+  PFN_vkCmdDecodeVideoKHR _vkCmdDecodeVideoKHR;
+  PFN_vkCmdBeginRenderingKHR _vkCmdBeginRenderingKHR;
+  PFN_vkCmdEndRenderingKHR _vkCmdEndRenderingKHR;
+  PFN_vkGetPhysicalDeviceFeatures2KHR _vkGetPhysicalDeviceFeatures2KHR;
+  PFN_vkGetPhysicalDeviceProperties2KHR _vkGetPhysicalDeviceProperties2KHR;
+  PFN_vkGetPhysicalDeviceFormatProperties2KHR
+      _vkGetPhysicalDeviceFormatProperties2KHR;
+  PFN_vkGetPhysicalDeviceImageFormatProperties2KHR
+      _vkGetPhysicalDeviceImageFormatProperties2KHR;
+  PFN_vkGetPhysicalDeviceQueueFamilyProperties2KHR
+      _vkGetPhysicalDeviceQueueFamilyProperties2KHR;
+  PFN_vkGetPhysicalDeviceMemoryProperties2KHR
+      _vkGetPhysicalDeviceMemoryProperties2KHR;
+  PFN_vkGetPhysicalDeviceSparseImageFormatProperties2KHR
+      _vkGetPhysicalDeviceSparseImageFormatProperties2KHR;
+  PFN_vkGetDeviceGroupPeerMemoryFeaturesKHR
+      _vkGetDeviceGroupPeerMemoryFeaturesKHR;
+  PFN_vkCmdSetDeviceMaskKHR _vkCmdSetDeviceMaskKHR;
+  PFN_vkCmdDispatchBaseKHR _vkCmdDispatchBaseKHR;
+  PFN_vkTrimCommandPoolKHR _vkTrimCommandPoolKHR;
+  PFN_vkEnumeratePhysicalDeviceGroupsKHR _vkEnumeratePhysicalDeviceGroupsKHR;
+  PFN_vkGetPhysicalDeviceExternalBufferPropertiesKHR
+      _vkGetPhysicalDeviceExternalBufferPropertiesKHR;
+  PFN_vkGetMemoryFdKHR _vkGetMemoryFdKHR;
+  PFN_vkGetMemoryFdPropertiesKHR _vkGetMemoryFdPropertiesKHR;
+  PFN_vkGetPhysicalDeviceExternalSemaphorePropertiesKHR
+      _vkGetPhysicalDeviceExternalSemaphorePropertiesKHR;
+  PFN_vkImportSemaphoreFdKHR _vkImportSemaphoreFdKHR;
+  PFN_vkGetSemaphoreFdKHR _vkGetSemaphoreFdKHR;
+  PFN_vkCmdPushDescriptorSetKHR _vkCmdPushDescriptorSetKHR;
+  PFN_vkCmdPushDescriptorSetWithTemplateKHR
+      _vkCmdPushDescriptorSetWithTemplateKHR;
+  PFN_vkCreateDescriptorUpdateTemplateKHR _vkCreateDescriptorUpdateTemplateKHR;
+  PFN_vkDestroyDescriptorUpdateTemplateKHR
+      _vkDestroyDescriptorUpdateTemplateKHR;
+  PFN_vkUpdateDescriptorSetWithTemplateKHR
+      _vkUpdateDescriptorSetWithTemplateKHR;
+  PFN_vkCreateRenderPass2KHR _vkCreateRenderPass2KHR;
+  PFN_vkCmdBeginRenderPass2KHR _vkCmdBeginRenderPass2KHR;
+  PFN_vkCmdNextSubpass2KHR _vkCmdNextSubpass2KHR;
+  PFN_vkCmdEndRenderPass2KHR _vkCmdEndRenderPass2KHR;
+  PFN_vkGetSwapchainStatusKHR _vkGetSwapchainStatusKHR;
+  PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR
+      _vkGetPhysicalDeviceExternalFencePropertiesKHR;
+  PFN_vkImportFenceFdKHR _vkImportFenceFdKHR;
+  PFN_vkGetFenceFdKHR _vkGetFenceFdKHR;
+  PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
+      _vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR;
+  PFN_vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
+      _vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR;
+  PFN_vkAcquireProfilingLockKHR _vkAcquireProfilingLockKHR;
+  PFN_vkReleaseProfilingLockKHR _vkReleaseProfilingLockKHR;
+  PFN_vkGetPhysicalDeviceSurfaceCapabilities2KHR
+      _vkGetPhysicalDeviceSurfaceCapabilities2KHR;
+  PFN_vkGetPhysicalDeviceSurfaceFormats2KHR
+      _vkGetPhysicalDeviceSurfaceFormats2KHR;
+  PFN_vkGetPhysicalDeviceDisplayProperties2KHR
+      _vkGetPhysicalDeviceDisplayProperties2KHR;
+  PFN_vkGetPhysicalDeviceDisplayPlaneProperties2KHR
+      _vkGetPhysicalDeviceDisplayPlaneProperties2KHR;
+  PFN_vkGetDisplayModeProperties2KHR _vkGetDisplayModeProperties2KHR;
+  PFN_vkGetDisplayPlaneCapabilities2KHR _vkGetDisplayPlaneCapabilities2KHR;
+  PFN_vkGetImageMemoryRequirements2KHR _vkGetImageMemoryRequirements2KHR;
+  PFN_vkGetBufferMemoryRequirements2KHR _vkGetBufferMemoryRequirements2KHR;
+  PFN_vkGetImageSparseMemoryRequirements2KHR
+      _vkGetImageSparseMemoryRequirements2KHR;
+  PFN_vkCreateSamplerYcbcrConversionKHR _vkCreateSamplerYcbcrConversionKHR;
+  PFN_vkDestroySamplerYcbcrConversionKHR _vkDestroySamplerYcbcrConversionKHR;
+  PFN_vkBindBufferMemory2KHR _vkBindBufferMemory2KHR;
+  PFN_vkBindImageMemory2KHR _vkBindImageMemory2KHR;
+  PFN_vkGetDescriptorSetLayoutSupportKHR _vkGetDescriptorSetLayoutSupportKHR;
+  PFN_vkCmdDrawIndirectCountKHR _vkCmdDrawIndirectCountKHR;
+  PFN_vkCmdDrawIndexedIndirectCountKHR _vkCmdDrawIndexedIndirectCountKHR;
+  PFN_vkGetSemaphoreCounterValueKHR _vkGetSemaphoreCounterValueKHR;
+  PFN_vkWaitSemaphoresKHR _vkWaitSemaphoresKHR;
+  PFN_vkSignalSemaphoreKHR _vkSignalSemaphoreKHR;
+  PFN_vkGetPhysicalDeviceFragmentShadingRatesKHR
+      _vkGetPhysicalDeviceFragmentShadingRatesKHR;
+  PFN_vkCmdSetFragmentShadingRateKHR _vkCmdSetFragmentShadingRateKHR;
+  PFN_vkCmdSetRenderingAttachmentLocationsKHR
+      _vkCmdSetRenderingAttachmentLocationsKHR;
+  PFN_vkCmdSetRenderingInputAttachmentIndicesKHR
+      _vkCmdSetRenderingInputAttachmentIndicesKHR;
+  PFN_vkWaitForPresentKHR _vkWaitForPresentKHR;
+  PFN_vkGetBufferDeviceAddressKHR _vkGetBufferDeviceAddressKHR;
+  PFN_vkGetBufferOpaqueCaptureAddressKHR _vkGetBufferOpaqueCaptureAddressKHR;
+  PFN_vkGetDeviceMemoryOpaqueCaptureAddressKHR
+      _vkGetDeviceMemoryOpaqueCaptureAddressKHR;
+  PFN_vkCreateDeferredOperationKHR _vkCreateDeferredOperationKHR;
+  PFN_vkDestroyDeferredOperationKHR _vkDestroyDeferredOperationKHR;
+  PFN_vkGetDeferredOperationMaxConcurrencyKHR
+      _vkGetDeferredOperationMaxConcurrencyKHR;
+  PFN_vkGetDeferredOperationResultKHR _vkGetDeferredOperationResultKHR;
+  PFN_vkDeferredOperationJoinKHR _vkDeferredOperationJoinKHR;
+  PFN_vkGetPipelineExecutablePropertiesKHR
+      _vkGetPipelineExecutablePropertiesKHR;
+  PFN_vkGetPipelineExecutableStatisticsKHR
+      _vkGetPipelineExecutableStatisticsKHR;
+  PFN_vkGetPipelineExecutableInternalRepresentationsKHR
+      _vkGetPipelineExecutableInternalRepresentationsKHR;
+  PFN_vkMapMemory2KHR _vkMapMemory2KHR;
+  PFN_vkUnmapMemory2KHR _vkUnmapMemory2KHR;
+  PFN_vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
+      _vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR;
+  PFN_vkGetEncodedVideoSessionParametersKHR
+      _vkGetEncodedVideoSessionParametersKHR;
+  PFN_vkCmdEncodeVideoKHR _vkCmdEncodeVideoKHR;
+  PFN_vkCmdSetEvent2KHR _vkCmdSetEvent2KHR;
+  PFN_vkCmdResetEvent2KHR _vkCmdResetEvent2KHR;
+  PFN_vkCmdWaitEvents2KHR _vkCmdWaitEvents2KHR;
+  PFN_vkCmdPipelineBarrier2KHR _vkCmdPipelineBarrier2KHR;
+  PFN_vkCmdWriteTimestamp2KHR _vkCmdWriteTimestamp2KHR;
+  PFN_vkQueueSubmit2KHR _vkQueueSubmit2KHR;
+  PFN_vkCmdCopyBuffer2KHR _vkCmdCopyBuffer2KHR;
+  PFN_vkCmdCopyImage2KHR _vkCmdCopyImage2KHR;
+  PFN_vkCmdCopyBufferToImage2KHR _vkCmdCopyBufferToImage2KHR;
+  PFN_vkCmdCopyImageToBuffer2KHR _vkCmdCopyImageToBuffer2KHR;
+  PFN_vkCmdBlitImage2KHR _vkCmdBlitImage2KHR;
+  PFN_vkCmdResolveImage2KHR _vkCmdResolveImage2KHR;
+  PFN_vkCmdTraceRaysIndirect2KHR _vkCmdTraceRaysIndirect2KHR;
+  PFN_vkGetDeviceBufferMemoryRequirementsKHR
+      _vkGetDeviceBufferMemoryRequirementsKHR;
+  PFN_vkGetDeviceImageMemoryRequirementsKHR
+      _vkGetDeviceImageMemoryRequirementsKHR;
+  PFN_vkGetDeviceImageSparseMemoryRequirementsKHR
+      _vkGetDeviceImageSparseMemoryRequirementsKHR;
+  PFN_vkCmdBindIndexBuffer2KHR _vkCmdBindIndexBuffer2KHR;
+  PFN_vkGetRenderingAreaGranularityKHR _vkGetRenderingAreaGranularityKHR;
+  PFN_vkGetDeviceImageSubresourceLayoutKHR
+      _vkGetDeviceImageSubresourceLayoutKHR;
+  PFN_vkGetImageSubresourceLayout2KHR _vkGetImageSubresourceLayout2KHR;
+  PFN_vkWaitForPresent2KHR _vkWaitForPresent2KHR;
+  PFN_vkCreatePipelineBinariesKHR _vkCreatePipelineBinariesKHR;
+  PFN_vkDestroyPipelineBinaryKHR _vkDestroyPipelineBinaryKHR;
+  PFN_vkGetPipelineKeyKHR _vkGetPipelineKeyKHR;
+  PFN_vkGetPipelineBinaryDataKHR _vkGetPipelineBinaryDataKHR;
+  PFN_vkReleaseCapturedPipelineDataKHR _vkReleaseCapturedPipelineDataKHR;
+  PFN_vkReleaseSwapchainImagesKHR _vkReleaseSwapchainImagesKHR;
+  PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
+      _vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR;
+  PFN_vkCmdSetLineStippleKHR _vkCmdSetLineStippleKHR;
+  PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsKHR
+      _vkGetPhysicalDeviceCalibrateableTimeDomainsKHR;
+  PFN_vkGetCalibratedTimestampsKHR _vkGetCalibratedTimestampsKHR;
+  PFN_vkCmdBindDescriptorSets2KHR _vkCmdBindDescriptorSets2KHR;
+  PFN_vkCmdPushConstants2KHR _vkCmdPushConstants2KHR;
+  PFN_vkCmdPushDescriptorSet2KHR _vkCmdPushDescriptorSet2KHR;
+  PFN_vkCmdPushDescriptorSetWithTemplate2KHR
+      _vkCmdPushDescriptorSetWithTemplate2KHR;
+  PFN_vkCmdSetDescriptorBufferOffsets2EXT _vkCmdSetDescriptorBufferOffsets2EXT;
+  PFN_vkCmdBindDescriptorBufferEmbeddedSamplers2EXT
+      _vkCmdBindDescriptorBufferEmbeddedSamplers2EXT;
+  PFN_vkCmdCopyMemoryIndirectKHR _vkCmdCopyMemoryIndirectKHR;
+  PFN_vkCmdCopyMemoryToImageIndirectKHR _vkCmdCopyMemoryToImageIndirectKHR;
+  PFN_vkCmdEndRendering2KHR _vkCmdEndRendering2KHR;
+  PFN_vkDebugReportCallbackEXT _vkDebugReportCallbackEXT;
+  PFN_vkCreateDebugReportCallbackEXT _vkCreateDebugReportCallbackEXT;
+  PFN_vkDestroyDebugReportCallbackEXT _vkDestroyDebugReportCallbackEXT;
+  PFN_vkDebugReportMessageEXT _vkDebugReportMessageEXT;
+  PFN_vkDebugMarkerSetObjectTagEXT _vkDebugMarkerSetObjectTagEXT;
+  PFN_vkDebugMarkerSetObjectNameEXT _vkDebugMarkerSetObjectNameEXT;
+  PFN_vkCmdDebugMarkerBeginEXT _vkCmdDebugMarkerBeginEXT;
+  PFN_vkCmdDebugMarkerEndEXT _vkCmdDebugMarkerEndEXT;
+  PFN_vkCmdDebugMarkerInsertEXT _vkCmdDebugMarkerInsertEXT;
+  PFN_vkCmdBindTransformFeedbackBuffersEXT
+      _vkCmdBindTransformFeedbackBuffersEXT;
+  PFN_vkCmdBeginTransformFeedbackEXT _vkCmdBeginTransformFeedbackEXT;
+  PFN_vkCmdEndTransformFeedbackEXT _vkCmdEndTransformFeedbackEXT;
+  PFN_vkCmdBeginQueryIndexedEXT _vkCmdBeginQueryIndexedEXT;
+  PFN_vkCmdEndQueryIndexedEXT _vkCmdEndQueryIndexedEXT;
+  PFN_vkCmdDrawIndirectByteCountEXT _vkCmdDrawIndirectByteCountEXT;
+  PFN_vkCreateCuModuleNVX _vkCreateCuModuleNVX;
+  PFN_vkCreateCuFunctionNVX _vkCreateCuFunctionNVX;
+  PFN_vkDestroyCuModuleNVX _vkDestroyCuModuleNVX;
+  PFN_vkDestroyCuFunctionNVX _vkDestroyCuFunctionNVX;
+  PFN_vkCmdCuLaunchKernelNVX _vkCmdCuLaunchKernelNVX;
+  PFN_vkGetImageViewHandleNVX _vkGetImageViewHandleNVX;
+  PFN_vkGetImageViewHandle64NVX _vkGetImageViewHandle64NVX;
+  PFN_vkGetImageViewAddressNVX _vkGetImageViewAddressNVX;
+  PFN_vkGetDeviceCombinedImageSamplerIndexNVX
+      _vkGetDeviceCombinedImageSamplerIndexNVX;
+  PFN_vkCmdDrawIndirectCountAMD _vkCmdDrawIndirectCountAMD;
+  PFN_vkCmdDrawIndexedIndirectCountAMD _vkCmdDrawIndexedIndirectCountAMD;
+  PFN_vkGetShaderInfoAMD _vkGetShaderInfoAMD;
+  PFN_vkGetPhysicalDeviceExternalImageFormatPropertiesNV
+      _vkGetPhysicalDeviceExternalImageFormatPropertiesNV;
+  PFN_vkCmdBeginConditionalRenderingEXT _vkCmdBeginConditionalRenderingEXT;
+  PFN_vkCmdEndConditionalRenderingEXT _vkCmdEndConditionalRenderingEXT;
+  PFN_vkCmdSetViewportWScalingNV _vkCmdSetViewportWScalingNV;
+  PFN_vkReleaseDisplayEXT _vkReleaseDisplayEXT;
+  PFN_vkGetPhysicalDeviceSurfaceCapabilities2EXT
+      _vkGetPhysicalDeviceSurfaceCapabilities2EXT;
+  PFN_vkDisplayPowerControlEXT _vkDisplayPowerControlEXT;
+  PFN_vkRegisterDeviceEventEXT _vkRegisterDeviceEventEXT;
+  PFN_vkRegisterDisplayEventEXT _vkRegisterDisplayEventEXT;
+  PFN_vkGetSwapchainCounterEXT _vkGetSwapchainCounterEXT;
+  PFN_vkGetRefreshCycleDurationGOOGLE _vkGetRefreshCycleDurationGOOGLE;
+  PFN_vkGetPastPresentationTimingGOOGLE _vkGetPastPresentationTimingGOOGLE;
+  PFN_vkCmdSetDiscardRectangleEXT _vkCmdSetDiscardRectangleEXT;
+  PFN_vkCmdSetDiscardRectangleEnableEXT _vkCmdSetDiscardRectangleEnableEXT;
+  PFN_vkCmdSetDiscardRectangleModeEXT _vkCmdSetDiscardRectangleModeEXT;
+  PFN_vkSetHdrMetadataEXT _vkSetHdrMetadataEXT;
+  PFN_vkDebugUtilsMessengerCallbackEXT _vkDebugUtilsMessengerCallbackEXT;
+  PFN_vkSetDebugUtilsObjectNameEXT _vkSetDebugUtilsObjectNameEXT;
+  PFN_vkSetDebugUtilsObjectTagEXT _vkSetDebugUtilsObjectTagEXT;
+  PFN_vkQueueBeginDebugUtilsLabelEXT _vkQueueBeginDebugUtilsLabelEXT;
+  PFN_vkQueueEndDebugUtilsLabelEXT _vkQueueEndDebugUtilsLabelEXT;
+  PFN_vkQueueInsertDebugUtilsLabelEXT _vkQueueInsertDebugUtilsLabelEXT;
+  PFN_vkCmdBeginDebugUtilsLabelEXT _vkCmdBeginDebugUtilsLabelEXT;
+  PFN_vkCmdEndDebugUtilsLabelEXT _vkCmdEndDebugUtilsLabelEXT;
+  PFN_vkCmdInsertDebugUtilsLabelEXT _vkCmdInsertDebugUtilsLabelEXT;
+  PFN_vkCreateDebugUtilsMessengerEXT _vkCreateDebugUtilsMessengerEXT;
+  PFN_vkDestroyDebugUtilsMessengerEXT _vkDestroyDebugUtilsMessengerEXT;
+  PFN_vkSubmitDebugUtilsMessageEXT _vkSubmitDebugUtilsMessageEXT;
+  PFN_vkWriteSamplerDescriptorsEXT _vkWriteSamplerDescriptorsEXT;
+  PFN_vkWriteResourceDescriptorsEXT _vkWriteResourceDescriptorsEXT;
+  PFN_vkCmdBindSamplerHeapEXT _vkCmdBindSamplerHeapEXT;
+  PFN_vkCmdBindResourceHeapEXT _vkCmdBindResourceHeapEXT;
+  PFN_vkCmdPushDataEXT _vkCmdPushDataEXT;
+  PFN_vkGetImageOpaqueCaptureDataEXT _vkGetImageOpaqueCaptureDataEXT;
+  PFN_vkGetPhysicalDeviceDescriptorSizeEXT
+      _vkGetPhysicalDeviceDescriptorSizeEXT;
+  PFN_vkRegisterCustomBorderColorEXT _vkRegisterCustomBorderColorEXT;
+  PFN_vkUnregisterCustomBorderColorEXT _vkUnregisterCustomBorderColorEXT;
+  PFN_vkGetTensorOpaqueCaptureDataARM _vkGetTensorOpaqueCaptureDataARM;
+  PFN_vkCmdSetSampleLocationsEXT _vkCmdSetSampleLocationsEXT;
+  PFN_vkGetPhysicalDeviceMultisamplePropertiesEXT
+      _vkGetPhysicalDeviceMultisamplePropertiesEXT;
+  PFN_vkGetImageDrmFormatModifierPropertiesEXT
+      _vkGetImageDrmFormatModifierPropertiesEXT;
+  PFN_vkCreateValidationCacheEXT _vkCreateValidationCacheEXT;
+  PFN_vkDestroyValidationCacheEXT _vkDestroyValidationCacheEXT;
+  PFN_vkMergeValidationCachesEXT _vkMergeValidationCachesEXT;
+  PFN_vkGetValidationCacheDataEXT _vkGetValidationCacheDataEXT;
+  PFN_vkCmdBindShadingRateImageNV _vkCmdBindShadingRateImageNV;
+  PFN_vkCmdSetViewportShadingRatePaletteNV
+      _vkCmdSetViewportShadingRatePaletteNV;
+  PFN_vkCmdSetCoarseSampleOrderNV _vkCmdSetCoarseSampleOrderNV;
+  PFN_vkCreateAccelerationStructureNV _vkCreateAccelerationStructureNV;
+  PFN_vkDestroyAccelerationStructureNV _vkDestroyAccelerationStructureNV;
+  PFN_vkGetAccelerationStructureMemoryRequirementsNV
+      _vkGetAccelerationStructureMemoryRequirementsNV;
+  PFN_vkBindAccelerationStructureMemoryNV _vkBindAccelerationStructureMemoryNV;
+  PFN_vkCmdBuildAccelerationStructureNV _vkCmdBuildAccelerationStructureNV;
+  PFN_vkCmdCopyAccelerationStructureNV _vkCmdCopyAccelerationStructureNV;
+  PFN_vkCmdTraceRaysNV _vkCmdTraceRaysNV;
+  PFN_vkCreateRayTracingPipelinesNV _vkCreateRayTracingPipelinesNV;
+  PFN_vkGetRayTracingShaderGroupHandlesKHR
+      _vkGetRayTracingShaderGroupHandlesKHR;
+  PFN_vkGetRayTracingShaderGroupHandlesNV _vkGetRayTracingShaderGroupHandlesNV;
+  PFN_vkGetAccelerationStructureHandleNV _vkGetAccelerationStructureHandleNV;
+  PFN_vkCmdWriteAccelerationStructuresPropertiesNV
+      _vkCmdWriteAccelerationStructuresPropertiesNV;
+  PFN_vkCompileDeferredNV _vkCompileDeferredNV;
+  PFN_vkGetMemoryHostPointerPropertiesEXT _vkGetMemoryHostPointerPropertiesEXT;
+  PFN_vkCmdWriteBufferMarkerAMD _vkCmdWriteBufferMarkerAMD;
+  PFN_vkCmdWriteBufferMarker2AMD _vkCmdWriteBufferMarker2AMD;
+  PFN_vkGetPhysicalDeviceCalibrateableTimeDomainsEXT
+      _vkGetPhysicalDeviceCalibrateableTimeDomainsEXT;
+  PFN_vkGetCalibratedTimestampsEXT _vkGetCalibratedTimestampsEXT;
+  PFN_vkCmdDrawMeshTasksNV _vkCmdDrawMeshTasksNV;
+  PFN_vkCmdDrawMeshTasksIndirectNV _vkCmdDrawMeshTasksIndirectNV;
+  PFN_vkCmdDrawMeshTasksIndirectCountNV _vkCmdDrawMeshTasksIndirectCountNV;
+  PFN_vkCmdSetExclusiveScissorEnableNV _vkCmdSetExclusiveScissorEnableNV;
+  PFN_vkCmdSetExclusiveScissorNV _vkCmdSetExclusiveScissorNV;
+  PFN_vkCmdSetCheckpointNV _vkCmdSetCheckpointNV;
+  PFN_vkGetQueueCheckpointDataNV _vkGetQueueCheckpointDataNV;
+  PFN_vkGetQueueCheckpointData2NV _vkGetQueueCheckpointData2NV;
+  PFN_vkSetSwapchainPresentTimingQueueSizeEXT
+      _vkSetSwapchainPresentTimingQueueSizeEXT;
+  PFN_vkGetSwapchainTimingPropertiesEXT _vkGetSwapchainTimingPropertiesEXT;
+  PFN_vkGetSwapchainTimeDomainPropertiesEXT
+      _vkGetSwapchainTimeDomainPropertiesEXT;
+  PFN_vkGetPastPresentationTimingEXT _vkGetPastPresentationTimingEXT;
+  PFN_vkInitializePerformanceApiINTEL _vkInitializePerformanceApiINTEL;
+  PFN_vkUninitializePerformanceApiINTEL _vkUninitializePerformanceApiINTEL;
+  PFN_vkCmdSetPerformanceMarkerINTEL _vkCmdSetPerformanceMarkerINTEL;
+  PFN_vkCmdSetPerformanceStreamMarkerINTEL
+      _vkCmdSetPerformanceStreamMarkerINTEL;
+  PFN_vkCmdSetPerformanceOverrideINTEL _vkCmdSetPerformanceOverrideINTEL;
+  PFN_vkAcquirePerformanceConfigurationINTEL
+      _vkAcquirePerformanceConfigurationINTEL;
+  PFN_vkReleasePerformanceConfigurationINTEL
+      _vkReleasePerformanceConfigurationINTEL;
+  PFN_vkQueueSetPerformanceConfigurationINTEL
+      _vkQueueSetPerformanceConfigurationINTEL;
+  PFN_vkGetPerformanceParameterINTEL _vkGetPerformanceParameterINTEL;
+  PFN_vkSetLocalDimmingAMD _vkSetLocalDimmingAMD;
+  PFN_vkGetBufferDeviceAddressEXT _vkGetBufferDeviceAddressEXT;
+  PFN_vkGetPhysicalDeviceToolPropertiesEXT
+      _vkGetPhysicalDeviceToolPropertiesEXT;
+  PFN_vkGetPhysicalDeviceCooperativeMatrixPropertiesNV
+      _vkGetPhysicalDeviceCooperativeMatrixPropertiesNV;
+  PFN_vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV
+      _vkGetPhysicalDeviceSupportedFramebufferMixedSamplesCombinationsNV;
+  PFN_vkCreateHeadlessSurfaceEXT _vkCreateHeadlessSurfaceEXT;
+  PFN_vkCmdSetLineStippleEXT _vkCmdSetLineStippleEXT;
+  PFN_vkResetQueryPoolEXT _vkResetQueryPoolEXT;
+  PFN_vkCmdSetCullModeEXT _vkCmdSetCullModeEXT;
+  PFN_vkCmdSetFrontFaceEXT _vkCmdSetFrontFaceEXT;
+  PFN_vkCmdSetPrimitiveTopologyEXT _vkCmdSetPrimitiveTopologyEXT;
+  PFN_vkCmdSetViewportWithCountEXT _vkCmdSetViewportWithCountEXT;
+  PFN_vkCmdSetScissorWithCountEXT _vkCmdSetScissorWithCountEXT;
+  PFN_vkCmdBindVertexBuffers2EXT _vkCmdBindVertexBuffers2EXT;
+  PFN_vkCmdSetDepthTestEnableEXT _vkCmdSetDepthTestEnableEXT;
+  PFN_vkCmdSetDepthWriteEnableEXT _vkCmdSetDepthWriteEnableEXT;
+  PFN_vkCmdSetDepthCompareOpEXT _vkCmdSetDepthCompareOpEXT;
+  PFN_vkCmdSetDepthBoundsTestEnableEXT _vkCmdSetDepthBoundsTestEnableEXT;
+  PFN_vkCmdSetStencilTestEnableEXT _vkCmdSetStencilTestEnableEXT;
+  PFN_vkCmdSetStencilOpEXT _vkCmdSetStencilOpEXT;
+  PFN_vkCopyMemoryToImageEXT _vkCopyMemoryToImageEXT;
+  PFN_vkCopyImageToMemoryEXT _vkCopyImageToMemoryEXT;
+  PFN_vkCopyImageToImageEXT _vkCopyImageToImageEXT;
+  PFN_vkTransitionImageLayoutEXT _vkTransitionImageLayoutEXT;
+  PFN_vkGetImageSubresourceLayout2EXT _vkGetImageSubresourceLayout2EXT;
+  PFN_vkReleaseSwapchainImagesEXT _vkReleaseSwapchainImagesEXT;
+  PFN_vkGetGeneratedCommandsMemoryRequirementsNV
+      _vkGetGeneratedCommandsMemoryRequirementsNV;
+  PFN_vkCmdPreprocessGeneratedCommandsNV _vkCmdPreprocessGeneratedCommandsNV;
+  PFN_vkCmdExecuteGeneratedCommandsNV _vkCmdExecuteGeneratedCommandsNV;
+  PFN_vkCmdBindPipelineShaderGroupNV _vkCmdBindPipelineShaderGroupNV;
+  PFN_vkCreateIndirectCommandsLayoutNV _vkCreateIndirectCommandsLayoutNV;
+  PFN_vkDestroyIndirectCommandsLayoutNV _vkDestroyIndirectCommandsLayoutNV;
+  PFN_vkCmdSetDepthBias2EXT _vkCmdSetDepthBias2EXT;
+  PFN_vkDeviceMemoryReportCallbackEXT _vkDeviceMemoryReportCallbackEXT;
+  PFN_vkAcquireDrmDisplayEXT _vkAcquireDrmDisplayEXT;
+  PFN_vkGetDrmDisplayEXT _vkGetDrmDisplayEXT;
+  PFN_vkCreatePrivateDataSlotEXT _vkCreatePrivateDataSlotEXT;
+  PFN_vkDestroyPrivateDataSlotEXT _vkDestroyPrivateDataSlotEXT;
+  PFN_vkSetPrivateDataEXT _vkSetPrivateDataEXT;
+  PFN_vkGetPrivateDataEXT _vkGetPrivateDataEXT;
+  PFN_vkCmdDispatchTileQCOM _vkCmdDispatchTileQCOM;
+  PFN_vkCmdBeginPerTileExecutionQCOM _vkCmdBeginPerTileExecutionQCOM;
+  PFN_vkCmdEndPerTileExecutionQCOM _vkCmdEndPerTileExecutionQCOM;
+  PFN_vkGetDescriptorSetLayoutSizeEXT _vkGetDescriptorSetLayoutSizeEXT;
+  PFN_vkGetDescriptorSetLayoutBindingOffsetEXT
+      _vkGetDescriptorSetLayoutBindingOffsetEXT;
+  PFN_vkGetDescriptorEXT _vkGetDescriptorEXT;
+  PFN_vkCmdBindDescriptorBuffersEXT _vkCmdBindDescriptorBuffersEXT;
+  PFN_vkCmdSetDescriptorBufferOffsetsEXT _vkCmdSetDescriptorBufferOffsetsEXT;
+  PFN_vkCmdBindDescriptorBufferEmbeddedSamplersEXT
+      _vkCmdBindDescriptorBufferEmbeddedSamplersEXT;
+  PFN_vkGetBufferOpaqueCaptureDescriptorDataEXT
+      _vkGetBufferOpaqueCaptureDescriptorDataEXT;
+  PFN_vkGetImageOpaqueCaptureDescriptorDataEXT
+      _vkGetImageOpaqueCaptureDescriptorDataEXT;
+  PFN_vkGetImageViewOpaqueCaptureDescriptorDataEXT
+      _vkGetImageViewOpaqueCaptureDescriptorDataEXT;
+  PFN_vkGetSamplerOpaqueCaptureDescriptorDataEXT
+      _vkGetSamplerOpaqueCaptureDescriptorDataEXT;
+  PFN_vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT
+      _vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT;
+  PFN_vkCmdSetFragmentShadingRateEnumNV _vkCmdSetFragmentShadingRateEnumNV;
+  PFN_vkGetDeviceFaultInfoEXT _vkGetDeviceFaultInfoEXT;
+  PFN_vkCmdSetVertexInputEXT _vkCmdSetVertexInputEXT;
+  PFN_vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI
+      _vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI;
+  PFN_vkCmdSubpassShadingHUAWEI _vkCmdSubpassShadingHUAWEI;
+  PFN_vkCmdBindInvocationMaskHUAWEI _vkCmdBindInvocationMaskHUAWEI;
+  PFN_vkGetMemoryRemoteAddressNV _vkGetMemoryRemoteAddressNV;
+  PFN_vkGetPipelinePropertiesEXT _vkGetPipelinePropertiesEXT;
+  PFN_vkCmdSetPatchControlPointsEXT _vkCmdSetPatchControlPointsEXT;
+  PFN_vkCmdSetRasterizerDiscardEnableEXT _vkCmdSetRasterizerDiscardEnableEXT;
+  PFN_vkCmdSetDepthBiasEnableEXT _vkCmdSetDepthBiasEnableEXT;
+  PFN_vkCmdSetLogicOpEXT _vkCmdSetLogicOpEXT;
+  PFN_vkCmdSetPrimitiveRestartEnableEXT _vkCmdSetPrimitiveRestartEnableEXT;
+  PFN_vkCmdSetColorWriteEnableEXT _vkCmdSetColorWriteEnableEXT;
+  PFN_vkCmdDrawMultiEXT _vkCmdDrawMultiEXT;
+  PFN_vkCmdDrawMultiIndexedEXT _vkCmdDrawMultiIndexedEXT;
+  PFN_vkCreateMicromapEXT _vkCreateMicromapEXT;
+  PFN_vkDestroyMicromapEXT _vkDestroyMicromapEXT;
+  PFN_vkCmdBuildMicromapsEXT _vkCmdBuildMicromapsEXT;
+  PFN_vkBuildMicromapsEXT _vkBuildMicromapsEXT;
+  PFN_vkCopyMicromapEXT _vkCopyMicromapEXT;
+  PFN_vkCopyMicromapToMemoryEXT _vkCopyMicromapToMemoryEXT;
+  PFN_vkCopyMemoryToMicromapEXT _vkCopyMemoryToMicromapEXT;
+  PFN_vkWriteMicromapsPropertiesEXT _vkWriteMicromapsPropertiesEXT;
+  PFN_vkCmdCopyMicromapEXT _vkCmdCopyMicromapEXT;
+  PFN_vkCmdCopyMicromapToMemoryEXT _vkCmdCopyMicromapToMemoryEXT;
+  PFN_vkCmdCopyMemoryToMicromapEXT _vkCmdCopyMemoryToMicromapEXT;
+  PFN_vkCmdWriteMicromapsPropertiesEXT _vkCmdWriteMicromapsPropertiesEXT;
+  PFN_vkGetDeviceMicromapCompatibilityEXT _vkGetDeviceMicromapCompatibilityEXT;
+  PFN_vkGetMicromapBuildSizesEXT _vkGetMicromapBuildSizesEXT;
+  PFN_vkCmdDrawClusterHUAWEI _vkCmdDrawClusterHUAWEI;
+  PFN_vkCmdDrawClusterIndirectHUAWEI _vkCmdDrawClusterIndirectHUAWEI;
+  PFN_vkSetDeviceMemoryPriorityEXT _vkSetDeviceMemoryPriorityEXT;
+  PFN_vkGetDescriptorSetLayoutHostMappingInfoVALVE
+      _vkGetDescriptorSetLayoutHostMappingInfoVALVE;
+  PFN_vkGetDescriptorSetHostMappingVALVE _vkGetDescriptorSetHostMappingVALVE;
+  PFN_vkCmdCopyMemoryIndirectNV _vkCmdCopyMemoryIndirectNV;
+  PFN_vkCmdCopyMemoryToImageIndirectNV _vkCmdCopyMemoryToImageIndirectNV;
+  PFN_vkCmdDecompressMemoryNV _vkCmdDecompressMemoryNV;
+  PFN_vkCmdDecompressMemoryIndirectCountNV
+      _vkCmdDecompressMemoryIndirectCountNV;
+  PFN_vkGetPipelineIndirectMemoryRequirementsNV
+      _vkGetPipelineIndirectMemoryRequirementsNV;
+  PFN_vkCmdUpdatePipelineIndirectBufferNV _vkCmdUpdatePipelineIndirectBufferNV;
+  PFN_vkGetPipelineIndirectDeviceAddressNV
+      _vkGetPipelineIndirectDeviceAddressNV;
+  PFN_vkCmdSetDepthClampEnableEXT _vkCmdSetDepthClampEnableEXT;
+  PFN_vkCmdSetPolygonModeEXT _vkCmdSetPolygonModeEXT;
+  PFN_vkCmdSetRasterizationSamplesEXT _vkCmdSetRasterizationSamplesEXT;
+  PFN_vkCmdSetSampleMaskEXT _vkCmdSetSampleMaskEXT;
+  PFN_vkCmdSetAlphaToCoverageEnableEXT _vkCmdSetAlphaToCoverageEnableEXT;
+  PFN_vkCmdSetAlphaToOneEnableEXT _vkCmdSetAlphaToOneEnableEXT;
+  PFN_vkCmdSetLogicOpEnableEXT _vkCmdSetLogicOpEnableEXT;
+  PFN_vkCmdSetColorBlendEnableEXT _vkCmdSetColorBlendEnableEXT;
+  PFN_vkCmdSetColorBlendEquationEXT _vkCmdSetColorBlendEquationEXT;
+  PFN_vkCmdSetColorWriteMaskEXT _vkCmdSetColorWriteMaskEXT;
+  PFN_vkCmdSetTessellationDomainOriginEXT _vkCmdSetTessellationDomainOriginEXT;
+  PFN_vkCmdSetRasterizationStreamEXT _vkCmdSetRasterizationStreamEXT;
+  PFN_vkCmdSetConservativeRasterizationModeEXT
+      _vkCmdSetConservativeRasterizationModeEXT;
+  PFN_vkCmdSetExtraPrimitiveOverestimationSizeEXT
+      _vkCmdSetExtraPrimitiveOverestimationSizeEXT;
+  PFN_vkCmdSetDepthClipEnableEXT _vkCmdSetDepthClipEnableEXT;
+  PFN_vkCmdSetSampleLocationsEnableEXT _vkCmdSetSampleLocationsEnableEXT;
+  PFN_vkCmdSetColorBlendAdvancedEXT _vkCmdSetColorBlendAdvancedEXT;
+  PFN_vkCmdSetProvokingVertexModeEXT _vkCmdSetProvokingVertexModeEXT;
+  PFN_vkCmdSetLineRasterizationModeEXT _vkCmdSetLineRasterizationModeEXT;
+  PFN_vkCmdSetLineStippleEnableEXT _vkCmdSetLineStippleEnableEXT;
+  PFN_vkCmdSetDepthClipNegativeOneToOneEXT
+      _vkCmdSetDepthClipNegativeOneToOneEXT;
+  PFN_vkCmdSetViewportWScalingEnableNV _vkCmdSetViewportWScalingEnableNV;
+  PFN_vkCmdSetViewportSwizzleNV _vkCmdSetViewportSwizzleNV;
+  PFN_vkCmdSetCoverageToColorEnableNV _vkCmdSetCoverageToColorEnableNV;
+  PFN_vkCmdSetCoverageToColorLocationNV _vkCmdSetCoverageToColorLocationNV;
+  PFN_vkCmdSetCoverageModulationModeNV _vkCmdSetCoverageModulationModeNV;
+  PFN_vkCmdSetCoverageModulationTableEnableNV
+      _vkCmdSetCoverageModulationTableEnableNV;
+  PFN_vkCmdSetCoverageModulationTableNV _vkCmdSetCoverageModulationTableNV;
+  PFN_vkCmdSetShadingRateImageEnableNV _vkCmdSetShadingRateImageEnableNV;
+  PFN_vkCmdSetRepresentativeFragmentTestEnableNV
+      _vkCmdSetRepresentativeFragmentTestEnableNV;
+  PFN_vkCmdSetCoverageReductionModeNV _vkCmdSetCoverageReductionModeNV;
+  PFN_vkGetInstanceProcAddrLUNARG _vkGetInstanceProcAddrLUNARG;
+  PFN_vkCreateTensorARM _vkCreateTensorARM;
+  PFN_vkDestroyTensorARM _vkDestroyTensorARM;
+  PFN_vkCreateTensorViewARM _vkCreateTensorViewARM;
+  PFN_vkDestroyTensorViewARM _vkDestroyTensorViewARM;
+  PFN_vkGetTensorMemoryRequirementsARM _vkGetTensorMemoryRequirementsARM;
+  PFN_vkBindTensorMemoryARM _vkBindTensorMemoryARM;
+  PFN_vkGetDeviceTensorMemoryRequirementsARM
+      _vkGetDeviceTensorMemoryRequirementsARM;
+  PFN_vkCmdCopyTensorARM _vkCmdCopyTensorARM;
+  PFN_vkGetPhysicalDeviceExternalTensorPropertiesARM
+      _vkGetPhysicalDeviceExternalTensorPropertiesARM;
+  PFN_vkGetTensorOpaqueCaptureDescriptorDataARM
+      _vkGetTensorOpaqueCaptureDescriptorDataARM;
+  PFN_vkGetTensorViewOpaqueCaptureDescriptorDataARM
+      _vkGetTensorViewOpaqueCaptureDescriptorDataARM;
+  PFN_vkGetShaderModuleIdentifierEXT _vkGetShaderModuleIdentifierEXT;
+  PFN_vkGetShaderModuleCreateInfoIdentifierEXT
+      _vkGetShaderModuleCreateInfoIdentifierEXT;
+  PFN_vkGetPhysicalDeviceOpticalFlowImageFormatsNV
+      _vkGetPhysicalDeviceOpticalFlowImageFormatsNV;
+  PFN_vkCreateOpticalFlowSessionNV _vkCreateOpticalFlowSessionNV;
+  PFN_vkDestroyOpticalFlowSessionNV _vkDestroyOpticalFlowSessionNV;
+  PFN_vkBindOpticalFlowSessionImageNV _vkBindOpticalFlowSessionImageNV;
+  PFN_vkCmdOpticalFlowExecuteNV _vkCmdOpticalFlowExecuteNV;
+  PFN_vkAntiLagUpdateAMD _vkAntiLagUpdateAMD;
+  PFN_vkCreateShadersEXT _vkCreateShadersEXT;
+  PFN_vkDestroyShaderEXT _vkDestroyShaderEXT;
+  PFN_vkGetShaderBinaryDataEXT _vkGetShaderBinaryDataEXT;
+  PFN_vkCmdBindShadersEXT _vkCmdBindShadersEXT;
+  PFN_vkCmdSetDepthClampRangeEXT _vkCmdSetDepthClampRangeEXT;
+  PFN_vkGetFramebufferTilePropertiesQCOM _vkGetFramebufferTilePropertiesQCOM;
+  PFN_vkGetDynamicRenderingTilePropertiesQCOM
+      _vkGetDynamicRenderingTilePropertiesQCOM;
+  PFN_vkGetPhysicalDeviceCooperativeVectorPropertiesNV
+      _vkGetPhysicalDeviceCooperativeVectorPropertiesNV;
+  PFN_vkConvertCooperativeVectorMatrixNV _vkConvertCooperativeVectorMatrixNV;
+  PFN_vkCmdConvertCooperativeVectorMatrixNV
+      _vkCmdConvertCooperativeVectorMatrixNV;
+  PFN_vkSetLatencySleepModeNV _vkSetLatencySleepModeNV;
+  PFN_vkLatencySleepNV _vkLatencySleepNV;
+  PFN_vkSetLatencyMarkerNV _vkSetLatencyMarkerNV;
+  PFN_vkGetLatencyTimingsNV _vkGetLatencyTimingsNV;
+  PFN_vkQueueNotifyOutOfBandNV _vkQueueNotifyOutOfBandNV;
+  PFN_vkCreateDataGraphPipelinesARM _vkCreateDataGraphPipelinesARM;
+  PFN_vkCreateDataGraphPipelineSessionARM _vkCreateDataGraphPipelineSessionARM;
+  PFN_vkGetDataGraphPipelineSessionBindPointRequirementsARM
+      _vkGetDataGraphPipelineSessionBindPointRequirementsARM;
+  PFN_vkGetDataGraphPipelineSessionMemoryRequirementsARM
+      _vkGetDataGraphPipelineSessionMemoryRequirementsARM;
+  PFN_vkBindDataGraphPipelineSessionMemoryARM
+      _vkBindDataGraphPipelineSessionMemoryARM;
+  PFN_vkDestroyDataGraphPipelineSessionARM
+      _vkDestroyDataGraphPipelineSessionARM;
+  PFN_vkCmdDispatchDataGraphARM _vkCmdDispatchDataGraphARM;
+  PFN_vkGetDataGraphPipelineAvailablePropertiesARM
+      _vkGetDataGraphPipelineAvailablePropertiesARM;
+  PFN_vkGetDataGraphPipelinePropertiesARM _vkGetDataGraphPipelinePropertiesARM;
+  PFN_vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
+      _vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM;
+  PFN_vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM
+      _vkGetPhysicalDeviceQueueFamilyDataGraphProcessingEnginePropertiesARM;
+  PFN_vkCmdSetAttachmentFeedbackLoopEnableEXT
+      _vkCmdSetAttachmentFeedbackLoopEnableEXT;
+  PFN_vkCmdBindTileMemoryQCOM _vkCmdBindTileMemoryQCOM;
+  PFN_vkCmdDecompressMemoryEXT _vkCmdDecompressMemoryEXT;
+  PFN_vkCmdDecompressMemoryIndirectCountEXT
+      _vkCmdDecompressMemoryIndirectCountEXT;
+  PFN_vkCreateExternalComputeQueueNV _vkCreateExternalComputeQueueNV;
+  PFN_vkDestroyExternalComputeQueueNV _vkDestroyExternalComputeQueueNV;
+  PFN_vkGetExternalComputeQueueDataNV _vkGetExternalComputeQueueDataNV;
+  PFN_vkGetClusterAccelerationStructureBuildSizesNV
+      _vkGetClusterAccelerationStructureBuildSizesNV;
+  PFN_vkCmdBuildClusterAccelerationStructureIndirectNV
+      _vkCmdBuildClusterAccelerationStructureIndirectNV;
+  PFN_vkGetPartitionedAccelerationStructuresBuildSizesNV
+      _vkGetPartitionedAccelerationStructuresBuildSizesNV;
+  PFN_vkCmdBuildPartitionedAccelerationStructuresNV
+      _vkCmdBuildPartitionedAccelerationStructuresNV;
+  PFN_vkGetGeneratedCommandsMemoryRequirementsEXT
+      _vkGetGeneratedCommandsMemoryRequirementsEXT;
+  PFN_vkCmdPreprocessGeneratedCommandsEXT _vkCmdPreprocessGeneratedCommandsEXT;
+  PFN_vkCmdExecuteGeneratedCommandsEXT _vkCmdExecuteGeneratedCommandsEXT;
+  PFN_vkCreateIndirectCommandsLayoutEXT _vkCreateIndirectCommandsLayoutEXT;
+  PFN_vkDestroyIndirectCommandsLayoutEXT _vkDestroyIndirectCommandsLayoutEXT;
+  PFN_vkCreateIndirectExecutionSetEXT _vkCreateIndirectExecutionSetEXT;
+  PFN_vkDestroyIndirectExecutionSetEXT _vkDestroyIndirectExecutionSetEXT;
+  PFN_vkUpdateIndirectExecutionSetPipelineEXT
+      _vkUpdateIndirectExecutionSetPipelineEXT;
+  PFN_vkUpdateIndirectExecutionSetShaderEXT
+      _vkUpdateIndirectExecutionSetShaderEXT;
+  PFN_vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV
+      _vkGetPhysicalDeviceCooperativeMatrixFlexibleDimensionsPropertiesNV;
+  PFN_vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM
+      _vkEnumeratePhysicalDeviceQueueFamilyPerformanceCountersByRegionARM;
+  PFN_vkCmdEndRendering2EXT _vkCmdEndRendering2EXT;
+  PFN_vkCmdBeginCustomResolveEXT _vkCmdBeginCustomResolveEXT;
+  PFN_vkCmdSetComputeOccupancyPriorityNV _vkCmdSetComputeOccupancyPriorityNV;
+  PFN_vkCreateAccelerationStructureKHR _vkCreateAccelerationStructureKHR;
+  PFN_vkDestroyAccelerationStructureKHR _vkDestroyAccelerationStructureKHR;
+  PFN_vkCmdBuildAccelerationStructuresKHR _vkCmdBuildAccelerationStructuresKHR;
+  PFN_vkCmdBuildAccelerationStructuresIndirectKHR
+      _vkCmdBuildAccelerationStructuresIndirectKHR;
+  PFN_vkBuildAccelerationStructuresKHR _vkBuildAccelerationStructuresKHR;
+  PFN_vkCopyAccelerationStructureKHR _vkCopyAccelerationStructureKHR;
+  PFN_vkCopyAccelerationStructureToMemoryKHR
+      _vkCopyAccelerationStructureToMemoryKHR;
+  PFN_vkCopyMemoryToAccelerationStructureKHR
+      _vkCopyMemoryToAccelerationStructureKHR;
+  PFN_vkWriteAccelerationStructuresPropertiesKHR
+      _vkWriteAccelerationStructuresPropertiesKHR;
+  PFN_vkCmdCopyAccelerationStructureKHR _vkCmdCopyAccelerationStructureKHR;
+  PFN_vkCmdCopyAccelerationStructureToMemoryKHR
+      _vkCmdCopyAccelerationStructureToMemoryKHR;
+  PFN_vkCmdCopyMemoryToAccelerationStructureKHR
+      _vkCmdCopyMemoryToAccelerationStructureKHR;
+  PFN_vkGetAccelerationStructureDeviceAddressKHR
+      _vkGetAccelerationStructureDeviceAddressKHR;
+  PFN_vkCmdWriteAccelerationStructuresPropertiesKHR
+      _vkCmdWriteAccelerationStructuresPropertiesKHR;
+  PFN_vkGetDeviceAccelerationStructureCompatibilityKHR
+      _vkGetDeviceAccelerationStructureCompatibilityKHR;
+  PFN_vkGetAccelerationStructureBuildSizesKHR
+      _vkGetAccelerationStructureBuildSizesKHR;
+  PFN_vkCmdTraceRaysKHR _vkCmdTraceRaysKHR;
+  PFN_vkCreateRayTracingPipelinesKHR _vkCreateRayTracingPipelinesKHR;
+  PFN_vkGetRayTracingCaptureReplayShaderGroupHandlesKHR
+      _vkGetRayTracingCaptureReplayShaderGroupHandlesKHR;
+  PFN_vkCmdTraceRaysIndirectKHR _vkCmdTraceRaysIndirectKHR;
+  PFN_vkGetRayTracingShaderGroupStackSizeKHR
+      _vkGetRayTracingShaderGroupStackSizeKHR;
+  PFN_vkCmdSetRayTracingPipelineStackSizeKHR
+      _vkCmdSetRayTracingPipelineStackSizeKHR;
+  PFN_vkCmdDrawMeshTasksEXT _vkCmdDrawMeshTasksEXT;
+  PFN_vkCmdDrawMeshTasksIndirectEXT _vkCmdDrawMeshTasksIndirectEXT;
+  PFN_vkCmdDrawMeshTasksIndirectCountEXT _vkCmdDrawMeshTasksIndirectCountEXT;
+} ioilib_vulkan_table;
+
+extern ioilib_vulkan_table IL_VK_TABLE;
+
+bool load_vulkan_functions(VkInstance inst);
+
+#define vkGetInstanceProcAddr IL_VK_TABLE._vkGetInstanceProcAddr
+#define vkCreateInstance IL_VK_TABLE._vkCreateInstance
+#define vkDestroyInstance IL_VK_TABLE._vkDestroyInstance
+#define vkEnumeratePhysicalDevices IL_VK_TABLE._vkEnumeratePhysicalDevices
+#define vkGetPhysicalDeviceFeatures IL_VK_TABLE._vkGetPhysicalDeviceFeatures
+#define vkGetPhysicalDeviceFormatProperties                                    \
+  IL_VK_TABLE._vkGetPhysicalDeviceFormatProperties
+#define vkGetPhysicalDeviceImageFormatProperties                               \
+  IL_VK_TABLE._vkGetPhysicalDeviceImageFormatProperties
+#define vkGetPhysicalDeviceProperties IL_VK_TABLE._vkGetPhysicalDeviceProperties
+#define vkGetPhysicalDeviceQueueFamilyProperties                               \
+  IL_VK_TABLE._vkGetPhysicalDeviceQueueFamilyProperties
+#define vkGetPhysicalDeviceMemoryProperties                                    \
+  IL_VK_TABLE._vkGetPhysicalDeviceMemoryProperties
+#define vkGetDeviceProcAddr IL_VK_TABLE._vkGetDeviceProcAddr
+#define vkCreateDevice IL_VK_TABLE._vkCreateDevice
+#define vkDestroyDevice IL_VK_TABLE._vkDestroyDevice
+#define vkEnumerateInstanceExtensionProperties                                 \
+  IL_VK_TABLE._vkEnumerateInstanceExtensionProperties
+#define vkEnumerateDeviceExtensionProperties                                   \
+  IL_VK_TABLE._vkEnumerateDeviceExtensionProperties
+#define vkEnumerateInstanceLayerProperties                                     \
+  IL_VK_TABLE._vkEnumerateInstanceLayerProperties
+#define vkEnumerateDeviceLayerProperties                                       \
+  IL_VK_TABLE._vkEnumerateDeviceLayerProperties
+#define vkGetDeviceQueue IL_VK_TABLE._vkGetDeviceQueue
+#define vkQueueSubmit IL_VK_TABLE._vkQueueSubmit
+#define vkQueueWaitIdle IL_VK_TABLE._vkQueueWaitIdle
+#define vkDeviceWaitIdle IL_VK_TABLE._vkDeviceWaitIdle
+#define vkAllocateMemory IL_VK_TABLE._vkAllocateMemory
+#define vkFreeMemory IL_VK_TABLE._vkFreeMemory
+#define vkMapMemory IL_VK_TABLE._vkMapMemory
+#define vkUnmapMemory IL_VK_TABLE._vkUnmapMemory
+#define vkFlushMappedMemoryRanges IL_VK_TABLE._vkFlushMappedMemoryRanges
+#define vkInvalidateMappedMemoryRanges                                         \
+  IL_VK_TABLE._vkInvalidateMappedMemoryRanges
+#define vkGetDeviceMemoryCommitment IL_VK_TABLE._vkGetDeviceMemoryCommitment
+#define vkBindBufferMemory IL_VK_TABLE._vkBindBufferMemory
+#define vkBindImageMemory IL_VK_TABLE._vkBindImageMemory
+#define vkGetBufferMemoryRequirements IL_VK_TABLE._vkGetBufferMemoryRequirements
+#define vkGetImageMemoryRequirements IL_VK_TABLE._vkGetImageMemoryRequirements
+#define vkGetImageSparseMemoryRequirements                                     \
+  IL_VK_TABLE._vkGetImageSparseMemoryRequirements
+#define vkGetPhysicalDeviceSparseImageFormatProperties                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceSparseImageFormatProperties
+#define vkQueueBindSparse IL_VK_TABLE._vkQueueBindSparse
+#define vkCreateFence IL_VK_TABLE._vkCreateFence
+#define vkDestroyFence IL_VK_TABLE._vkDestroyFence
+#define vkResetFences IL_VK_TABLE._vkResetFences
+#define vkGetFenceStatus IL_VK_TABLE._vkGetFenceStatus
+#define vkWaitForFences IL_VK_TABLE._vkWaitForFences
+#define vkCreateSemaphore IL_VK_TABLE._vkCreateSemaphore
+#define vkDestroySemaphore IL_VK_TABLE._vkDestroySemaphore
+#define vkCreateQueryPool IL_VK_TABLE._vkCreateQueryPool
+#define vkDestroyQueryPool IL_VK_TABLE._vkDestroyQueryPool
+#define vkGetQueryPoolResults IL_VK_TABLE._vkGetQueryPoolResults
+#define vkCreateBuffer IL_VK_TABLE._vkCreateBuffer
+#define vkDestroyBuffer IL_VK_TABLE._vkDestroyBuffer
+#define vkCreateImage IL_VK_TABLE._vkCreateImage
+#define vkDestroyImage IL_VK_TABLE._vkDestroyImage
+#define vkGetImageSubresourceLayout IL_VK_TABLE._vkGetImageSubresourceLayout
+#define vkCreateImageView IL_VK_TABLE._vkCreateImageView
+#define vkDestroyImageView IL_VK_TABLE._vkDestroyImageView
+#define vkCreateCommandPool IL_VK_TABLE._vkCreateCommandPool
+#define vkDestroyCommandPool IL_VK_TABLE._vkDestroyCommandPool
+#define vkResetCommandPool IL_VK_TABLE._vkResetCommandPool
+#define vkAllocateCommandBuffers IL_VK_TABLE._vkAllocateCommandBuffers
+#define vkFreeCommandBuffers IL_VK_TABLE._vkFreeCommandBuffers
+#define vkBeginCommandBuffer IL_VK_TABLE._vkBeginCommandBuffer
+#define vkEndCommandBuffer IL_VK_TABLE._vkEndCommandBuffer
+#define vkResetCommandBuffer IL_VK_TABLE._vkResetCommandBuffer
+#define vkCmdCopyBuffer IL_VK_TABLE._vkCmdCopyBuffer
+#define vkCmdCopyImage IL_VK_TABLE._vkCmdCopyImage
+#define vkCmdCopyBufferToImage IL_VK_TABLE._vkCmdCopyBufferToImage
+#define vkCmdCopyImageToBuffer IL_VK_TABLE._vkCmdCopyImageToBuffer
+#define vkCmdUpdateBuffer IL_VK_TABLE._vkCmdUpdateBuffer
+#define vkCmdFillBuffer IL_VK_TABLE._vkCmdFillBuffer
+#define vkCmdPipelineBarrier IL_VK_TABLE._vkCmdPipelineBarrier
+#define vkCmdBeginQuery IL_VK_TABLE._vkCmdBeginQuery
+#define vkCmdEndQuery IL_VK_TABLE._vkCmdEndQuery
+#define vkCmdResetQueryPool IL_VK_TABLE._vkCmdResetQueryPool
+#define vkCmdWriteTimestamp IL_VK_TABLE._vkCmdWriteTimestamp
+#define vkCmdCopyQueryPoolResults IL_VK_TABLE._vkCmdCopyQueryPoolResults
+#define vkCmdExecuteCommands IL_VK_TABLE._vkCmdExecuteCommands
+#define vkCreateEvent IL_VK_TABLE._vkCreateEvent
+#define vkDestroyEvent IL_VK_TABLE._vkDestroyEvent
+#define vkGetEventStatus IL_VK_TABLE._vkGetEventStatus
+#define vkSetEvent IL_VK_TABLE._vkSetEvent
+#define vkResetEvent IL_VK_TABLE._vkResetEvent
+#define vkCreateBufferView IL_VK_TABLE._vkCreateBufferView
+#define vkDestroyBufferView IL_VK_TABLE._vkDestroyBufferView
+#define vkCreateShaderModule IL_VK_TABLE._vkCreateShaderModule
+#define vkDestroyShaderModule IL_VK_TABLE._vkDestroyShaderModule
+#define vkCreatePipelineCache IL_VK_TABLE._vkCreatePipelineCache
+#define vkDestroyPipelineCache IL_VK_TABLE._vkDestroyPipelineCache
+#define vkGetPipelineCacheData IL_VK_TABLE._vkGetPipelineCacheData
+#define vkMergePipelineCaches IL_VK_TABLE._vkMergePipelineCaches
+#define vkCreateComputePipelines IL_VK_TABLE._vkCreateComputePipelines
+#define vkDestroyPipeline IL_VK_TABLE._vkDestroyPipeline
+#define vkCreatePipelineLayout IL_VK_TABLE._vkCreatePipelineLayout
+#define vkDestroyPipelineLayout IL_VK_TABLE._vkDestroyPipelineLayout
+#define vkCreateSampler IL_VK_TABLE._vkCreateSampler
+#define vkDestroySampler IL_VK_TABLE._vkDestroySampler
+#define vkCreateDescriptorSetLayout IL_VK_TABLE._vkCreateDescriptorSetLayout
+#define vkDestroyDescriptorSetLayout IL_VK_TABLE._vkDestroyDescriptorSetLayout
+#define vkCreateDescriptorPool IL_VK_TABLE._vkCreateDescriptorPool
+#define vkDestroyDescriptorPool IL_VK_TABLE._vkDestroyDescriptorPool
+#define vkResetDescriptorPool IL_VK_TABLE._vkResetDescriptorPool
+#define vkAllocateDescriptorSets IL_VK_TABLE._vkAllocateDescriptorSets
+#define vkFreeDescriptorSets IL_VK_TABLE._vkFreeDescriptorSets
+#define vkUpdateDescriptorSets IL_VK_TABLE._vkUpdateDescriptorSets
+#define vkCmdBindPipeline IL_VK_TABLE._vkCmdBindPipeline
+#define vkCmdBindDescriptorSets IL_VK_TABLE._vkCmdBindDescriptorSets
+#define vkCmdClearColorImage IL_VK_TABLE._vkCmdClearColorImage
+#define vkCmdDispatch IL_VK_TABLE._vkCmdDispatch
+#define vkCmdDispatchIndirect IL_VK_TABLE._vkCmdDispatchIndirect
+#define vkCmdSetEvent IL_VK_TABLE._vkCmdSetEvent
+#define vkCmdResetEvent IL_VK_TABLE._vkCmdResetEvent
+#define vkCmdWaitEvents IL_VK_TABLE._vkCmdWaitEvents
+#define vkCmdPushConstants IL_VK_TABLE._vkCmdPushConstants
+#define vkCreateGraphicsPipelines IL_VK_TABLE._vkCreateGraphicsPipelines
+#define vkCreateFramebuffer IL_VK_TABLE._vkCreateFramebuffer
+#define vkDestroyFramebuffer IL_VK_TABLE._vkDestroyFramebuffer
+#define vkCreateRenderPass IL_VK_TABLE._vkCreateRenderPass
+#define vkDestroyRenderPass IL_VK_TABLE._vkDestroyRenderPass
+#define vkGetRenderAreaGranularity IL_VK_TABLE._vkGetRenderAreaGranularity
+#define vkCmdSetViewport IL_VK_TABLE._vkCmdSetViewport
+#define vkCmdSetScissor IL_VK_TABLE._vkCmdSetScissor
+#define vkCmdSetLineWidth IL_VK_TABLE._vkCmdSetLineWidth
+#define vkCmdSetDepthBias IL_VK_TABLE._vkCmdSetDepthBias
+#define vkCmdSetBlendConstants IL_VK_TABLE._vkCmdSetBlendConstants
+#define vkCmdSetDepthBounds IL_VK_TABLE._vkCmdSetDepthBounds
+#define vkCmdSetStencilCompareMask IL_VK_TABLE._vkCmdSetStencilCompareMask
+#define vkCmdSetStencilWriteMask IL_VK_TABLE._vkCmdSetStencilWriteMask
+#define vkCmdSetStencilReference IL_VK_TABLE._vkCmdSetStencilReference
+#define vkCmdBindIndexBuffer IL_VK_TABLE._vkCmdBindIndexBuffer
+#define vkCmdBindVertexBuffers IL_VK_TABLE._vkCmdBindVertexBuffers
+#define vkCmdDraw IL_VK_TABLE._vkCmdDraw
+#define vkCmdDrawIndexed IL_VK_TABLE._vkCmdDrawIndexed
+#define vkCmdDrawIndirect IL_VK_TABLE._vkCmdDrawIndirect
+#define vkCmdDrawIndexedIndirect IL_VK_TABLE._vkCmdDrawIndexedIndirect
+#define vkCmdBlitImage IL_VK_TABLE._vkCmdBlitImage
+#define vkCmdClearDepthStencilImage IL_VK_TABLE._vkCmdClearDepthStencilImage
+#define vkCmdClearAttachments IL_VK_TABLE._vkCmdClearAttachments
+#define vkCmdResolveImage IL_VK_TABLE._vkCmdResolveImage
+#define vkCmdBeginRenderPass IL_VK_TABLE._vkCmdBeginRenderPass
+#define vkCmdNextSubpass IL_VK_TABLE._vkCmdNextSubpass
+#define vkCmdEndRenderPass IL_VK_TABLE._vkCmdEndRenderPass
+#define vkEnumerateInstanceVersion IL_VK_TABLE._vkEnumerateInstanceVersion
+#define vkBindBufferMemory2 IL_VK_TABLE._vkBindBufferMemory2
+#define vkBindImageMemory2 IL_VK_TABLE._vkBindImageMemory2
+#define vkGetDeviceGroupPeerMemoryFeatures                                     \
+  IL_VK_TABLE._vkGetDeviceGroupPeerMemoryFeatures
+#define vkCmdSetDeviceMask IL_VK_TABLE._vkCmdSetDeviceMask
+#define vkEnumeratePhysicalDeviceGroups                                        \
+  IL_VK_TABLE._vkEnumeratePhysicalDeviceGroups
+#define vkGetImageMemoryRequirements2 IL_VK_TABLE._vkGetImageMemoryRequirements2
+#define vkGetBufferMemoryRequirements2                                         \
+  IL_VK_TABLE._vkGetBufferMemoryRequirements2
+#define vkGetImageSparseMemoryRequirements2                                    \
+  IL_VK_TABLE._vkGetImageSparseMemoryRequirements2
+#define vkGetPhysicalDeviceFeatures2 IL_VK_TABLE._vkGetPhysicalDeviceFeatures2
+#define vkGetPhysicalDeviceProperties2                                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceProperties2
+#define vkGetPhysicalDeviceFormatProperties2                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceFormatProperties2
+#define vkGetPhysicalDeviceImageFormatProperties2                              \
+  IL_VK_TABLE._vkGetPhysicalDeviceImageFormatProperties2
+#define vkGetPhysicalDeviceQueueFamilyProperties2                              \
+  IL_VK_TABLE._vkGetPhysicalDeviceQueueFamilyProperties2
+#define vkGetPhysicalDeviceMemoryProperties2                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceMemoryProperties2
+#define vkGetPhysicalDeviceSparseImageFormatProperties2                        \
+  IL_VK_TABLE._vkGetPhysicalDeviceSparseImageFormatProperties2
+#define vkTrimCommandPool IL_VK_TABLE._vkTrimCommandPool
+#define vkGetDeviceQueue2 IL_VK_TABLE._vkGetDeviceQueue2
+#define vkGetPhysicalDeviceExternalBufferProperties                            \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalBufferProperties
+#define vkGetPhysicalDeviceExternalFenceProperties                             \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalFenceProperties
+#define vkGetPhysicalDeviceExternalSemaphoreProperties                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalSemaphoreProperties
+#define vkCmdDispatchBase IL_VK_TABLE._vkCmdDispatchBase
+#define vkCreateDescriptorUpdateTemplate                                       \
+  IL_VK_TABLE._vkCreateDescriptorUpdateTemplate
+#define vkDestroyDescriptorUpdateTemplate                                      \
+  IL_VK_TABLE._vkDestroyDescriptorUpdateTemplate
+#define vkUpdateDescriptorSetWithTemplate                                      \
+  IL_VK_TABLE._vkUpdateDescriptorSetWithTemplate
+#define vkGetDescriptorSetLayoutSupport                                        \
+  IL_VK_TABLE._vkGetDescriptorSetLayoutSupport
+#define vkCreateSamplerYcbcrConversion                                         \
+  IL_VK_TABLE._vkCreateSamplerYcbcrConversion
+#define vkDestroySamplerYcbcrConversion                                        \
+  IL_VK_TABLE._vkDestroySamplerYcbcrConversion
+#define vkResetQueryPool IL_VK_TABLE._vkResetQueryPool
+#define vkGetSemaphoreCounterValue IL_VK_TABLE._vkGetSemaphoreCounterValue
+#define vkWaitSemaphores IL_VK_TABLE._vkWaitSemaphores
+#define vkSignalSemaphore IL_VK_TABLE._vkSignalSemaphore
+#define vkGetBufferDeviceAddress IL_VK_TABLE._vkGetBufferDeviceAddress
+#define vkGetBufferOpaqueCaptureAddress                                        \
+  IL_VK_TABLE._vkGetBufferOpaqueCaptureAddress
+#define vkGetDeviceMemoryOpaqueCaptureAddress                                  \
+  IL_VK_TABLE._vkGetDeviceMemoryOpaqueCaptureAddress
+#define vkCmdDrawIndirectCount IL_VK_TABLE._vkCmdDrawIndirectCount
+#define vkCmdDrawIndexedIndirectCount IL_VK_TABLE._vkCmdDrawIndexedIndirectCount
+#define vkCreateRenderPass2 IL_VK_TABLE._vkCreateRenderPass2
+#define vkCmdBeginRenderPass2 IL_VK_TABLE._vkCmdBeginRenderPass2
+#define vkCmdNextSubpass2 IL_VK_TABLE._vkCmdNextSubpass2
+#define vkCmdEndRenderPass2 IL_VK_TABLE._vkCmdEndRenderPass2
+#define vkGetPhysicalDeviceToolProperties                                      \
+  IL_VK_TABLE._vkGetPhysicalDeviceToolProperties
+#define vkCreatePrivateDataSlot IL_VK_TABLE._vkCreatePrivateDataSlot
+#define vkDestroyPrivateDataSlot IL_VK_TABLE._vkDestroyPrivateDataSlot
+#define vkSetPrivateData IL_VK_TABLE._vkSetPrivateData
+#define vkGetPrivateData IL_VK_TABLE._vkGetPrivateData
+#define vkCmdPipelineBarrier2 IL_VK_TABLE._vkCmdPipelineBarrier2
+#define vkCmdWriteTimestamp2 IL_VK_TABLE._vkCmdWriteTimestamp2
+#define vkQueueSubmit2 IL_VK_TABLE._vkQueueSubmit2
+#define vkCmdCopyBuffer2 IL_VK_TABLE._vkCmdCopyBuffer2
+#define vkCmdCopyImage2 IL_VK_TABLE._vkCmdCopyImage2
+#define vkCmdCopyBufferToImage2 IL_VK_TABLE._vkCmdCopyBufferToImage2
+#define vkCmdCopyImageToBuffer2 IL_VK_TABLE._vkCmdCopyImageToBuffer2
+#define vkGetDeviceBufferMemoryRequirements                                    \
+  IL_VK_TABLE._vkGetDeviceBufferMemoryRequirements
+#define vkGetDeviceImageMemoryRequirements                                     \
+  IL_VK_TABLE._vkGetDeviceImageMemoryRequirements
+#define vkGetDeviceImageSparseMemoryRequirements                               \
+  IL_VK_TABLE._vkGetDeviceImageSparseMemoryRequirements
+#define vkCmdSetEvent2 IL_VK_TABLE._vkCmdSetEvent2
+#define vkCmdResetEvent2 IL_VK_TABLE._vkCmdResetEvent2
+#define vkCmdWaitEvents2 IL_VK_TABLE._vkCmdWaitEvents2
+#define vkCmdBlitImage2 IL_VK_TABLE._vkCmdBlitImage2
+#define vkCmdResolveImage2 IL_VK_TABLE._vkCmdResolveImage2
+#define vkCmdBeginRendering IL_VK_TABLE._vkCmdBeginRendering
+#define vkCmdEndRendering IL_VK_TABLE._vkCmdEndRendering
+#define vkCmdSetCullMode IL_VK_TABLE._vkCmdSetCullMode
+#define vkCmdSetFrontFace IL_VK_TABLE._vkCmdSetFrontFace
+#define vkCmdSetPrimitiveTopology IL_VK_TABLE._vkCmdSetPrimitiveTopology
+#define vkCmdSetViewportWithCount IL_VK_TABLE._vkCmdSetViewportWithCount
+#define vkCmdSetScissorWithCount IL_VK_TABLE._vkCmdSetScissorWithCount
+#define vkCmdBindVertexBuffers2 IL_VK_TABLE._vkCmdBindVertexBuffers2
+#define vkCmdSetDepthTestEnable IL_VK_TABLE._vkCmdSetDepthTestEnable
+#define vkCmdSetDepthWriteEnable IL_VK_TABLE._vkCmdSetDepthWriteEnable
+#define vkCmdSetDepthCompareOp IL_VK_TABLE._vkCmdSetDepthCompareOp
+#define vkCmdSetDepthBoundsTestEnable IL_VK_TABLE._vkCmdSetDepthBoundsTestEnable
+#define vkCmdSetStencilTestEnable IL_VK_TABLE._vkCmdSetStencilTestEnable
+#define vkCmdSetStencilOp IL_VK_TABLE._vkCmdSetStencilOp
+#define vkCmdSetRasterizerDiscardEnable                                        \
+  IL_VK_TABLE._vkCmdSetRasterizerDiscardEnable
+#define vkCmdSetDepthBiasEnable IL_VK_TABLE._vkCmdSetDepthBiasEnable
+#define vkCmdSetPrimitiveRestartEnable                                         \
+  IL_VK_TABLE._vkCmdSetPrimitiveRestartEnable
+#define vkMapMemory2 IL_VK_TABLE._vkMapMemory2
+#define vkUnmapMemory2 IL_VK_TABLE._vkUnmapMemory2
+#define vkGetDeviceImageSubresourceLayout                                      \
+  IL_VK_TABLE._vkGetDeviceImageSubresourceLayout
+#define vkGetImageSubresourceLayout2 IL_VK_TABLE._vkGetImageSubresourceLayout2
+#define vkCopyMemoryToImage IL_VK_TABLE._vkCopyMemoryToImage
+#define vkCopyImageToMemory IL_VK_TABLE._vkCopyImageToMemory
+#define vkCopyImageToImage IL_VK_TABLE._vkCopyImageToImage
+#define vkTransitionImageLayout IL_VK_TABLE._vkTransitionImageLayout
+#define vkCmdPushDescriptorSet IL_VK_TABLE._vkCmdPushDescriptorSet
+#define vkCmdPushDescriptorSetWithTemplate                                     \
+  IL_VK_TABLE._vkCmdPushDescriptorSetWithTemplate
+#define vkCmdBindDescriptorSets2 IL_VK_TABLE._vkCmdBindDescriptorSets2
+#define vkCmdPushConstants2 IL_VK_TABLE._vkCmdPushConstants2
+#define vkCmdPushDescriptorSet2 IL_VK_TABLE._vkCmdPushDescriptorSet2
+#define vkCmdPushDescriptorSetWithTemplate2                                    \
+  IL_VK_TABLE._vkCmdPushDescriptorSetWithTemplate2
+#define vkCmdSetLineStipple IL_VK_TABLE._vkCmdSetLineStipple
+#define vkCmdBindIndexBuffer2 IL_VK_TABLE._vkCmdBindIndexBuffer2
+#define vkGetRenderingAreaGranularity IL_VK_TABLE._vkGetRenderingAreaGranularity
+#define vkCmdSetRenderingAttachmentLocations                                   \
+  IL_VK_TABLE._vkCmdSetRenderingAttachmentLocations
+#define vkCmdSetRenderingInputAttachmentIndices                                \
+  IL_VK_TABLE._vkCmdSetRenderingInputAttachmentIndices
+#define vkDestroySurfaceKHR IL_VK_TABLE._vkDestroySurfaceKHR
+#define vkGetPhysicalDeviceSurfaceSupportKHR                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceSupportKHR
+#define vkGetPhysicalDeviceSurfaceCapabilitiesKHR                              \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceCapabilitiesKHR
+#define vkGetPhysicalDeviceSurfaceFormatsKHR                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceFormatsKHR
+#define vkGetPhysicalDeviceSurfacePresentModesKHR                              \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfacePresentModesKHR
+#define vkCreateSwapchainKHR IL_VK_TABLE._vkCreateSwapchainKHR
+#define vkDestroySwapchainKHR IL_VK_TABLE._vkDestroySwapchainKHR
+#define vkGetSwapchainImagesKHR IL_VK_TABLE._vkGetSwapchainImagesKHR
+#define vkAcquireNextImageKHR IL_VK_TABLE._vkAcquireNextImageKHR
+#define vkQueuePresentKHR IL_VK_TABLE._vkQueuePresentKHR
+#define vkGetDeviceGroupPresentCapabilitiesKHR                                 \
+  IL_VK_TABLE._vkGetDeviceGroupPresentCapabilitiesKHR
+#define vkGetDeviceGroupSurfacePresentModesKHR                                 \
+  IL_VK_TABLE._vkGetDeviceGroupSurfacePresentModesKHR
+#define vkGetPhysicalDevicePresentRectanglesKHR                                \
+  IL_VK_TABLE._vkGetPhysicalDevicePresentRectanglesKHR
+#define vkAcquireNextImage2KHR IL_VK_TABLE._vkAcquireNextImage2KHR
+#define vkGetPhysicalDeviceDisplayPropertiesKHR                                \
+  IL_VK_TABLE._vkGetPhysicalDeviceDisplayPropertiesKHR
+#define vkGetPhysicalDeviceDisplayPlanePropertiesKHR                           \
+  IL_VK_TABLE._vkGetPhysicalDeviceDisplayPlanePropertiesKHR
+#define vkGetDisplayPlaneSupportedDisplaysKHR                                  \
+  IL_VK_TABLE._vkGetDisplayPlaneSupportedDisplaysKHR
+#define vkGetDisplayModePropertiesKHR IL_VK_TABLE._vkGetDisplayModePropertiesKHR
+#define vkCreateDisplayModeKHR IL_VK_TABLE._vkCreateDisplayModeKHR
+#define vkGetDisplayPlaneCapabilitiesKHR                                       \
+  IL_VK_TABLE._vkGetDisplayPlaneCapabilitiesKHR
+#define vkCreateDisplayPlaneSurfaceKHR                                         \
+  IL_VK_TABLE._vkCreateDisplayPlaneSurfaceKHR
+#define vkCreateSharedSwapchainsKHR IL_VK_TABLE._vkCreateSharedSwapchainsKHR
+#define vkGetPhysicalDeviceVideoCapabilitiesKHR                                \
+  IL_VK_TABLE._vkGetPhysicalDeviceVideoCapabilitiesKHR
+#define vkGetPhysicalDeviceVideoFormatPropertiesKHR                            \
+  IL_VK_TABLE._vkGetPhysicalDeviceVideoFormatPropertiesKHR
+#define vkCreateVideoSessionKHR IL_VK_TABLE._vkCreateVideoSessionKHR
+#define vkDestroyVideoSessionKHR IL_VK_TABLE._vkDestroyVideoSessionKHR
+#define vkGetVideoSessionMemoryRequirementsKHR                                 \
+  IL_VK_TABLE._vkGetVideoSessionMemoryRequirementsKHR
+#define vkBindVideoSessionMemoryKHR IL_VK_TABLE._vkBindVideoSessionMemoryKHR
+#define vkCreateVideoSessionParametersKHR                                      \
+  IL_VK_TABLE._vkCreateVideoSessionParametersKHR
+#define vkUpdateVideoSessionParametersKHR                                      \
+  IL_VK_TABLE._vkUpdateVideoSessionParametersKHR
+#define vkDestroyVideoSessionParametersKHR                                     \
+  IL_VK_TABLE._vkDestroyVideoSessionParametersKHR
+#define vkCmdBeginVideoCodingKHR IL_VK_TABLE._vkCmdBeginVideoCodingKHR
+#define vkCmdEndVideoCodingKHR IL_VK_TABLE._vkCmdEndVideoCodingKHR
+#define vkCmdControlVideoCodingKHR IL_VK_TABLE._vkCmdControlVideoCodingKHR
+#define vkCmdDecodeVideoKHR IL_VK_TABLE._vkCmdDecodeVideoKHR
+#define vkCmdBeginRenderingKHR IL_VK_TABLE._vkCmdBeginRenderingKHR
+#define vkCmdEndRenderingKHR IL_VK_TABLE._vkCmdEndRenderingKHR
+#define vkGetPhysicalDeviceFeatures2KHR                                        \
+  IL_VK_TABLE._vkGetPhysicalDeviceFeatures2KHR
+#define vkGetPhysicalDeviceProperties2KHR                                      \
+  IL_VK_TABLE._vkGetPhysicalDeviceProperties2KHR
+#define vkGetPhysicalDeviceFormatProperties2KHR                                \
+  IL_VK_TABLE._vkGetPhysicalDeviceFormatProperties2KHR
+#define vkGetPhysicalDeviceImageFormatProperties2KHR                           \
+  IL_VK_TABLE._vkGetPhysicalDeviceImageFormatProperties2KHR
+#define vkGetPhysicalDeviceQueueFamilyProperties2KHR                           \
+  IL_VK_TABLE._vkGetPhysicalDeviceQueueFamilyProperties2KHR
+#define vkGetPhysicalDeviceMemoryProperties2KHR                                \
+  IL_VK_TABLE._vkGetPhysicalDeviceMemoryProperties2KHR
+#define vkGetPhysicalDeviceSparseImageFormatProperties2KHR                     \
+  IL_VK_TABLE._vkGetPhysicalDeviceSparseImageFormatProperties2KHR
+#define vkGetDeviceGroupPeerMemoryFeaturesKHR                                  \
+  IL_VK_TABLE._vkGetDeviceGroupPeerMemoryFeaturesKHR
+#define vkCmdSetDeviceMaskKHR IL_VK_TABLE._vkCmdSetDeviceMaskKHR
+#define vkCmdDispatchBaseKHR IL_VK_TABLE._vkCmdDispatchBaseKHR
+#define vkTrimCommandPoolKHR IL_VK_TABLE._vkTrimCommandPoolKHR
+#define vkEnumeratePhysicalDeviceGroupsKHR                                     \
+  IL_VK_TABLE._vkEnumeratePhysicalDeviceGroupsKHR
+#define vkGetPhysicalDeviceExternalBufferPropertiesKHR                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalBufferPropertiesKHR
+#define vkGetMemoryFdKHR IL_VK_TABLE._vkGetMemoryFdKHR
+#define vkGetMemoryFdPropertiesKHR IL_VK_TABLE._vkGetMemoryFdPropertiesKHR
+#define vkGetPhysicalDeviceExternalSemaphorePropertiesKHR                      \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalSemaphorePropertiesKHR
+#define vkImportSemaphoreFdKHR IL_VK_TABLE._vkImportSemaphoreFdKHR
+#define vkGetSemaphoreFdKHR IL_VK_TABLE._vkGetSemaphoreFdKHR
+#define vkCmdPushDescriptorSetKHR IL_VK_TABLE._vkCmdPushDescriptorSetKHR
+#define vkCmdPushDescriptorSetWithTemplateKHR                                  \
+  IL_VK_TABLE._vkCmdPushDescriptorSetWithTemplateKHR
+#define vkCreateDescriptorUpdateTemplateKHR                                    \
+  IL_VK_TABLE._vkCreateDescriptorUpdateTemplateKHR
+#define vkDestroyDescriptorUpdateTemplateKHR                                   \
+  IL_VK_TABLE._vkDestroyDescriptorUpdateTemplateKHR
+#define vkUpdateDescriptorSetWithTemplateKHR                                   \
+  IL_VK_TABLE._vkUpdateDescriptorSetWithTemplateKHR
+#define vkCreateRenderPass2KHR IL_VK_TABLE._vkCreateRenderPass2KHR
+#define vkCmdBeginRenderPass2KHR IL_VK_TABLE._vkCmdBeginRenderPass2KHR
+#define vkCmdNextSubpass2KHR IL_VK_TABLE._vkCmdNextSubpass2KHR
+#define vkCmdEndRenderPass2KHR IL_VK_TABLE._vkCmdEndRenderPass2KHR
+#define vkGetSwapchainStatusKHR IL_VK_TABLE._vkGetSwapchainStatusKHR
+#define vkGetPhysicalDeviceExternalFencePropertiesKHR                          \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalFencePropertiesKHR
+#define vkImportFenceFdKHR IL_VK_TABLE._vkImportFenceFdKHR
+#define vkGetFenceFdKHR IL_VK_TABLE._vkGetFenceFdKHR
+#define vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR        \
+  IL_VK_TABLE._vkEnumeratePhysicalDeviceQueueFamilyPerformanceQueryCountersKHR
+#define vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR                \
+  IL_VK_TABLE._vkGetPhysicalDeviceQueueFamilyPerformanceQueryPassesKHR
+#define vkAcquireProfilingLockKHR IL_VK_TABLE._vkAcquireProfilingLockKHR
+#define vkReleaseProfilingLockKHR IL_VK_TABLE._vkReleaseProfilingLockKHR
+#define vkGetPhysicalDeviceSurfaceCapabilities2KHR                             \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceCapabilities2KHR
+#define vkGetPhysicalDeviceSurfaceFormats2KHR                                  \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceFormats2KHR
+#define vkGetPhysicalDeviceDisplayProperties2KHR                               \
+  IL_VK_TABLE._vkGetPhysicalDeviceDisplayProperties2KHR
+#define vkGetPhysicalDeviceDisplayPlaneProperties2KHR                          \
+  IL_VK_TABLE._vkGetPhysicalDeviceDisplayPlaneProperties2KHR
+#define vkGetDisplayModeProperties2KHR                                         \
+  IL_VK_TABLE._vkGetDisplayModeProperties2KHR
+#define vkGetDisplayPlaneCapabilities2KHR                                      \
+  IL_VK_TABLE._vkGetDisplayPlaneCapabilities2KHR
+#define vkGetImageMemoryRequirements2KHR                                       \
+  IL_VK_TABLE._vkGetImageMemoryRequirements2KHR
+#define vkGetBufferMemoryRequirements2KHR                                      \
+  IL_VK_TABLE._vkGetBufferMemoryRequirements2KHR
+#define vkGetImageSparseMemoryRequirements2KHR                                 \
+  IL_VK_TABLE._vkGetImageSparseMemoryRequirements2KHR
+#define vkCreateSamplerYcbcrConversionKHR                                      \
+  IL_VK_TABLE._vkCreateSamplerYcbcrConversionKHR
+#define vkDestroySamplerYcbcrConversionKHR                                     \
+  IL_VK_TABLE._vkDestroySamplerYcbcrConversionKHR
+#define vkBindBufferMemory2KHR IL_VK_TABLE._vkBindBufferMemory2KHR
+#define vkBindImageMemory2KHR IL_VK_TABLE._vkBindImageMemory2KHR
+#define vkGetDescriptorSetLayoutSupportKHR                                     \
+  IL_VK_TABLE._vkGetDescriptorSetLayoutSupportKHR
+#define vkCmdDrawIndirectCountKHR IL_VK_TABLE._vkCmdDrawIndirectCountKHR
+#define vkCmdDrawIndexedIndirectCountKHR                                       \
+  IL_VK_TABLE._vkCmdDrawIndexedIndirectCountKHR
+#define vkGetSemaphoreCounterValueKHR IL_VK_TABLE._vkGetSemaphoreCounterValueKHR
+#define vkWaitSemaphoresKHR IL_VK_TABLE._vkWaitSemaphoresKHR
+#define vkSignalSemaphoreKHR IL_VK_TABLE._vkSignalSemaphoreKHR
+#define vkGetPhysicalDeviceFragmentShadingRatesKHR                             \
+  IL_VK_TABLE._vkGetPhysicalDeviceFragmentShadingRatesKHR
+#define vkCmdSetFragmentShadingRateKHR                                         \
+  IL_VK_TABLE._vkCmdSetFragmentShadingRateKHR
+#define vkCmdSetRenderingAttachmentLocationsKHR                                \
+  IL_VK_TABLE._vkCmdSetRenderingAttachmentLocationsKHR
+#define vkCmdSetRenderingInputAttachmentIndicesKHR                             \
+  IL_VK_TABLE._vkCmdSetRenderingInputAttachmentIndicesKHR
+#define vkWaitForPresentKHR IL_VK_TABLE._vkWaitForPresentKHR
+#define vkGetBufferDeviceAddressKHR IL_VK_TABLE._vkGetBufferDeviceAddressKHR
+#define vkGetBufferOpaqueCaptureAddressKHR                                     \
+  IL_VK_TABLE._vkGetBufferOpaqueCaptureAddressKHR
+#define vkGetDeviceMemoryOpaqueCaptureAddressKHR                               \
+  IL_VK_TABLE._vkGetDeviceMemoryOpaqueCaptureAddressKHR
+#define vkCreateDeferredOperationKHR IL_VK_TABLE._vkCreateDeferredOperationKHR
+#define vkDestroyDeferredOperationKHR IL_VK_TABLE._vkDestroyDeferredOperationKHR
+#define vkGetDeferredOperationMaxConcurrencyKHR                                \
+  IL_VK_TABLE._vkGetDeferredOperationMaxConcurrencyKHR
+#define vkGetDeferredOperationResultKHR                                        \
+  IL_VK_TABLE._vkGetDeferredOperationResultKHR
+#define vkDeferredOperationJoinKHR IL_VK_TABLE._vkDeferredOperationJoinKHR
+#define vkGetPipelineExecutablePropertiesKHR                                   \
+  IL_VK_TABLE._vkGetPipelineExecutablePropertiesKHR
+#define vkGetPipelineExecutableStatisticsKHR                                   \
+  IL_VK_TABLE._vkGetPipelineExecutableStatisticsKHR
+#define vkGetPipelineExecutableInternalRepresentationsKHR                      \
+  IL_VK_TABLE._vkGetPipelineExecutableInternalRepresentationsKHR
+#define vkMapMemory2KHR IL_VK_TABLE._vkMapMemory2KHR
+#define vkUnmapMemory2KHR IL_VK_TABLE._vkUnmapMemory2KHR
+#define vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR                \
+  IL_VK_TABLE._vkGetPhysicalDeviceVideoEncodeQualityLevelPropertiesKHR
+#define vkGetEncodedVideoSessionParametersKHR                                  \
+  IL_VK_TABLE._vkGetEncodedVideoSessionParametersKHR
+#define vkCmdEncodeVideoKHR IL_VK_TABLE._vkCmdEncodeVideoKHR
+#define vkCmdSetEvent2KHR IL_VK_TABLE._vkCmdSetEvent2KHR
+#define vkCmdResetEvent2KHR IL_VK_TABLE._vkCmdResetEvent2KHR
+#define vkCmdWaitEvents2KHR IL_VK_TABLE._vkCmdWaitEvents2KHR
+#define vkCmdPipelineBarrier2KHR IL_VK_TABLE._vkCmdPipelineBarrier2KHR
+#define vkCmdWriteTimestamp2KHR IL_VK_TABLE._vkCmdWriteTimestamp2KHR
+#define vkQueueSubmit2KHR IL_VK_TABLE._vkQueueSubmit2KHR
+#define vkCmdCopyBuffer2KHR IL_VK_TABLE._vkCmdCopyBuffer2KHR
+#define vkCmdCopyImage2KHR IL_VK_TABLE._vkCmdCopyImage2KHR
+#define vkCmdCopyBufferToImage2KHR IL_VK_TABLE._vkCmdCopyBufferToImage2KHR
+#define vkCmdCopyImageToBuffer2KHR IL_VK_TABLE._vkCmdCopyImageToBuffer2KHR
+#define vkCmdBlitImage2KHR IL_VK_TABLE._vkCmdBlitImage2KHR
+#define vkCmdResolveImage2KHR IL_VK_TABLE._vkCmdResolveImage2KHR
+#define vkCmdTraceRaysIndirect2KHR IL_VK_TABLE._vkCmdTraceRaysIndirect2KHR
+#define vkGetDeviceBufferMemoryRequirementsKHR                                 \
+  IL_VK_TABLE._vkGetDeviceBufferMemoryRequirementsKHR
+#define vkGetDeviceImageMemoryRequirementsKHR                                  \
+  IL_VK_TABLE._vkGetDeviceImageMemoryRequirementsKHR
+#define vkGetDeviceImageSparseMemoryRequirementsKHR                            \
+  IL_VK_TABLE._vkGetDeviceImageSparseMemoryRequirementsKHR
+#define vkCmdBindIndexBuffer2KHR IL_VK_TABLE._vkCmdBindIndexBuffer2KHR
+#define vkGetRenderingAreaGranularityKHR                                       \
+  IL_VK_TABLE._vkGetRenderingAreaGranularityKHR
+#define vkGetDeviceImageSubresourceLayoutKHR                                   \
+  IL_VK_TABLE._vkGetDeviceImageSubresourceLayoutKHR
+#define vkGetImageSubresourceLayout2KHR                                        \
+  IL_VK_TABLE._vkGetImageSubresourceLayout2KHR
+#define vkWaitForPresent2KHR IL_VK_TABLE._vkWaitForPresent2KHR
+#define vkCreatePipelineBinariesKHR IL_VK_TABLE._vkCreatePipelineBinariesKHR
+#define vkDestroyPipelineBinaryKHR IL_VK_TABLE._vkDestroyPipelineBinaryKHR
+#define vkGetPipelineKeyKHR IL_VK_TABLE._vkGetPipelineKeyKHR
+#define vkGetPipelineBinaryDataKHR IL_VK_TABLE._vkGetPipelineBinaryDataKHR
+#define vkReleaseCapturedPipelineDataKHR                                       \
+  IL_VK_TABLE._vkReleaseCapturedPipelineDataKHR
+#define vkReleaseSwapchainImagesKHR IL_VK_TABLE._vkReleaseSwapchainImagesKHR
+#define vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR                      \
+  IL_VK_TABLE._vkGetPhysicalDeviceCooperativeMatrixPropertiesKHR
+#define vkCmdSetLineStippleKHR IL_VK_TABLE._vkCmdSetLineStippleKHR
+#define vkGetPhysicalDeviceCalibrateableTimeDomainsKHR                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceCalibrateableTimeDomainsKHR
+#define vkGetCalibratedTimestampsKHR IL_VK_TABLE._vkGetCalibratedTimestampsKHR
+#define vkCmdBindDescriptorSets2KHR IL_VK_TABLE._vkCmdBindDescriptorSets2KHR
+#define vkCmdPushConstants2KHR IL_VK_TABLE._vkCmdPushConstants2KHR
+#define vkCmdPushDescriptorSet2KHR IL_VK_TABLE._vkCmdPushDescriptorSet2KHR
+#define vkCmdPushDescriptorSetWithTemplate2KHR                                 \
+  IL_VK_TABLE._vkCmdPushDescriptorSetWithTemplate2KHR
+#define vkCmdSetDescriptorBufferOffsets2EXT                                    \
+  IL_VK_TABLE._vkCmdSetDescriptorBufferOffsets2EXT
+#define vkCmdBindDescriptorBufferEmbeddedSamplers2EXT                          \
+  IL_VK_TABLE._vkCmdBindDescriptorBufferEmbeddedSamplers2EXT
+#define vkCmdCopyMemoryIndirectKHR IL_VK_TABLE._vkCmdCopyMemoryIndirectKHR
+#define vkCmdCopyMemoryToImageIndirectKHR                                      \
+  IL_VK_TABLE._vkCmdCopyMemoryToImageIndirectKHR
+#define vkCmdEndRendering2KHR IL_VK_TABLE._vkCmdEndRendering2KHR
+#define vkDebugReportCallbackEXT IL_VK_TABLE._vkDebugReportCallbackEXT
+#define vkCreateDebugReportCallbackEXT                                         \
+  IL_VK_TABLE._vkCreateDebugReportCallbackEXT
+#define vkDestroyDebugReportCallbackEXT                                        \
+  IL_VK_TABLE._vkDestroyDebugReportCallbackEXT
+#define vkDebugReportMessageEXT IL_VK_TABLE._vkDebugReportMessageEXT
+#define vkDebugMarkerSetObjectTagEXT IL_VK_TABLE._vkDebugMarkerSetObjectTagEXT
+#define vkDebugMarkerSetObjectNameEXT IL_VK_TABLE._vkDebugMarkerSetObjectNameEXT
+#define vkCmdDebugMarkerBeginEXT IL_VK_TABLE._vkCmdDebugMarkerBeginEXT
+#define vkCmdDebugMarkerEndEXT IL_VK_TABLE._vkCmdDebugMarkerEndEXT
+#define vkCmdDebugMarkerInsertEXT IL_VK_TABLE._vkCmdDebugMarkerInsertEXT
+#define vkCmdBindTransformFeedbackBuffersEXT                                   \
+  IL_VK_TABLE._vkCmdBindTransformFeedbackBuffersEXT
+#define vkCmdBeginTransformFeedbackEXT                                         \
+  IL_VK_TABLE._vkCmdBeginTransformFeedbackEXT
+#define vkCmdEndTransformFeedbackEXT IL_VK_TABLE._vkCmdEndTransformFeedbackEXT
+#define vkCmdBeginQueryIndexedEXT IL_VK_TABLE._vkCmdBeginQueryIndexedEXT
+#define vkCmdEndQueryIndexedEXT IL_VK_TABLE._vkCmdEndQueryIndexedEXT
+#define vkCmdDrawIndirectByteCountEXT IL_VK_TABLE._vkCmdDrawIndirectByteCountEXT
+#define vkCreateCuModuleNVX IL_VK_TABLE._vkCreateCuModuleNVX
+#define vkCreateCuFunctionNVX IL_VK_TABLE._vkCreateCuFunctionNVX
+#define vkDestroyCuModuleNVX IL_VK_TABLE._vkDestroyCuModuleNVX
+#define vkDestroyCuFunctionNVX IL_VK_TABLE._vkDestroyCuFunctionNVX
+#define vkCmdCuLaunchKernelNVX IL_VK_TABLE._vkCmdCuLaunchKernelNVX
+#define vkGetImageViewHandleNVX IL_VK_TABLE._vkGetImageViewHandleNVX
+#define vkGetImageViewHandle64NVX IL_VK_TABLE._vkGetImageViewHandle64NVX
+#define vkGetImageViewAddressNVX IL_VK_TABLE._vkGetImageViewAddressNVX
+#define vkGetDeviceCombinedImageSamplerIndexNVX                                \
+  IL_VK_TABLE._vkGetDeviceCombinedImageSamplerIndexNVX
+#define vkCmdDrawIndirectCountAMD IL_VK_TABLE._vkCmdDrawIndirectCountAMD
+#define vkCmdDrawIndexedIndirectCountAMD                                       \
+  IL_VK_TABLE._vkCmdDrawIndexedIndirectCountAMD
+#define vkGetShaderInfoAMD IL_VK_TABLE._vkGetShaderInfoAMD
+#define vkGetPhysicalDeviceExternalImageFormatPropertiesNV                     \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalImageFormatPropertiesNV
+#define vkCmdBeginConditionalRenderingEXT                                      \
+  IL_VK_TABLE._vkCmdBeginConditionalRenderingEXT
+#define vkCmdEndConditionalRenderingEXT                                        \
+  IL_VK_TABLE._vkCmdEndConditionalRenderingEXT
+#define vkCmdSetViewportWScalingNV IL_VK_TABLE._vkCmdSetViewportWScalingNV
+#define vkReleaseDisplayEXT IL_VK_TABLE._vkReleaseDisplayEXT
+#define vkGetPhysicalDeviceSurfaceCapabilities2EXT                             \
+  IL_VK_TABLE._vkGetPhysicalDeviceSurfaceCapabilities2EXT
+#define vkDisplayPowerControlEXT IL_VK_TABLE._vkDisplayPowerControlEXT
+#define vkRegisterDeviceEventEXT IL_VK_TABLE._vkRegisterDeviceEventEXT
+#define vkRegisterDisplayEventEXT IL_VK_TABLE._vkRegisterDisplayEventEXT
+#define vkGetSwapchainCounterEXT IL_VK_TABLE._vkGetSwapchainCounterEXT
+#define vkGetRefreshCycleDurationGOOGLE                                        \
+  IL_VK_TABLE._vkGetRefreshCycleDurationGOOGLE
+#define vkGetPastPresentationTimingGOOGLE                                      \
+  IL_VK_TABLE._vkGetPastPresentationTimingGOOGLE
+#define vkCmdSetDiscardRectangleEXT IL_VK_TABLE._vkCmdSetDiscardRectangleEXT
+#define vkCmdSetDiscardRectangleEnableEXT                                      \
+  IL_VK_TABLE._vkCmdSetDiscardRectangleEnableEXT
+#define vkCmdSetDiscardRectangleModeEXT                                        \
+  IL_VK_TABLE._vkCmdSetDiscardRectangleModeEXT
+#define vkSetHdrMetadataEXT IL_VK_TABLE._vkSetHdrMetadataEXT
+#define vkDebugUtilsMessengerCallbackEXT                                       \
+  IL_VK_TABLE._vkDebugUtilsMessengerCallbackEXT
+#define vkSetDebugUtilsObjectNameEXT IL_VK_TABLE._vkSetDebugUtilsObjectNameEXT
+#define vkSetDebugUtilsObjectTagEXT IL_VK_TABLE._vkSetDebugUtilsObjectTagEXT
+#define vkQueueBeginDebugUtilsLabelEXT                                         \
+  IL_VK_TABLE._vkQueueBeginDebugUtilsLabelEXT
+#define vkQueueEndDebugUtilsLabelEXT IL_VK_TABLE._vkQueueEndDebugUtilsLabelEXT
+#define vkQueueInsertDebugUtilsLabelEXT                                        \
+  IL_VK_TABLE._vkQueueInsertDebugUtilsLabelEXT
+#define vkCmdBeginDebugUtilsLabelEXT IL_VK_TABLE._vkCmdBeginDebugUtilsLabelEXT
+#define vkCmdEndDebugUtilsLabelEXT IL_VK_TABLE._vkCmdEndDebugUtilsLabelEXT
+#define vkCmdInsertDebugUtilsLabelEXT IL_VK_TABLE._vkCmdInsertDebugUtilsLabelEXT
+#define vkCreateDebugUtilsMessengerEXT                                         \
+  IL_VK_TABLE._vkCreateDebugUtilsMessengerEXT
+#define vkDestroyDebugUtilsMessengerEXT                                        \
+  IL_VK_TABLE._vkDestroyDebugUtilsMessengerEXT
+#define vkSubmitDebugUtilsMessageEXT IL_VK_TABLE._vkSubmitDebugUtilsMessageEXT
+#define vkWriteSamplerDescriptorsEXT IL_VK_TABLE._vkWriteSamplerDescriptorsEXT
+#define vkWriteResourceDescriptorsEXT IL_VK_TABLE._vkWriteResourceDescriptorsEXT
+#define vkCmdBindSamplerHeapEXT IL_VK_TABLE._vkCmdBindSamplerHeapEXT
+#define vkCmdBindResourceHeapEXT IL_VK_TABLE._vkCmdBindResourceHeapEXT
+#define vkCmdPushDataEXT IL_VK_TABLE._vkCmdPushDataEXT
+#define vkGetImageOpaqueCaptureDataEXT                                         \
+  IL_VK_TABLE._vkGetImageOpaqueCaptureDataEXT
+#define vkGetPhysicalDeviceDescriptorSizeEXT                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceDescriptorSizeEXT
+#define vkRegisterCustomBorderColorEXT                                         \
+  IL_VK_TABLE._vkRegisterCustomBorderColorEXT
+#define vkUnregisterCustomBorderColorEXT                                       \
+  IL_VK_TABLE._vkUnregisterCustomBorderColorEXT
+#define vkGetTensorOpaqueCaptureDataARM                                        \
+  IL_VK_TABLE._vkGetTensorOpaqueCaptureDataARM
+#define vkCmdSetSampleLocationsEXT IL_VK_TABLE._vkCmdSetSampleLocationsEXT
+#define vkGetPhysicalDeviceMultisamplePropertiesEXT                            \
+  IL_VK_TABLE._vkGetPhysicalDeviceMultisamplePropertiesEXT
+#define vkGetImageDrmFormatModifierPropertiesEXT                               \
+  IL_VK_TABLE._vkGetImageDrmFormatModifierPropertiesEXT
+#define vkCreateValidationCacheEXT IL_VK_TABLE._vkCreateValidationCacheEXT
+#define vkDestroyValidationCacheEXT IL_VK_TABLE._vkDestroyValidationCacheEXT
+#define vkMergeValidationCachesEXT IL_VK_TABLE._vkMergeValidationCachesEXT
+#define vkGetValidationCacheDataEXT IL_VK_TABLE._vkGetValidationCacheDataEXT
+#define vkCmdBindShadingRateImageNV IL_VK_TABLE._vkCmdBindShadingRateImageNV
+#define vkCmdSetViewportShadingRatePaletteNV                                   \
+  IL_VK_TABLE._vkCmdSetViewportShadingRatePaletteNV
+#define vkCmdSetCoarseSampleOrderNV IL_VK_TABLE._vkCmdSetCoarseSampleOrderNV
+#define vkCreateAccelerationStructureNV                                        \
+  IL_VK_TABLE._vkCreateAccelerationStructureNV
+#define vkDestroyAccelerationStructureNV                                       \
+  IL_VK_TABLE._vkDestroyAccelerationStructureNV
+#define vkGetAccelerationStructureMemoryRequirementsNV                         \
+  IL_VK_TABLE._vkGetAccelerationStructureMemoryRequirementsNV
+#define vkBindAccelerationStructureMemoryNV                                    \
+  IL_VK_TABLE._vkBindAccelerationStructureMemoryNV
+#define vkCmdBuildAccelerationStructureNV                                      \
+  IL_VK_TABLE._vkCmdBuildAccelerationStructureNV
+#define vkCmdCopyAccelerationStructureNV                                       \
+  IL_VK_TABLE._vkCmdCopyAccelerationStructureNV
+#define vkCmdTraceRaysNV IL_VK_TABLE._vkCmdTraceRaysNV
+#define vkCreateRayTracingPipelinesNV IL_VK_TABLE._vkCreateRayTracingPipelinesNV
+#define vkGetRayTracingShaderGroupHandlesKHR                                   \
+  IL_VK_TABLE._vkGetRayTracingShaderGroupHandlesKHR
+#define vkGetRayTracingShaderGroupHandlesNV                                    \
+  IL_VK_TABLE._vkGetRayTracingShaderGroupHandlesNV
+#define vkGetAccelerationStructureHandleNV                                     \
+  IL_VK_TABLE._vkGetAccelerationStructureHandleNV
+#define vkCmdWriteAccelerationStructuresPropertiesNV                           \
+  IL_VK_TABLE._vkCmdWriteAccelerationStructuresPropertiesNV
+#define vkCompileDeferredNV IL_VK_TABLE._vkCompileDeferredNV
+#define vkGetMemoryHostPointerPropertiesEXT                                    \
+  IL_VK_TABLE._vkGetMemoryHostPointerPropertiesEXT
+#define vkCmdWriteBufferMarkerAMD IL_VK_TABLE._vkCmdWriteBufferMarkerAMD
+#define vkCmdWriteBufferMarker2AMD IL_VK_TABLE._vkCmdWriteBufferMarker2AMD
+#define vkGetPhysicalDeviceCalibrateableTimeDomainsEXT                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceCalibrateableTimeDomainsEXT
+#define vkGetCalibratedTimestampsEXT IL_VK_TABLE._vkGetCalibratedTimestampsEXT
+#define vkCmdDrawMeshTasksNV IL_VK_TABLE._vkCmdDrawMeshTasksNV
+#define vkCmdDrawMeshTasksIndirectNV IL_VK_TABLE._vkCmdDrawMeshTasksIndirectNV
+#define vkCmdDrawMeshTasksIndirectCountNV                                      \
+  IL_VK_TABLE._vkCmdDrawMeshTasksIndirectCountNV
+#define vkCmdSetExclusiveScissorEnableNV                                       \
+  IL_VK_TABLE._vkCmdSetExclusiveScissorEnableNV
+#define vkCmdSetExclusiveScissorNV IL_VK_TABLE._vkCmdSetExclusiveScissorNV
+#define vkCmdSetCheckpointNV IL_VK_TABLE._vkCmdSetCheckpointNV
+#define vkGetQueueCheckpointDataNV IL_VK_TABLE._vkGetQueueCheckpointDataNV
+#define vkGetQueueCheckpointData2NV IL_VK_TABLE._vkGetQueueCheckpointData2NV
+#define vkSetSwapchainPresentTimingQueueSizeEXT                                \
+  IL_VK_TABLE._vkSetSwapchainPresentTimingQueueSizeEXT
+#define vkGetSwapchainTimingPropertiesEXT                                      \
+  IL_VK_TABLE._vkGetSwapchainTimingPropertiesEXT
+#define vkGetSwapchainTimeDomainPropertiesEXT                                  \
+  IL_VK_TABLE._vkGetSwapchainTimeDomainPropertiesEXT
+#define vkGetPastPresentationTimingEXT                                         \
+  IL_VK_TABLE._vkGetPastPresentationTimingEXT
+#define vkInitializePerformanceApiINTEL                                        \
+  IL_VK_TABLE._vkInitializePerformanceApiINTEL
+#define vkUninitializePerformanceApiINTEL                                      \
+  IL_VK_TABLE._vkUninitializePerformanceApiINTEL
+#define vkCmdSetPerformanceMarkerINTEL                                         \
+  IL_VK_TABLE._vkCmdSetPerformanceMarkerINTEL
+#define vkCmdSetPerformanceStreamMarkerINTEL                                   \
+  IL_VK_TABLE._vkCmdSetPerformanceStreamMarkerINTEL
+#define vkCmdSetPerformanceOverrideINTEL                                       \
+  IL_VK_TABLE._vkCmdSetPerformanceOverrideINTEL
+#define vkAcquirePerformanceConfigurationINTEL                                 \
+  IL_VK_TABLE._vkAcquirePerformanceConfigurationINTEL
+#define vkReleasePerformanceConfigurationINTEL                                 \
+  IL_VK_TABLE._vkReleasePerformanceConfigurationINTEL
+#define vkQueueSetPerformanceConfigurationINTEL                                \
+  IL_VK_TABLE._vkQueueSetPerformanceConfigurationINTEL
+#define vkGetPerformanceParameterINTEL                                         \
+  IL_VK_TABLE._vkGetPerformanceParameterINTEL
+#define vkSetLocalDimmingAMD IL_VK_TABLE._vkSetLocalDimmingAMD
+#define vkGetBufferDeviceAddressEXT IL_VK_TABLE._vkGetBufferDeviceAddressEXT
+#define vkGetPhysicalDeviceToolPropertiesEXT                                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceToolPropertiesEXT
+#define vkGetPhysicalDeviceCooperativeMatrixPropertiesNV                       \
+  IL_VK_TABLE._vkGetPhysicalDeviceCooperativeMatrixPropertiesNV
+#define vkCreateHeadlessSurfaceEXT IL_VK_TABLE._vkCreateHeadlessSurfaceEXT
+#define vkCmdSetLineStippleEXT IL_VK_TABLE._vkCmdSetLineStippleEXT
+#define vkResetQueryPoolEXT IL_VK_TABLE._vkResetQueryPoolEXT
+#define vkCmdSetCullModeEXT IL_VK_TABLE._vkCmdSetCullModeEXT
+#define vkCmdSetFrontFaceEXT IL_VK_TABLE._vkCmdSetFrontFaceEXT
+#define vkCmdSetPrimitiveTopologyEXT IL_VK_TABLE._vkCmdSetPrimitiveTopologyEXT
+#define vkCmdSetViewportWithCountEXT IL_VK_TABLE._vkCmdSetViewportWithCountEXT
+#define vkCmdSetScissorWithCountEXT IL_VK_TABLE._vkCmdSetScissorWithCountEXT
+#define vkCmdBindVertexBuffers2EXT IL_VK_TABLE._vkCmdBindVertexBuffers2EXT
+#define vkCmdSetDepthTestEnableEXT IL_VK_TABLE._vkCmdSetDepthTestEnableEXT
+#define vkCmdSetDepthWriteEnableEXT IL_VK_TABLE._vkCmdSetDepthWriteEnableEXT
+#define vkCmdSetDepthCompareOpEXT IL_VK_TABLE._vkCmdSetDepthCompareOpEXT
+#define vkCmdSetDepthBoundsTestEnableEXT                                       \
+  IL_VK_TABLE._vkCmdSetDepthBoundsTestEnableEXT
+#define vkCmdSetStencilTestEnableEXT IL_VK_TABLE._vkCmdSetStencilTestEnableEXT
+#define vkCmdSetStencilOpEXT IL_VK_TABLE._vkCmdSetStencilOpEXT
+#define vkCopyMemoryToImageEXT IL_VK_TABLE._vkCopyMemoryToImageEXT
+#define vkCopyImageToMemoryEXT IL_VK_TABLE._vkCopyImageToMemoryEXT
+#define vkCopyImageToImageEXT IL_VK_TABLE._vkCopyImageToImageEXT
+#define vkTransitionImageLayoutEXT IL_VK_TABLE._vkTransitionImageLayoutEXT
+#define vkGetImageSubresourceLayout2EXT                                        \
+  IL_VK_TABLE._vkGetImageSubresourceLayout2EXT
+#define vkReleaseSwapchainImagesEXT IL_VK_TABLE._vkReleaseSwapchainImagesEXT
+#define vkGetGeneratedCommandsMemoryRequirementsNV                             \
+  IL_VK_TABLE._vkGetGeneratedCommandsMemoryRequirementsNV
+#define vkCmdPreprocessGeneratedCommandsNV                                     \
+  IL_VK_TABLE._vkCmdPreprocessGeneratedCommandsNV
+#define vkCmdExecuteGeneratedCommandsNV                                        \
+  IL_VK_TABLE._vkCmdExecuteGeneratedCommandsNV
+#define vkCmdBindPipelineShaderGroupNV                                         \
+  IL_VK_TABLE._vkCmdBindPipelineShaderGroupNV
+#define vkCreateIndirectCommandsLayoutNV                                       \
+  IL_VK_TABLE._vkCreateIndirectCommandsLayoutNV
+#define vkDestroyIndirectCommandsLayoutNV                                      \
+  IL_VK_TABLE._vkDestroyIndirectCommandsLayoutNV
+#define vkCmdSetDepthBias2EXT IL_VK_TABLE._vkCmdSetDepthBias2EXT
+#define vkDeviceMemoryReportCallbackEXT                                        \
+  IL_VK_TABLE._vkDeviceMemoryReportCallbackEXT
+#define vkAcquireDrmDisplayEXT IL_VK_TABLE._vkAcquireDrmDisplayEXT
+#define vkGetDrmDisplayEXT IL_VK_TABLE._vkGetDrmDisplayEXT
+#define vkCreatePrivateDataSlotEXT IL_VK_TABLE._vkCreatePrivateDataSlotEXT
+#define vkDestroyPrivateDataSlotEXT IL_VK_TABLE._vkDestroyPrivateDataSlotEXT
+#define vkSetPrivateDataEXT IL_VK_TABLE._vkSetPrivateDataEXT
+#define vkGetPrivateDataEXT IL_VK_TABLE._vkGetPrivateDataEXT
+#define vkCmdDispatchTileQCOM IL_VK_TABLE._vkCmdDispatchTileQCOM
+#define vkCmdBeginPerTileExecutionQCOM                                         \
+  IL_VK_TABLE._vkCmdBeginPerTileExecutionQCOM
+#define vkCmdEndPerTileExecutionQCOM IL_VK_TABLE._vkCmdEndPerTileExecutionQCOM
+#define vkGetDescriptorSetLayoutSizeEXT                                        \
+  IL_VK_TABLE._vkGetDescriptorSetLayoutSizeEXT
+#define vkGetDescriptorSetLayoutBindingOffsetEXT                               \
+  IL_VK_TABLE._vkGetDescriptorSetLayoutBindingOffsetEXT
+#define vkGetDescriptorEXT IL_VK_TABLE._vkGetDescriptorEXT
+#define vkCmdBindDescriptorBuffersEXT IL_VK_TABLE._vkCmdBindDescriptorBuffersEXT
+#define vkCmdSetDescriptorBufferOffsetsEXT                                     \
+  IL_VK_TABLE._vkCmdSetDescriptorBufferOffsetsEXT
+#define vkCmdBindDescriptorBufferEmbeddedSamplersEXT                           \
+  IL_VK_TABLE._vkCmdBindDescriptorBufferEmbeddedSamplersEXT
+#define vkGetBufferOpaqueCaptureDescriptorDataEXT                              \
+  IL_VK_TABLE._vkGetBufferOpaqueCaptureDescriptorDataEXT
+#define vkGetImageOpaqueCaptureDescriptorDataEXT                               \
+  IL_VK_TABLE._vkGetImageOpaqueCaptureDescriptorDataEXT
+#define vkGetImageViewOpaqueCaptureDescriptorDataEXT                           \
+  IL_VK_TABLE._vkGetImageViewOpaqueCaptureDescriptorDataEXT
+#define vkGetSamplerOpaqueCaptureDescriptorDataEXT                             \
+  IL_VK_TABLE._vkGetSamplerOpaqueCaptureDescriptorDataEXT
+#define vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT               \
+  IL_VK_TABLE._vkGetAccelerationStructureOpaqueCaptureDescriptorDataEXT
+#define vkCmdSetFragmentShadingRateEnumNV                                      \
+  IL_VK_TABLE._vkCmdSetFragmentShadingRateEnumNV
+#define vkGetDeviceFaultInfoEXT IL_VK_TABLE._vkGetDeviceFaultInfoEXT
+#define vkCmdSetVertexInputEXT IL_VK_TABLE._vkCmdSetVertexInputEXT
+#define vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI                        \
+  IL_VK_TABLE._vkGetDeviceSubpassShadingMaxWorkgroupSizeHUAWEI
+#define vkCmdSubpassShadingHUAWEI IL_VK_TABLE._vkCmdSubpassShadingHUAWEI
+#define vkCmdBindInvocationMaskHUAWEI IL_VK_TABLE._vkCmdBindInvocationMaskHUAWEI
+#define vkGetMemoryRemoteAddressNV IL_VK_TABLE._vkGetMemoryRemoteAddressNV
+#define vkGetPipelinePropertiesEXT IL_VK_TABLE._vkGetPipelinePropertiesEXT
+#define vkCmdSetPatchControlPointsEXT IL_VK_TABLE._vkCmdSetPatchControlPointsEXT
+#define vkCmdSetRasterizerDiscardEnableEXT                                     \
+  IL_VK_TABLE._vkCmdSetRasterizerDiscardEnableEXT
+#define vkCmdSetDepthBiasEnableEXT IL_VK_TABLE._vkCmdSetDepthBiasEnableEXT
+#define vkCmdSetLogicOpEXT IL_VK_TABLE._vkCmdSetLogicOpEXT
+#define vkCmdSetPrimitiveRestartEnableEXT                                      \
+  IL_VK_TABLE._vkCmdSetPrimitiveRestartEnableEXT
+#define vkCmdSetColorWriteEnableEXT IL_VK_TABLE._vkCmdSetColorWriteEnableEXT
+#define vkCmdDrawMultiEXT IL_VK_TABLE._vkCmdDrawMultiEXT
+#define vkCmdDrawMultiIndexedEXT IL_VK_TABLE._vkCmdDrawMultiIndexedEXT
+#define vkCreateMicromapEXT IL_VK_TABLE._vkCreateMicromapEXT
+#define vkDestroyMicromapEXT IL_VK_TABLE._vkDestroyMicromapEXT
+#define vkCmdBuildMicromapsEXT IL_VK_TABLE._vkCmdBuildMicromapsEXT
+#define vkBuildMicromapsEXT IL_VK_TABLE._vkBuildMicromapsEXT
+#define vkCopyMicromapEXT IL_VK_TABLE._vkCopyMicromapEXT
+#define vkCopyMicromapToMemoryEXT IL_VK_TABLE._vkCopyMicromapToMemoryEXT
+#define vkCopyMemoryToMicromapEXT IL_VK_TABLE._vkCopyMemoryToMicromapEXT
+#define vkWriteMicromapsPropertiesEXT IL_VK_TABLE._vkWriteMicromapsPropertiesEXT
+#define vkCmdCopyMicromapEXT IL_VK_TABLE._vkCmdCopyMicromapEXT
+#define vkCmdCopyMicromapToMemoryEXT IL_VK_TABLE._vkCmdCopyMicromapToMemoryEXT
+#define vkCmdCopyMemoryToMicromapEXT IL_VK_TABLE._vkCmdCopyMemoryToMicromapEXT
+#define vkCmdWriteMicromapsPropertiesEXT                                       \
+  IL_VK_TABLE._vkCmdWriteMicromapsPropertiesEXT
+#define vkGetDeviceMicromapCompatibilityEXT                                    \
+  IL_VK_TABLE._vkGetDeviceMicromapCompatibilityEXT
+#define vkGetMicromapBuildSizesEXT IL_VK_TABLE._vkGetMicromapBuildSizesEXT
+#define vkCmdDrawClusterHUAWEI IL_VK_TABLE._vkCmdDrawClusterHUAWEI
+#define vkCmdDrawClusterIndirectHUAWEI                                         \
+  IL_VK_TABLE._vkCmdDrawClusterIndirectHUAWEI
+#define vkSetDeviceMemoryPriorityEXT IL_VK_TABLE._vkSetDeviceMemoryPriorityEXT
+#define vkGetDescriptorSetLayoutHostMappingInfoVALVE                           \
+  IL_VK_TABLE._vkGetDescriptorSetLayoutHostMappingInfoVALVE
+#define vkGetDescriptorSetHostMappingVALVE                                     \
+  IL_VK_TABLE._vkGetDescriptorSetHostMappingVALVE
+#define vkCmdCopyMemoryIndirectNV IL_VK_TABLE._vkCmdCopyMemoryIndirectNV
+#define vkCmdCopyMemoryToImageIndirectNV                                       \
+  IL_VK_TABLE._vkCmdCopyMemoryToImageIndirectNV
+#define vkCmdDecompressMemoryNV IL_VK_TABLE._vkCmdDecompressMemoryNV
+#define vkCmdDecompressMemoryIndirectCountNV                                   \
+  IL_VK_TABLE._vkCmdDecompressMemoryIndirectCountNV
+#define vkGetPipelineIndirectMemoryRequirementsNV                              \
+  IL_VK_TABLE._vkGetPipelineIndirectMemoryRequirementsNV
+#define vkCmdUpdatePipelineIndirectBufferNV                                    \
+  IL_VK_TABLE._vkCmdUpdatePipelineIndirectBufferNV
+#define vkGetPipelineIndirectDeviceAddressNV                                   \
+  IL_VK_TABLE._vkGetPipelineIndirectDeviceAddressNV
+#define vkCmdSetDepthClampEnableEXT IL_VK_TABLE._vkCmdSetDepthClampEnableEXT
+#define vkCmdSetPolygonModeEXT IL_VK_TABLE._vkCmdSetPolygonModeEXT
+#define vkCmdSetRasterizationSamplesEXT                                        \
+  IL_VK_TABLE._vkCmdSetRasterizationSamplesEXT
+#define vkCmdSetSampleMaskEXT IL_VK_TABLE._vkCmdSetSampleMaskEXT
+#define vkCmdSetAlphaToCoverageEnableEXT                                       \
+  IL_VK_TABLE._vkCmdSetAlphaToCoverageEnableEXT
+#define vkCmdSetAlphaToOneEnableEXT IL_VK_TABLE._vkCmdSetAlphaToOneEnableEXT
+#define vkCmdSetLogicOpEnableEXT IL_VK_TABLE._vkCmdSetLogicOpEnableEXT
+#define vkCmdSetColorBlendEnableEXT IL_VK_TABLE._vkCmdSetColorBlendEnableEXT
+#define vkCmdSetColorBlendEquationEXT IL_VK_TABLE._vkCmdSetColorBlendEquationEXT
+#define vkCmdSetColorWriteMaskEXT IL_VK_TABLE._vkCmdSetColorWriteMaskEXT
+#define vkCmdSetTessellationDomainOriginEXT                                    \
+  IL_VK_TABLE._vkCmdSetTessellationDomainOriginEXT
+#define vkCmdSetRasterizationStreamEXT                                         \
+  IL_VK_TABLE._vkCmdSetRasterizationStreamEXT
+#define vkCmdSetConservativeRasterizationModeEXT                               \
+  IL_VK_TABLE._vkCmdSetConservativeRasterizationModeEXT
+#define vkCmdSetExtraPrimitiveOverestimationSizeEXT                            \
+  IL_VK_TABLE._vkCmdSetExtraPrimitiveOverestimationSizeEXT
+#define vkCmdSetDepthClipEnableEXT IL_VK_TABLE._vkCmdSetDepthClipEnableEXT
+#define vkCmdSetSampleLocationsEnableEXT                                       \
+  IL_VK_TABLE._vkCmdSetSampleLocationsEnableEXT
+#define vkCmdSetColorBlendAdvancedEXT IL_VK_TABLE._vkCmdSetColorBlendAdvancedEXT
+#define vkCmdSetProvokingVertexModeEXT                                         \
+  IL_VK_TABLE._vkCmdSetProvokingVertexModeEXT
+#define vkCmdSetLineRasterizationModeEXT                                       \
+  IL_VK_TABLE._vkCmdSetLineRasterizationModeEXT
+#define vkCmdSetLineStippleEnableEXT IL_VK_TABLE._vkCmdSetLineStippleEnableEXT
+#define vkCmdSetDepthClipNegativeOneToOneEXT                                   \
+  IL_VK_TABLE._vkCmdSetDepthClipNegativeOneToOneEXT
+#define vkCmdSetViewportWScalingEnableNV                                       \
+  IL_VK_TABLE._vkCmdSetViewportWScalingEnableNV
+#define vkCmdSetViewportSwizzleNV IL_VK_TABLE._vkCmdSetViewportSwizzleNV
+#define vkCmdSetCoverageToColorEnableNV                                        \
+  IL_VK_TABLE._vkCmdSetCoverageToColorEnableNV
+#define vkCmdSetCoverageToColorLocationNV                                      \
+  IL_VK_TABLE._vkCmdSetCoverageToColorLocationNV
+#define vkCmdSetCoverageModulationModeNV                                       \
+  IL_VK_TABLE._vkCmdSetCoverageModulationModeNV
+#define vkCmdSetCoverageModulationTableEnableNV                                \
+  IL_VK_TABLE._vkCmdSetCoverageModulationTableEnableNV
+#define vkCmdSetCoverageModulationTableNV                                      \
+  IL_VK_TABLE._vkCmdSetCoverageModulationTableNV
+#define vkCmdSetShadingRateImageEnableNV                                       \
+  IL_VK_TABLE._vkCmdSetShadingRateImageEnableNV
+#define vkCmdSetRepresentativeFragmentTestEnableNV                             \
+  IL_VK_TABLE._vkCmdSetRepresentativeFragmentTestEnableNV
+#define vkCmdSetCoverageReductionModeNV                                        \
+  IL_VK_TABLE._vkCmdSetCoverageReductionModeNV
+#define vkGetInstanceProcAddrLUNARG IL_VK_TABLE._vkGetInstanceProcAddrLUNARG
+#define vkCreateTensorARM IL_VK_TABLE._vkCreateTensorARM
+#define vkDestroyTensorARM IL_VK_TABLE._vkDestroyTensorARM
+#define vkCreateTensorViewARM IL_VK_TABLE._vkCreateTensorViewARM
+#define vkDestroyTensorViewARM IL_VK_TABLE._vkDestroyTensorViewARM
+#define vkGetTensorMemoryRequirementsARM                                       \
+  IL_VK_TABLE._vkGetTensorMemoryRequirementsARM
+#define vkBindTensorMemoryARM IL_VK_TABLE._vkBindTensorMemoryARM
+#define vkGetDeviceTensorMemoryRequirementsARM                                 \
+  IL_VK_TABLE._vkGetDeviceTensorMemoryRequirementsARM
+#define vkCmdCopyTensorARM IL_VK_TABLE._vkCmdCopyTensorARM
+#define vkGetPhysicalDeviceExternalTensorPropertiesARM                         \
+  IL_VK_TABLE._vkGetPhysicalDeviceExternalTensorPropertiesARM
+#define vkGetTensorOpaqueCaptureDescriptorDataARM                              \
+  IL_VK_TABLE._vkGetTensorOpaqueCaptureDescriptorDataARM
+#define vkGetTensorViewOpaqueCaptureDescriptorDataARM                          \
+  IL_VK_TABLE._vkGetTensorViewOpaqueCaptureDescriptorDataARM
+#define vkGetShaderModuleIdentifierEXT                                         \
+  IL_VK_TABLE._vkGetShaderModuleIdentifierEXT
+#define vkGetShaderModuleCreateInfoIdentifierEXT                               \
+  IL_VK_TABLE._vkGetShaderModuleCreateInfoIdentifierEXT
+#define vkGetPhysicalDeviceOpticalFlowImageFormatsNV                           \
+  IL_VK_TABLE._vkGetPhysicalDeviceOpticalFlowImageFormatsNV
+#define vkCreateOpticalFlowSessionNV IL_VK_TABLE._vkCreateOpticalFlowSessionNV
+#define vkDestroyOpticalFlowSessionNV IL_VK_TABLE._vkDestroyOpticalFlowSessionNV
+#define vkBindOpticalFlowSessionImageNV                                        \
+  IL_VK_TABLE._vkBindOpticalFlowSessionImageNV
+#define vkCmdOpticalFlowExecuteNV IL_VK_TABLE._vkCmdOpticalFlowExecuteNV
+#define vkAntiLagUpdateAMD IL_VK_TABLE._vkAntiLagUpdateAMD
+#define vkCreateShadersEXT IL_VK_TABLE._vkCreateShadersEXT
+#define vkDestroyShaderEXT IL_VK_TABLE._vkDestroyShaderEXT
+#define vkGetShaderBinaryDataEXT IL_VK_TABLE._vkGetShaderBinaryDataEXT
+#define vkCmdBindShadersEXT IL_VK_TABLE._vkCmdBindShadersEXT
+#define vkCmdSetDepthClampRangeEXT IL_VK_TABLE._vkCmdSetDepthClampRangeEXT
+#define vkGetFramebufferTilePropertiesQCOM                                     \
+  IL_VK_TABLE._vkGetFramebufferTilePropertiesQCOM
+#define vkGetDynamicRenderingTilePropertiesQCOM                                \
+  IL_VK_TABLE._vkGetDynamicRenderingTilePropertiesQCOM
+#define vkGetPhysicalDeviceCooperativeVectorPropertiesNV                       \
+  IL_VK_TABLE._vkGetPhysicalDeviceCooperativeVectorPropertiesNV
+#define vkConvertCooperativeVectorMatrixNV                                     \
+  IL_VK_TABLE._vkConvertCooperativeVectorMatrixNV
+#define vkCmdConvertCooperativeVectorMatrixNV                                  \
+  IL_VK_TABLE._vkCmdConvertCooperativeVectorMatrixNV
+#define vkSetLatencySleepModeNV IL_VK_TABLE._vkSetLatencySleepModeNV
+#define vkLatencySleepNV IL_VK_TABLE._vkLatencySleepNV
+#define vkSetLatencyMarkerNV IL_VK_TABLE._vkSetLatencyMarkerNV
+#define vkGetLatencyTimingsNV IL_VK_TABLE._vkGetLatencyTimingsNV
+#define vkQueueNotifyOutOfBandNV IL_VK_TABLE._vkQueueNotifyOutOfBandNV
+#define vkCreateDataGraphPipelinesARM IL_VK_TABLE._vkCreateDataGraphPipelinesARM
+#define vkCreateDataGraphPipelineSessionARM                                    \
+  IL_VK_TABLE._vkCreateDataGraphPipelineSessionARM
+#define vkGetDataGraphPipelineSessionBindPointRequirementsARM                  \
+  IL_VK_TABLE._vkGetDataGraphPipelineSessionBindPointRequirementsARM
+#define vkGetDataGraphPipelineSessionMemoryRequirementsARM                     \
+  IL_VK_TABLE._vkGetDataGraphPipelineSessionMemoryRequirementsARM
+#define vkBindDataGraphPipelineSessionMemoryARM                                \
+  IL_VK_TABLE._vkBindDataGraphPipelineSessionMemoryARM
+#define vkDestroyDataGraphPipelineSessionARM                                   \
+  IL_VK_TABLE._vkDestroyDataGraphPipelineSessionARM
+#define vkCmdDispatchDataGraphARM IL_VK_TABLE._vkCmdDispatchDataGraphARM
+#define vkGetDataGraphPipelineAvailablePropertiesARM                           \
+  IL_VK_TABLE._vkGetDataGraphPipelineAvailablePropertiesARM
+#define vkGetDataGraphPipelinePropertiesARM                                    \
+  IL_VK_TABLE._vkGetDataGraphPipelinePropertiesARM
+#define vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM                   \
+  IL_VK_TABLE._vkGetPhysicalDeviceQueueFamilyDataGraphPropertiesARM
+#define vkCmdSetAttachmentFeedbackLoopEnableEXT                                \
+  IL_VK_TABLE._vkCmdSetAttachmentFeedbackLoopEnableEXT
+#define vkCmdBindTileMemoryQCOM IL_VK_TABLE._vkCmdBindTileMemoryQCOM
+#define vkCmdDecompressMemoryEXT IL_VK_TABLE._vkCmdDecompressMemoryEXT
+#define vkCmdDecompressMemoryIndirectCountEXT                                  \
+  IL_VK_TABLE._vkCmdDecompressMemoryIndirectCountEXT
+#define vkCreateExternalComputeQueueNV                                         \
+  IL_VK_TABLE._vkCreateExternalComputeQueueNV
+#define vkDestroyExternalComputeQueueNV                                        \
+  IL_VK_TABLE._vkDestroyExternalComputeQueueNV
+#define vkGetExternalComputeQueueDataNV                                        \
+  IL_VK_TABLE._vkGetExternalComputeQueueDataNV
+#define vkGetClusterAccelerationStructureBuildSizesNV                          \
+  IL_VK_TABLE._vkGetClusterAccelerationStructureBuildSizesNV
+#define vkCmdBuildClusterAccelerationStructureIndirectNV                       \
+  IL_VK_TABLE._vkCmdBuildClusterAccelerationStructureIndirectNV
+#define vkGetPartitionedAccelerationStructuresBuildSizesNV                     \
+  IL_VK_TABLE._vkGetPartitionedAccelerationStructuresBuildSizesNV
+#define vkCmdBuildPartitionedAccelerationStructuresNV                          \
+  IL_VK_TABLE._vkCmdBuildPartitionedAccelerationStructuresNV
+#define vkGetGeneratedCommandsMemoryRequirementsEXT                            \
+  IL_VK_TABLE._vkGetGeneratedCommandsMemoryRequirementsEXT
+#define vkCmdPreprocessGeneratedCommandsEXT                                    \
+  IL_VK_TABLE._vkCmdPreprocessGeneratedCommandsEXT
+#define vkCmdExecuteGeneratedCommandsEXT                                       \
+  IL_VK_TABLE._vkCmdExecuteGeneratedCommandsEXT
+#define vkCreateIndirectCommandsLayoutEXT                                      \
+  IL_VK_TABLE._vkCreateIndirectCommandsLayoutEXT
+#define vkDestroyIndirectCommandsLayoutEXT                                     \
+  IL_VK_TABLE._vkDestroyIndirectCommandsLayoutEXT
+#define vkCreateIndirectExecutionSetEXT                                        \
+  IL_VK_TABLE._vkCreateIndirectExecutionSetEXT
+#define vkDestroyIndirectExecutionSetEXT                                       \
+  IL_VK_TABLE._vkDestroyIndirectExecutionSetEXT
+#define vkUpdateIndirectExecutionSetPipelineEXT                                \
+  IL_VK_TABLE._vkUpdateIndirectExecutionSetPipelineEXT
+#define vkUpdateIndirectExecutionSetShaderEXT                                  \
+  IL_VK_TABLE._vkUpdateIndirectExecutionSetShaderEXT
+#define vkCmdEndRendering2EXT IL_VK_TABLE._vkCmdEndRendering2EXT
+#define vkCmdBeginCustomResolveEXT IL_VK_TABLE._vkCmdBeginCustomResolveEXT
+#define vkCmdSetComputeOccupancyPriorityNV                                     \
+  IL_VK_TABLE._vkCmdSetComputeOccupancyPriorityNV
+#define vkCreateAccelerationStructureKHR                                       \
+  IL_VK_TABLE._vkCreateAccelerationStructureKHR
+#define vkDestroyAccelerationStructureKHR                                      \
+  IL_VK_TABLE._vkDestroyAccelerationStructureKHR
+#define vkCmdBuildAccelerationStructuresKHR                                    \
+  IL_VK_TABLE._vkCmdBuildAccelerationStructuresKHR
+#define vkCmdBuildAccelerationStructuresIndirectKHR                            \
+  IL_VK_TABLE._vkCmdBuildAccelerationStructuresIndirectKHR
+#define vkBuildAccelerationStructuresKHR                                       \
+  IL_VK_TABLE._vkBuildAccelerationStructuresKHR
+#define vkCopyAccelerationStructureKHR                                         \
+  IL_VK_TABLE._vkCopyAccelerationStructureKHR
+#define vkCopyAccelerationStructureToMemoryKHR                                 \
+  IL_VK_TABLE._vkCopyAccelerationStructureToMemoryKHR
+#define vkCopyMemoryToAccelerationStructureKHR                                 \
+  IL_VK_TABLE._vkCopyMemoryToAccelerationStructureKHR
+#define vkWriteAccelerationStructuresPropertiesKHR                             \
+  IL_VK_TABLE._vkWriteAccelerationStructuresPropertiesKHR
+#define vkCmdCopyAccelerationStructureKHR                                      \
+  IL_VK_TABLE._vkCmdCopyAccelerationStructureKHR
+#define vkCmdCopyAccelerationStructureToMemoryKHR                              \
+  IL_VK_TABLE._vkCmdCopyAccelerationStructureToMemoryKHR
+#define vkCmdCopyMemoryToAccelerationStructureKHR                              \
+  IL_VK_TABLE._vkCmdCopyMemoryToAccelerationStructureKHR
+#define vkGetAccelerationStructureDeviceAddressKHR                             \
+  IL_VK_TABLE._vkGetAccelerationStructureDeviceAddressKHR
+#define vkCmdWriteAccelerationStructuresPropertiesKHR                          \
+  IL_VK_TABLE._vkCmdWriteAccelerationStructuresPropertiesKHR
+#define vkGetDeviceAccelerationStructureCompatibilityKHR                       \
+  IL_VK_TABLE._vkGetDeviceAccelerationStructureCompatibilityKHR
+#define vkGetAccelerationStructureBuildSizesKHR                                \
+  IL_VK_TABLE._vkGetAccelerationStructureBuildSizesKHR
+#define vkCmdTraceRaysKHR IL_VK_TABLE._vkCmdTraceRaysKHR
+#define vkCreateRayTracingPipelinesKHR                                         \
+  IL_VK_TABLE._vkCreateRayTracingPipelinesKHR
+#define vkGetRayTracingCaptureReplayShaderGroupHandlesKHR                      \
+  IL_VK_TABLE._vkGetRayTracingCaptureReplayShaderGroupHandlesKHR
+#define vkCmdTraceRaysIndirectKHR IL_VK_TABLE._vkCmdTraceRaysIndirectKHR
+#define vkGetRayTracingShaderGroupStackSizeKHR                                 \
+  IL_VK_TABLE._vkGetRayTracingShaderGroupStackSizeKHR
+#define vkCmdSetRayTracingPipelineStackSizeKHR                                 \
+  IL_VK_TABLE._vkCmdSetRayTracingPipelineStackSizeKHR
+#define vkCmdDrawMeshTasksEXT IL_VK_TABLE._vkCmdDrawMeshTasksEXT
+#define vkCmdDrawMeshTasksIndirectEXT IL_VK_TABLE._vkCmdDrawMeshTasksIndirectEXT
+#define vkCmdDrawMeshTasksIndirectCountEXT                                     \
+  IL_VK_TABLE._vkCmdDrawMeshTasksIndirectCountEXT
+
+#ifdef __cplusplus
+}
+#endif

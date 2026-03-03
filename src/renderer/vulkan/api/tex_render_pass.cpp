@@ -1,7 +1,8 @@
 #include "../command_pool/command_pool.hpp"
 #include "../texture/texture.hpp"
 #include "../vulkan.hpp"
-#include <vulkan/vulkan_core.h>
+#include "../vulkan_functions.h"
+#include <ioilib/utils/panic.hpp>
 
 void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
   auto extent = swapchain()->extent();

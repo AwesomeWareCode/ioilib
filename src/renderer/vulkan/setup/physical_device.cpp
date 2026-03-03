@@ -1,11 +1,13 @@
-#include "ioilib/utils/print.hpp"
 #include "vsetup.hpp"
+
 #include <array>
 #include <cstdint>
 #include <cstdlib>
+#include <ioilib/utils/print.hpp>
 #include <set>
 #include <tuple>
-#include <vulkan/vulkan_core.h>
+
+#include "../vulkan_functions.h"
 
 void VSetup::choose_physical_device(size_t idx, WindowWithVulkan *win) {
   auto inst = win->vk_instance();

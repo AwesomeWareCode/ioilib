@@ -1,7 +1,9 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../setup/vsetup.hpp"
-#include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
+#include <ioilib/utils/panic.hpp>
+
+#include "../../vulkan_functions.h"
 
 void VulkanRenderer::screenshot_command_execute(VRC cmd) {
   SwapchainImage *srcImage = this->mCurrentSwapchainImage;

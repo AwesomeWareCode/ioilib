@@ -1,10 +1,9 @@
-#include "ioilib/utils/print.hpp"
 #include "vsetup.hpp"
+
+#include "../vulkan_functions.h"
 #include <cstddef>
 #include <cstdint>
-#include <set>
-#include <stdexcept>
-#include <vulkan/vulkan_core.h>
+#include <ioilib/utils/panic.hpp>
 
 void VSetup::setup_logical_device() {
   float queuePriority = 1.0f;

@@ -1,8 +1,8 @@
 #include "../../command_pool/command_pool.hpp"
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
+#include "../../vulkan_functions.h"
 #include "../vkcmd.hpp"
-#include <vulkan/vulkan_core.h>
 
 void VulkanRenderer::update_texture_command_execute(VRC cmd) {
   auto vtex = reinterpret_cast<VulkanTexture *>(cmd.variant.c.texture);

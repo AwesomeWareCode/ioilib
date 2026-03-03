@@ -1,10 +1,10 @@
 #include "../shader/buffer/vertex.hpp"
 #include "../shader/shader.hpp"
 #include "../vulkan.hpp"
+#include "../vulkan_functions.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <cstdint>
-#include <vulkan/vulkan_core.h>
 
 #pragma once
 

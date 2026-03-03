@@ -1,22 +1,17 @@
 #pragma once
 
-#include "../../platform/shared/window.hpp"
 #include "../../utils/vma/vk_mem_alloc.hpp"
+
+#include "../../platform/shared/window.hpp"
 #include "api/vkcmd.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
-#include <array>
 #include <cassert>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
-#include <functional>
-#include <list>
 #include <memory>
-#include <string>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 /*
  * Maximum number of frames to generate ahead of time.

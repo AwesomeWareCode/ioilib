@@ -1,12 +1,9 @@
-#include "../../../platform/shared/window.hpp"
 #include "../vulkan.hpp"
-#include "ioilib/window.hpp"
 #include <array>
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
-#include <vulkan/vulkan_core.h>
 
 #pragma once
 

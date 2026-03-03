@@ -1,6 +1,5 @@
 #include "window.hpp"
-#include "../../../../renderer/vulkan/setup/vsetup.hpp"
-#include "../../../../renderer/vulkan/vulkan.hpp"
+#include "../xkb.h"
 #include <cstdint>
 
 DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
@@ -11,6 +10,11 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
 #else
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
+
+  if (!load_vulkan_functions(instance_holder_get_instance(mVkInstanceHolder))) {
+    panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
+          "yet supported.");
+  };
 
   if (has_xkb()) {
     mXKBContext = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
