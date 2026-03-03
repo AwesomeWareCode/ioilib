@@ -2,6 +2,9 @@
 #include "../xkb.h"
 #include <cstdint>
 
+#include "../../../../renderer/vulkan/setup/vsetup.hpp"
+#include "../../../../renderer/vulkan/vulkan.hpp"
+
 DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
                      int height)
     : mFlags(flags), mDispatchTable(drm_window_dp_table()) {
@@ -186,10 +189,3 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
 
   vkCreateDisplayPlaneSurfaceKHR(inst, &surfaceInfo, NULL, &mVKSurface);
 }
-
-Renderer *DRMWindow::get_renderer(size_t idx) {
-  auto r = new VulkanRenderer(this);
-  r->init(idx);
-
-  return r;
-};

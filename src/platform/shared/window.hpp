@@ -14,6 +14,7 @@ Definitions for virtual classes that are only needed internally.
 class WindowWithVulkan : public Window {
 public:
   std::vector<GPUInfo> get_gpus() override;
+  Renderer *get_renderer(size_t idx) override;
 
   virtual vkInstanceHolder vk_instance_holder() = 0;
   virtual VkInstance vk_instance() = 0;

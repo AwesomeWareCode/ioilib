@@ -170,12 +170,6 @@ void Win32Window::finish() {
   UpdateWindow(mHWND);
 }
 
-Renderer *Win32Window::get_renderer(size_t idx) {
-  auto r = new VulkanRenderer(this);
-  r->init(idx);
-  return r;
-};
-
 Window *WindowBuilder::build(std::string title) {
   auto win = new Win32Window(title, mFlags, mWidth, mHeight);
   win->internal_gamepad_setup();

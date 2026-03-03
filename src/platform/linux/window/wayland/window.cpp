@@ -17,25 +17,6 @@
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_wayland.h>
 
-Renderer *WaylandWindow::get_renderer(size_t idx) {
-  auto r = new VulkanRenderer(this);
-  r->init(idx);
-
-  // if (mDRMDeviceFD != -1) {
-  //   PFN_vkGetDrmDisplayEXT _vkGetDrmDisplayEXT =
-  //       (PFN_vkGetDrmDisplayEXT)vkGetInstanceProcAddr(vk_instance(),
-  //                                                     "vkGetDrmDisplayEXT");
-
-  //   if (_vkGetDrmDisplayEXT) {
-  //     _vkGetDrmDisplayEXT(r->setup()->physical_device(), mDRMDeviceFD,
-  //                         mDRMConnectorID, &r->drmDisplay);
-  //     printf("drm display %p\n", r->drmDisplay);
-  //   }
-  // }
-
-  return r;
-};
-
 WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
                              int height) {
   mFlags = flags;

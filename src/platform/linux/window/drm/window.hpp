@@ -5,13 +5,7 @@
 #include <ioilib/window.hpp>
 #include <optional>
 #include <termios.h>
-#include <vector>
 #include <xkbcommon/xkbcommon.h>
-
-/* ignore clang's warnings about these being "unused imports", they need to be
- * placed here to avoid macro conflicts */
-#include "../../../../renderer/vulkan/setup/vsetup.hpp"
-#include "../../../../renderer/vulkan/vulkan.hpp"
 
 #include "../../../../renderer/vulkan/vulkan_functions.h"
 
@@ -91,8 +85,6 @@ public:
   };
   DRMWindow(const DRMWindow &) = delete;
   DRMWindow &operator=(const DRMWindow &) = delete;
-
-  Renderer *get_renderer(size_t idx) override;
 
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override {

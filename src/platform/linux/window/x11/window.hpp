@@ -41,7 +41,6 @@ public:
   X11Window(std::string title, WindowFlags flags, int width, int height);
   ~X11Window();
 
-  Renderer *get_renderer(size_t idx) override;
   void prepare() override;
   void finish() override;
   int width() override;

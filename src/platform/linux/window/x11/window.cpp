@@ -303,9 +303,4 @@ VkInstance X11Window::vk_instance() {
 };
 VkSurfaceKHR X11Window::vk_surface() { return mVKSurface; };
 
-Renderer *X11Window::get_renderer(size_t idx) {
-  auto r = new VulkanRenderer(this);
-  r->init(idx);
-  return r;
-};
 #endif
