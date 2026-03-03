@@ -110,7 +110,10 @@ else()
     include_directories(${Vulkan_INCLUDE_DIRS})
     target_link_libraries(${PROJECT_NAME} PRIVATE )
 
-    if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
-        target_link_libraries(${PROJECT_NAME} PRIVATE xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
+
+    if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+        if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+            target_link_libraries(${PROJECT_NAME} PRIVATE input xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
+        endif()
     endif()
 endif()

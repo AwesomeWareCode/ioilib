@@ -1,8 +1,5 @@
 #include "ioilib/window.hpp"
 #include "window.hpp"
-#include <cstdlib>
-#include <memory>
-#include <vector>
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 

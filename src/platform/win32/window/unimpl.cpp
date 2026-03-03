@@ -11,7 +11,6 @@ bool Win32Window::is_minimized() {
 bool Win32Window::is_maximized() {
   panic("unimplemented on win32: is_maximized");
 }
-bool Win32Window::is_focused() { panic("unimplemented on win32: is_focused"); }
 void Win32Window::toggle_fullscreen() {
   panic("unimplemented on win32: toggle_fullscreen");
 }
@@ -42,9 +41,6 @@ void Win32Window::set_window_size(int width, int height) {
 // void Win32Window::set_window_position(Vec2 pos) {
 //   panic("unimplemented on win32: set_window_position");
 // }
-std::vector<uint8_t> Win32Window::get_clipboard_contents() {
-  panic("unimplemented on win32: get_clipboard_contents");
-}
 void Win32Window::take_screenshot(std::string fileName) {
   panic("unimplemented on win32: take_screenshot");
 }

@@ -1,6 +1,0 @@
-#include "../window.hpp"
-#include "ioilib/utils/print.hpp"
-
-std::string WaylandWindow::get_key_name(KeyboardKey key) {
-  panic("get_key_name unimplemented on wayland");
-}

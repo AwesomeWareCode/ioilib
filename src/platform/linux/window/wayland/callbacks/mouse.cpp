@@ -1,9 +1,12 @@
 #include "../window.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
+#include <ioilib/utils/panic.hpp>
 #include <cstdint>
 #include <linux/input-event-codes.h>
 
+// For Linux we only support clang which allows this.
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wc99-designator"
 static const MouseButton mouseButtonTranslation[7] = {
     [BTN_LEFT - 272] = MouseButton::Left,
     [BTN_RIGHT - 272] = MouseButton::Right,

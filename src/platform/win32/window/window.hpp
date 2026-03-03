@@ -51,7 +51,6 @@ public:
   bool is_hidden() override;
   bool is_minimized() override;
   bool is_maximized() override;
-  bool is_focused() override;
   void toggle_fullscreen() override;
   void toggle_borderless_windowed() override;
   void maximize() override;
@@ -64,8 +63,6 @@ public:
   void set_window_size(int width, int height) override;
   Vec2 position() override;
   void set_position(Vec2 pos) override;
-  std::vector<uint8_t> get_clipboard_contents() override;
-  std::string get_key_name(KeyboardKey key) override;
   Vec2 get_mouse_position() override;
   Vec2 get_mouse_delta() override;
   Vec2 get_mouse_wheel_move() override;

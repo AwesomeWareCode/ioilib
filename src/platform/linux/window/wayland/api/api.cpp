@@ -8,9 +8,6 @@ bool WaylandWindow::is_fullscreen() { return mFlags.fullscreenMode; }
 bool WaylandWindow::is_hidden() { return mFlags.windowHidden; }
 bool WaylandWindow::is_minimized() { return mFlags.windowMinimized; }
 bool WaylandWindow::is_maximized() { return mFlags.windowMaximized; }
-bool WaylandWindow::is_focused() {
-  panic("is_focused unimplemented on wayland");
-}
 void WaylandWindow::toggle_fullscreen() {
   mFlags.fullscreenMode = !mFlags.fullscreenMode;
   this->apply_flags();
@@ -90,9 +87,6 @@ void WaylandWindow::set_window_title(std::string title) {
   xdg_toplevel_set_title(mXDGTopLevel, title.c_str());
 }
 
-std::vector<uint8_t> WaylandWindow::get_clipboard_contents() {
-  panic("get_clipboard_contents unimplemented on wayland");
-}
 void WaylandWindow::take_screenshot(std::string fileName) {
   panic("vulkan renderer doesn't implement take_screenshot");
 };

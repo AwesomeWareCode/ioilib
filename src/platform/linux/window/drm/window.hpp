@@ -135,7 +135,6 @@ public:
   bool is_hidden() override { return false; };
   bool is_minimized() override { return false; };
   bool is_maximized() override { return true; };
-  bool is_focused() override { return true; };
   void toggle_borderless_windowed() override {};
   void maximize() override {};
   void minimize() override {};
@@ -147,10 +146,7 @@ public:
   void set_window_size(int width, int height) override {};
   Vec2 position() override { return Vec2(0, 0); };
   void set_position(Vec2 pos) override {};
-  std::vector<uint8_t> get_clipboard_contents() override {
-    return std::vector<uint8_t>();
-  };
-  std::string get_key_name(KeyboardKey key) override { return ""; };
+
   void set_mouse_cursor(MouseCursor cursor) override {};
 
   void take_screenshot(std::string fileName) override {};

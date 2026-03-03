@@ -1,3 +1,4 @@
+#include "ioilib/utils/export.hpp"
 #include <ioilib/audio.hpp>
 #include <ioilib/gamepad.hpp>
 #include <ioilib/renderer.hpp>
@@ -94,8 +95,6 @@ public:
   virtual bool is_minimized() = 0;
   /// Get whether the window is maximized
   virtual bool is_maximized() = 0;
-  /// Get whether the window is focused.
-  virtual bool is_focused() = 0;
   /// Toggle fullscreen
   virtual void toggle_fullscreen() = 0;
   /// Make the window borderless
@@ -116,20 +115,12 @@ public:
   virtual void set_window_max_size(int width, int height) = 0;
   /// Set the window's size
   virtual void set_window_size(int width, int height) = 0;
-  // /// Get the window's current position
-  // virtual Vec2 get_window_position() = 0;
-  // /// Set the window's current position
-  // virtual void set_window_position(Vec2 pos) = 0;
-  /// Get the user's clipboard contents
-  virtual std::vector<uint8_t> get_clipboard_contents() = 0;
   /// Is this key pressed?
   virtual bool is_key_pressed(KeyboardKey key) = 0;
   /// Is this key held down?
   virtual bool is_key_down(KeyboardKey key) = 0;
   /// Was this key released?
   virtual bool is_key_released(KeyboardKey key) = 0;
-  /// Get the name of the key
-  virtual std::string get_key_name(KeyboardKey key) = 0;
 
   /// Get the gamepads currently connected to the system.
   IOILIB_EXPORT std::vector<Gamepad> gamepads();
@@ -157,6 +148,125 @@ public:
 
   /// Fetch a list of all the GPUs.
   virtual std::vector<GPUInfo> get_gpus() = 0;
+
+  /// Get the name of the key
+  IOILIB_EXPORT std::string get_key_name(KeyboardKey key) {
+      // We pretty much only support Clang for PC platforms.
+      // If you're here because you're targetting a console or obscure platform,
+      // just conditionally compile this out, it's not worth it.
+      #pragma clang diagnostic push
+      #pragma clang diagnostic ignored "-Wc99-designator"
+      static const char * keyTransMap[] = {
+          [(uint32_t)KeyboardKey::Null]= "NULL",
+          [(uint32_t)KeyboardKey::APOSTROPHE]= "'",
+          [(uint32_t)KeyboardKey::COMMA]= ",",
+          [(uint32_t)KeyboardKey::MINUS]= "-",
+          [(uint32_t)KeyboardKey::PERIOD]= ".",
+          [(uint32_t)KeyboardKey::SLASH]= "/",
+          [(uint32_t)KeyboardKey::ZERO]= "0",
+          [(uint32_t)KeyboardKey::ONE]= "1",
+          [(uint32_t)KeyboardKey::TWO]= "2",
+          [(uint32_t)KeyboardKey::THREE]= "3",
+          [(uint32_t)KeyboardKey::FOUR]= "4",
+          [(uint32_t)KeyboardKey::FIVE]= "5",
+          [(uint32_t)KeyboardKey::SIX]= "6",
+          [(uint32_t)KeyboardKey::SEVEN]= "7",
+          [(uint32_t)KeyboardKey::EIGHT]= "8",
+          [(uint32_t)KeyboardKey::NINE]= "9",
+          [(uint32_t)KeyboardKey::SEMICOLON]= ";",
+          [(uint32_t)KeyboardKey::EQUAL]= "=",
+          [(uint32_t)KeyboardKey::A]= "A",
+          [(uint32_t)KeyboardKey::B]= "B",
+          [(uint32_t)KeyboardKey::C]= "C",
+          [(uint32_t)KeyboardKey::D]= "D",
+          [(uint32_t)KeyboardKey::E]= "E",
+          [(uint32_t)KeyboardKey::F]= "F",
+          [(uint32_t)KeyboardKey::G]= "G",
+          [(uint32_t)KeyboardKey::H]= "H",
+          [(uint32_t)KeyboardKey::I]= "I",
+          [(uint32_t)KeyboardKey::J]= "J",
+          [(uint32_t)KeyboardKey::K]= "K",
+          [(uint32_t)KeyboardKey::L]= "L",
+          [(uint32_t)KeyboardKey::M]= "M",
+          [(uint32_t)KeyboardKey::N]= "N",
+          [(uint32_t)KeyboardKey::O]= "O",
+          [(uint32_t)KeyboardKey::P]= "P",
+          [(uint32_t)KeyboardKey::Q]= "Q",
+          [(uint32_t)KeyboardKey::R]= "R",
+          [(uint32_t)KeyboardKey::S]= "S",
+          [(uint32_t)KeyboardKey::T]= "T",
+          [(uint32_t)KeyboardKey::U]= "U",
+          [(uint32_t)KeyboardKey::V]= "V",
+          [(uint32_t)KeyboardKey::W]= "W",
+          [(uint32_t)KeyboardKey::X]= "X",
+          [(uint32_t)KeyboardKey::Y]= "Y",
+          [(uint32_t)KeyboardKey::Z]= "Z",
+          [(uint32_t)KeyboardKey::LEFT_BRACKET]= "[",
+          [(uint32_t)KeyboardKey::BACKSLASH]= "'\'",
+          [(uint32_t)KeyboardKey::RIGHT_BRACKET]= "]",
+          [(uint32_t)KeyboardKey::GRAVE]= "`",
+          [(uint32_t)KeyboardKey::SPACE]= "Space",
+          [(uint32_t)KeyboardKey::ESCAPE]= "Esc",
+          [(uint32_t)KeyboardKey::ENTER]= "Enter",
+          [(uint32_t)KeyboardKey::TAB]= "Tab",
+          [(uint32_t)KeyboardKey::BACKSPACE]= "Backspace",
+          [(uint32_t)KeyboardKey::INSERT]= "Ins",
+          [(uint32_t)KeyboardKey::Delete]= "Del",
+          [(uint32_t)KeyboardKey::RIGHT]= "Cursor right",
+          [(uint32_t)KeyboardKey::LEFT]= "Cursor left",
+          [(uint32_t)KeyboardKey::DOWN]= "Cursor down",
+          [(uint32_t)KeyboardKey::UP]= "Cursor up",
+          [(uint32_t)KeyboardKey::PAGE_UP]= "Page up",
+          [(uint32_t)KeyboardKey::PAGE_DOWN]= "Page down",
+          [(uint32_t)KeyboardKey::HOME]= "Home",
+          [(uint32_t)KeyboardKey::END]= "End",
+          [(uint32_t)KeyboardKey::CAPS_LOCK]= "Caps lock",
+          [(uint32_t)KeyboardKey::SCROLL_LOCK]= "Scroll down",
+          [(uint32_t)KeyboardKey::NUM_LOCK]= "Num lock",
+          [(uint32_t)KeyboardKey::PRINT_SCREEN]= "Print screen",
+          [(uint32_t)KeyboardKey::PAUSE]= "Pause",
+          [(uint32_t)KeyboardKey::F1]= "F1",
+          [(uint32_t)KeyboardKey::F2]= "F2",
+          [(uint32_t)KeyboardKey::F3]= "F3",
+          [(uint32_t)KeyboardKey::F4]= "F4",
+          [(uint32_t)KeyboardKey::F5]= "F5",
+          [(uint32_t)KeyboardKey::F6]= "F6",
+          [(uint32_t)KeyboardKey::F7]= "F7",
+          [(uint32_t)KeyboardKey::F8]= "F8",
+          [(uint32_t)KeyboardKey::F9]= "F9",
+          [(uint32_t)KeyboardKey::F10]= "F10",
+          [(uint32_t)KeyboardKey::F11]= "F11",
+          [(uint32_t)KeyboardKey::F12]= "F12",
+          [(uint32_t)KeyboardKey::LEFT_SHIFT]= "Shift left",
+          [(uint32_t)KeyboardKey::LEFT_CONTROL]= "Control left",
+          [(uint32_t)KeyboardKey::LEFT_ALT]= "Alt left",
+          [(uint32_t)KeyboardKey::LEFT_SUPER]= "Super left",
+          [(uint32_t)KeyboardKey::RIGHT_SHIFT]= "Shift right",
+          [(uint32_t)KeyboardKey::RIGHT_CONTROL]= "Control right",
+          [(uint32_t)KeyboardKey::RIGHT_ALT]= "Alt right",
+          [(uint32_t)KeyboardKey::RIGHT_SUPER]= "Super right",
+          [(uint32_t)KeyboardKey::KB_MENU]= "KB menu",
+          [(uint32_t)KeyboardKey::KP_0]= "Keypad 0",
+          [(uint32_t)KeyboardKey::KP_1]= "Keypad 1",
+          [(uint32_t)KeyboardKey::KP_2]= "Keypad 2",
+          [(uint32_t)KeyboardKey::KP_3]= "Keypad 3",
+          [(uint32_t)KeyboardKey::KP_4]= "Keypad 4",
+          [(uint32_t)KeyboardKey::KP_5]= "Keypad 5",
+          [(uint32_t)KeyboardKey::KP_6]= "Keypad 6",
+          [(uint32_t)KeyboardKey::KP_7]= "Keypad 7",
+          [(uint32_t)KeyboardKey::KP_8]= "Keypad 8",
+          [(uint32_t)KeyboardKey::KP_9]= "Keypad 9",
+          [(uint32_t)KeyboardKey::KP_DECIMAL]= "Keypad .",
+          [(uint32_t)KeyboardKey::KP_DIVIDE]= "Keypad /",
+          [(uint32_t)KeyboardKey::KP_MULTIPLY]= "Keypad *",
+          [(uint32_t)KeyboardKey::KP_SUBTRACT]= "Keypad -",
+          [(uint32_t)KeyboardKey::KP_ADD]= "Keypad +",
+          [(uint32_t)KeyboardKey::KP_ENTER]= "Keypad Enter",
+          [(uint32_t)KeyboardKey::KP_EQUAL]= "Keypad ="
+      };
+      #pragma clang diagnostic pop
+      return keyTransMap[(uint32_t)key];
+  };
 };
 
 class WindowBuilder {
