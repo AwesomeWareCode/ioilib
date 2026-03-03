@@ -57,7 +57,11 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
+if(MINGW)
+set(GLSLANG_LINK_ARGS glslangd glslang-default-resource-limitsd)
+else()
 set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
+endif()
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
@@ -86,9 +90,9 @@ if(WIN32)
     set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
 endif()
 
+
+target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/include/)
 if(MSVC)
-    find_package(Vulkan REQUIRED)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
     target_compile_options(${PROJECT_NAME} PRIVATE /wd4244 /wd4267)
     target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
 elseif(MINGW)
@@ -102,9 +106,6 @@ else()
 
     pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
     target_include_directories(${PROJECT_NAME} PRIVATE ${GTK_INCLUDE_DIRS})
-
-    find_package(Vulkan REQUIRED)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
 
     target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
     include_directories(${Vulkan_INCLUDE_DIRS})

@@ -1,9 +1,10 @@
 #include "vulkan_functions.h"
 #include <assert.h>
-#include <dlfcn.h>
 
 #ifdef _WIN32
 #include <windows.h>
+#else
+#include <dlfcn.h>
 #endif
 
 ioilib_vulkan_table IL_VK_TABLE;

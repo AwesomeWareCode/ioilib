@@ -78,18 +78,23 @@ pub extern "C" fn new_instance_holder(
     let mut enabled_layer_names = vec![];
     #[cfg(debug_assertions)]
     if debug {
+        #[cfg(target_os = "linux")]
         if available_extensions.contains(&xcb_ext) {
             enabled_extension_names.push(xcb_ext.as_ptr());
         }
+        #[cfg(target_os = "linux")]
         if available_extensions.contains(&wayland_ext) {
             enabled_extension_names.push(wayland_ext.as_ptr());
         }
+        #[cfg(target_os = "linux")]
         if available_extensions.contains(&drm_acquire_disp_ext) {
             enabled_extension_names.push(drm_acquire_disp_ext.as_ptr());
         }
+        #[cfg(target_os = "linux")]
         if available_extensions.contains(&drm_direct_disp_ext) {
             enabled_extension_names.push(drm_direct_disp_ext.as_ptr());
         }
+        #[cfg(target_os = "linux")]
         if available_extensions.contains(&drm_disp_ext) {
             enabled_extension_names.push(drm_disp_ext.as_ptr());
         }

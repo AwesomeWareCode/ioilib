@@ -110,6 +110,10 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
       .hwnd = mHWND,
   };
 
+  PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHR =
+      (PFN_vkCreateWin32SurfaceKHR)vkGetInstanceProcAddr(
+          inst, "vkCreateWin32SurfaceKHR");
+
   VK_CMD(vkCreateWin32SurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 };
 Win32Window::~Win32Window() {
