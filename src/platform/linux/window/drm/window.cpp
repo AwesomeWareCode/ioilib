@@ -13,10 +13,14 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
 #else
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-
-  if (!load_vulkan_functions(instance_holder_get_instance(mVkInstanceHolder))) {
+  if(!mVkInstanceHolder) {
+    vulkanMissing:
     panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
           "yet supported.");
+  }
+
+  if (!load_vulkan_functions(instance_holder_get_instance(mVkInstanceHolder))) {
+    goto vulkanMissing;
   };
 
   if (has_xkb()) {

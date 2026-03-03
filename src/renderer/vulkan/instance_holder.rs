@@ -1,3 +1,4 @@
+use std::ptr::{null, null_mut};
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
 
 use vulkanalia::loader::LibloadingLoader;
@@ -22,9 +23,14 @@ pub extern "C" fn new_instance_holder(
     let allocator = unsafe { allocator.as_ref() };
 
     #[cfg(not(target_os = "windows"))]
-    let loader = unsafe { LibloadingLoader::new("libvulkan.so").unwrap() };
+    let loader = unsafe { LibloadingLoader::new("libvulkan.so") };
     #[cfg(target_os = "windows")]
-    let loader = unsafe { LibloadingLoader::new("vulkan-1.dll").unwrap() };
+    let loader = unsafe { LibloadingLoader::new("vulkan-1.dll") };
+
+    let loader = match loader {
+        Ok(a) => a,
+        Err(_) => {return null_mut();},
+    };
 
     let entry = unsafe { Entry::new(loader).unwrap() };
 

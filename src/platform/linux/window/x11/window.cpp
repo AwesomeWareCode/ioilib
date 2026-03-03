@@ -91,11 +91,15 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
 #else
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-  auto inst = instance_holder_get_instance(mVkInstanceHolder);
-  if (!load_vulkan_functions(inst)) {
+    if (!mVkInstanceHolder) {
+    vulkanMissing:
     panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
-          "yet supported.");
-  };
+            "supported.");
+    };
+    auto inst = instance_holder_get_instance(mVkInstanceHolder);
+    if (!load_vulkan_functions(inst)) {
+    goto vulkanMissing;
+    };
 
   PFN_vkCreateXcbSurfaceKHR fpCreateXcbSurfaceKHR =
       (PFN_vkCreateXcbSurfaceKHR)vkGetInstanceProcAddr(inst,
