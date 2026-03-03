@@ -185,6 +185,8 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 }
 
 WaylandWindow::~WaylandWindow() {
+  flush_display();
+
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   for (auto output : mOutputs) {
@@ -194,6 +196,8 @@ WaylandWindow::~WaylandWindow() {
   xdg_toplevel_destroy(mXDGTopLevel);
   xdg_surface_destroy(mXDGSurface);
   wl_surface_destroy(mSurface);
+
+  flush_display();
 
   vkDestroySurfaceKHR(inst, mVKSurface, nullptr);
 
