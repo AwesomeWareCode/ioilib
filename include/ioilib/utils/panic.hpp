@@ -7,6 +7,7 @@
 #include <signal.h>
 #endif
 
+namespace ilpanic {
 template <typename... Args>
 [[noreturn]] void panic(const std::string fmt, Args... args) {
   Dialog::create().show(::format(fmt, args...));
@@ -21,3 +22,10 @@ template <typename... Args>
   __builtin_unreachable();
 #endif
 }
+}
+
+#ifdef __APPLE__
+#define panic ilpanic::panic
+#else
+using namespace ilpanic;
+#endif

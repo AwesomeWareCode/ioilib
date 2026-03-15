@@ -1,6 +1,7 @@
 #include "window.hpp"
 
 #include <vulkan/vulkan_metal.h>
+#include <ioilib/utils/panic.hpp>
 
 CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
                          int height)
@@ -69,11 +70,8 @@ void CocoaWindow::prepare(){
                                                  inMode:NSDefaultRunLoopMode
                                                 dequeue:YES];
 
-    if(ev) {
-      [this->window sendEvent:ev];
-    } else {
-      [NSApp runModalSession:this->modal_session];
-    }
+    [this->window sendEvent:ev];
+    [NSApp runModalSession:this->modal_session];
   };
 };
 void CocoaWindow::finish(){
