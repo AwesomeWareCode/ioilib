@@ -87,7 +87,7 @@ signed int VSetup::physical_device_suitability(WindowWithVulkan *win,
   // considered suitable.
   // We log the missing features appropriately.
   std::vector<std::tuple<std::string, bool>> prereqs = {
-      {"support geometry shaders", features.geometryShader},
+      // {"support geometry shaders", features.geometryShader},
       {"support presentation queues", families.presentSupport},
       {"have a graphics family", families.graphicsFamily.has_value()},
       {"have a present family", families.presentFamily.has_value()},

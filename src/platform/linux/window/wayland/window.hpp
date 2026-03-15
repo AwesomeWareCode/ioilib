@@ -23,7 +23,9 @@ private:
 public:
   WaylandOutput(struct wl_output *output);
   ~WaylandOutput();
-  struct wl_output *wl_output() { return mOutput; };
+  struct wl_output *wl_output() {
+    return mOutput;
+  };
 
   // Whether this is the output the window belongs to/
   bool current;

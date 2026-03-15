@@ -16,6 +16,8 @@ bool load_vulkan_functions(VkInstance inst) {
  * handle it loads. */
 #ifdef _WIN32
   HMODULE lib = LoadLibrary("vulkan-1.dll");
+#elif __APPLE__
+  void *lib = dlopen("libvulkan.dylib", RTLD_LAZY | RTLD_GLOBAL);
 #else
   void *lib = dlopen("libvulkan.so", RTLD_LAZY | RTLD_GLOBAL);
 #endif

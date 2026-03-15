@@ -4,6 +4,7 @@
 extern "C" {
 #endif
 
+#include <stdbool.h>
 #include <vulkan/vulkan_core.h>
 
 typedef struct ioilib_vulkan_table_t {
