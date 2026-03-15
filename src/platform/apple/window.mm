@@ -1,6 +1,7 @@
 #include "window.hpp"
 
 #include <vulkan/vulkan_metal.h>
+#include <ioilib/utils/print.hpp>
 #include <ioilib/utils/panic.hpp>
 
 CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
@@ -17,8 +18,11 @@ CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
                   backing:NSBackingStoreBuffered
                     defer:NO];
   [this->window center];
+  [this->window makeKeyAndOrderFront:nil];
+  [this->application setActivationPolicy:NSApplicationActivationPolicyRegular];
+  [this->application activateIgnoringOtherApps:YES];
 
-  this->modal_session = [this->application beginModalSessionForWindow:this->window];
+  // this->modal_session = [this->application beginModalSessionForWindow:this->window];
 
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
@@ -60,21 +64,27 @@ CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
           inst, "vkCreateMetalSurfaceEXT");
 
   VK_CMD(vkCreateMetalSurfaceEXT(inst, &createInfo, NULL, &mVKSurface));
+
+ //  CVDisplayLinkCreateWithActiveCGDisplays(&mDisplayLink);
+	// CVDisplayLinkSetOutputCallback(mDisplayLink, CocoaWindow::output_callback, view.layer);
+	// CVDisplayLinkStart(mDisplayLink);
 };
 CocoaWindow::~CocoaWindow() { [this->window release]; };
 
-void CocoaWindow::prepare(){
-  @autoreleasepool {
-    NSEvent * ev = [this->window nextEventMatchingMask:NSAnyEventMask
-                                              untilDate:[NSDate distantPast]
-                                                 inMode:NSDefaultRunLoopMode
-                                                dequeue:YES];
-
-    [this->window sendEvent:ev];
-    [NSApp runModalSession:this->modal_session];
-  };
-};
+void CocoaWindow::prepare() {
+    @autoreleasepool {
+        NSEvent *ev;
+        while ((ev = [NSApp nextEventMatchingMask:NSEventMaskAny
+                                        untilDate:[NSDate distantFuture]
+                                           inMode:NSDefaultRunLoopMode
+                                          dequeue:YES])) {
+            [NSApp sendEvent:ev];
+        }
+        [NSApp updateWindows];
+    }
+}
 void CocoaWindow::finish(){
+    // println("Test\n");
 
 };
 int CocoaWindow::width() { return this->window.frame.size.width; };
@@ -117,6 +127,23 @@ Window *WindowBuilder::build(std::string title) {
   w->internal_gamepad_setup();
   return w;
 }
+
+
+// CVReturn CocoaWindow::output_callback(
+// CVDisplayLinkRef displayLink,
+// const CVTimeStamp * inNow,
+// const CVTimeStamp * inOutputTime,
+// CVOptionFlags flagsIn,
+// CVOptionFlags * flagsOut,
+// void * CV_NULLABLE displayLinkContext) {
+
+// dispatch_async(dispatch_get_main_queue(), ^{
+//     println("oh.\n");
+
+// });
+
+// return kCVReturnSuccess;
+// };
 
 @implementation ioilibView
 

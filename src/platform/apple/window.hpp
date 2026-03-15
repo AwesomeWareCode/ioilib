@@ -30,6 +30,8 @@ class CocoaWindow : public DesktopPlatform {
 
   VkSurfaceKHR mVKSurface;
 
+  CVDisplayLinkRef mDisplayLink;
+
 public:
   CocoaWindow(std::string title, WindowFlags flags, int width, int height);
   ~CocoaWindow() override;
@@ -70,4 +72,12 @@ public:
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
+
+  static CVReturn output_callback(
+		CVDisplayLinkRef displayLink,
+		const CVTimeStamp * inNow,
+		const CVTimeStamp * inOutputTime,
+		CVOptionFlags flagsIn,
+		CVOptionFlags * flagsOut,
+		void * CV_NULLABLE displayLinkContext);
 };
