@@ -20,7 +20,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
   int i = 0;
   for (char ch : text) {
     auto fontKey =
-        std::format("{}{}{}{}{}", fontSize, ch, color.r, color.g, color.b);
+        format("{}{}{}{}{}", fontSize, ch, color.r, color.g, color.b);
     if (!font->mInternel->coordMap.contains(fontKey)) {
 
       metrics metrics;

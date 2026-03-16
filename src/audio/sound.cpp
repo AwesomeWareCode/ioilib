@@ -1,6 +1,5 @@
 #include "internal.hpp"
 #include "miniaudio/miniaudio.h"
-#include <expected>
 #include <ioilib/audio.hpp>
 #include <ioilib/utils/print.hpp>
 
@@ -9,9 +8,8 @@
 #include <locale>
 #endif
 
-std::expected<Sound, std::string>
-AudioContext::load_sound_from_file(std::filesystem::path st, uint32_t channels,
-                                   uint32_t rate) {
+Sound AudioContext::load_sound_from_file(std::filesystem::path st,
+                                         uint32_t channels, uint32_t rate) {
   Sound sound;
   ma_result result;
 
@@ -34,7 +32,7 @@ AudioContext::load_sound_from_file(std::filesystem::path st, uint32_t channels,
   result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL,
                                    NULL, &sound.inner->sound);
   if (result != MA_SUCCESS) {
-    return std::unexpected(format("failed to load sound: {}.", (int)result));
+    panic(format("failed to load sound: {}.", (int)result));
   };
 
   return sound;

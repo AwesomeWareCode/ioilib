@@ -2,7 +2,6 @@
 
 #include "types.hpp"
 #include <cstdint>
-#include <expected>
 #include <filesystem>
 #include <functional>
 #include <string>
@@ -59,7 +58,7 @@ public:
 */
 class AudioContext {
   class AudioContextInner *inner;
-  AudioContext() {};
+  AudioContext(){};
 
 public:
   // Create a new AudioContext.
@@ -74,9 +73,8 @@ public:
   // library is missing.
   IOILIB_EXPORT bool loaded();
 
-  IOILIB_EXPORT std::expected<Sound, std::string>
-  load_sound_from_file(std::filesystem::path st, uint32_t channels,
-                       uint32_t rate);
+  IOILIB_EXPORT Sound load_sound_from_file(std::filesystem::path st,
+                                           uint32_t channels, uint32_t rate);
 
   IOILIB_EXPORT ~AudioContext(){};
 };

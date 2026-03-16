@@ -5,6 +5,13 @@
 #include <string>
 #include <vector>
 
+#ifdef __APPLE__
+#include <vulkan/vulkan_beta.h>
+#define APPLE_EXTRA_EXTS 1
+#else
+#define APPLE_EXTRA_EXTS 0
+#endif
+
 #pragma once
 
 class VSetup : public HasVulkanRenderer {
@@ -97,15 +104,22 @@ public:
 };
 
 // The device extensions that we wanna check for support for.
-const std::array<const char *, 2> deviceExtensionsBare = {
-    VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME};
+const std::array<const char *, 2 + APPLE_EXTRA_EXTS> deviceExtensionsBare = {
+    VK_KHR_SWAPCHAIN_EXTENSION_NAME, VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
+#ifdef __APPLE__
+    VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+#endif
+};
 
-const std::array<const char *, 5> deviceExtensionsFull = {
+const std::array<const char *,5 + APPLE_EXTRA_EXTS> deviceExtensionsFull = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
     VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,
     VK_KHR_DEPTH_STENCIL_RESOLVE_EXTENSION_NAME,
     VK_KHR_CREATE_RENDERPASS_2_EXTENSION_NAME,
+#ifdef __APPLE__
+    VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME,
+#endif
 };
 
 const std::array<const char *, 10> deviceExtensionsDRM = {

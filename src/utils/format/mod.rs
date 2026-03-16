@@ -8,7 +8,7 @@ use alloc::{
     vec::Vec,
 };
 use core::{
-    ffi::{CStr, c_char},
+    ffi::{c_char, CStr},
     fmt::{Debug, Display, FormattingOptions},
     slice,
 };

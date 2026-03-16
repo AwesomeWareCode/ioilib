@@ -1,5 +1,8 @@
-use std::ptr::{null, null_mut};
+use std::ptr::null_mut;
 use std::{collections::HashSet, ffi::CStr, os::raw::c_void};
+
+#[cfg(target_os = "macos")]
+use vulkanalia::Version;
 
 use vulkanalia::loader::LibloadingLoader;
 use vulkanalia::vk::HasBuilder;
@@ -15,6 +18,9 @@ pub struct VkInstanceHolder {
     pub debug: bool,
 }
 
+#[cfg(target_os = "macos")]
+const PORTABILITY_MACOS_VERSION: Version = Version::new(1, 3, 216);
+
 #[unsafe(no_mangle)]
 pub extern "C" fn new_instance_holder(
     allocator: *mut vk::AllocationCallbacks,
@@ -23,19 +29,27 @@ pub extern "C" fn new_instance_holder(
     let allocator = unsafe { allocator.as_ref() };
 
     #[cfg(not(target_os = "windows"))]
+    #[cfg(not(target_os = "macos"))]
     let loader = unsafe { LibloadingLoader::new("libvulkan.so") };
     #[cfg(target_os = "windows")]
     let loader = unsafe { LibloadingLoader::new("vulkan-1.dll") };
+    #[cfg(target_os = "macos")]
+    let loader = unsafe { LibloadingLoader::new("libvulkan.dylib") };
 
     let loader = match loader {
         Ok(a) => a,
-        Err(_) => {return null_mut();},
+        Err(_) => {
+            return null_mut();
+        }
     };
+
+    println!("vulkan lib found");
 
     let entry = unsafe { Entry::new(loader).unwrap() };
 
     /* see comment below for why this is under debug. */
     #[cfg(debug_assertions)]
+    #[cfg(target_os = "linux")]
     let available_extensions = unsafe { entry.enumerate_instance_extension_properties(None) }
         .unwrap()
         .iter()
@@ -62,6 +76,9 @@ pub extern "C" fn new_instance_holder(
     #[cfg(target_os = "linux")]
     let drm_disp_ext = vk::KHR_DISPLAY_EXTENSION.name;
 
+    #[cfg(target_os = "macos")]
+    let metal_surface_ext = vk::EXT_METAL_SURFACE_EXTENSION.name;
+
     let mut enabled_extension_names = vec![
         surface_ext.as_ptr(),
         #[cfg(target_os = "windows")]
@@ -79,7 +96,27 @@ pub extern "C" fn new_instance_holder(
         drm_direct_disp_ext.as_ptr(),
         #[cfg(target_os = "linux")]
         drm_disp_ext.as_ptr(),
+        #[cfg(target_os = "macos")]
+        metal_surface_ext.as_ptr(),
     ];
+
+    let flags = {
+        #[cfg(target_os = "macos")]
+        if entry.version().unwrap() >= PORTABILITY_MACOS_VERSION {
+            enabled_extension_names.push(
+                vk::KHR_GET_PHYSICAL_DEVICE_PROPERTIES2_EXTENSION
+                    .name
+                    .as_ptr(),
+            );
+            enabled_extension_names.push(vk::KHR_PORTABILITY_ENUMERATION_EXTENSION.name.as_ptr());
+            vk::InstanceCreateFlags::ENUMERATE_PORTABILITY_KHR
+        } else {
+            vk::InstanceCreateFlags::empty()
+        }
+
+        #[cfg(not(target_os = "macos"))]
+        vk::InstanceCreateFlags::empty()
+    };
 
     let mut enabled_layer_names = vec![];
     #[cfg(debug_assertions)]
@@ -130,6 +167,7 @@ pub extern "C" fn new_instance_holder(
             &vk::InstanceCreateInfo::builder()
                 .enabled_extension_names(enabled_extension_names.as_slice())
                 .enabled_layer_names(enabled_layer_names.as_slice())
+                .flags(flags)
                 .application_info(&application_info),
             allocator,
         )
