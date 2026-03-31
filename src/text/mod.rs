@@ -220,8 +220,8 @@ pub extern "C" fn fd_name(f: *const fontdue_font_t) -> *const c_char {
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn fd_rasterize(
-    f: *const fontdue_font_t,
-    character: wchar_t,
+    f: *mut fontdue_font_t,
+    character: u32,
     px: f32,
     metrics: *mut metrics_t,
     out_data: *mut *mut u8,
@@ -229,7 +229,7 @@ pub extern "C" fn fd_rasterize(
 ) {
     let (m, r) = unsafe { f.as_ref().unwrap_unchecked() }
         .font
-        .rasterize(char::from_u32(character as u32).unwrap(), px);
+        .rasterize(char::from_u32(character).unwrap(), px);
     unsafe {
         *metrics = metrics_t {
             xmin: m.xmin,

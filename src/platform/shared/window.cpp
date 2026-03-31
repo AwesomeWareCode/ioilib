@@ -1,7 +1,6 @@
 #include "ioilib/window.hpp"
-#include "window.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
-
+#include "window.hpp"
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 
@@ -51,11 +50,9 @@ WindowBuilder &WindowBuilder::height(int height) {
   return *this;
 };
 
-
-Renderer *WindowWithVulkan::get_renderer(size_t idx)  {
+Renderer *WindowWithVulkan::get_renderer(size_t idx) {
   auto r = new VulkanRenderer(this);
   r->init(idx);
-  r->set_shader(r->default_shader());
 
   return r;
 };

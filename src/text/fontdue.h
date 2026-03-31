@@ -172,7 +172,7 @@ const char *fd_name(fontdue_font f);
 // out_data/out_size - Coverage vector for the glyph. Coverage is a linear scale
 // where 0 represents 0% coverage of that pixel by the glyph and 255 represents
 // 100% coverage. The vec starts at the top left corner of the glyph.
-void fd_rasterize(fontdue_font f, wchar_t character, float px, metrics *,
+void fd_rasterize(fontdue_font f, uint32_t character, float px, metrics *,
                   uint8_t **out_data, size_t *out_size);
 
 // Retrieves the layout rasterized bitmap for the given raster config. If the
@@ -274,7 +274,7 @@ void fd_rasterize_indexed_subpixel(fontdue_font f, uint16_t index, float px,
 // a linear scale where 0 represents 0% coverage of that subpixel by the glyph
 // and 255 represents 100% coverage. The vec starts at the top left corner of
 // the glyph.
-void fd_rasterize_subpixel(fontdue_font f, wchar_t character, float px,
+void fd_rasterize_subpixel(fontdue_font f, uint32_t character, float px,
                            metrics *metrics, uint8_t **out_data,
                            size_t *out_size);
 

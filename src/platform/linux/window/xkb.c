@@ -11,6 +11,11 @@
 extern "C" {
 #endif
 
+struct xkb_event;
+struct xkb_state_machine;
+enum xkb_state_accessibility_flags;
+enum xkb_keymap_key_iterator_flags;
+
 struct xkb_rmlvo_builder *(*_xkb_rmlvo_builder_new)(
     struct xkb_context *context, const char *rules, const char *model,
     enum xkb_rmlvo_builder_flags flags) = NULL;
@@ -748,7 +753,7 @@ int xkb_keymap_key_repeats(struct xkb_keymap *keymap, xkb_keycode_t key) {
 struct xkb_state_machine_options *
 xkb_state_machine_options_new(struct xkb_context *context) {
   assert(
-      xkb_state_machine_options_new &&
+      _xkb_state_machine_options_new &&
       "tried to call xkb_state_machine_options *xkb_state_machine_options_new "
       "when there's an unresolved reference to it");
   return _xkb_state_machine_options_new(context);

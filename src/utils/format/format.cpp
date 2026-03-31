@@ -48,7 +48,8 @@ public:
   FormatterType type;
   FormatterValue val;
 
-  FormatterArg(FormatterType type, FormatterValue val) : type(type), val(val){};
+  FormatterArg(FormatterType type, FormatterValue val)
+      : type(type), val(val) {};
 };
 
 extern "C" Formatter __formatter_new();
@@ -125,7 +126,9 @@ std::string internal_formatter_function(std::string fmt,
   memset(out, 0, 255);
   __formatter_go_u(curFormatter, fmt.c_str(), fmt.size(), out, 255);
   __formatter_free(curFormatter);
-  return std::string(out);
+  std::string s = std::string(out);
+  free(out);
+  return s;
 };
 std::u16string internal_formatter_function_u16(std::u16string fmt,
                                                std::function<void()> f) {
@@ -135,7 +138,9 @@ std::u16string internal_formatter_function_u16(std::u16string fmt,
   memset(out, 0, 255 * sizeof(uint16_t));
   __formatter_go_w(curFormatter, fmt.c_str(), fmt.size(), out, 255);
   __formatter_free(curFormatter);
-  return std::u16string(out);
+  std::u16string s = std::u16string(out);
+  free(out);
+  return s;
 }
 
 template <typename T>

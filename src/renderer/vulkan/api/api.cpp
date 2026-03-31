@@ -17,6 +17,9 @@ static VkCommandBufferBeginInfo COMMON_COMMAND_BUFFER_BEGIN_INFO{
 };
 
 void VulkanRenderer::begin_rendering() {
+  if (!mShader) {
+    this->set_shader(this->default_shader());
+  }
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   auto device = mSetup->logical_device();
