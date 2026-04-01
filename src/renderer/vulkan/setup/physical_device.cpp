@@ -9,7 +9,7 @@
 
 #include "../vulkan_functions.h"
 
-void VSetup::choose_physical_device(size_t idx, WindowWithVulkan *win) {
+void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win) {
   auto inst = win->vk_instance();
 
   uint32_t deviceCount = 0;
@@ -69,7 +69,7 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkan *win) {
   }
 }
 
-signed int VSetup::physical_device_suitability(WindowWithVulkan *win,
+signed int VSetup::physical_device_suitability(WindowWithVulkanAndGL *win,
                                                VkPhysicalDevice device) {
   size_t score = 0;
 
@@ -166,7 +166,7 @@ std::string VSetup::get_physical_device_name(VkPhysicalDevice device) {
   return std::string(props.deviceName, props.deviceName + 255);
 }
 
-VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
+VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkanAndGL *win,
                                                  VkPhysicalDevice device) {
   QueueFamilies indices;
 
@@ -204,8 +204,10 @@ VSetup::QueueFamilies VSetup::get_queue_families(WindowWithVulkan *win,
   return indices;
 }
 
-VSetup::SwapchainCapabilities VSetup::get_swapchain_capabilites(
-    VkPhysicalDevice device, WindowWithVulkan *win, QueueFamilies familes) {
+VSetup::SwapchainCapabilities
+VSetup::get_swapchain_capabilites(VkPhysicalDevice device,
+                                  WindowWithVulkanAndGL *win,
+                                  QueueFamilies familes) {
 
   // we have to "make sure the surface is supported by the physical device"
   VkBool32 gFamilySupported = false;

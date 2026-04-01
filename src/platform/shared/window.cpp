@@ -1,5 +1,7 @@
 #include "ioilib/window.hpp"
+#include "../../renderer/opengl/opengl.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
+#include "ioilib/renderer.hpp"
 #include "window.hpp"
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
@@ -50,9 +52,15 @@ WindowBuilder &WindowBuilder::height(int height) {
   return *this;
 };
 
-Renderer *WindowWithVulkan::get_renderer(size_t idx) {
-  auto r = new VulkanRenderer(this);
-  r->init(idx);
-
-  return r;
+Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
+  bool avail = false;
+  GLRenderer *openglrenderer = new GLRenderer(this, &avail);
+  if (!avail) {
+    delete openglrenderer;
+    auto r = new VulkanRenderer(this);
+    r->init(idx);
+    return r;
+  } else {
+    return openglrenderer;
+  }
 };

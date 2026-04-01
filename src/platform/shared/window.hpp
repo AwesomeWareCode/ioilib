@@ -11,7 +11,7 @@ Definitions for virtual classes that are only needed internally.
 #include <ioilib/window.hpp>
 #include <vector>
 
-class WindowWithVulkan : public Window {
+class WindowWithVulkanAndGL : public Window {
 public:
   std::vector<GPUInfo> get_gpus() override;
   Renderer *get_renderer(size_t idx) override;
@@ -19,6 +19,14 @@ public:
   virtual vkInstanceHolder vk_instance_holder() = 0;
   virtual VkInstance vk_instance() = 0;
   virtual VkSurfaceKHR vk_surface() = 0;
+
+  /*
+   * setup platform's opengl. Returns false if the platform doesn't do opengl.
+   */
+  virtual bool gl_setup() { return false; }
+
+  virtual void gl_swap_buffers() {};
+  virtual void gl_make_current() {};
 
   const bool validation_layers() {
 #ifdef IOILIB_DEBUG
@@ -29,7 +37,7 @@ public:
   }
 };
 
-class DesktopPlatform : public WindowWithVulkan {
+class DesktopPlatform : public WindowWithVulkanAndGL {
 public:
   std::unordered_map<unsigned int, unsigned int> keyStateMap;
   uint8_t mouseButtonMap[7] = {0};

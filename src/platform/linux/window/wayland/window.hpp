@@ -16,6 +16,8 @@
 #include "protocol/xdg-toplevel-v1.hpp"
 #include "protocol/xx-zones-v1.hpp"
 
+#include <EGL/egl.h>
+
 class WaylandOutput {
 private:
   struct wl_output *mOutput;
@@ -23,9 +25,7 @@ private:
 public:
   WaylandOutput(struct wl_output *output);
   ~WaylandOutput();
-  struct wl_output *wl_output() {
-    return mOutput;
-  };
+  struct wl_output *wl_output() { return mOutput; };
 
   // Whether this is the output the window belongs to/
   bool current;
@@ -180,6 +180,41 @@ class WaylandWindow : public DesktopPlatform {
       .done = drm_done,
       .withdrawn = drm_withdrawn,
   };
+
+  EGLNativeWindowType mEGLWindowNative;
+  EGLDisplay mEGLDisplay;
+  EGLContext mEGLContext;
+  EGLSurface mEGLSurface;
+  EGLConfig mEGLConfig;
+
+  void *mGLLib;
+  void *mWaylandGLLib;
+  EGLBoolean (*m_eglGetConfigs)(EGLDisplay display, EGLConfig *configs,
+                                EGLint config_size, EGLint *num_config);
+  EGLBoolean (*m_eglInitialize)(EGLDisplay display, EGLint *major,
+                                EGLint *minor);
+  EGLContext (*m_eglCreateContext)(EGLDisplay display, EGLConfig config,
+                                   EGLContext share_context,
+                                   EGLint const *attrib_list);
+  EGLBoolean (*m_eglMakeCurrent)(EGLDisplay display, EGLSurface draw,
+                                 EGLSurface read, EGLContext context);
+  void *(*m_eglGetProcAddress)(char const *procname);
+  EGLBoolean (*m_eglSwapBuffers)(EGLDisplay display, EGLSurface surface);
+  EGLBoolean (*m_eglSwapInterval)(EGLDisplay display, EGLint interval);
+  EGLint (*m_eglGetError)(void);
+  EGLBoolean (*m_eglBindAPI)(EGLenum api);
+  EGLDisplay (*m_eglGetDisplay)(NativeDisplayType native_display);
+  EGLSurface (*m_eglCreateWindowSurface)(EGLDisplay display, EGLConfig config,
+                                         NativeWindowType native_window,
+                                         EGLint const *attrib_list);
+  EGLBoolean (*m_eglChooseConfig)(EGLDisplay display, EGLint const *attrib_list,
+                                  EGLConfig *configs, EGLint config_size,
+                                  EGLint *num_config);
+
+  struct wl_egl_window *(*m_wl_egl_window_create)(struct wl_surface *surface,
+                                                  int width, int height);
+  void (*m_wl_egl_window_resize)(struct wl_egl_window *egl_window, int width,
+                                 int height, int dx, int dy);
 
   static void handle_global(void *data, struct wl_registry *registry,
                             uint32_t name, const char *interface,
@@ -356,4 +391,9 @@ public:
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
+
+  bool gl_setup() override;
+
+  void gl_swap_buffers() override;
+  void gl_make_current() override;
 };

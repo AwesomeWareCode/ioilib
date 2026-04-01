@@ -29,7 +29,7 @@ typedef struct SwapchainImage SwapchainImage;
 
 class VulkanRenderer : public Renderer,
                        public std::enable_shared_from_this<VulkanRenderer> {
-  WindowWithVulkan *mWindow;
+  WindowWithVulkanAndGL *mWindow;
 
   VSetup *mSetup = nullptr;
   Swapchain *mSwapchain = nullptr;
@@ -115,7 +115,7 @@ class VulkanRenderer : public Renderer,
                                    draw_texture_state *state);
 
 public:
-  VulkanRenderer(WindowWithVulkan *win);
+  VulkanRenderer(WindowWithVulkanAndGL *win);
   ~VulkanRenderer();
 
   void init(size_t idx);
@@ -128,7 +128,7 @@ public:
   void end_tex_render_pass();
   void set_shader_pipeline(Shader *shader);
 
-  inline WindowWithVulkan *window() {
+  inline WindowWithVulkanAndGL *window() {
 #ifdef IOILIB_DEBUG
     assert(mWindow != nullptr);
 #endif

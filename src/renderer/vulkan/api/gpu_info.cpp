@@ -3,7 +3,7 @@
 #include "ioilib/window.hpp"
 #include <cstdlib>
 
-std::vector<GPUInfo> WindowWithVulkan::get_gpus() {
+std::vector<GPUInfo> WindowWithVulkanAndGL::get_gpus() {
   std::vector<GPUInfo> gpus;
   // auto devices = VSetup::physical_devices(vk_instance(), vk_surface(), NULL);
 

@@ -2,7 +2,6 @@
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"
-#include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
@@ -142,7 +141,7 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
   if (!mVkInstanceHolder) {
-    vulkanMissing:
+  vulkanMissing:
     panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
           "supported.");
   };
@@ -291,3 +290,155 @@ struct wl_output *WaylandWindow::get_current_output() {
   }
   return nullptr;
 }
+
+bool WaylandWindow::gl_setup() {
+  EGLint numConfigs;
+  EGLint majorVersion;
+  EGLint minorVersion;
+  EGLContext context;
+  EGLSurface surface;
+  EGLint fbAttribs[] = {EGL_SURFACE_TYPE,
+                        EGL_WINDOW_BIT,
+                        EGL_RENDERABLE_TYPE,
+                        EGL_OPENGL_ES2_BIT,
+                        EGL_RED_SIZE,
+                        8,
+                        EGL_GREEN_SIZE,
+                        8,
+                        EGL_BLUE_SIZE,
+                        8,
+                        EGL_DEPTH_SIZE,
+                        24,
+                        EGL_RENDERABLE_TYPE,
+                        EGL_OPENGL_BIT,
+                        EGL_NONE};
+  EGLint contextAttribs[] = {EGL_CONTEXT_CLIENT_VERSION,
+                             1,
+                             EGL_CONTEXT_MAJOR_VERSION,
+                             1,
+                             EGL_CONTEXT_MINOR_VERSION,
+                             1,
+                             EGL_NONE};
+  EGLDisplay display;
+
+  mGLLib = dlopen("libEGL.so", RTLD_LAZY | RTLD_GLOBAL);
+  if (!mGLLib) {
+    printf("Could not load OpenGL backend! libEGL.so missing.\n");
+    return 1;
+  }
+  mWaylandGLLib = dlopen("libwayland-egl.so", RTLD_LAZY | RTLD_GLOBAL);
+  if (!mGLLib) {
+    printf("Could not load OpenGL backend! libwayland-egl.so "
+           "missing.\n");
+    return 1;
+  }
+#define EGL_FUNC(x)                                                            \
+  m_##x = (typeof(m_##x))dlsym(mGLLib, #x);                                    \
+  if (!m_##x) {                                                                \
+    printf("Could not load OpenGL backend! " #x " missing.\n");                \
+    return 1;                                                                  \
+  };
+#define WAYLAND_EGL_FUNC(x)                                                    \
+  m_##x = (typeof(m_##x))dlsym(mWaylandGLLib, #x);                             \
+  if (!m_##x) {                                                                \
+    printf("Could not load OpenGL backend! " #x " missing.\n");                \
+    return 1;                                                                  \
+  };
+  EGL_FUNC(eglGetConfigs)
+  EGL_FUNC(eglInitialize)
+  EGL_FUNC(eglCreateContext)
+  EGL_FUNC(eglMakeCurrent)
+  EGL_FUNC(eglGetProcAddress)
+  EGL_FUNC(eglSwapBuffers)
+  EGL_FUNC(eglSwapInterval)
+  EGL_FUNC(eglGetError)
+  EGL_FUNC(eglBindAPI)
+  EGL_FUNC(eglGetDisplay)
+  EGL_FUNC(eglCreateWindowSurface)
+  EGL_FUNC(eglChooseConfig)
+  WAYLAND_EGL_FUNC(wl_egl_window_create)
+  WAYLAND_EGL_FUNC(wl_egl_window_resize)
+
+#define eglGetConfigs m_eglGetConfigs
+#define eglInitialize m_eglInitialize
+#define eglCreateContext m_eglCreateContext
+#define eglMakeCurrent m_eglMakeCurrent
+#define eglGetProcAddress m_eglGetProcAddress
+#define eglSwapBuffers m_eglSwapBuffers
+#define eglSwapInterval m_eglSwapInterval
+#define eglGetError m_eglGetError
+#define wl_egl_window_create m_wl_egl_window_create
+#define eglBindAPI m_eglBindAPI
+#define eglGetDisplay m_eglGetDisplay
+#define wl_egl_window_resize m_wl_egl_window_resize
+#define eglCreateWindowSurface m_eglCreateWindowSurface
+#define eglChooseConfig m_eglChooseConfig
+
+  display = eglGetDisplay((EGLNativeDisplayType)mDisplay);
+  if (display == EGL_NO_DISPLAY) {
+    printf("ERROR: eglGetDisplay, %0X\n", eglGetError());
+    return false;
+  }
+  /* Initialize EGL */
+  if (!eglInitialize(display, &majorVersion, &minorVersion)) {
+    printf("ERROR: eglInitialize, %0X\n", eglGetError());
+    return false;
+  }
+
+  /* Get configs */
+  if ((eglGetConfigs(display, NULL, 0, &numConfigs) != EGL_TRUE) ||
+      (numConfigs == 0)) {
+    printf("ERROR: eglGetConfigs, %0X\n", eglGetError());
+    return false;
+  }
+
+  /* Choose config */
+  if ((eglChooseConfig(display, fbAttribs, &mEGLConfig, 1, &numConfigs) !=
+       EGL_TRUE) ||
+      (numConfigs != 1)) {
+    printf("ERROR: eglChooseConfig, %0X\n", eglGetError());
+    return false;
+  }
+
+  mEGLWindowNative =
+      (EGLNativeWindowType)wl_egl_window_create(mSurface, mWidth, mHeight);
+  if (!mEGLWindowNative) {
+    printf("ERROR: wl_egl_window_create, EGL_NO_SURFACE\n");
+    return false;
+  }
+
+  /* Create a surface */
+  surface = eglCreateWindowSurface(display, mEGLConfig, mEGLWindowNative, NULL);
+  if (surface == EGL_NO_SURFACE) {
+    printf("ERROR: eglCreateWindowSurface, %0X\n", eglGetError());
+    return false;
+  }
+
+  eglBindAPI(EGL_OPENGL_API);
+
+  /* Create a GL context */
+  context =
+      eglCreateContext(display, mEGLConfig, EGL_NO_CONTEXT, contextAttribs);
+  if (context == EGL_NO_CONTEXT) {
+    printf("ERROR: eglCreateContext, %0X\n", eglGetError());
+    return false;
+  }
+
+  if (!eglMakeCurrent(display, surface, surface, context)) {
+    printf("ERROR: eglMakeCurrent (setup): %0X\n", eglGetError());
+  }
+  eglSwapInterval(mEGLDisplay, 0);
+
+  mEGLDisplay = display;
+  mEGLSurface = surface;
+  mEGLContext = context;
+
+  return false;
+}
+
+void WaylandWindow::gl_swap_buffers() {
+  m_eglSwapBuffers(mEGLDisplay, mEGLSurface);
+};
+void WaylandWindow::gl_make_current() {
+  m_eglMakeCurrent(mEGLDisplay, mEGLSurface, mEGLSurface, mEGLContext);
+};
