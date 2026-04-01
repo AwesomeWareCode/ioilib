@@ -390,7 +390,7 @@ class Font {
 
 public:
   IOILIB_EXPORT ~Font();
-  IOILIB_EXPORT static std::vector<Font *> from_file(const char *path);
+  IOILIB_EXPORT static Font *from_file(std::string path);
 };
 
 // Keyboard keys

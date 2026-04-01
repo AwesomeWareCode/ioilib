@@ -47,7 +47,7 @@ Sound::~Sound() {
   // }
 }
 
-double Sound::volume() { return 0.0; }
+double Sound::volume() { return ma_sound_get_volume(&this->inner->sound); }
 
 void Sound::set_volume(double vol) {
   ma_sound_set_volume(&this->inner->sound, vol);

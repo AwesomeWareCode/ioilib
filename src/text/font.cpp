@@ -6,7 +6,7 @@
 #include <ioilib/types.hpp>
 #include <vector>
 
-std::vector<Font *> Font::from_file(const char *path) {
+Font *Font::from_file(std::string path) {
   std::vector<Font *> fonts;
   Font *font = new Font();
   font->mInternel = new Font::FontInternal();
@@ -23,11 +23,10 @@ std::vector<Font *> Font::from_file(const char *path) {
   const char *err = fd_from_bytes(buf.data(), s, font_settings_default(),
                                   &font->mInternel->font);
   if (err != nullptr) {
-    panic("ERROR LOADING {}: {}", path, err);
+    panic("ERROR LOADING {}: {}", path.c_str(), err);
   }
 
-  fonts.push_back(font);
-  return fonts;
+  return font;
 }
 
 Font::~Font() {
