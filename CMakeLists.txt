@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 if(APPLE)
-enable_language(OBJCXX)
+    enable_language(OBJCXX)
 endif()
 
 if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -34,8 +34,8 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
-    FILE(GLOB_RECURSE SOURCES ${_SOURCES} 
-        src/platform/shared/*.cpp   src/platform/shared/*.c 
+    FILE(GLOB_RECURSE SOURCES ${_SOURCES}
+        src/platform/shared/*.cpp   src/platform/shared/*.c
         src/platform/apple/*.cpp    src/platform/apple/*.c
         src/platform/apple/*.mm     src/platform/apple/*.m
     )
@@ -80,21 +80,19 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Inclu
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
 if(MINGW)
-set(GLSLANG_LINK_ARGS glslangd glslang-default-resource-limitsd)
+    set(GLSLANG_LINK_ARGS glslangd glslang-default-resource-limitsd)
 else()
-set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
+    set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 endif()
 
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
+# set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
-endif()
-if (CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+if (CMAKE_BUILD_TYPE STREQUAL "Release")
+else()
     target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
@@ -146,7 +144,8 @@ else()
 
 
     if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-        if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+        if (CMAKE_BUILD_TYPE STREQUAL "Release")
+        else()
             target_link_libraries(${PROJECT_NAME} PRIVATE input xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
         endif()
     endif()

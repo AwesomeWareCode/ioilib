@@ -1,3 +1,5 @@
+// on debug builds we just link to libinput
+#ifndef IOILIB_DEBUG
 #include <assert.h>
 #include <dlfcn.h>
 #include <stdint.h>
@@ -225,3 +227,4 @@ struct libinput *libinput_ref(struct libinput *libinput) {
 struct libinput *libinput_unref(struct libinput *libinput) {
   return libinput_table._libinput_unref(libinput);
 };
+#endif

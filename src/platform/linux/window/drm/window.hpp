@@ -60,9 +60,11 @@ public:
 
   static std::optional<DRMWindow *> init(std::string title, WindowFlags flags,
                                          int width, int height) {
+#ifndef IOILIB_DEBUG
     if (!populate_libinput_table()) {
       return {};
     }
+#endif
     if (!populate_gbm_table()) {
       return {};
     }

@@ -218,8 +218,12 @@ void Swapchain::recreate() {
     }
   }
 
+  if ((unsigned long)mSwapchain <= sizeof(Swapchain)) {
+    mSwapchain = nullptr;
+  }
+
   if (mSwapchain) {
-    vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
+    // vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
   }
 
   this->mSwapExtent = VkExtent2D{

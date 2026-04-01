@@ -12,6 +12,9 @@
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                          int fontSize, Color color) {
+  if (!font) {
+    return;
+  }
   Vec2 pos = Vec2(posX, posY);
   int i = 0;
   for (char ch : text) {
