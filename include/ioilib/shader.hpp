@@ -178,6 +178,7 @@ class ShaderBuilder {
   std::vector<Variable> mVariables;
 
   friend class VulkanRenderer;
+  friend class GLRenderer;
 
 public:
   IOILIB_EXPORT ShaderBuilder();

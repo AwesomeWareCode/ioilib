@@ -1,7 +1,6 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
-#include <cstdio>
 #include <mutex>
 
 static char vertShader[] = R"VOGON(
@@ -13,7 +12,7 @@ layout(location = 0) out vec4 fragColor;
 layout(location = 1) out vec2 fragTexCoord;
 void main() {
     gl_Position = vec4(inPosition.xy, 0.5, 1.0);
-    fragColor = inColor;
+    fragColor = vec4(inTexCoord.xy, 0, 0);
     fragTexCoord = inTexCoord;
 }
 )VOGON";
@@ -23,10 +22,11 @@ static char fragShader[] = R"VOGON(
 layout(location = 0) out vec4 outColor;
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec2 fragTexCoord;
-layout(binding = 0) uniform sampler2D texSampler;
+layout(binding = 0) uniform sampler2D texture1;
 void main() {
     vec2 texCoord = fragTexCoord;
-    outColor = texture(texSampler, texCoord) * fragColor;
+    outColor = texture(texture1, texCoord);
+    // outColor = fragColor;
 }
 )VOGON";
 

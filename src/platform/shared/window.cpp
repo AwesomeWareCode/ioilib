@@ -59,8 +59,10 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
     delete openglrenderer;
     auto r = new VulkanRenderer(this);
     r->init(idx);
+    r->set_shader(r->default_shader());
     return r;
   } else {
+    openglrenderer->set_shader(openglrenderer->default_shader());
     return openglrenderer;
   }
 };

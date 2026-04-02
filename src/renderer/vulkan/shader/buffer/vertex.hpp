@@ -1,34 +1,21 @@
 #pragma once
 
+#include "../../common/vertex.hpp"
 #include "buffer.hpp"
 #include <ioilib/types.hpp>
 
 class VulkanRenderer;
 
-// A Vertex is exactly what you think it is.
-// Since our engine doesn't do 3D, and we only need it for shaders, we define it
-// here.
-class Vertex {
-  alignas(16) Vec3 mPos;
-  alignas(16) Color mColor;
-  alignas(16) Vec2 mTexCoord;
-
+class Vertex : public VertexBase {
 public:
-  Vec3 *pos() { return &mPos; }
-  Color *color() { return &mColor; }
-  Vec2 *tex_coord() { return &mTexCoord; }
-  Vertex()
-      : mPos(Vec3(0, 0, 0)), mColor(Color::white()), mTexCoord(Vec2(0, 0)) {};
-
-  Vertex(Vec3 pos, Color color, Vec2 texCoord)
-      : mPos(pos), mColor(color), mTexCoord(texCoord) {};
-
+  Vertex() {};
+  Vertex(Vec3 pos, Color color, Vec2 texCoord) {
+    pos = pos;
+    color = color;
+    tex_coord = texCoord;
+  };
   static VkVertexInputBindingDescription binding_desc();
   static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
-
-  bool operator==(const Vertex &rhs) const = delete;
-
-  friend class VulkanTexture;
 };
 
 class VertexBuffer {

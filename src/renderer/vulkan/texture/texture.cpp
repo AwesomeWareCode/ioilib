@@ -513,14 +513,14 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   auto ox = (origin.x / dstWidth);
   auto oy = (origin.y / dstHeight);
 
-  mVerts[0].mTexCoord.x = sx;
-  mVerts[0].mTexCoord.y = sy;
-  mVerts[1].mTexCoord.x = sx + sw;
-  mVerts[1].mTexCoord.y = sy;
-  mVerts[2].mTexCoord.x = sx + sw;
-  mVerts[2].mTexCoord.y = sy + sh;
-  mVerts[3].mTexCoord.x = sx;
-  mVerts[3].mTexCoord.y = sy + sh;
+  mVerts[0].tex_coord.x = sx;
+  mVerts[0].tex_coord.y = sy;
+  mVerts[1].tex_coord.x = sx + sw;
+  mVerts[1].tex_coord.y = sy;
+  mVerts[2].tex_coord.x = sx + sw;
+  mVerts[2].tex_coord.y = sy + sh;
+  mVerts[3].tex_coord.x = sx;
+  mVerts[3].tex_coord.y = sy + sh;
 
   if (opts.rotation == 0) [[likely]] {
     mPos[0].x = (float)(dx - ox);
@@ -549,33 +549,33 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   }
 
   if (opts.flippedX && !opts.flippedY) {
-    mVerts[0].mPos = mPos[1];
-    mVerts[1].mPos = mPos[0];
-    mVerts[2].mPos = mPos[3];
-    mVerts[3].mPos = mPos[2];
+    mVerts[0].pos = mPos[1];
+    mVerts[1].pos = mPos[0];
+    mVerts[2].pos = mPos[3];
+    mVerts[3].pos = mPos[2];
   } else if (!opts.flippedX && opts.flippedY) {
-    mVerts[0].mPos = mPos[3];
-    mVerts[1].mPos = mPos[2];
-    mVerts[2].mPos = mPos[1];
-    mVerts[3].mPos = mPos[0];
+    mVerts[0].pos = mPos[3];
+    mVerts[1].pos = mPos[2];
+    mVerts[2].pos = mPos[1];
+    mVerts[3].pos = mPos[0];
   } else if (opts.flippedX && opts.flippedY) {
-    mVerts[0].mPos = mPos[2];
-    mVerts[1].mPos = mPos[3];
-    mVerts[2].mPos = mPos[0];
-    mVerts[3].mPos = mPos[1];
+    mVerts[0].pos = mPos[2];
+    mVerts[1].pos = mPos[3];
+    mVerts[2].pos = mPos[0];
+    mVerts[3].pos = mPos[1];
   } else [[likely]] {
-    mVerts[0].mPos = mPos[0];
-    mVerts[1].mPos = mPos[1];
-    mVerts[2].mPos = mPos[2];
-    mVerts[3].mPos = mPos[3];
+    mVerts[0].pos = mPos[0];
+    mVerts[1].pos = mPos[1];
+    mVerts[2].pos = mPos[2];
+    mVerts[3].pos = mPos[3];
   }
 
   // color
   for (int i = 0; i < 4; i++) {
-    mVerts[i].mColor.r = (tint.r / 255.0);
-    mVerts[i].mColor.g = (tint.g / 255.0);
-    mVerts[i].mColor.b = (tint.b / 255.0);
-    mVerts[i].mColor.a = (tint.a / 255.0);
+    mVerts[i].color.r = (tint.r / 255.0);
+    mVerts[i].color.g = (tint.g / 255.0);
+    mVerts[i].color.b = (tint.b / 255.0);
+    mVerts[i].color.a = (tint.a / 255.0);
   }
 
   std::array<uint16_t, 6> indices = {

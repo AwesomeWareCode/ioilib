@@ -433,6 +433,7 @@ bool WaylandWindow::gl_setup() {
   mEGLSurface = surface;
   mEGLContext = context;
 
+  // Disable before committing until the GL backend is done
   return false;
 }
 

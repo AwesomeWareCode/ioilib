@@ -3,32 +3,31 @@
 #include "../../utils/vma/vk_mem_alloc.hpp"
 
 #include "../../platform/shared/window.hpp"
+#include "../common/vertex.hpp"
 #include "ioilib/renderer.hpp"
+#include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cassert>
-#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
 
-/*
- * Maximum number of frames to generate ahead of time.
- * Minimum seems to be 4 probably because I fucked up some check somewhere and I
- * can't check it, maximum surprisingly seems to be 8 because more then that
- * fucks with Intel's iGPU drivers? Which I mean fair enough I guess. */
-#define MAX_FRAMES_IN_FLIGHT 8
+class GLShader : public Shader {
+  unsigned int mVert = NULL;
+  unsigned int mFrag = NULL;
+  unsigned int mProgram = NULL;
 
-// forward declarations of the vulkan renderer's subclasses.
-class VSetup;
-class Swapchain;
-class CommandPool;
-class Buffer;
-typedef struct SwapchainImage SwapchainImage;
+  friend class GLRenderer;
+
+public:
+};
 
 class GLRenderer : public Renderer,
                    public std::enable_shared_from_this<GLRenderer> {
   WindowWithVulkanAndGL *mWindow;
+  GLShader *mShader;
 
 public:
   GLRenderer(WindowWithVulkanAndGL *win, bool *avail);
@@ -66,6 +65,31 @@ class GLTexture : public Texture {
   int mHeight;
   unsigned char *mData;
   size_t mLength;
+
+  VertexBase mVerts[4] = {
+      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+  };
+  Vec3 mPos[4] = {
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+      Vec3(0, 0, 0),
+  };
+
+  unsigned int mVAO;
+  union {
+    struct {
+      unsigned int pos;
+      unsigned int color;
+      unsigned int texCoord;
+      unsigned int verts;
+      unsigned int indices;
+    };
+    unsigned int buffers[6];
+  } mBuffers;
 
 public:
   GLTexture(int id, int width, int height, unsigned char *data, size_t length)
