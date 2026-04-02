@@ -22,10 +22,12 @@ static char fragShader[] = R"VOGON(
 layout(location = 0) out vec4 outColor;
 layout(location = 0) in vec4 fragColor;
 layout(location = 1) in vec2 fragTexCoord;
-layout(binding = 0) uniform sampler2D texture1;
+layout(binding = 0) uniform sampler2D texSampler;
 void main() {
     vec2 texCoord = fragTexCoord;
-    outColor = texture(texture1, texCoord);
+    vec4 h = texture(texSampler, texCoord);
+    // h.r = 1;
+    outColor = h * fragColor;
     // outColor = fragColor;
 }
 )VOGON";

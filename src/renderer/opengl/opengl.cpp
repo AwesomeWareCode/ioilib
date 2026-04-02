@@ -243,9 +243,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
   glBindTexture(GL_TEXTURE_2D, gtexture->mID);
 
   glUseProgram(mShader->mProgram);
-  auto placeholder = glGetUniformLocation(mShader->mProgram, "texture1");
-  glUniform1i(placeholder, 0);
-  printf("%d\n", glGetError());
+  glUniform1i(glGetUniformLocation(mShader->mProgram, "sampler2D"), 0);
 
   glBindVertexArray(gtexture->mVAO);
   glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, 0);
@@ -292,7 +290,7 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder &builder) {
   glDeleteShader(glshader->mFrag);
 
   glUseProgram(mShader->mProgram);
-  auto placeholder = glGetUniformLocation(mShader->mProgram, "texture1");
+  auto placeholder = glGetUniformLocation(mShader->mProgram, "sampler2D");
   glUniform1i(placeholder, 0);
 
   return glshader;
