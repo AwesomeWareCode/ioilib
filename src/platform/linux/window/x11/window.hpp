@@ -4,6 +4,7 @@
 #include "../../../shared/window.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/window.hpp"
+#include <EGL/egl.h>
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
@@ -36,6 +37,37 @@ class X11Window : public DesktopPlatform {
   struct xkb_context *mXKBContext = nullptr;
   struct xkb_keymap *mXKBKeymap = nullptr;
   struct xkb_state *mXKBState = nullptr;
+
+  EGLNativeWindowType mEGLWindowNative;
+  EGLDisplay mEGLDisplay;
+  EGLContext mEGLContext;
+  EGLSurface mEGLSurface;
+  EGLConfig mEGLConfig;
+
+  void *mGLLib;
+  EGLBoolean (*m_eglGetConfigs)(EGLDisplay display, EGLConfig *configs,
+                                EGLint config_size, EGLint *num_config);
+  EGLBoolean (*m_eglInitialize)(EGLDisplay display, EGLint *major,
+                                EGLint *minor);
+  EGLContext (*m_eglCreateContext)(EGLDisplay display, EGLConfig config,
+                                   EGLContext share_context,
+                                   EGLint const *attrib_list);
+  EGLBoolean (*m_eglMakeCurrent)(EGLDisplay display, EGLSurface draw,
+                                 EGLSurface read, EGLContext context);
+  void *(*m_eglGetProcAddress)(char const *procname);
+  EGLBoolean (*m_eglSwapBuffers)(EGLDisplay display, EGLSurface surface);
+  EGLBoolean (*m_eglSwapInterval)(EGLDisplay display, EGLint interval);
+  EGLint (*m_eglGetError)(void);
+  EGLBoolean (*m_eglBindAPI)(EGLenum api);
+  EGLDisplay (*m_eglGetPlatformDisplayEXT)(EGLenum platform,
+                                           void *native_display,
+                                           const EGLAttrib *attrib_list);
+  EGLSurface (*m_eglCreateWindowSurface)(EGLDisplay display, EGLConfig config,
+                                         NativeWindowType native_window,
+                                         EGLint const *attrib_list);
+  EGLBoolean (*m_eglChooseConfig)(EGLDisplay display, EGLint const *attrib_list,
+                                  EGLConfig *configs, EGLint config_size,
+                                  EGLint *num_config);
 
 public:
   X11Window(std::string title, WindowFlags flags, int width, int height);
@@ -75,5 +107,9 @@ public:
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
+  bool gl_setup() override;
+
+  void gl_swap_buffers() override;
+  void gl_make_current() override;
 };
 #endif
