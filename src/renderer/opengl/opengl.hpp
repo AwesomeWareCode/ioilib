@@ -6,7 +6,6 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -20,13 +19,10 @@ struct Vertex {
 };
 
 class GLShader : public Shader {
-  unsigned int mVert = NULL;
-  unsigned int mFrag = NULL;
-  unsigned int mProgram = NULL;
-
-  friend class GLRenderer;
-
 public:
+  unsigned int vert = NULL;
+  unsigned int frag = NULL;
+  unsigned int program = NULL;
 };
 
 class GLRenderer : public Renderer,
@@ -115,6 +111,7 @@ public:
   void set_shader(class Shader *shader) override;
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
   Image to_image() override;
+  void update_shader_values();
 
   friend class GLRenderer;
 };

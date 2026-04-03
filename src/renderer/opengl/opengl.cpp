@@ -2,6 +2,7 @@
 #include "glad.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/panic.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
@@ -30,20 +31,8 @@ GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
 };
 GLRenderer::~GLRenderer() {};
 
-void GLRenderer::begin_rendering() {
-  mWindow->gl_make_current();
-
-  // glBegin(GL_QUADS);
-};
-void GLRenderer::end_rendering() {
-  // if (mShader) {
-  //   glBindVertexArray(mVAO);
-  //   glDrawArrays(GL_TRIANGLES, 0, 3);
-  // } else {
-  // }
-  // glEnd();
-  mWindow->gl_swap_buffers();
-};
+void GLRenderer::begin_rendering() { mWindow->gl_make_current(); };
+void GLRenderer::end_rendering() { mWindow->gl_swap_buffers(); };
 
 void GLRenderer::begin_texture_render(Texture *target) {};
 void GLRenderer::end_texture_render() {};
@@ -237,32 +226,13 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW);
 
-  glBindBuffer(GL_UNIFORM_BUFFER, gtexture->mBuffers.matrix);
-  GLvoid *p = glMapBufferRange(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
-                               GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
-  memcpy(p, &gtexture->mProjectionMatrix, sizeof(Matrix));
-  glUnmapBuffer(GL_UNIFORM_BUFFER);
-  glBindBuffer(GL_UNIFORM_BUFFER, 0);
+  /*
+   * This function does all the shader setup work, every time, and frankly
+   * shouldn't be needed. Too bad though because not having it here means
+   * nothing is passed and we get a black screen? shrug
+   */
+  gtexture->update_shader_values();
 
-  glBindVertexArray(gtexture->mVAO);
-
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, color));
-  glEnableVertexAttribArray(1);
-  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, tex_coord));
-  glEnableVertexAttribArray(2);
-
-  glActiveTexture(GL_TEXTURE0);
-  glBindTexture(GL_TEXTURE_2D, gtexture->mID);
-
-  glUseProgram(gtexture->mShader->mProgram);
-  glUniform1i(0, 0);
-  glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&gtexture->mProjectionMatrix);
-
-  glBindVertexArray(gtexture->mVAO);
   glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 };
 
@@ -271,42 +241,42 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder &builder) {
   int success = 0;
   char infoLog[512];
 
-  glshader->mVert = glCreateShader(GL_VERTEX_SHADER);
+  glshader->vert = glCreateShader(GL_VERTEX_SHADER);
   auto vertsource = builder.mVertShader.c_str();
-  glShaderSource(glshader->mVert, 1, &vertsource, NULL);
-  glCompileShader(glshader->mVert);
-  glGetShaderiv(glshader->mVert, GL_COMPILE_STATUS, &success);
+  glShaderSource(glshader->vert, 1, &vertsource, NULL);
+  glCompileShader(glshader->vert);
+  glGetShaderiv(glshader->vert, GL_COMPILE_STATUS, &success);
   if (!success) {
-    glGetShaderInfoLog(glshader->mVert, 512, NULL, infoLog);
+    glGetShaderInfoLog(glshader->vert, 512, NULL, infoLog);
     panic("Vertex Shader Compilation failed:\n{}", infoLog);
   };
 
-  glshader->mFrag = glCreateShader(GL_FRAGMENT_SHADER);
+  glshader->frag = glCreateShader(GL_FRAGMENT_SHADER);
   auto fragsource = builder.mFragShader.c_str();
-  glShaderSource(glshader->mFrag, 1, &fragsource, NULL);
-  glCompileShader(glshader->mFrag);
-  glGetShaderiv(glshader->mVert, GL_COMPILE_STATUS, &success);
+  glShaderSource(glshader->frag, 1, &fragsource, NULL);
+  glCompileShader(glshader->frag);
+  glGetShaderiv(glshader->vert, GL_COMPILE_STATUS, &success);
   if (!success) {
-    glGetShaderInfoLog(glshader->mFrag, 512, NULL, infoLog);
+    glGetShaderInfoLog(glshader->frag, 512, NULL, infoLog);
     panic("Fragment Shader Compilation failed:\n{}", infoLog);
   };
 
-  glshader->mProgram = glCreateProgram();
+  glshader->program = glCreateProgram();
 
-  glAttachShader(glshader->mProgram, glshader->mVert);
-  glAttachShader(glshader->mProgram, glshader->mFrag);
+  glAttachShader(glshader->program, glshader->vert);
+  glAttachShader(glshader->program, glshader->frag);
 
-  glLinkProgram(glshader->mProgram);
-  glGetProgramiv(glshader->mProgram, GL_LINK_STATUS, &success);
+  glLinkProgram(glshader->program);
+  glGetProgramiv(glshader->program, GL_LINK_STATUS, &success);
   if (!success) {
-    glGetProgramInfoLog(glshader->mProgram, 512, NULL, infoLog);
+    glGetProgramInfoLog(glshader->program, 512, NULL, infoLog);
     panic("Shader Linkage failed:\n{}", infoLog);
   }
 
-  glDeleteShader(glshader->mVert);
-  glDeleteShader(glshader->mFrag);
+  glDeleteShader(glshader->vert);
+  glDeleteShader(glshader->frag);
 
-  glUseProgram(glshader->mProgram);
+  glUseProgram(glshader->program);
   glUniform1i(0, 0);
 
   return glshader;
@@ -321,10 +291,42 @@ void GLRenderer::screenshot(void (*)(Image *)) {};
 
 int GLTexture::width() { return mWidth; };
 int GLTexture::height() { return mHeight; };
-void GLTexture::set_filter(TextureFilter filter) {};
-void GLTexture::set_wrap(TextureWrap wrap) {};
+void GLTexture::set_filter(TextureFilter filter) {
+  unsigned int f;
+  switch (filter) {
+  case TextureFilter::Point:
+    f = GL_POINT;
+    break;
+  case TextureFilter::Linear:
+    f = GL_LINEAR;
+    break;
+  };
+
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, f);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, f);
+};
+void GLTexture::set_wrap(TextureWrap wrap) {
+  unsigned int w;
+  switch (wrap) {
+  case TextureWrap::Repeat:
+    w = GL_REPEAT;
+    break;
+  case TextureWrap::MirrorClamp:
+    println("[WARNING] TextureWrap::MirrorClamp unsupported under OpenGL, "
+            "using TextureWrap::Clamp");
+  case TextureWrap::Clamp:
+    w = GL_CLAMP;
+    break;
+  case TextureWrap::MirrorRepeat:
+    w = GL_MIRRORED_REPEAT;
+    break;
+  }
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, w);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, w);
+};
 void GLTexture::set_shader(class Shader *shader) {
   this->mShader = reinterpret_cast<GLShader *>(shader);
+  this->update_shader_values();
 };
 void GLTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {};
 Image GLTexture::to_image() {
@@ -334,3 +336,35 @@ Image GLTexture::to_image() {
   return Image::from_raw(mWidth, mHeight,
                          std::vector<uint8_t>(data, data + data_size));
 };
+
+void GLTexture::update_shader_values() {
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
+                        (void *)offsetof(Vertex, color));
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
+                        (void *)offsetof(Vertex, tex_coord));
+  glEnableVertexAttribArray(2);
+
+  glUniformBlockBinding(
+      this->mShader->program,
+      glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO"), 2);
+  glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+  glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
+  glBindBuffer(GL_UNIFORM_BUFFER, 0);
+  glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
+                    sizeof(Matrix));
+
+  glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+  glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                  &this->mProjectionMatrix);
+  glBindBuffer(GL_UNIFORM_BUFFER, 0);
+
+  glActiveTexture(GL_TEXTURE0);
+  glBindTexture(GL_TEXTURE_2D, this->mID);
+
+  glUseProgram(this->mShader->program);
+  glUniform1i(0, 0);
+  glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&this->mProjectionMatrix);
+}

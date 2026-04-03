@@ -1,7 +1,6 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
-#include <cstdio>
 #include <mutex>
 
 static char vertShader[] = R"VOGON(
@@ -11,9 +10,9 @@ layout(location = 1) in vec4 inColor;
 layout(location = 2) in vec2 inTexCoord;
 layout(location = 0) out vec4 fragColor;
 layout(location = 1) out vec2 fragTexCoord;
-layout(binding = 2) uniform UniformBufferObject {mat4 projMatrix;} ubo;
+layout(binding = 2) uniform ProjMatrixUBO {mat4 projMatrix;};
 void main() {
-    gl_Position = vec4(inPosition.xy, 0.5, 1.0) * ubo.projMatrix;
+    gl_Position = vec4(inPosition.xy, 0.5, 1.0) * projMatrix;
     fragColor = inColor;
     fragTexCoord = inTexCoord;
 }
