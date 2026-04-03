@@ -28,10 +28,16 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
 
   VkShaderModule mShaderModule = nullptr;
 
+  Matrix mProjMatrix = {1.0, 0.0, 0.0, 0.0, // 1. column
+                        0.0, 1.0, 0.0, 0.0, // 2. column
+                        0.0, 0.0, 1.0, 0.0, // 3. column
+                        0.0, 0.0, 0.0, 1.0};
+
   VkShaderModule vertShaderModule = nullptr;
   VkShaderModule fragShaderModule = nullptr;
   VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
   VertexBuffer *mVertexBuffer;
+  UniformBuffer *mProjMatrixBuffer;
   UniformBuffer *mUniformBuffer;
 
   struct ExtraBinding {
@@ -47,6 +53,7 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VulkanShader();
 
   VertexBuffer *vertex_buffer() { return mVertexBuffer; }
+  UniformBuffer *proj_buffer() { return mProjMatrixBuffer; }
   UniformBuffer *uniform_buffer() { return mUniformBuffer; }
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,

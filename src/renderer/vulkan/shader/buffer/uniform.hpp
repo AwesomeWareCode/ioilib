@@ -17,9 +17,11 @@ class UniformBuffer {
 
 public:
   UniformBuffer(VulkanRenderer *renderer, std::vector<Variable> vars);
+  UniformBuffer(VulkanRenderer *renderer, Matrix mat4);
   ~UniformBuffer();
 
   void update();
+  void write(uint8_t *data, size_t size);
   const VkDeviceSize size() { return mSize; }
   const VkBuffer buffer() {
     if (mBuffer == nullptr) {

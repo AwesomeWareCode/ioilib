@@ -94,13 +94,13 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
   if (!mVkInstanceHolder) {
-  vulkanMissing:
-    panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
-          "supported.");
+    mHasVulkan = false;
+    return;
   };
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
   if (!load_vulkan_functions(inst)) {
-    goto vulkanMissing;
+    mHasVulkan = false;
+    return;
   };
 
   PFN_vkCreateXcbSurfaceKHR fpCreateXcbSurfaceKHR =
@@ -443,8 +443,7 @@ bool X11Window::gl_setup() {
   mEGLSurface = surface;
   mEGLContext = context;
 
-  // Disable before committing until the GL backend is done
-  return false;
+  return true;
 }
 
 void X11Window::gl_swap_buffers() {

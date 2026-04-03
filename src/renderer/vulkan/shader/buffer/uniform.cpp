@@ -1,4 +1,7 @@
 #include "uniform.hpp"
+#include "ioilib/types.hpp"
+#include <cassert>
+#include <cstring>
 
 template <typename T> static VkFormat binding_format();
 
@@ -117,6 +120,18 @@ UniformBuffer::UniformBuffer(VulkanRenderer *renderer,
                (void **)&mMappedMemory);
 }
 
+UniformBuffer::UniformBuffer(VulkanRenderer *renderer, Matrix mat4)
+    : mRenderer(renderer) {
+
+  mSize = sizeof(Matrix);
+  printf("creating uniform buffer with size of %ld\n", sizeof(Matrix));
+  mBuffer = renderer->create_buffer(mSize, VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT,
+                                    VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+                                        VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
+
+  vmaMapMemory(renderer->allocator(), mBuffer->allocation(),
+               (void **)&mMappedMemory);
+}
 void UniformBuffer::update() {
   int i = 0;
   for (auto var : mVariables) {
@@ -124,6 +139,13 @@ void UniformBuffer::update() {
     i += var.size();
   }
 };
+void UniformBuffer::write(uint8_t *data, size_t size) {
+  if (mSize < size) {
+    printf("%ld %ld\n", mSize, size);
+    assert(mSize >= size);
+  }
+  memcpy(mMappedMemory, data, size);
+}
 
 UniformBuffer::~UniformBuffer() {
   auto device = mRenderer->setup()->logical_device();

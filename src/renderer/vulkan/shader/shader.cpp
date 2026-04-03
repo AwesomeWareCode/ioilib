@@ -5,6 +5,7 @@
 #include "buffer/vertex.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include "vulkan/vulkan_core.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
@@ -135,6 +136,7 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
   }
 
   vshader->mUniformBuffer = new UniformBuffer(this, builder.mVariables);
+  vshader->mProjMatrixBuffer = new UniformBuffer(this, vshader->mProjMatrix);
 
   vshader->vertBuffer =
       glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder.mVertShader.c_str());
@@ -408,6 +410,7 @@ void VulkanShader::desc_setup() {
   auto device = this->renderer()->setup()->logical_device();
 
   std::vector<VkDescriptorSetLayoutBinding> bindings = {
+
       VkDescriptorSetLayoutBinding{
           .binding = 0,
           .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
@@ -420,6 +423,13 @@ void VulkanShader::desc_setup() {
           .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
           .descriptorCount = 1,
           .stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+          .pImmutableSamplers = nullptr,
+      },
+      VkDescriptorSetLayoutBinding{
+          .binding = 2,
+          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .descriptorCount = 1,
+          .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
           .pImmutableSamplers = nullptr,
       },
   };
@@ -441,6 +451,10 @@ void VulkanShader::desc_setup() {
   }
 
   std::vector<VkDescriptorPoolSize> pool_sizes = {
+      VkDescriptorPoolSize{
+          .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .descriptorCount = MAX_FRAMES_IN_FLIGHT,
+      },
       VkDescriptorPoolSize{
           .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
           .descriptorCount = MAX_FRAMES_IN_FLIGHT,
@@ -483,6 +497,11 @@ void VulkanShader::desc_setup() {
         .imageView = swapImage->mImageView,
         .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
     };
+    VkDescriptorBufferInfo matInfo{
+        .buffer = mProjMatrixBuffer->buffer(),
+        .offset = 0,
+        .range = mProjMatrixBuffer->size(),
+    };
     VkDescriptorBufferInfo bufInfo{
         .buffer = mUniformBuffer->buffer(),
         .offset = 0,
@@ -512,8 +531,19 @@ void VulkanShader::desc_setup() {
           .pBufferInfo = &bufInfo,
       });
     }
+    descWrite.push_back(VkWriteDescriptorSet{
+        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        .dstSet = mDescSets[i],
+        .dstBinding = 2,
+        .dstArrayElement = 0,
+        .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+        .pBufferInfo = &matInfo,
+    });
 
     mUniformBuffer->update();
+
+    mProjMatrixBuffer->write((uint8_t *)&mProjMatrix, sizeof(Matrix));
 
     for (auto binding : mExtraBindings) {
       binding.writeSet.dstSet = mDescSets[i];

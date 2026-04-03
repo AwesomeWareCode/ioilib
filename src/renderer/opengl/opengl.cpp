@@ -2,13 +2,13 @@
 #include "glad.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/panic.hpp"
-#include "ioilib/utils/print.hpp"
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-auto stride = 9 * sizeof(float);
+
+auto stride = (9 * sizeof(float));
 
 GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
   if (!win->gl_setup()) {
@@ -24,6 +24,9 @@ GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
     return;
   }
   printf("Loaded OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
+
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 };
 GLRenderer::~GLRenderer() {};
 
@@ -73,10 +76,10 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(VertexBase, color));
+                        (void *)offsetof(Vertex, color));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(VertexBase, tex_coord));
+                        (void *)offsetof(Vertex, tex_coord));
   glEnableVertexAttribArray(2);
 
   return tex;
@@ -92,9 +95,13 @@ Texture *GLRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
                                            TextureFormat format) {
   GLuint id;
   unsigned char *data = (unsigned char *)malloc(length);
-  memset(data, 255, length);
   glGenTextures(1, &id);
   glBindTexture(GL_TEXTURE_2D, id);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
   glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA,
                GL_UNSIGNED_BYTE, data);
 
@@ -230,23 +237,33 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
   glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
                GL_STATIC_DRAW);
 
+  glBindBuffer(GL_UNIFORM_BUFFER, gtexture->mBuffers.matrix);
+  GLvoid *p = glMapBufferRange(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                               GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT);
+  memcpy(p, &gtexture->mProjectionMatrix, sizeof(Matrix));
+  glUnmapBuffer(GL_UNIFORM_BUFFER);
+  glBindBuffer(GL_UNIFORM_BUFFER, 0);
+
+  glBindVertexArray(gtexture->mVAO);
+
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(VertexBase, color));
+                        (void *)offsetof(Vertex, color));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(VertexBase, tex_coord));
+                        (void *)offsetof(Vertex, tex_coord));
   glEnableVertexAttribArray(2);
 
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, gtexture->mID);
 
-  glUseProgram(mShader->mProgram);
-  glUniform1i(glGetUniformLocation(mShader->mProgram, "sampler2D"), 0);
+  glUseProgram(gtexture->mShader->mProgram);
+  glUniform1i(0, 0);
+  glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&gtexture->mProjectionMatrix);
 
   glBindVertexArray(gtexture->mVAO);
-  glDrawElements(GL_TRIANGLES, 3, GL_UNSIGNED_INT, 0);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
 };
 
 Shader *GLRenderer::shader_from_builder(class ShaderBuilder &builder) {
@@ -289,9 +306,8 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder &builder) {
   glDeleteShader(glshader->mVert);
   glDeleteShader(glshader->mFrag);
 
-  glUseProgram(mShader->mProgram);
-  auto placeholder = glGetUniformLocation(mShader->mProgram, "sampler2D");
-  glUniform1i(placeholder, 0);
+  glUseProgram(glshader->mProgram);
+  glUniform1i(0, 0);
 
   return glshader;
 };
@@ -307,7 +323,9 @@ int GLTexture::width() { return mWidth; };
 int GLTexture::height() { return mHeight; };
 void GLTexture::set_filter(TextureFilter filter) {};
 void GLTexture::set_wrap(TextureWrap wrap) {};
-void GLTexture::set_shader(class Shader *shader) {};
+void GLTexture::set_shader(class Shader *shader) {
+  this->mShader = reinterpret_cast<GLShader *>(shader);
+};
 void GLTexture::copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) {};
 Image GLTexture::to_image() {
   auto data_size = mWidth * mHeight * 4;

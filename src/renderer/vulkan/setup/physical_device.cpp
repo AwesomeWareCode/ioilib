@@ -9,14 +9,17 @@
 
 #include "../vulkan_functions.h"
 
-void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win) {
+void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win,
+                                    bool *avail) {
   auto inst = win->vk_instance();
 
   uint32_t deviceCount = 0;
   VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, nullptr));
 
   if (deviceCount == 0) {
-    panic("No Vulkan devices found\n");
+    println("No Vulkan devices found, switching to OpenGL\n");
+    *avail = false;
+    return;
   }
   println("Found {} Vulkan devices", deviceCount);
 
@@ -41,7 +44,10 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win) {
   free(devices);
 
   if (mPhysicalDevices.size() == 0) {
-    panic("Failed to find a suitable GPU to render to");
+    println("Failed to find a suitable GPU to render to, switching to OpenGL "
+            "backend");
+    *avail = false;
+    return;
   } else {
     // choose the physical device
     this->mPhysicalDevice = nullptr;
@@ -62,7 +68,9 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win) {
     }
     // if it's null, panic
     if (this->mPhysicalDevice == nullptr) {
-      panic("No valid Vulkan devices found.");
+      println("No valid Vulkan devices found, switching to OpenGL backend.");
+      *avail = false;
+      return;
     }
     auto physdevice = get_physical_device_name(this->mPhysicalDevice);
     println("Chosen GPU: {}", physdevice.c_str());

@@ -12,6 +12,9 @@ Definitions for virtual classes that are only needed internally.
 #include <vector>
 
 class WindowWithVulkanAndGL : public Window {
+protected:
+  bool mHasVulkan = true;
+
 public:
   std::vector<GPUInfo> get_gpus() override;
   Renderer *get_renderer(size_t idx) override;
@@ -27,6 +30,8 @@ public:
 
   virtual void gl_swap_buffers() {};
   virtual void gl_make_current() {};
+
+  const bool has_vulkan() { return mHasVulkan; }
 
   const bool validation_layers() {
 #ifdef IOILIB_DEBUG

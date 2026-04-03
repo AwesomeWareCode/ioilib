@@ -6,7 +6,14 @@
 
 class VulkanRenderer;
 
-class Vertex : public VertexBase {
+// A Vertex is exactly what you think it is.
+// Since our engine doesn't do 3D, and we only need it for shaders, we define it
+// here.
+struct Vertex {
+  alignas(16) Vec3 pos = Vec3(0, 0, 0);
+  alignas(16) Color color = Color::from_rgb(1, 1, 1, 1);
+  alignas(16) Vec2 tex_coord = Vec2(0, 0);
+
 public:
   Vertex() {};
   Vertex(Vec3 pos, Color color, Vec2 texCoord) {

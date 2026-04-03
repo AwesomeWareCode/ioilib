@@ -2,7 +2,10 @@
 #include "../../renderer/opengl/opengl.hpp"
 #include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
+#include "ioilib/shader.hpp"
+#include "ioilib/utils/print.hpp"
 #include "window.hpp"
+#include <cstdlib>
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 
@@ -53,16 +56,62 @@ WindowBuilder &WindowBuilder::height(int height) {
 };
 
 Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
-  bool avail = false;
-  GLRenderer *openglrenderer = new GLRenderer(this, &avail);
-  if (!avail) {
-    delete openglrenderer;
-    auto r = new VulkanRenderer(this);
-    r->init(idx);
-    r->set_shader(r->default_shader());
-    return r;
+  bool avail = true;
+  GLRenderer *grenderer;
+  VulkanRenderer *vrenderer;
+  bool tried_vk = false, tried_gl = false;
+  const char *_backend;
+  println("Selecting ioilib backend...");
+  if ((_backend = getenv("IOILIB_BACKEND"))) {
+    std::string backend = _backend;
+    /* convert it to lower case */
+    std::transform(backend.begin(), backend.end(), backend.begin(),
+                   [](unsigned char c) { return std::tolower(c); });
+    if (backend == "opengl") {
+      goto try_gl;
+    }
+    if (backend == "vulkan") {
+      goto try_vk;
+    }
+    panic("[WARNING] Invalid IOILIB_BACKEND value \"{}\" given. Options are "
+          "'vulkan' and 'opengl'");
   } else {
-    openglrenderer->set_shader(openglrenderer->default_shader());
-    return openglrenderer;
+    if (!this->has_vulkan()) {
+      println("Definitely cannot use Vulkan, trying OpenGL...");
+      goto try_gl;
+    }
+  try_vk:
+    print("Trying Vulkan...");
+    vrenderer = new VulkanRenderer(this);
+    vrenderer->init(0, &avail);
+    if (!avail) {
+      println("fail.");
+      if (_backend) {
+        panic(
+            "Requested Vulkan backend but it is unavaliable on this machine.");
+      }
+    } else {
+      println("chosen.");
+      vrenderer->set_shader(vrenderer->default_shader());
+      return vrenderer;
+    }
+  try_gl:
+    print("Trying OpenGL...");
+    grenderer = new GLRenderer(this, &avail);
+    if (!avail) {
+      println("fail.");
+      if (_backend) {
+        panic("Requested OpenGL backend but it is unsupported with with your "
+              "configuration.");
+      }
+    } else {
+      println("chosen.");
+      grenderer->set_shader(grenderer->default_shader());
+      return grenderer;
+    }
   }
+  panic("Could not create window. Your computer doesn't support Vulkan and "
+        "something prevents us from "
+        "setting up OpenGL. Check to make sure you have the right drivers "
+        "installed.");
 };

@@ -3,7 +3,6 @@
 #include "../../utils/vma/vk_mem_alloc.hpp"
 
 #include "../../platform/shared/window.hpp"
-#include "../common/vertex.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
@@ -13,6 +12,12 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+
+struct Vertex {
+  Vec3 pos = Vec3(0, 0, 0);
+  Color color = Color::from_rgb(1, 1, 1, 1);
+  Vec2 tex_coord = Vec2(0, 0);
+};
 
 class GLShader : public Shader {
   unsigned int mVert = NULL;
@@ -26,8 +31,8 @@ public:
 
 class GLRenderer : public Renderer,
                    public std::enable_shared_from_this<GLRenderer> {
-  WindowWithVulkanAndGL *mWindow;
-  GLShader *mShader;
+  WindowWithVulkanAndGL *mWindow = NULL;
+  GLShader *mShader = NULL;
 
 public:
   GLRenderer(WindowWithVulkanAndGL *win, bool *avail);
@@ -63,14 +68,15 @@ class GLTexture : public Texture {
   int mID;
   int mWidth;
   int mHeight;
-  unsigned char *mData;
+  unsigned char *mData = NULL;
   size_t mLength;
+  GLShader *mShader = nullptr;
 
-  VertexBase mVerts[4] = {
-      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
-      VertexBase(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+  Vertex mVerts[4] = {
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
+      Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
   };
   Vec3 mPos[4] = {
       Vec3(0, 0, 0),
@@ -78,6 +84,10 @@ class GLTexture : public Texture {
       Vec3(0, 0, 0),
       Vec3(0, 0, 0),
   };
+  Matrix mProjectionMatrix = {1.0, 0.0,  0.0, 0.0, // 1. column
+                              0.0, -1.0, 0.0, 0.0, // 2. column
+                              0.0, 0.0,  1.0, 0.0, // 3. column
+                              0.0, 0.0,  0.0, 1.0};
 
   unsigned int mVAO;
   union {
@@ -87,6 +97,7 @@ class GLTexture : public Texture {
       unsigned int texCoord;
       unsigned int verts;
       unsigned int indices;
+      unsigned int matrix;
     };
     unsigned int buffers[6];
   } mBuffers;

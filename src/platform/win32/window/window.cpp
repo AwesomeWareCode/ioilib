@@ -96,13 +96,14 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
 #else
   mVkInstanceHolder = new_instance_holder(nullptr, false);
 #endif
-  if(!mVkInstanceHolder) {
-      vulkanMissing:
-      panic("Vulkan Library (vulkan-1.dll) not found. Note that OpenGL is not supported.\n\nWeird fun tip, though: the drivers that ship with Linux generally support Vulkan on older GPUs going back to 2015 or even 2012 in some cases ;)");
+  if (!mVkInstanceHolder) {
+    mHasVulkan = false;
+    return;
   }
   auto inst = instance_holder_get_instance(mVkInstanceHolder);
   if (!load_vulkan_functions(inst)) {
-      goto vulkanMissing;
+    mHasVulkan = false;
+    return;
   };
 
   VkWin32SurfaceCreateInfoKHR createInfo{

@@ -57,10 +57,10 @@ private:
 protected:
 public:
   VSetup() {};
-  static VSetup *create(VulkanRenderer *, size_t idx);
+  static VSetup *create(VulkanRenderer *, size_t idx, bool *avail);
 
   // Initialize the adequate GPUs then set on based on the given idx.
-  void choose_physical_device(size_t idx, WindowWithVulkanAndGL *);
+  void choose_physical_device(size_t idx, WindowWithVulkanAndGL *, bool *avail);
 
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
@@ -111,7 +111,7 @@ const std::array<const char *, 2 + APPLE_EXTRA_EXTS> deviceExtensionsBare = {
 #endif
 };
 
-const std::array<const char *,5 + APPLE_EXTRA_EXTS> deviceExtensionsFull = {
+const std::array<const char *, 5 + APPLE_EXTRA_EXTS> deviceExtensionsFull = {
     VK_KHR_SWAPCHAIN_EXTENSION_NAME,
     VK_KHR_SYNCHRONIZATION_2_EXTENSION_NAME,
     VK_KHR_DYNAMIC_RENDERING_EXTENSION_NAME,

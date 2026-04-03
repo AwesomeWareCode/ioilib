@@ -22,10 +22,13 @@ static VkFenceCreateInfo fenceInfo{
     .flags = VK_FENCE_CREATE_SIGNALED_BIT,
 };
 
-VulkanRenderer::VulkanRenderer(WindowWithVulkanAndGL *win) { this->mWindow = win; }
+VulkanRenderer::VulkanRenderer(WindowWithVulkanAndGL *win) {
+  this->mWindow = win;
+}
 
-void VulkanRenderer::init(size_t idx) {
-  this->mSetup = VSetup::create(this, idx);
+void VulkanRenderer::init(size_t idx, bool *avail) {
+  this->mAvailPointer = avail;
+  this->mSetup = VSetup::create(this, idx, avail);
 
   auto inst = window()->vk_instance();
 

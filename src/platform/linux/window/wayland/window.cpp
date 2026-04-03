@@ -434,7 +434,7 @@ bool WaylandWindow::gl_setup() {
   mEGLContext = context;
 
   // Disable before committing until the GL backend is done
-  return false;
+  return true;
 }
 
 void WaylandWindow::gl_swap_buffers() {

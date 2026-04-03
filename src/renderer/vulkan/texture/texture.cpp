@@ -8,6 +8,7 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
+#include "vulkan/vulkan_core.h"
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -678,7 +679,13 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
       layoutBinding.push_back(extra.layout);
     }
   };
-
+  layoutBinding.push_back(VkDescriptorSetLayoutBinding{
+      .binding = 2,
+      .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+      .descriptorCount = 1,
+      .stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
+      .pImmutableSamplers = nullptr,
+  });
   VkDescriptorSetLayoutCreateInfo descLayoutInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
       .bindingCount = (uint32_t)layoutBinding.size(),
@@ -702,6 +709,10 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
       poolSizes.push_back(extra.pool_size);
     }
   };
+  poolSizes.push_back(VkDescriptorPoolSize{
+      .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+      .descriptorCount = 1,
+  });
 
   VkDescriptorPoolCreateInfo poolCreate{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -741,6 +752,7 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
 
   if (mShader != NULL) {
     auto uniformBuf = mShader->uniform_buffer();
+    auto matBuf = mShader->proj_buffer();
 
     VkDescriptorBufferInfo bufInfo{
         .buffer = uniformBuf->buffer(),
@@ -756,6 +768,23 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
           .descriptorCount = 1,
           .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
           .pBufferInfo = &bufInfo,
+      });
+    }
+
+    VkDescriptorBufferInfo matInfo{
+        .buffer = matBuf->buffer(),
+        .offset = 0,
+        .range = matBuf->size(),
+    };
+    if (matBuf->buffer() != nullptr) {
+      descWrite.push_back(VkWriteDescriptorSet{
+          .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+          .dstSet = mDescSet,
+          .dstBinding = 2,
+          .dstArrayElement = 0,
+          .descriptorCount = 1,
+          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+          .pBufferInfo = &matInfo,
       });
     }
     for (auto extra : mShader->mExtraBindings) {

@@ -85,6 +85,8 @@ class VulkanRenderer : public Renderer,
   int mKnownWidth = 0;
   int mKnownHeight = 0;
 
+  bool *mAvailPointer;
+
   void resize();
   void execute_draw_commands();
   void execute_meta_commands();
@@ -118,7 +120,7 @@ public:
   VulkanRenderer(WindowWithVulkanAndGL *win);
   ~VulkanRenderer();
 
-  void init(size_t idx);
+  void init(size_t idx, bool *avail);
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
 
   Buffer *create_buffer(VkDeviceSize size, VkBufferUsageFlags usage,

@@ -51,6 +51,15 @@ public:
 // Quaternion, 4 components (Vector4 alias)
 typedef Vec4 quaternion;
 
+// Matrix, 4x4 components, column major.
+// You hopefully never need to use this, this is mostly for internal use.
+struct Matrix {
+  float m0, m4, m8, m12;  // Matrix first row (4 components)
+  float m1, m5, m9, m13;  // Matrix second row (4 components)
+  float m2, m6, m10, m14; // Matrix third row (4 components)
+  float m3, m7, m11, m15; // Matrix fourth row (4 components)
+};
+
 // Color, 4 components, R8G8B8A8 (32bit)
 class Color {
   Color(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
