@@ -4,7 +4,7 @@ ioilib is:
 
 - a modern way of developing graphics focused applications, for Windows/Mac/Linux, entirely through code (this entire project should be importable via cmake and usable via clang)
 - inspired by the simplicity of `raylib`, while allowing for modern features and more acceptable presentation.
-- very self-contained. dependencies are either Rust crates, single header libs, or they're dynamically loaded at runtime with `LoadLibrary`/`dlopen`
+- very self-contained. dependencies are either Rust crates, single header libs, or they're dynamically loaded at runtime with `LoadLibrary`/`dlopen`. An exception is made for statically linking to glslang, for which there is no replacement.
 - supports
   - Windows 7 and above
   - MacOS (Monterery and above)
