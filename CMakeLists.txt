@@ -1,14 +1,27 @@
-cmake_minimum_required(VERSION 3.21)
+cmake_minimum_required(VERSION 3.31)
 
 if(APPLE)
-    enable_language(OBJCXX)
+  enable_language(OBJCXX)
 endif()
 
 if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
-    message(FATAL_ERROR "In-source builds are not allowed.")
+  message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
+message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
+
 project(ioilib)
+
+# Options for shared/static library.
+# Default to shared, but don't even allow that on WASI because it's not a thing.
+if(NOT WASI)
+option(IOILIB_SHARED "Build as a shared library" ON)
+endif()
+if(NOT WASI)
+option(IOILIB_STATIC "Build as a static library" OFF)
+else()
+option(IOILIB_STATIC "Build as a static library" ON)
+endif()
 
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 23)
@@ -25,20 +38,33 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--gc-sections")
 # because we are so lazy that it starts to take effort: get a glob of every file in the src directory, and then filter out the platform directory and add it back later based on the platform.
 FILE(GLOB_RECURSE _SOURCES src/*.cpp src/*.c)
 list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
+list(FILTER _SOURCES EXCLUDE REGEX "src\/audio\/(.*).(cpp|c)$")
 list(FILTER _SOURCES EXCLUDE REGEX "target/(.*)$")
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
-    FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/platform/win32/*.c)
+  FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/platform/win32/*.c src/audio/miniaudio/*.cpp src/audio/miniaudio/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-    FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c)
+  FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/linux/*.cpp src/platform/linux/*.c src/audio/miniaudio/*.cpp src/audio/miniaudio/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
-    FILE(GLOB_RECURSE SOURCES ${_SOURCES}
+  FILE(GLOB_RECURSE SOURCES ${_SOURCES}
         src/platform/shared/*.cpp   src/platform/shared/*.c
         src/platform/apple/*.cpp    src/platform/apple/*.c
         src/platform/apple/*.mm     src/platform/apple/*.m
+        src/audio/miniaudio/*.cpp src/audio/miniaudio/*.c
     )
+endif()
+if(WASI)
+  list(FILTER _SOURCES EXCLUDE REGEX "src\/audio\/miniaudio\/(.*).(cpp|c)$")
+  list(FILTER _SOURCES EXCLUDE REGEX "src\/renderer\/vulkan\/(.*).(cpp|c)$")
+  FILE(GLOB_RECURSE SOURCES ${_SOURCES}
+        src/platform/shared/*.cpp   src/platform/shared/*.c
+        src/platform/web/*.cpp    src/platform/web/*.c
+        src/audio/web/*.cpp src/audio/web/*.c
+    )
+  set(Rust_CARGO_TARGET wasm32-unknown-unknown)
+
 endif()
 
 set(Rust_TOOLCHAIN nightly)
@@ -56,11 +82,11 @@ include_directories(${PROJECT_NAME} PUBLIC include)
 
 # on apple (at least, monterery) we need to assure cmake we have unix threads.
 IF(APPLE)
-    set(CMAKE_THREAD_LIBS_INIT "-lpthread")
-    set(CMAKE_HAVE_THREADS_LIBRARY 1)
-    set(CMAKE_USE_WIN32_THREADS_INIT 0)
-    set(CMAKE_USE_PTHREADS_INIT 1)
-    set(THREADS_PREFER_PTHREAD_FLAG ON)
+  set(CMAKE_THREAD_LIBS_INIT "-lpthread")
+  set(CMAKE_HAVE_THREADS_LIBRARY 1)
+  set(CMAKE_USE_WIN32_THREADS_INIT 0)
+  set(CMAKE_USE_PTHREADS_INIT 1)
+  set(THREADS_PREFER_PTHREAD_FLAG ON)
 ENDIF()
 
 
@@ -69,31 +95,46 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/include)
 
 # glslang
-set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
-set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
-set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
-set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
-set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
-set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
-include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
+# note that we don't need this on web platforms.
+if(NOT WASI)
+  set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
+  set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
+  set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
+  set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
+  set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
+  set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
+  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
-if(MINGW)
+  if(MINGW)
     set(GLSLANG_LINK_ARGS glslangd glslang-default-resource-limitsd)
-else()
+  else()
     set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
+  endif()
 endif()
 
+# todo: we should just actually allow static linking
+if(IOILIB_STATIC)
+add_library(${PROJECT_NAME} ${SOURCES})
+elseif(IOILIB_SHARED)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
+else()
+message(FATAL_ERROR "Both IOILIB_STATIC and IOILIB_SHARED somehow disabled, don't know what to output")
+endif()
+
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 # set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 
+if(WASI)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
+endif()
+
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
 else()
-    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
 
@@ -102,51 +143,53 @@ endif()
 #     COMMAND ${CMAKE_STRIP} ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/$<TARGET_FILE_NAME:${PROJECT_NAME}>)
 # endif()
 
-message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
 
 if(WIN32)
-    set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
-    set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
-    set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
+  set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+  set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
+  set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
 endif()
 
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/include/)
 if(MSVC)
-    target_compile_options(${PROJECT_NAME} PRIVATE /wd4244 /wd4267)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
+  target_compile_options(${PROJECT_NAME} PRIVATE /wd4244 /wd4267)
+  target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
 elseif(MINGW)
-    link_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/bin/)
-    include_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/include/)
-    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions)
-    target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
+  link_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/bin/)
+  include_directories(/usr/x86_64-w64-mingw32/sys-root/mingw/include/)
+  target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions)
+  target_link_libraries(${PROJECT_NAME} PRIVATE ws2_32)
 elseif(APPLE)
-    find_package(Vulkan REQUIRED)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
-    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -Wno-nullability-completeness)
-    include_directories(${Vulkan_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} objc)
-    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Foundation")
-    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Cocoa")
-    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework IOKit")
-    target_link_libraries(${PROJECT_NAME} PRIVATE "-framework QuartzCore")
-    set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-F/Library/Frameworks")
+  find_package(Vulkan REQUIRED)
+  target_include_directories(${PROJECT_NAME} PRIVATE ${Vulkan_INCLUDE_DIRS})
+  target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti -Wno-nullability-completeness)
+  include_directories(${Vulkan_INCLUDE_DIRS})
+  target_link_libraries(${PROJECT_NAME} PRIVATE ${Vulkan_LIBRARIES} objc)
+  target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Foundation")
+  target_link_libraries(${PROJECT_NAME} PRIVATE "-framework Cocoa")
+  target_link_libraries(${PROJECT_NAME} PRIVATE "-framework IOKit")
+  target_link_libraries(${PROJECT_NAME} PRIVATE "-framework QuartzCore")
+  set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-F/Library/Frameworks")
+elseif(WASI)
+# We can't use these at all on WASM
+target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
 else()
-    # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
-    find_package(PkgConfig REQUIRED)
+  # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
+  find_package(PkgConfig REQUIRED)
 
-    pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
-    target_include_directories(${PROJECT_NAME} PRIVATE ${GTK_INCLUDE_DIRS})
+  pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0)
+  target_include_directories(${PROJECT_NAME} PRIVATE ${GTK_INCLUDE_DIRS})
 
-    target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
-    include_directories(${Vulkan_INCLUDE_DIRS})
-    target_link_libraries(${PROJECT_NAME} PRIVATE )
+  target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
+  include_directories(${Vulkan_INCLUDE_DIRS})
+  target_link_libraries(${PROJECT_NAME} PRIVATE )
 
 
-    if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-        if (CMAKE_BUILD_TYPE STREQUAL "Release")
-        else()
-            target_link_libraries(${PROJECT_NAME} PRIVATE input xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
-        endif()
+  if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+    if (CMAKE_BUILD_TYPE STREQUAL "Release")
+    else()
+      target_link_libraries(${PROJECT_NAME} PRIVATE input xcb xcb-icccm xcb-keysyms xcb-cursor xkbcommon-x11 wayland-client wayland-server)
     endif()
+  endif()
 endif()

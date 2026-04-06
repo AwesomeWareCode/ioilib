@@ -1,5 +1,5 @@
 #include "internal.hpp"
-#include "miniaudio/miniaudio.h"
+#include "miniaudio.h"
 #include <ioilib/audio.hpp>
 #include <ioilib/utils/print.hpp>
 

@@ -58,7 +58,7 @@ public:
 */
 class AudioContext {
   class AudioContextInner *inner;
-  AudioContext(){};
+  AudioContext() {};
 
 public:
   // Create a new AudioContext.

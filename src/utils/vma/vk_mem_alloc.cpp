@@ -1,3 +1,4 @@
+#ifndef IOILIB_WEB
 #define VMA_VULKAN_VERSION 1000000
 #define VMA_IMPLEMENTATION
 #define VMA_DEBUG_INITIALIZE_ALLOCATIONS 1
@@ -10,3 +11,4 @@
 //        printf("\n"); \
 //    } while(false)
 #include "vk_mem_alloc.hpp"
+#endif

@@ -3,7 +3,8 @@
 #include <ioilib/dialog.hpp>
 #include <ioilib/utils/format.hpp>
 
-#ifndef _WIN32
+#if defined(WIN32) || defined(IOILIB_WEB)
+#else
 #include <signal.h>
 #endif
 
@@ -18,11 +19,13 @@ template <typename... Args>
   exit(0);
   __builtin_unreachable();
 #else
+#if !defined(IOILIB_WEB)
   raise(SIGTRAP);
+#endif
   __builtin_unreachable();
 #endif
 }
-}
+} // namespace ilpanic
 
 #ifdef __APPLE__
 #define panic ilpanic::panic

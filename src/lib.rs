@@ -9,6 +9,7 @@
 
 use std::ffi::c_void;
 
+#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
 #[path = "./renderer/vulkan/mod.rs"]
 mod vulkan;
 

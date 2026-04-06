@@ -1,5 +1,5 @@
 #pragma once
-#include "miniaudio/miniaudio.h"
+#include "miniaudio.h"
 #include <ioilib/audio.hpp>
 
 class AudioContextInner {

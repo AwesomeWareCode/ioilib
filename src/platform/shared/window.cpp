@@ -1,11 +1,14 @@
 #include "ioilib/window.hpp"
 #include "../../renderer/opengl/opengl.hpp"
-#include "../../renderer/vulkan/vulkan.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 #include <cstdlib>
+
+#ifndef IOILIB_WEB
+#include "../../renderer/vulkan/vulkan.hpp"
+#endif
 
 WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
 
@@ -58,7 +61,9 @@ WindowBuilder &WindowBuilder::height(int height) {
 Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
   bool avail = true;
   GLRenderer *grenderer;
+#ifndef IOILIB_WEB
   VulkanRenderer *vrenderer;
+#endif
   bool tried_vk = false, tried_gl = false;
   const char *_backend;
   println("Selecting ioilib backend...");
@@ -81,6 +86,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
       goto try_gl;
     }
   try_vk:
+#ifndef IOILIB_WEB
     print("Trying Vulkan...");
     vrenderer = new VulkanRenderer(this);
     vrenderer->init(0, &avail);
@@ -95,6 +101,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
       vrenderer->set_shader(vrenderer->default_shader());
       return vrenderer;
     }
+#endif
   try_gl:
     print("Trying OpenGL...");
     grenderer = new GLRenderer(this, &avail);

@@ -2,8 +2,7 @@
 
 use std::{ffi::CString, os::raw::c_char, ptr::null};
 
-use fontdue::{FontSettings, LineMetrics, layout::GlyphRasterConfig};
-use libc::wchar_t;
+use fontdue::{FontSettings, layout::GlyphRasterConfig};
 
 #[repr(C)]
 pub struct font_settings_t {
@@ -95,7 +94,7 @@ pub extern "C" fn fd_glyph_count(f: *const fontdue_font_t) -> u16 {
     unsafe { f.as_ref().unwrap_unchecked() }.font.glyph_count()
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn fd_has_glyph(f: *const fontdue_font_t, character: wchar_t) -> bool {
+pub extern "C" fn fd_has_glyph(f: *const fontdue_font_t, character: i32) -> bool {
     unsafe { f.as_ref().unwrap_unchecked() }
         .font
         .has_glyph(char::from_u32(character as u32).unwrap())
@@ -103,8 +102,8 @@ pub extern "C" fn fd_has_glyph(f: *const fontdue_font_t, character: wchar_t) -> 
 #[unsafe(no_mangle)]
 pub extern "C" fn fd_horizontal_kern(
     f: *const fontdue_font_t,
-    left: wchar_t,
-    right: wchar_t,
+    left: i32,
+    right: i32,
     px: f32,
     out: *mut f32,
 ) -> bool {
@@ -164,13 +163,13 @@ pub extern "C" fn fd_horizontal_line_metrics(
     }
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn fd_lookup_glyph_index(f: *const fontdue_font_t, character: wchar_t) -> u16 {
+pub extern "C" fn fd_lookup_glyph_index(f: *const fontdue_font_t, character: i32) -> u16 {
     unsafe { f.as_ref().unwrap_unchecked() }
         .font
         .lookup_glyph_index(char::from_u32(character as u32).unwrap())
 }
 #[unsafe(no_mangle)]
-pub extern "C" fn fd_metrics(f: *const fontdue_font_t, character: wchar_t, px: f32) -> metrics_t {
+pub extern "C" fn fd_metrics(f: *const fontdue_font_t, character: i32, px: f32) -> metrics_t {
     let metrics = unsafe { f.as_ref().unwrap_unchecked() }
         .font
         .metrics(char::from_u32(character as u32).unwrap(), px);
@@ -397,7 +396,7 @@ pub extern "C" fn fd_rasterize_indexed_subpixel(
 #[unsafe(no_mangle)]
 pub extern "C" fn fd_rasterize_subpixel(
     f: *const fontdue_font_t,
-    character: wchar_t,
+    character: i32,
     px: f32,
     metrics: *mut metrics_t,
     out_data: *mut *mut u8,
