@@ -20,42 +20,24 @@ GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-
-  GLTexture *glt = reinterpret_cast<GLTexture *>(
-      this->load_texture_blank(win->width(), win->height()));
-  glt->setup_framebuffer();
-  mFramebuffers.push_back(glt);
-  printf("pushed back %p\n", glt);
 };
 GLRenderer::~GLRenderer() {
   /* The window and the shader have a seperate lifetime so we don't delete them
      here, and thus until I add anything else here we're empty. */
 };
 
-void GLRenderer::begin_rendering() {
-  mWindow->gl_make_current();
-  auto fb = mFramebuffers[mFramebuffers.size() - 1];
-  if (!fb->has_framebuffer()) [[unlikely]] {
-    panic("Trying to render to texture that was never transformed into a valid "
-          "framebuffer.");
-  }
-
-  glBindFramebuffer(GL_FRAMEBUFFER, fb->framebuffer());
-  glViewport(0, 0, fb->width(), fb->height());
-  glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, fb->framebuffer(),
-                       0);
-};
+void GLRenderer::begin_rendering() { mWindow->gl_make_current(); };
 void GLRenderer::end_rendering() {
-  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  // glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
-  Texture *tex;
-  if (this->mFramebuffers.size() >= 1 && (tex = this->mFramebuffers[0])) {
-    GLTexture *gtexture = reinterpret_cast<GLTexture *>(tex);
-    this->draw_texture(tex, tex->bounding_box(), tex->bounding_box(),
-                       Color::white());
-  } else {
-    panic("No valid framebuffers to render to");
-  }
+  // Texture *tex;
+  // if (this->mFramebuffers.size() >= 1 && (tex = this->mFramebuffers[0])) {
+  //   GLTexture *gtexture = reinterpret_cast<GLTexture *>(tex);
+  //   this->draw_texture(tex, tex->bounding_box(), tex->bounding_box(),
+  //                      Color::white());
+  // } else {
+  //   panic("No valid framebuffers to render to");
+  // }
 
   mWindow->gl_swap_buffers();
 };
@@ -68,15 +50,19 @@ void GLRenderer::begin_texture_render(Texture *target) {
   this->mFramebuffers.push_back(gtexture);
 
   glBindFramebuffer(GL_FRAMEBUFFER, gtexture->framebuffer());
+  glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, gtexture->mID, 0);
   glViewport(0, 0, gtexture->width(), gtexture->height());
-  glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0,
-                       gtexture->framebuffer(), 0);
+  GLenum DrawBuffers[1] = {GL_COLOR_ATTACHMENT0};
+  glDrawBuffers(1, DrawBuffers);
+
+  if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+    panic("framebuffer incomplete");
+  }
 };
 void GLRenderer::end_texture_render() {
-  auto tex = this->mFramebuffers[this->mFramebuffers.size() - 1];
   this->mFramebuffers.pop_back();
-  this->draw_texture(tex, tex->bounding_box(), tex->bounding_box(),
-                     Color::white());
+  glBindFramebuffer(GL_FRAMEBUFFER, 0);
+  glViewport(0, 0, mWindow->width(), mWindow->height());
 };
 
 void GLRenderer::set_shader(Shader *shader) {
