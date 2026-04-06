@@ -1,8 +1,7 @@
 #pragma once
 
-#include "../../utils/vma/vk_mem_alloc.hpp"
-
 #include "../../platform/shared/window.hpp"
+#include "glad.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
@@ -18,6 +17,8 @@ struct Vertex {
   Vec2 tex_coord = Vec2(0, 0);
 };
 
+static const size_t stride = (9 * sizeof(float));
+
 class GLShader : public Shader {
 public:
   unsigned int vert = NULL;
@@ -29,6 +30,8 @@ class GLRenderer : public Renderer,
                    public std::enable_shared_from_this<GLRenderer> {
   WindowWithVulkanAndGL *mWindow = NULL;
   GLShader *mShader = NULL;
+
+  std::vector<class GLTexture *> mFramebuffers;
 
 public:
   GLRenderer(WindowWithVulkanAndGL *win, bool *avail);
@@ -55,9 +58,13 @@ public:
   void draw_texture_opt(TextureOptions options) override;
   Shader *shader_from_builder(class ShaderBuilder &builder) override;
 
-  size_t gpu_num() override;
+  size_t gpu_num() override {
+    /* Does OpenGL even have a concept of multiple GPUs like Vulkan does? lmao
+     */
+    return 1;
+  };
 
-  void screenshot(void (*)(Image *)) override;
+  void screenshot(void (*)(Image *)) override {};
 };
 
 class GLTexture : public Texture {
@@ -67,6 +74,8 @@ class GLTexture : public Texture {
   unsigned char *mData = NULL;
   size_t mLength;
   GLShader *mShader = nullptr;
+
+  GLuint mFramebuffer = -1;
 
   Vertex mVerts[4] = {
       Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
@@ -111,6 +120,10 @@ public:
   void set_shader(class Shader *shader) override;
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
   Image to_image() override;
+
+  void setup_framebuffer() { glGenFramebuffers(1, &mFramebuffer); };
+  bool has_framebuffer() { return mFramebuffer != -1; }
+  GLuint framebuffer() { return mFramebuffer; }
   void update_shader_values();
 
   friend class GLRenderer;
