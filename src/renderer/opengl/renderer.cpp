@@ -1,9 +1,10 @@
-#include "glad.h"
+
+#include "glad/glad.h"
 #include "ioilib/types.hpp"
 #include "opengl.hpp"
 #include <ioilib/utils/panic.hpp>
 
-GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
+GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
   if (!win->gl_setup()) {
     *avail = false;
     return;
@@ -11,12 +12,14 @@ GLRenderer::GLRenderer(WindowWithVulkanAndGL *win, bool *avail) : mWindow(win) {
     *avail = true;
   }
 
+#ifndef IOILIB_WEB
   if (gladLoadGL() == 0) {
     printf("Failed to initialize OpenGL context\n");
     *avail = false;
     return;
   }
   printf("Loaded OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
+#endif
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -50,7 +53,8 @@ void GLRenderer::begin_texture_render(Texture *target) {
   this->mFramebuffers.push_back(gtexture);
 
   glBindFramebuffer(GL_FRAMEBUFFER, gtexture->framebuffer());
-  glFramebufferTexture(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, gtexture->mID, 0);
+  glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D,
+                         gtexture->mID, 0);
   glViewport(0, 0, gtexture->width(), gtexture->height());
   GLenum DrawBuffers[1] = {GL_COLOR_ATTACHMENT0};
   glDrawBuffers(1, DrawBuffers);
@@ -90,13 +94,19 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
 
   glBindVertexArray(tex->mVAO);
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
+#ifdef IOILIB_WEB
+#define PTR(x) x
+#else
+#define PTR(x) (void *)x
+#endif
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, color));
+                        PTR(offsetof(Vertex, color)));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, tex_coord));
+                        PTR(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
 
   return tex;

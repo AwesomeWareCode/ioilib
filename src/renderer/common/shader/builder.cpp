@@ -22,5 +22,5 @@ IOILIB_EXPORT Shader *ShaderBuilder::build(Renderer *renderer) {
   if (mVertShader.empty()) {
     mVertShader = Shader::default_vert();
   }
-  return renderer->shader_from_builder(*this);
+  return renderer->shader_from_builder(this);
 };

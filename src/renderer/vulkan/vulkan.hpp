@@ -187,7 +187,7 @@ public:
                                  TextureFormat format) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture_opt(TextureOptions options) override;
-  Shader *shader_from_builder(class ShaderBuilder &builder) override;
+  Shader *shader_from_builder(class ShaderBuilder *builder) override;
 
   size_t gpu_num() override;
 

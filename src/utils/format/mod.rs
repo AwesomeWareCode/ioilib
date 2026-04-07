@@ -8,11 +8,12 @@ use alloc::{
     vec::Vec,
 };
 use core::{
-    ffi::{c_char, CStr},
+    ffi::{CStr, c_char},
     fmt::{Debug, Display, FormattingOptions},
     slice,
 };
 use regex::Regex;
+use std::os::raw::c_void;
 use widestring::U16CStr;
 
 #[repr(C)]
@@ -32,8 +33,7 @@ enum PrintType {
     ConstCharArray,
     Float,
     Double,
-    WCharArray,
-    ConstWCharArray,
+    Ptr,
 }
 
 #[repr(C)]
@@ -53,7 +53,7 @@ union PrintVal {
     l: *mut c_char,
     m: f32,
     n: f64,
-    o: *mut u16,
+    o: *mut c_void,
     p: *mut u16,
 }
 
@@ -194,15 +194,8 @@ fn formatter_go_gen(fmtter: *mut Formatter, fmt: String) -> String {
                 PrintType::Double => {
                     <f64 as Display>::fmt(unsafe { &val.n }, f).unwrap();
                 }
-                PrintType::WCharArray => {
-                    let st_raw = unsafe { U16CStr::from_ptr_str(val.o) };
-                    let h = st_raw.to_string().unwrap();
-                    <String as Display>::fmt(&h, f).unwrap();
-                }
-                PrintType::ConstWCharArray => {
-                    let st_raw = unsafe { U16CStr::from_ptr_str(val.p) };
-                    let h = st_raw.to_string().unwrap();
-                    <String as Display>::fmt(&h, f).unwrap();
+                PrintType::Ptr => {
+                    <*mut c_void as Debug>::fmt(unsafe { &val.o }, f).unwrap();
                 }
             }
         }

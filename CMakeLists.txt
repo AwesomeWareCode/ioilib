@@ -63,10 +63,9 @@ if(WASI)
         src/platform/web/*.cpp    src/platform/web/*.c
         src/audio/web/*.cpp src/audio/web/*.c
     )
-  set(Rust_CARGO_TARGET wasm32-wasip1)
+  set(Rust_CARGO_TARGET wasm32-unknown-unknown)
   set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -Oz")
   set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Oz")
-  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --export-all")
 endif()
 
 set(Rust_TOOLCHAIN nightly)
@@ -128,13 +127,10 @@ endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
-# set_target_properties(${PROJECT_NAME} PROPERTIES INTERPROCEDURAL_OPTIMIZATION TRUE)
 
 if(WASI)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
-
-  corrosion_add_target_rustflags(${PROJECT_NAME} "-Zlocation-detail=none -Zfmt-debug=none")
-
+  corrosion_add_target_rustflags(${PROJECT_NAME} "-Zlocation-detail=none")
 endif()
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -179,7 +175,7 @@ elseif(APPLE)
 elseif(WASI)
   # We can't use these at all on WASM
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
-  set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--export-all")
+  set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--no-entry --allow-undefined --export-all --import-memory")
 else()
   # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
   find_package(PkgConfig REQUIRED)

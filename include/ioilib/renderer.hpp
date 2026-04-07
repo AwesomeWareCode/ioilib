@@ -2,7 +2,6 @@
 
 #include "types.hpp"
 #include <cstdint>
-#include <functional>
 #include <vector>
 
 class Renderer {
@@ -68,7 +67,7 @@ public:
 
   /// Load a new shader from the given builder.
   /// Does the same thing as Shader::build
-  virtual Shader *shader_from_builder(class ShaderBuilder &builder) = 0;
+  virtual Shader *shader_from_builder(class ShaderBuilder *builder) = 0;
 
   /// Number of GPUs found on the system.
   virtual size_t gpu_num() = 0;

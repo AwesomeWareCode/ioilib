@@ -5,3 +5,10 @@
 #else
 #define IOILIB_EXPORT __attribute__((visibility("default")))
 #endif
+
+#ifdef IOILIB_WEB
+#define IOILIB_JS_IMPORT(name)                                                 \
+  extern "C" __attribute__((import_module("env"), import_name(#name)))
+#else
+#define IOILIB_JS_IMPORT(name)
+#endif

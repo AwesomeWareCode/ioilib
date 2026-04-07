@@ -1,4 +1,4 @@
-#include "glad.h"
+#include "glad/glad.h"
 #include "opengl.hpp"
 #include <ioilib/utils/panic.hpp>
 #include <ioilib/utils/print.hpp>
@@ -15,7 +15,12 @@ Texture *GLRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
                                            TextureFormat format) {
   GLuint id;
   unsigned char *data = (unsigned char *)malloc(length);
+#ifdef IOILIB_WEB
+  id = glCreateTexture();
+#else
   glGenTextures(1, &id);
+#endif
+
   glBindTexture(GL_TEXTURE_2D, id);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
@@ -27,9 +32,17 @@ Texture *GLRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
 
   auto t = new GLTexture(id, width, height, data, length);
 
+#ifdef IOILIB_WEB
+  t->mVAO = glCreateVertexArray();
+  for (int i = 0; i < (sizeof(t->mBuffers.buffers) / sizeof(unsigned int));
+       i++) {
+    t->mBuffers.buffers[i] = glCreateBuffer();
+  }
+#else
   glGenVertexArrays(1, &t->mVAO);
   glGenBuffers((sizeof(t->mBuffers.buffers) / sizeof(unsigned int)),
                t->mBuffers.buffers);
+#endif
 
   t->set_shader(default_shader());
 
@@ -100,6 +113,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
     gtexture->mVerts[i].color.b = (tint.b / 255.0);
     gtexture->mVerts[i].color.a = (tint.a / 255.0);
   }
+
   glBindVertexArray(gtexture->mVAO);
 
   /* reset projection matrix */
@@ -209,13 +223,19 @@ Image GLTexture::to_image() {
 };
 
 void GLTexture::update_shader_values() {
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, (void *)0);
+#ifdef IOILIB_WEB
+#define PTR(x) x
+#else
+#define PTR(x) (void *)x
+#endif
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, color));
+                        PTR(offsetof(Vertex, color)));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        (void *)offsetof(Vertex, tex_coord));
+                        PTR(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
 
   glUniformBlockBinding(
@@ -237,5 +257,12 @@ void GLTexture::update_shader_values() {
 
   glUseProgram(this->mShader->program);
   glUniform1i(0, 0);
+
+#ifdef IOILIB_WEB
+  glUniformMatrix4fv(
+      glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO"), 1,
+      GL_FALSE, (float *)&this->mProjectionMatrix);
+#else
   glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&this->mProjectionMatrix);
+#endif
 }

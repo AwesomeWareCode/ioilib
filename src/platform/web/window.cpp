@@ -1,14 +1,16 @@
 #include "window.hpp"
+#include "../../renderer/opengl/opengl.hpp"
+#include "ioilib/utils/export.hpp"
 #include "ioilib/window.hpp"
-#include "object.hpp"
 #include <vector>
+
+IOILIB_JS_IMPORT(iljs_window_setup)
+void iljs_window_setup(const char *name, int width, int height);
 
 WebWindow::WebWindow(std::string title, WindowFlags flags, int width,
                      int height)
     : mFlags(flags), mWidth(width), mHeight(height) {
-  /* test */
-  JSObject console("console");
-  console.exec("log");
+  iljs_window_setup(title.c_str(), width, height);
 };
 WebWindow::~WebWindow() {};
 
@@ -60,4 +62,7 @@ Window *WindowBuilder::build(std::string title) {
 }
 
 std::vector<GPUInfo> WebWindow::get_gpus() { return std::vector<GPUInfo>(); };
-Renderer *WebWindow::get_renderer(size_t idx) { return nullptr; };
+Renderer *WebWindow::get_renderer(size_t idx) {
+  bool avail = true;
+  return new GLRenderer(this, &avail);
+};

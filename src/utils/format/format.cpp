@@ -24,6 +24,7 @@ typedef union FormatterValue {
   const char *l;
   float m;
   double n;
+  void *o;
 } FormatterValue;
 
 enum class FormatterType {
@@ -41,6 +42,7 @@ enum class FormatterType {
   ConstCharArray,
   Float,
   Double,
+  Ptr,
 };
 
 class FormatterArg {
@@ -90,6 +92,10 @@ template <> IOILIB_EXPORT void internal_formatter_push<int64_t>(int64_t v) {
 };
 template <> IOILIB_EXPORT void internal_formatter_push<uint64_t>(uint64_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Uint64, {.k = v}));
+};
+
+template <> IOILIB_EXPORT void internal_formatter_push<void *>(void *v) {
+  __formatter_push(curFormatter, FormatterArg(FormatterType::Ptr, {.o = v}));
 };
 
 #ifdef __APPLE__

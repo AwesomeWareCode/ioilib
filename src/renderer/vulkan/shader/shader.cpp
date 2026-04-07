@@ -88,17 +88,17 @@ std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
   return vec;
 }
 
-Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
+Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder *builder) {
   auto vshader = new VulkanShader();
 
   assert(!builder.mVertShader.empty());
   assert(!builder.mFragShader.empty());
 
-  vshader->vertShader = builder.mVertShader;
-  vshader->fragShader = builder.mFragShader;
+  vshader->vertShader = builder->mVertShader;
+  vshader->fragShader = builder->mFragShader;
 
   uint32_t i = 2;
-  for (auto var : builder.mVariables) {
+  for (auto var : builder->mVariables) {
     if (var.type() == Variable::Type::Texture) {
       VulkanTexture *vtex =
           reinterpret_cast<VulkanTexture *>(*var.value().texture);
@@ -135,13 +135,13 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder &builder) {
     }
   }
 
-  vshader->mUniformBuffer = new UniformBuffer(this, builder.mVariables);
+  vshader->mUniformBuffer = new UniformBuffer(this, builder->mVariables);
   vshader->mProjMatrixBuffer = new UniformBuffer(this, vshader->mProjMatrix);
 
   vshader->vertBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder.mVertShader.c_str());
-  vshader->fragBuffer =
-      glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT, builder.mFragShader.c_str());
+      glsl_to_spirv_vulkan(GLSLANG_STAGE_VERTEX, builder->mVertShader.c_str());
+  vshader->fragBuffer = glsl_to_spirv_vulkan(GLSLANG_STAGE_FRAGMENT,
+                                             builder->mFragShader.c_str());
 
   vshader->set_renderer(this);
 

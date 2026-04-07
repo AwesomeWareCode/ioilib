@@ -44,7 +44,8 @@ std::string Shader::default_vert() { return vertShader; }
 
 static Shader *init_and_get(Renderer *r) {
   gMutex.lock();
-  gShader = ShaderBuilder().build(r);
+  auto builder = ShaderBuilder();
+  gShader = builder.build(r);
   gMutex.unlock();
   shaderGetFunc = get;
   return gShader;

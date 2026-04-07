@@ -1,7 +1,7 @@
 #pragma once
 
 #include "../../platform/shared/window.hpp"
-#include "glad.h"
+#include "glad/glad.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
@@ -28,13 +28,13 @@ public:
 
 class GLRenderer : public Renderer,
                    public std::enable_shared_from_this<GLRenderer> {
-  WindowWithVulkanAndGL *mWindow = NULL;
+  WindowWithGL *mWindow = NULL;
   GLShader *mShader = NULL;
 
   std::vector<class GLTexture *> mFramebuffers;
 
 public:
-  GLRenderer(WindowWithVulkanAndGL *win, bool *avail);
+  GLRenderer(WindowWithGL *win, bool *avail);
   ~GLRenderer();
 
   void begin_rendering() override;
@@ -56,7 +56,7 @@ public:
                                  TextureFormat format) override;
   void update_texture(Texture *texture, std::vector<uint8_t>) override;
   void draw_texture_opt(TextureOptions options) override;
-  Shader *shader_from_builder(class ShaderBuilder &builder) override;
+  Shader *shader_from_builder(class ShaderBuilder *builder) override;
 
   size_t gpu_num() override {
     /* Does OpenGL even have a concept of multiple GPUs like Vulkan does? lmao
@@ -121,7 +121,13 @@ public:
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
   Image to_image() override;
 
-  void setup_framebuffer() { glGenFramebuffers(1, &mFramebuffer); };
+  void setup_framebuffer() {
+#ifdef IOILIB_WEB
+    mFramebuffer = glCreateFramebuffer();
+#else
+    glGenFramebuffers(1, &mFramebuffer);
+#endif
+  };
   bool has_framebuffer() { return mFramebuffer != -1; }
   GLuint framebuffer() { return mFramebuffer; }
   void update_shader_values();

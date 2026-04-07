@@ -1,3 +1,4 @@
+#include "ioilib/utils/print.hpp"
 #include <ioilib/dialog.hpp>
 
 Dialog Dialog::create() {
@@ -6,6 +7,6 @@ Dialog Dialog::create() {
   return msg;
 };
 
-void Dialog::show(std::string str) {};
+void Dialog::show(std::string str) { println("{}", str.c_str()); };
 
 Dialog::~Dialog() {}
