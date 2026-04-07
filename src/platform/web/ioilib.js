@@ -57,8 +57,8 @@ export function ioilib_start(bytes, element) {
     wasi_snapshot_preview1: wasi.wasiImport,
     env: {
       iljs_window_setup: iljs_window_setup,
-      iljs_window_loop: (f) => {
-        requestAnimationFrame(wasm.instance.exports.iljs_func_loop);
+      iljs_kickoff_loop: () => {
+        requestAnimationFrame(wasm.instance.exports.iljs_do_loop);
       },
 
       glActiveTexture: (texture) => gl_context.activeTexture(texture),

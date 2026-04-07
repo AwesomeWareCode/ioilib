@@ -56,4 +56,6 @@ public:
 
   std::vector<GPUInfo> get_gpus() override;
   Renderer *get_renderer(size_t idx) override;
+
+  void loop(void (*func)()) override;
 };
