@@ -218,7 +218,7 @@ void Swapchain::recreate() {
     }
   }
 
-  if ((unsigned long)mSwapchain <= sizeof(Swapchain)) {
+  if ((std::ptrdiff_t)mSwapchain <= sizeof(Swapchain)) {
     mSwapchain = nullptr;
   }
 
