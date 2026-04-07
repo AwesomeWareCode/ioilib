@@ -108,11 +108,7 @@ if(NOT WASI)
   include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
   include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
-  if(MINGW)
-    set(GLSLANG_LINK_ARGS glslangd glslang-default-resource-limitsd)
-  else()
-    set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
-  endif()
+  set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 endif()
 
 # todo: we should just actually allow static linking

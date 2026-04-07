@@ -1,14 +1,23 @@
 #pragma once
 
 #include "../../shared/window.hpp"
+#include "ioilib/utils/print.hpp"
 #include "ioilib/window.hpp"
 #include <cstddef>
 #include <windows.h>
 #include <windowsx.h>
+#include <wingdi.h>
+
+#include <GL/gl.h>
+#include <GL/glu.h>
 
 class Win32Window : public DesktopPlatform {
   WNDCLASS mWndClass = {};
   HWND mHWND;
+
+  HMODULE mGLLib;
+  HDC mHDC;
+  HGLRC mGLRC;
 
   std::string mTitle;
   int mWidth;
@@ -25,6 +34,11 @@ class Win32Window : public DesktopPlatform {
   Vec2 mMouseDelta = Vec2(0, 0);
 
   HCURSOR mCursor;
+  HGLRC (*wglCreateContext)(HDC unnamedParam1);
+  BOOL (*wglMakeCurrent)(HDC unnamedParam1, HGLRC unnamedParam2);
+  BOOL (*wglDeleteContext)(HGLRC unnamedParam1);
+  PROC (*wglGetProcAddress)(LPCSTR unnamedParam1);
+  bool (*SwapBuffers)(HDC);
 
   void panicWinError(const char *file, int);
   static long long winProc(HWND__ *, unsigned int, WPARAM, LPARAM);
@@ -69,6 +83,11 @@ public:
 
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
+
+  bool gl_setup() override;
+
+  void gl_swap_buffers() override { this->SwapBuffers(mHDC); };
+  void gl_make_current() override { this->wglMakeCurrent(NULL, NULL); };
 
   // vkb::Instance vkb() override;
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
