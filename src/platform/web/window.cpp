@@ -67,7 +67,7 @@ Renderer *WebWindow::get_renderer(size_t idx) {
   return new GLRenderer(this, &avail);
 };
 
-void (*mainLoop)();
+static void (*mainLoop)();
 
 IOILIB_JS_IMPORT(iljs_kickoff_loop) void iljs_kickoff_loop();
 __attribute__((export_name("iljs_do_loop"))) void iljs_do_loop() {
