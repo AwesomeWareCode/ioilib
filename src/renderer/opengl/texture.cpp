@@ -257,7 +257,6 @@ void GLTexture::update_shader_values() {
   auto placeholder =
       glGetUniformBlockIndex(this->mShader->program, "UniformBufferObject");
   if (placeholder != -1) {
-    println("UniformBufferObject: {}", placeholder);
     glUniformBlockBinding(this->mShader->program, placeholder, 1);
     glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
 #ifndef IOILIB_WEB
