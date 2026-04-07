@@ -10,12 +10,10 @@
 #else
 #define LOC(l) "layout(location = " #l ") "
 #define BIND(l) "layout(binding = " #l ") "
-#define VERSION "#version 450"
+#define VERSION "#version 450\nprecision mediump float;"
 #endif
 
 static char vertShader[] = VERSION R"VOGON(
-precision mediump float;
-
 )VOGON" LOC(0) R"VOGON( in vec3 inPosition;
 )VOGON" LOC(1) R"VOGON( in vec4 inColor;
 )VOGON" LOC(2) R"VOGON( in vec2 inTexCoord;
