@@ -10,18 +10,18 @@ widestring = { version = "1.2.0", default-features = false, features = [
 ] }
 image = "0.25.6"
 parking_lot = "0.12.3"
-gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xinput"] }
 hashbrown = "0.16.0"
-libc = "0.2.178"
 fontdue = "0.9.3"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 vulkanalia = { version = "0.33.0", features = ["libloading"] }
+gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xinput"] }
 
 [target.x86_64-unknown-linux-gnu.dependencies]
 drm = "0.14.1"
 gbm = "0.18.0"
 input = "0.9.1"
+libc = "0.2.178"
 
 [lib]
 path = "./src/lib.rs"
@@ -33,3 +33,6 @@ panic = "abort"
 [profile.release]
 panic = "abort"
 lto = true
+codegen-units = 1
+
+opt-level = "z"

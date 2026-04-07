@@ -1,0 +1,49 @@
+<script
+    src="
+https://cdn.jsdelivr.net/npm/@bjorn3/browser_wasi_shim@0.4.2/dist/index.min.js
+"
+    type="module"
+></script>
+<script type="module">
+    import {
+        WASI,
+        File,
+        OpenFile,
+        ConsoleStdout,
+        PreopenDirectory,
+    } from "https://cdn.jsdelivr.net/npm/@bjorn3/browser_wasi_shim@0.4.2/dist/index.min.js";
+
+    let args = ["./ioilibTestProgram", "arg1", "arg2"];
+    let env = [""];
+    let fds = [
+        undefined,
+        ConsoleStdout.lineBuffered((msg) => console.log(`${msg}`)),
+        ConsoleStdout.lineBuffered((msg) => console.warn(`${msg}`)),
+    ];
+    let wasi = new WASI(args, env, fds);
+
+    function iljs_getObject(name) {
+        return window[name];
+    }
+    function iljs_objectExec(obj, name) {
+        console.log(obj.prototype);
+    }
+    const importObject = {
+        wasi_snapshot_preview1: wasi.wasiImport,
+        env: {
+            iljs_getObject: (name) => {
+                return window[name];
+            },
+            iljs_objectExec: (name) => {
+                console.log(name);
+            },
+        },
+    };
+
+    fetch("./ioilibTestProgram")
+        .then((response) => response.arrayBuffer())
+        .then((bytes) => WebAssembly.instantiate(bytes, importObject))
+        .then((result) => {
+            wasi.start(result.instance);
+        });
+</script>

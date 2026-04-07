@@ -8,7 +8,6 @@ use image::flat::SampleLayout as ir_layout;
 use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
 use parking_lot::Mutex;
 use std::ffi::{CStr, CString};
-use std::os::raw::c_void;
 use std::ptr::null_mut;
 use std::sync::LazyLock;
 use utils::{

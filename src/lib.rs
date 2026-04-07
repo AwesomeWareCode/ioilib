@@ -4,12 +4,10 @@
 #![allow(static_mut_refs)] // haha weeee :3
 #![feature(formatting_options)]
 #![allow(dead_code)]
-#![feature(c_variadic)]
-#![feature(allocator_api)]
 
 use std::ffi::c_void;
 
-#[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+#[cfg(not(target_arch = "wasm32"))]
 #[path = "./renderer/vulkan/mod.rs"]
 mod vulkan;
 
@@ -23,6 +21,8 @@ mod format;
 #[path = "./image/mod.rs"]
 mod image;
 
+// funny because gilrs Does support wasm and would work here, but it uses wasm_bindgen which doesn't place nice with wasi
+#[cfg(not(target_arch = "wasm32"))]
 #[path = "./gamepad/mod.rs"]
 mod gamepad;
 

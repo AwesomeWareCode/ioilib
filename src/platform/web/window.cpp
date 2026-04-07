@@ -1,10 +1,15 @@
 #include "window.hpp"
 #include "ioilib/window.hpp"
+#include "object.hpp"
 #include <vector>
 
 WebWindow::WebWindow(std::string title, WindowFlags flags, int width,
                      int height)
-    : mFlags(flags), mWidth(width), mHeight(height) {};
+    : mFlags(flags), mWidth(width), mHeight(height) {
+  /* test */
+  JSObject console("console");
+  console.exec("log");
+};
 WebWindow::~WebWindow() {};
 
 void WebWindow::prepare() {};

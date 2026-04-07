@@ -15,12 +15,12 @@ project(ioilib)
 # Options for shared/static library.
 # Default to shared, but don't even allow that on WASI because it's not a thing.
 if(NOT WASI)
-option(IOILIB_SHARED "Build as a shared library" ON)
+  option(IOILIB_SHARED "Build as a shared library" ON)
 endif()
 if(NOT WASI)
-option(IOILIB_STATIC "Build as a static library" OFF)
+  option(IOILIB_STATIC "Build as a static library" OFF)
 else()
-option(IOILIB_STATIC "Build as a static library" ON)
+  option(IOILIB_STATIC "Build as a static library" ON)
 endif()
 
 set(CMAKE_C_STANDARD 23)
@@ -63,8 +63,10 @@ if(WASI)
         src/platform/web/*.cpp    src/platform/web/*.c
         src/audio/web/*.cpp src/audio/web/*.c
     )
-  set(Rust_CARGO_TARGET wasm32-unknown-unknown)
-
+  set(Rust_CARGO_TARGET wasm32-wasip1)
+  set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -Oz")
+  set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Oz")
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} --export-all")
 endif()
 
 set(Rust_TOOLCHAIN nightly)
@@ -116,11 +118,11 @@ endif()
 
 # todo: we should just actually allow static linking
 if(IOILIB_STATIC)
-add_library(${PROJECT_NAME} ${SOURCES})
+  add_library(${PROJECT_NAME} ${SOURCES})
 elseif(IOILIB_SHARED)
-add_library(${PROJECT_NAME} SHARED ${SOURCES})
+  add_library(${PROJECT_NAME} SHARED ${SOURCES})
 else()
-message(FATAL_ERROR "Both IOILIB_STATIC and IOILIB_SHARED somehow disabled, don't know what to output")
+  message(FATAL_ERROR "Both IOILIB_STATIC and IOILIB_SHARED somehow disabled, don't know what to output")
 endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
@@ -130,6 +132,9 @@ target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
 if(WASI)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
+
+  corrosion_add_target_rustflags(${PROJECT_NAME} "-Zlocation-detail=none -Zfmt-debug=none")
+
 endif()
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -172,8 +177,9 @@ elseif(APPLE)
   target_link_libraries(${PROJECT_NAME} PRIVATE "-framework QuartzCore")
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-F/Library/Frameworks")
 elseif(WASI)
-# We can't use these at all on WASM
-target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
+  # We can't use these at all on WASM
+  target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
+  set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--export-all")
 else()
   # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
   find_package(PkgConfig REQUIRED)
