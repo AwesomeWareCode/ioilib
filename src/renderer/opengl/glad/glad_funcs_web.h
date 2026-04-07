@@ -1,3 +1,4 @@
+#ifdef IOILIB_WEB
 #include "glad_types.h"
 
 //
@@ -107,13 +108,12 @@ extern "C" {
   X(GetParameter, void, (GLenum pname, void *data))                            \
   X(GetProgramInfoLog, void,                                                   \
     (JSObject program, GLsizei bufSize, GLsizei * length, GLchar * infoLog))   \
-  X(GetProgramParameter, void,                                                 \
-    (JSObject program, GLenum pname, GLint * params))                          \
+  X(GetProgramParameter, int, (JSObject program, GLenum pname))                \
   X(GetRenderbufferParameter, void,                                            \
     (GLenum target, GLenum pname, GLint * params))                             \
   X(GetShaderInfoLog, void,                                                    \
     (JSObject shader, GLsizei bufSize, GLsizei * length, GLchar * infoLog))    \
-  X(GetShaderParameter, void, (JSObject shader, GLenum pname, GLint * params)) \
+  X(GetShaderParameter, int, (JSObject shader, GLenum pname))                  \
   X(GetShaderPrecisionFormat, void,                                            \
     (GLenum shadertype, GLenum precisiontype, GLint * range,                   \
      GLint * precision))                                                       \
@@ -371,7 +371,6 @@ extern "C" {
   X(VertexAttribIPointer, void,                                                \
     (GLuint index, GLint size, GLenum type, GLsizei stride, GLintptr offset))  \
   X(WaitSync, void, (JSObject sync, GLbitfield flags, GLuint64 timeout))       \
-  /* Your extras */                                                            \
   X(Constructor, JSObject, (void))                                             \
   X(DrawingBufferStorage, void,                                                \
     (GLenum format, GLsizei width, GLsizei height))                            \
@@ -382,4 +381,5 @@ GL_FUNCTIONS(GLFUNC)
 
 #ifdef __cplusplus
 } // extern "C"
+#endif
 #endif

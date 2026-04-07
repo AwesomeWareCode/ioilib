@@ -185,27 +185,11 @@ function gl_populate(env) {
     );
   ((env.glGetProgramInfoLog = (program, bufSize, lengthPtr, infoLog) => {
     const log = gl_context.getProgramInfoLog(object_get(program)) ?? "";
-    const bytes = new TextEncoder().encode(log.substring(0, bufSize - 1));
-    new Uint8Array(
-      wasm.instance.exports.memory.buffer,
-      infoLog,
-      bytes.length + 1,
-    ).set([...bytes, 0]);
-    if (lengthPtr)
-      new Int32Array(wasm.instance.exports.memory.buffer, lengthPtr, 1)[0] =
-        bytes.length;
+    console.log(log);
   }),
     (env.glGetShaderInfoLog = (shader, bufSize, lengthPtr, infoLog) => {
       const log = gl_context.getShaderInfoLog(object_get(shader)) ?? "";
-      const bytes = new TextEncoder().encode(log.substring(0, bufSize - 1));
-      new Uint8Array(
-        wasm.instance.exports.memory.buffer,
-        infoLog,
-        bytes.length + 1,
-      ).set([...bytes, 0]);
-      if (lengthPtr)
-        new Int32Array(wasm.instance.exports.memory.buffer, lengthPtr, 1)[0] =
-          bytes.length;
+      console.log(log);
     }),
     (env.glGetShaderPrecisionFormat = (
       shaderType,
@@ -696,12 +680,14 @@ function gl_populate(env) {
       object_get(loc),
       new Uint32Array(wasm.instance.exports.memory.buffer, ptr, count * 4),
     );
-  env.glUniformBlockBinding = (program, blockIndex, blockBinding) =>
+  env.glUniformBlockBinding = (program, blockIndex, blockBinding) => {
+    // console.log(blockBinding);
     gl_context.uniformBlockBinding(
       object_get(program),
       blockIndex,
       blockBinding,
     );
+  };
   env.glUniformMatrix2x3fv = (loc, count, transpose, ptr) =>
     gl_context.uniformMatrix2x3fv(
       object_get(loc),
@@ -758,6 +744,10 @@ function gl_populate(env) {
     gl_context.vertexAttribIPointer(index, size, type, stride, offset);
   env.glWaitSync = (sync, flags, timeout) =>
     gl_context.waitSync(object_get(sync), flags, timeout);
+  env.glGetShaderParameter = (shader, pname) =>
+    gl_context.getShaderParameter(object_get(shader), pname) ? true : false;
+  env.glGetProgramParameter = (program, pname) =>
+    gl_context.getProgramParameter(object_get(program), pname) ? true : false;
 }
 
 export function ioilib_start(bytes, element, dirname = ".", files = []) {

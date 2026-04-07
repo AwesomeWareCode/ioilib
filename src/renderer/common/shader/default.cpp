@@ -3,14 +3,25 @@
 #include "ioilib/types.hpp"
 #include <mutex>
 
-static char vertShader[] = R"VOGON(
-#version 450
-layout(location = 0) in vec3 inPosition;
-layout(location = 1) in vec4 inColor;
-layout(location = 2) in vec2 inTexCoord;
-layout(location = 0) out vec4 fragColor;
-layout(location = 1) out vec2 fragTexCoord;
-layout(binding = 2) uniform ProjMatrixUBO {mat4 projMatrix;};
+#ifdef IOILIB_WEB
+#define LOC(l)
+#define BIND(l)
+#define VERSION "#version 300 es"
+#else
+#define LOC(l) "layout(location = " #l ") "
+#define BIND(l) "layout(binding = " #l ") "
+#define VERSION "#version 450"
+#endif
+
+static char vertShader[] = VERSION R"VOGON(
+precision mediump float;
+
+)VOGON" LOC(0) R"VOGON( in vec3 inPosition;
+)VOGON" LOC(1) R"VOGON( in vec4 inColor;
+)VOGON" LOC(2) R"VOGON( in vec2 inTexCoord;
+)VOGON" LOC(0) R"VOGON( out vec4 fragColor;
+)VOGON" LOC(1) R"VOGON( out vec2 fragTexCoord;
+)VOGON" BIND(2) R"VOGON( uniform ProjMatrixUBO {mat4 projMatrix;};
 void main() {
     gl_Position = vec4(inPosition.xy, 0.5, 1.0) * projMatrix;
     fragColor = inColor;
@@ -18,12 +29,13 @@ void main() {
 }
 )VOGON";
 
-static char fragShader[] = R"VOGON(
-#version 450
-layout(location = 0) out vec4 outColor;
-layout(location = 0) in vec4 fragColor;
-layout(location = 1) in vec2 fragTexCoord;
-layout(binding = 0) uniform sampler2D texSampler;
+static char fragShader[] = VERSION R"VOGON(
+precision mediump float;
+
+)VOGON" LOC(0) R"VOGON( out vec4 outColor;
+)VOGON" LOC(0) R"VOGON( in vec4 fragColor;
+)VOGON" LOC(1) R"VOGON( in vec2 fragTexCoord;
+)VOGON" BIND(0) R"VOGON( uniform sampler2D texSampler;
 void main() {
     vec2 texCoord = fragTexCoord;
     outColor = texture(texSampler, texCoord) * fragColor;

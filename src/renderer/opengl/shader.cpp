@@ -1,3 +1,4 @@
+#include "glad/glad_funcs_web.h"
 
 #include "glad/glad.h"
 #include "opengl.hpp"
@@ -22,6 +23,12 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
     glGetShaderInfoLog(glshader->vert, 512, NULL, infoLog);
     panic("Vertex Shader Compilation failed:\n{}", infoLog);
   };
+#else
+  glGetShaderParameter(glshader->vert, GL_COMPILE_STATUS);
+  if (!success) {
+    glGetShaderInfoLog(glshader->vert, 512, NULL, infoLog);
+    panic("Vertex Shader Compilation failed: {} {}", success, infoLog);
+  };
 #endif
 
   glshader->frag = glCreateShader(GL_FRAGMENT_SHADER);
@@ -38,6 +45,12 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
     glGetShaderInfoLog(glshader->frag, 512, NULL, infoLog);
     panic("Fragment Shader Compilation failed:\n{}", infoLog);
   };
+#else
+  success = glGetShaderParameter(glshader->frag, GL_COMPILE_STATUS);
+  if (!success) {
+    glGetShaderInfoLog(glshader->frag, 512, NULL, infoLog);
+    panic("Shader Linkage failed: {}", infoLog);
+  }
 #endif
   glshader->program = glCreateProgram();
 
@@ -47,6 +60,12 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
   glLinkProgram(glshader->program);
 #ifndef IOILIB_WEB
   glGetProgramiv(glshader->program, GL_LINK_STATUS, &success);
+  if (!success) {
+    glGetProgramInfoLog(glshader->program, 512, NULL, infoLog);
+    panic("Shader Linkage failed:\n{}", infoLog);
+  }
+#else
+  success = glGetProgramParameter(glshader->program, GL_LINK_STATUS);
   if (!success) {
     glGetProgramInfoLog(glshader->program, 512, NULL, infoLog);
     panic("Shader Linkage failed:\n{}", infoLog);

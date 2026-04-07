@@ -94,17 +94,24 @@ class GLTexture : public Texture {
                               0.0, 0.0,  1.0, 0.0, // 3. column
                               0.0, 0.0,  0.0, 1.0};
 
-  unsigned int mVAO;
+#ifndef IOILIB_WEB
+#define SHADER_TYPE unsigned int
+#else
+#define SHADER_TYPE JSObject
+#endif
+
+  SHADER_TYPE mVAO;
   union {
     struct {
-      unsigned int pos;
-      unsigned int color;
-      unsigned int texCoord;
-      unsigned int verts;
-      unsigned int indices;
-      unsigned int matrix;
+      SHADER_TYPE pos;
+      SHADER_TYPE color;
+      SHADER_TYPE texCoord;
+      SHADER_TYPE verts;
+      SHADER_TYPE indices;
+      SHADER_TYPE ubo;
+      SHADER_TYPE matrix;
     };
-    unsigned int buffers[6];
+    SHADER_TYPE buffers[6];
   } mBuffers;
 
 public:

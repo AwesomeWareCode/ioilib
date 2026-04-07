@@ -94,20 +94,7 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
 
   glBindVertexArray(tex->mVAO);
 
-#ifdef IOILIB_WEB
-#define PTR(x) x
-#else
-#define PTR(x) (void *)x
-#endif
-
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        PTR(offsetof(Vertex, color)));
-  glEnableVertexAttribArray(1);
-  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        PTR(offsetof(Vertex, tex_coord)));
-  glEnableVertexAttribArray(2);
+  tex->update_shader_values();
 
   return tex;
 };

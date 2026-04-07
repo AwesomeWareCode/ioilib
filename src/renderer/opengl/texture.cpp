@@ -1,3 +1,4 @@
+
 #include "glad/glad.h"
 #include "opengl.hpp"
 #include <ioilib/utils/panic.hpp>
@@ -229,7 +230,7 @@ void GLTexture::update_shader_values() {
 #define PTR(x) (void *)x
 #endif
 
-  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
+  /*  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
                         PTR(offsetof(Vertex, color)));
@@ -237,20 +238,50 @@ void GLTexture::update_shader_values() {
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
                         PTR(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
+   */
 
-  glUniformBlockBinding(
-      this->mShader->program,
-      glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO"), 2);
-  glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
-  glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
-  glBindBuffer(GL_UNIFORM_BUFFER, 0);
-  glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
-                    sizeof(Matrix));
+  glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
+  glVertexAttribPointer(
+      glGetAttribLocation(this->mShader->program, "inPosition"), 3, GL_FLOAT,
+      GL_FALSE, stride, 0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(glGetAttribLocation(this->mShader->program, "inColor"),
+                        4, GL_FLOAT, GL_FALSE, stride,
+                        PTR(offsetof(Vertex, color)));
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(
+      glGetAttribLocation(this->mShader->program, "inTexCoord"), 2, GL_FLOAT,
+      GL_FALSE, stride, PTR(offsetof(Vertex, tex_coord)));
+  glEnableVertexAttribArray(2);
 
-  glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
-  glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
-                  &this->mProjectionMatrix);
-  glBindBuffer(GL_UNIFORM_BUFFER, 0);
+  auto placeholder =
+      glGetUniformBlockIndex(this->mShader->program, "UniformBufferObject");
+  if (placeholder != -1) {
+    println("UniformBufferObject: {}", placeholder);
+    glUniformBlockBinding(this->mShader->program, placeholder, 1);
+    glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+#ifndef IOILIB_WEB
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
+#endif
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                    &this->mProjectionMatrix);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    glBindBufferRange(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix, 0,
+                      sizeof(Matrix));
+  }
+  placeholder = glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO");
+  if (placeholder != -1) {
+    glUniformBlockBinding(this->mShader->program, placeholder, 2);
+    glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+#ifndef IOILIB_WEB
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
+#endif
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                    &this->mProjectionMatrix);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
+                      sizeof(Matrix));
+  }
 
   glActiveTexture(GL_TEXTURE0);
   glBindTexture(GL_TEXTURE_2D, this->mID);
