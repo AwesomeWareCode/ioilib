@@ -130,7 +130,6 @@ target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
 if(WASI)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
-  corrosion_add_target_rustflags(${PROJECT_NAME} "-Zlocation-detail=none")
 endif()
 
 if (CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -175,6 +174,7 @@ elseif(APPLE)
 elseif(WASI)
   # We can't use these at all on WASM
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
+  target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--max-memory=134217728 -Wl,-z,stack-size=1048576 ")
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--no-entry --allow-undefined --export-all --import-memory")
 else()
   # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).

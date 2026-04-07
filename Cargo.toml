@@ -5,18 +5,20 @@ edition = "2024"
 
 [dependencies]
 regex = { version = "1.11.1", default-features = false }
-widestring = { version = "1.2.0", default-features = false, features = [
-    "alloc",
-] }
-image = "0.25.6"
-parking_lot = "0.12.3"
-hashbrown = "0.16.0"
-fontdue = "0.9.3"
+spin = { version = "0.10.0", default-features = false, features = ["mutex", "spin_mutex"] }
+
+# Almost all crates are compiled with different features under WASM. We want to prioritize binary size at all costs here.
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+image ={ version = "0.25.6", features = ["png", "webp", "avif"], default-features = false }
+fontdue = { version = "0.9.3", default-features = false }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 vulkanalia = { version = "0.33.0", features = ["libloading"] }
 gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xinput"] }
-
+hashbrown = "0.16.0"
+image = "0.25.6"
+fontdue = "0.9.3"
 [target.x86_64-unknown-linux-gnu.dependencies]
 drm = "0.14.1"
 gbm = "0.18.0"

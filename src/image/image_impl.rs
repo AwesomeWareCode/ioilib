@@ -419,6 +419,5 @@ pub extern "C" fn ir_image_resize(
     };
 
     let resized = img.resize(width, height, filter);
-    // println!("{:?}", resized.as_bytes());
     return image_to_ffi(Ok(resized));
 }

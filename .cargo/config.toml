@@ -1,0 +1,4 @@
+[target.wasm32-unknown-unknown]
+rustflags = [
+  "-Zunstable-options", "-C", "link-args=-z stack-size=134217728", "-Zlocation-detail=none", "-Zfmt-debug=none"
+]

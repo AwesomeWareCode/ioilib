@@ -61,7 +61,9 @@ extern "C" void __formatter_go_u(Formatter formatter, const char *fmt,
 extern "C" void __formatter_go_w(Formatter formatter, const char16_t *fmt,
                                  size_t strlen, char16_t *out, size_t outlen);
 extern "C" void __formatter_free(Formatter formatter);
-
+template <> IOILIB_EXPORT void internal_formatter_push<bool>(bool v) {
+  __formatter_push(curFormatter, FormatterArg(FormatterType::Bool, {.a = v}));
+};
 template <> IOILIB_EXPORT void internal_formatter_push<int8_t>(int8_t v) {
   __formatter_push(curFormatter, FormatterArg(FormatterType::Int8, {.b = v}));
 };

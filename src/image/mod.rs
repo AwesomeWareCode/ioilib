@@ -6,7 +6,7 @@ mod utils;
 
 use image::flat::SampleLayout as ir_layout;
 use image::{DynamicImage, FlatSamples, ImageBuffer, ImageFormat::*, Pixel, Rgba};
-use parking_lot::Mutex;
+use spin::Mutex;
 use std::ffi::{CStr, CString};
 use std::ptr::null_mut;
 use std::sync::LazyLock;
@@ -170,13 +170,14 @@ pub extern "C" fn ir_guess_format(buf: *mut u8, buf_size: usize) -> ir_image_for
 #[unsafe(no_mangle)]
 pub extern "C" fn ir_open(path: *const i8) -> *mut ir_image {
     let st = unsafe { CStr::from_ptr(path) }.to_str().unwrap();
+
     image_to_ffi(image::open(st))
 }
 
 #[unsafe(no_mangle)]
 pub extern "C" fn ir_load_from_memory(buf: *mut u8, buf_size: usize) -> *mut ir_image {
-    let buf = unsafe { std::slice::from_raw_parts(buf, buf_size) };
-    image_to_ffi(image::load_from_memory(buf))
+    let buf = unsafe { Vec::from_raw_parts(buf, buf_size, buf_size) };
+    image_to_ffi(image::load_from_memory(&buf))
 }
 #[unsafe(no_mangle)]
 pub extern "C" fn ir_load_from_memory_with_format(

@@ -1,12 +1,15 @@
-#pragma once
-
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "ir.h"
 #include <cassert>
+#include <cerrno>
 #include <cstdint>
+#include <cstring>
+#include <fstream>
+#include <ioilib/utils/panic.hpp>
+#include <ios>
+#include <iostream>
 #include <optional>
-#include <stdexcept>
 
 uint8_t Image::channels() { return this->inner->layout.channels; };
 size_t Image::channel_stride() { return this->inner->layout.channel_stride; };
@@ -56,12 +59,32 @@ ImageFormat Image::guess_format(std::vector<uint8_t> data) {
 }
 
 Image Image::from_file(std::string file) {
+#ifndef IOILIB_WEB
   Image im = Image();
   im.inner = ir_open(file.c_str());
   if (!im.inner) {
-    panic("IMAGE LOADING ERROR: {}", ir_get_error());
+    panic("Image::from_file error on {}: {}", file.c_str(), ir_get_error());
   }
   return im;
+#endif
+
+/* Rust doesn't like loading files on WASI so we'll load it here instead */
+#ifdef IOILIB_WEB
+  std::ifstream f(file, std::ios::binary | std::ios::ate);
+
+  f.seekg(0, std::ios::end);
+  std::streamsize size = f.tellg();
+  f.seekg(0, std::ios::beg);
+
+  std::vector<uint8_t> buffer;
+  buffer.resize(size);
+  if (f.read((char *)buffer.data(), size)) {
+    return Image::from_mem(buffer, guess_format(buffer));
+  } else {
+    panic("Image::from_file error on {}: couldn't read file: {}", file.c_str(),
+          strerror(errno));
+  }
+#endif
 };
 Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
   Image im = Image();
@@ -121,9 +144,9 @@ Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
     break;
   }
 
-  im.inner = ir_load_from_memory_with_format(data.data(), data.size(), fmt);
+  im.inner = ir_load_from_memory(data.data(), data.size());
   if (!im.inner) {
-    panic("IMAGE LOADING ERROR: {}", ir_get_error());
+    panic("Image::from_mem error: {}", ir_get_error());
   }
   return im;
 };
@@ -133,7 +156,8 @@ Image Image::from_raw(uint32_t width, uint32_t height,
   Image im;
   im.inner = ir_load_from_raw(width, height, data.data(), data.size());
   if (!im.inner) {
-    panic("IMAGE LOADING ERROR: Buffer not big enough");
+    panic("Image::from_raw error: Buffer not big enough (width {}, height {})",
+          width, height);
   }
   return im;
 }
@@ -143,7 +167,8 @@ Image Image::blank(int width, int height) {
 
   im.inner = ir_image_blank(width, height);
   if (!im.inner) {
-    panic("IMAGE LOADING ERROR: {}", ir_get_error());
+    panic("Image::blank error: {} (width {}, height {})", ir_get_error(), width,
+          height);
   }
 
   return im;
@@ -191,7 +216,8 @@ std::vector<uint8_t> Image::as_slice() {
   size_t out = 0;
   auto arr = ir_image_as_slice(this->inner, &out);
   auto vec = std::vector<uint8_t>((uint8_t *)arr, (uint8_t *)arr + out);
-  ioilib_rust_type_free(arr);
+  // if (arr)
+  // ioilib_rust_type_free(arr);
   return vec;
 }
 

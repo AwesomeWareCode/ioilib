@@ -171,7 +171,8 @@ enum class ImageFilterType {
 
 // Image, pixel data stored in CPU memory (RAM)
 class Image {
-  struct ir_image *inner; // transparent struct
+  struct ir_image *inner;
+
   IOILIB_EXPORT Image() {};
 
 public:

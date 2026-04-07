@@ -14,7 +14,6 @@ use core::{
 };
 use regex::Regex;
 use std::os::raw::c_void;
-use widestring::U16CStr;
 
 #[repr(C)]
 #[derive(Debug, Clone)]
