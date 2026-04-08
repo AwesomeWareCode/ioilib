@@ -29,6 +29,9 @@ VulkanRenderer::VulkanRenderer(WindowWithVulkanAndGL *win) {
 void VulkanRenderer::init(size_t idx, bool *avail) {
   this->mAvailPointer = avail;
   this->mSetup = VSetup::create(this, idx, avail);
+  if (!*avail) {
+    return;
+  }
 
   auto inst = window()->vk_instance();
 
