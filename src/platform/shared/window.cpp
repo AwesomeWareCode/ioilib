@@ -86,7 +86,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
       goto try_gl;
     }
   try_vk:
-#ifndef WIN32
+#ifndef IOILIB_WEB
     print("Trying Vulkan...");
     vrenderer = new VulkanRenderer(this);
     vrenderer->init(0, &avail);
