@@ -166,7 +166,8 @@ VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 
 void Win32Window::prepare() {
   MSG msg;
-  if (PeekMessageW(&msg, mHWND, 0, 0, PM_REMOVE)) {
+  while (PeekMessage(&msg, mHWND, 0, 0, PM_NOREMOVE)) {
+    GetMessage(&msg, mHWND, 0, 0);
     TranslateMessage(&msg);
     DispatchMessage(&msg);
   }
