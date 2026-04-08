@@ -108,7 +108,6 @@ class GLTexture : public Texture {
       SHADER_TYPE texCoord;
       SHADER_TYPE verts;
       SHADER_TYPE indices;
-      SHADER_TYPE ubo;
       SHADER_TYPE matrix;
     };
     SHADER_TYPE buffers[6];

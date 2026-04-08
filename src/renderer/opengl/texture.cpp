@@ -67,8 +67,17 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
 
   auto srcWidth = (float)opts.texture->width();
   auto srcHeight = (float)opts.texture->height();
-  auto dstWidth = (float)mWindow->width() / 2.0;
-  auto dstHeight = (float)mWindow->height() / 2.0;
+  float dstWidth;
+  float dstHeight;
+
+  if (mFramebuffers.size() >= 1) {
+    auto fb = mFramebuffers[mFramebuffers.size() - 1];
+    dstWidth = (float)fb->width() / 2.0;
+    dstHeight = (float)fb->height() / 2.0;
+  } else {
+    dstWidth = (float)mWindow->width() / 2.0;
+    dstHeight = (float)mWindow->height() / 2.0;
+  }
 
   auto sx = (source.x / srcWidth);
   auto sy = (source.y / srcHeight);
@@ -230,28 +239,15 @@ void GLTexture::update_shader_values() {
 #define PTR(x) (void *)x
 #endif
 
-  /*  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
+  glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
                         PTR(offsetof(Vertex, color)));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
                         PTR(offsetof(Vertex, tex_coord)));
-  glEnableVertexAttribArray(2);
-   */
-
-  glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
-  glVertexAttribPointer(
-      glGetAttribLocation(this->mShader->program, "inPosition"), 3, GL_FLOAT,
-      GL_FALSE, stride, 0);
-  glEnableVertexAttribArray(0);
-  glVertexAttribPointer(glGetAttribLocation(this->mShader->program, "inColor"),
-                        4, GL_FLOAT, GL_FALSE, stride,
-                        PTR(offsetof(Vertex, color)));
-  glEnableVertexAttribArray(1);
-  glVertexAttribPointer(
-      glGetAttribLocation(this->mShader->program, "inTexCoord"), 2, GL_FLOAT,
-      GL_FALSE, stride, PTR(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
 
   auto placeholder =

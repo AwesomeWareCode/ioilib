@@ -9,6 +9,7 @@ if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
 endif()
 
 message("SYSTEM NAME: "${CMAKE_SYSTEM_NAME})
+message("BUILD TYPE: "${CMAKE_BUILD_TYPE})
 
 project(ioilib)
 
@@ -128,10 +129,7 @@ if(WASI)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
 endif()
 
-if (NOT CMAKE_BUILD_TYPE STREQUAL "Release")
-elseif(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo" AND NOT WIN32)
-  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=0)
-else()
+if (NOT ${CMAKE_BUILD_TYPE} STREQUAL "Release")
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
