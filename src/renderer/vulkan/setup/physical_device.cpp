@@ -28,10 +28,11 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win,
 
   VK_CMD(vkEnumeratePhysicalDevices(inst, &deviceCount, devices));
 
+  bool hasDedicated = false;
   size_t deviceScore = 0;
   for (int i = 0; i < deviceCount; i++) {
     auto device = devices[i];
-    auto score = physical_device_suitability(win, device);
+    auto score = physical_device_suitability(win, device, &hasDedicated);
     if (score >= 0) {
       mPhysicalDevices.push_back(device);
       if (score >= deviceScore) {
@@ -42,6 +43,20 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win,
   }
 
   free(devices);
+
+/*
+ * This backend has enough problems with iGPUs, under Windows drivers it usually
+ * doesn't work at all. So we default to OpenGL if there's no dGPUs avaliable.
+ * Under Mesa (Linux) though it's fine, so don't do this there..
+ */
+#ifndef __linux__
+  if (!hasDedicated) {
+    println("We don't have a dedicated GPU and we're running on Windows. "
+            "Fallback to OpenGL.");
+    *avail = false;
+    return;
+  }
+#endif
 
   if (mPhysicalDevices.size() == 0) {
     println("Failed to find a suitable GPU to render to, switching to OpenGL "
@@ -78,7 +93,8 @@ void VSetup::choose_physical_device(size_t idx, WindowWithVulkanAndGL *win,
 }
 
 signed int VSetup::physical_device_suitability(WindowWithVulkanAndGL *win,
-                                               VkPhysicalDevice device) {
+                                               VkPhysicalDevice device,
+                                               bool *isDedicated) {
   size_t score = 0;
 
   // Get the properties and features of our graphics cards.
@@ -117,6 +133,9 @@ signed int VSetup::physical_device_suitability(WindowWithVulkanAndGL *win,
   }
 
   score += (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
+  if (isDedicated) {
+    *isDedicated = (props.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
+  }
 
   return score;
 }

@@ -65,7 +65,8 @@ public:
   // Gives a score to a PhysicalDevice based on how suitable it is.
   // Returns -1 if it's not at all.
   static signed int physical_device_suitability(WindowWithVulkanAndGL *win,
-                                                VkPhysicalDevice device);
+                                                VkPhysicalDevice device,
+                                                bool *isDedicated);
   // Get's a PhysicalDevice's name
   std::string get_physical_device_name(VkPhysicalDevice device);
 
