@@ -8,7 +8,7 @@ extern "C" {
 #include <vulkan/vulkan_core.h>
 
 typedef struct rs_vkInstanceHolder *vkInstanceHolder;
-vkInstanceHolder new_instance_holder(VkAllocationCallbacks *, bool);
+ vkInstanceHolder new_instance_holder(VkAllocationCallbacks *, bool);
 #define instance_holder_free(vkInstanceHolder)                                 \
   ioilib_rust_type_free(vkInstanceHolder);
 VkInstance instance_holder_get_instance(vkInstanceHolder);

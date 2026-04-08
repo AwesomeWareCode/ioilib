@@ -26,7 +26,7 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
   SetWindowLongPtr(mHWND, 0, (LONG_PTR)this);
 
   GetModuleHandleEx(0, NULL, &mWndClass.hInstance);
-  mWndClass.lpfnWndProc = winProc;
+  mWndClass.lpfnWndProc = (WNDPROC)winProc;
   mWndClass.lpszClassName = "ioilib";
 
   RegisterClass(&mWndClass);

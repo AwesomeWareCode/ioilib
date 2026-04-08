@@ -91,8 +91,8 @@ std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
 Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder *builder) {
   auto vshader = new VulkanShader();
 
-  assert(!builder.mVertShader.empty());
-  assert(!builder.mFragShader.empty());
+  assert(!builder->mVertShader.empty());
+  assert(!builder->mFragShader.empty());
 
   vshader->vertShader = builder->mVertShader;
   vshader->fragShader = builder->mFragShader;
@@ -171,7 +171,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
                                   VkExtent2D extent, VkFormat format) {
   auto device = this->renderer()->setup()->logical_device();
 
-  if (mRenderPass != nullptr) {
+  if (mRenderPass) {
     vkDestroyRenderPass(device, mRenderPass, nullptr);
   }
 
@@ -520,7 +520,7 @@ void VulkanShader::desc_setup() {
         },
     };
 
-    if (mUniformBuffer->buffer() != nullptr) {
+    if (mUniformBuffer->buffer()) {
       descWrite.push_back(VkWriteDescriptorSet{
           .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
           .dstSet = mDescSets[i],

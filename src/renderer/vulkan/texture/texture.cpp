@@ -44,11 +44,11 @@ void VulkanTexture::set_shader(Shader *shader) {
 
   mShader = vshader;
 
-  if (mDescPool != nullptr) {
+  if (mDescPool) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);
-    mDescPool = nullptr;
+    mDescPool = VK_NULL_HANDLE;
   }
-  if (mDescLayout != nullptr) {
+  if (mDescLayout) {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
   desc_setup(v);
@@ -334,11 +334,11 @@ void VulkanTexture::destroy(VulkanRenderer *renderer) {
   vkDestroyImageView(device, mImageView, nullptr);
   vmaDestroyImage(renderer->allocator(), mImage, mAllocation);
 
-  if (mDescPool != nullptr) {
+  if (mDescPool) {
     vkDestroyDescriptorPool(device, mDescPool, nullptr);
-    mDescPool = nullptr;
+    mDescPool = VK_NULL_HANDLE;
   }
-  if (mDescLayout != nullptr) {
+  if (mDescLayout) {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
 
@@ -759,7 +759,7 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .offset = 0,
         .range = uniformBuf->size(),
     };
-    if (uniformBuf->buffer() != nullptr) {
+    if (uniformBuf->buffer()) {
       descWrite.push_back(VkWriteDescriptorSet{
           .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
           .dstSet = mDescSet,
@@ -776,7 +776,7 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
         .offset = 0,
         .range = matBuf->size(),
     };
-    if (matBuf->buffer() != nullptr) {
+    if (matBuf->buffer()) {
       descWrite.push_back(VkWriteDescriptorSet{
           .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
           .dstSet = mDescSet,

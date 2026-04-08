@@ -38,7 +38,6 @@ class Win32Window : public DesktopPlatform {
   BOOL (*wglMakeCurrent)(HDC unnamedParam1, HGLRC unnamedParam2);
   BOOL (*wglDeleteContext)(HGLRC unnamedParam1);
   PROC (*wglGetProcAddress)(LPCSTR unnamedParam1);
-  bool (*SwapBuffers)(HDC);
 
   void panicWinError(const char *file, int);
   static long long winProc(HWND__ *, unsigned int, WPARAM, LPARAM);
@@ -86,8 +85,8 @@ public:
 
   bool gl_setup() override;
 
-  void gl_swap_buffers() override { this->SwapBuffers(mHDC); };
-  void gl_make_current() override { this->wglMakeCurrent(NULL, NULL); };
+  void gl_swap_buffers() override;
+  void gl_make_current() override;
 
   // vkb::Instance vkb() override;
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };

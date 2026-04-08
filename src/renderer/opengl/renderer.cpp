@@ -29,7 +29,14 @@ GLRenderer::~GLRenderer() {
      here, and thus until I add anything else here we're empty. */
 };
 
-void GLRenderer::begin_rendering() { mWindow->gl_make_current(); };
+void GLRenderer::begin_rendering() { 
+    
+    mWindow->gl_make_current();
+
+    // clear the screen
+    glClearColor(0, 0, 0, 1);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+};
 void GLRenderer::end_rendering() {
   // glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
@@ -60,7 +67,7 @@ void GLRenderer::begin_texture_render(Texture *target) {
   glDrawBuffers(1, DrawBuffers);
 
   if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-    panic("framebuffer incomplete");
+    //panic("framebuffer incomplete: {}", glGetError());
   }
 };
 void GLRenderer::end_texture_render() {

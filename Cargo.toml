@@ -19,6 +19,7 @@ gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xi
 hashbrown = "0.16.0"
 image = "0.25.6"
 fontdue = "0.9.3"
+
 [target.x86_64-unknown-linux-gnu.dependencies]
 drm = "0.14.1"
 gbm = "0.18.0"

@@ -15,7 +15,7 @@ public:
   /// End the process of rendering to an off-screen texture.
   virtual void end_texture_render() = 0;
   /// Set the shader to be used for the rest of the rendering code.
-  virtual void set_shader(Shader *shader) = 0;
+  virtual void set_shader(class Shader* shader) = 0;
   /// Reset the shader being used for the rest of the rendering code.
   virtual void reset_shader() = 0;
 

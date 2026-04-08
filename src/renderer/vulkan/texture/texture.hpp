@@ -30,20 +30,20 @@ private:
       Vec3(0, 0, 0),
   };
 
-  VkSampler mSampler = nullptr;
+  VkSampler mSampler = VK_NULL_HANDLE;
 
   VkImageCreateInfo mImageCreateInfo;
   VmaAllocationCreateInfo mAllocCreateInfo;
 
-  VkImage mImage = nullptr;
-  VkImageView mImageView = nullptr;
+  VkImage mImage = VK_NULL_HANDLE;
+  VkImageView mImageView = VK_NULL_HANDLE;
   TextureFilter mFilter = TextureFilter::Linear;
   TextureWrap mWrap = TextureWrap::Repeat;
-  VmaAllocation mAllocation = nullptr;
+  VmaAllocation mAllocation = VK_NULL_HANDLE;
 
-  VkDescriptorSetLayout mDescLayout = nullptr;
-  VkDescriptorPool mDescPool = nullptr;
-  VkDescriptorSet mDescSet = nullptr;
+  VkDescriptorSetLayout mDescLayout = VK_NULL_HANDLE;
+  VkDescriptorPool mDescPool = VK_NULL_HANDLE;
+  VkDescriptorSet mDescSet = VK_NULL_HANDLE;
 
   VertexBuffer *mVertexBuffer = NULL;
   int mBufferIndex = 0;

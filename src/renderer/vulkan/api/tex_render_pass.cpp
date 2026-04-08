@@ -24,7 +24,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
           .imageView = vtex->image_view(),
           .imageLayout = vtex->cur_layout(),
           .resolveMode = VK_RESOLVE_MODE_NONE,
-          .resolveImageView = nullptr,
+          .resolveImageView = VK_NULL_HANDLE,
           .resolveImageLayout = VK_IMAGE_LAYOUT_UNDEFINED,
           .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
           .storeOp = VK_ATTACHMENT_STORE_OP_STORE,
@@ -89,7 +89,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
       if (mRenderPassFramebuffer) {
         vkDestroyFramebuffer(device, mRenderPassFramebuffer, nullptr);
-        mRenderPassFramebuffer = nullptr;
+        mRenderPassFramebuffer = VK_NULL_HANDLE;
       }
       VK_CMD(vkCreateFramebuffer(device, &framebufferInfo, nullptr,
                                  &mRenderPassFramebuffer));

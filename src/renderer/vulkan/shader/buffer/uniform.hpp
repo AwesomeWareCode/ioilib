@@ -25,7 +25,7 @@ public:
   const VkDeviceSize size() { return mSize; }
   const VkBuffer buffer() {
     if (mBuffer == nullptr) {
-      return nullptr;
+      return VK_NULL_HANDLE;
     } else {
       return mBuffer->buffer;
     }

@@ -38,7 +38,7 @@ CommandPool *CommandPool::create(VulkanRenderer *r) {
 
 void CommandPool::alloc_buffers(VkCommandBufferLevel level,
                                 VkCommandBuffer *buffers, uint32_t num) {
-  assert(this->mPool != nullptr);
+  assert(this->mPool);
   auto logicalDevice = this->renderer()->setup()->logical_device();
 
   VkCommandBufferAllocateInfo allocInfo{
@@ -51,7 +51,7 @@ void CommandPool::alloc_buffers(VkCommandBufferLevel level,
 }
 
 void CommandPool::free_buffers(VkCommandBuffer *buffers, uint32_t num) {
-  assert(this->mPool != nullptr);
+  assert(this->mPool);
   auto device = this->renderer()->setup()->logical_device();
 
   vkFreeCommandBuffers(device, this->mPool, num, buffers);

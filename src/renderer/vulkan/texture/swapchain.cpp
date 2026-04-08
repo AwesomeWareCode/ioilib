@@ -181,7 +181,7 @@ SwapchainImage *Swapchain::acquire(VkSemaphore semaphore) {
   uint32_t idx;
   VkResult res =
       vkAcquireNextImageKHR(rsetup->logical_device(), this->mSwapchain,
-                            UINT64_MAX, semaphore, nullptr, &idx);
+                            UINT64_MAX, semaphore, VK_NULL_HANDLE, &idx);
 
   if (res == VK_ERROR_OUT_OF_DATE_KHR) {
     this->recreate();
@@ -200,7 +200,7 @@ void Swapchain::destroy() {
   vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
 
   for (int i = 0; i < mImageCount; i++) {
-    if (mViews[i] != nullptr) {
+    if (mViews[i]) {
       vkDestroyImageView(logical_device, mViews[i], nullptr);
     }
   }
@@ -219,7 +219,7 @@ void Swapchain::recreate() {
   }
 
   if ((std::ptrdiff_t)mSwapchain <= sizeof(Swapchain)) {
-    mSwapchain = nullptr;
+    mSwapchain = VK_NULL_HANDLE;
   }
 
   if (mSwapchain) {

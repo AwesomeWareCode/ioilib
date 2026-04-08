@@ -17,24 +17,24 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   std::vector<uint32_t> vertBuffer;
   std::vector<uint32_t> fragBuffer;
 
-  VkPipelineLayout mPipelineLayout = nullptr;
-  VkPipeline mPipeline = nullptr;
+  VkPipelineLayout mPipelineLayout = VK_NULL_HANDLE;
+  VkPipeline mPipeline = VK_NULL_HANDLE;
 
   std::vector<VkDescriptorSetLayout> mDescLayouts;
-  VkDescriptorPool mDescPool = nullptr;
+  VkDescriptorPool mDescPool = VK_NULL_HANDLE;
   std::vector<VkDescriptorSet> mDescSets;
 
-  VkRenderPass mRenderPass = nullptr;
+  VkRenderPass mRenderPass = VK_NULL_HANDLE;
 
-  VkShaderModule mShaderModule = nullptr;
+  VkShaderModule mShaderModule = VK_NULL_HANDLE;
 
   Matrix mProjMatrix = {1.0, 0.0, 0.0, 0.0, // 1. column
                         0.0, 1.0, 0.0, 0.0, // 2. column
                         0.0, 0.0, 1.0, 0.0, // 3. column
                         0.0, 0.0, 0.0, 1.0};
 
-  VkShaderModule vertShaderModule = nullptr;
-  VkShaderModule fragShaderModule = nullptr;
+  VkShaderModule vertShaderModule = VK_NULL_HANDLE;
+  VkShaderModule fragShaderModule = VK_NULL_HANDLE;
   VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
   VertexBuffer *mVertexBuffer;
   UniformBuffer *mProjMatrixBuffer;

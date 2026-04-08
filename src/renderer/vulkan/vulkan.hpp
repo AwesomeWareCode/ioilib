@@ -12,13 +12,9 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include <mutex>
 
-/*
- * Maximum number of frames to generate ahead of time.
- * Minimum seems to be 4 probably because I fucked up some check somewhere and I
- * can't check it, maximum surprisingly seems to be 8 because more then that
- * fucks with Intel's iGPU drivers? Which I mean fair enough I guess. */
-#define MAX_FRAMES_IN_FLIGHT 8
+#define MAX_FRAMES_IN_FLIGHT 4
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;

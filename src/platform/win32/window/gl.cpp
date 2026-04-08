@@ -50,9 +50,13 @@ bool Win32Window::gl_setup() {
   pf = ChoosePixelFormat(mHDC, &pfd);
   SetPixelFormat(mHDC, pf, &pfd);
 
+#ifdef WIN32
+#define typeof __typeof__
+#endif
+
 #define WINGLFUNC(x)                                                           \
   x = (typeof(x))GetProcAddress(mGLLib, #x);                                   \
-  if (!mHDC) {                                                                 \
+  if (!x) {                                                                 \
     println(#x " not found!");                                                 \
     return false;                                                              \
   }
@@ -74,3 +78,7 @@ bool Win32Window::gl_setup() {
 
   return true;
 }
+
+
+void Win32Window::gl_swap_buffers() { SwapBuffers(mHDC); };
+void Win32Window::gl_make_current() { this->wglMakeCurrent(mHDC, mGLRC); };
