@@ -2,11 +2,9 @@
 #include "fontdue.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/print.hpp"
-#include <cmath>
+#include "ioilib/utils/format.hpp"
 #include <cstdint>
 #include <cstdlib>
-#include <format>
 #include <string>
 #include <vector>
 
@@ -85,7 +83,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
                            Rectangle(pos.x, pos.y - baseline,
                                      idk.texture->width(),
                                      idk.texture->height()),
-                           Color::white());
+                           color);
         pos.x += idk.texture->width() + 3;
       } else {
         pos.x += fontSize / 2.0;
