@@ -50,6 +50,11 @@ public:
   IOILIB_EXPORT void stop();
   IOILIB_EXPORT void set_looping(bool loop);
 
+  IOILIB_EXPORT bool playing();
+  IOILIB_EXPORT bool finished();
+  IOILIB_EXPORT void pause();
+  IOILIB_EXPORT void resume();
+
   IOILIB_EXPORT ~Sound();
 };
 

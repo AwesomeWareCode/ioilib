@@ -15,7 +15,7 @@ public:
   /// End the process of rendering to an off-screen texture.
   virtual void end_texture_render() = 0;
   /// Set the shader to be used for the rest of the rendering code.
-  virtual void set_shader(class Shader* shader) = 0;
+  virtual void set_shader(class Shader *shader) = 0;
   /// Reset the shader being used for the rest of the rendering code.
   virtual void reset_shader() = 0;
 
@@ -82,7 +82,8 @@ public:
   /// Note that this is agnostic to the renderer implementation and requires a
   /// working implementation of loading/drawing textures.
   IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY,
-                               int fontSize, Color color);
+                               int fontSize, Color color,
+                               Shader *shader = nullptr);
 
   /// Take a screenshot of the renderer and execute the function with the
   /// resulting Image as an argument.

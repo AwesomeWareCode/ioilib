@@ -228,7 +228,7 @@ pub extern "C" fn fd_rasterize(
 ) {
     let (m, r) = unsafe { f.as_ref().unwrap_unchecked() }
         .font
-        .rasterize(char::from_u32(character).unwrap(), px);
+        .rasterize(char::from_u32(character).unwrap_or(' '), px);
     unsafe {
         *metrics = metrics_t {
             xmin: m.xmin,

@@ -57,9 +57,7 @@ void Sound::play() {
   if (ma_sound_seek_to_second(&this->inner->sound, 0) != MA_SUCCESS) {
     panic("failed to seek sound.");
   };
-  if (ma_sound_start(&this->inner->sound) != MA_SUCCESS) {
-    panic("failed to play sound.");
-  };
+  this->resume();
 }
 void Sound::stop() {
   if (ma_sound_stop(&this->inner->sound) != MA_SUCCESS) {
@@ -68,4 +66,17 @@ void Sound::stop() {
 }
 void Sound::set_looping(bool loop) {
   ma_sound_set_looping(&this->inner->sound, loop);
+}
+
+bool Sound::playing() { return ma_sound_is_playing(&this->inner->sound); }
+bool Sound::finished() { return ma_sound_at_end(&this->inner->sound); }
+void Sound::pause() {
+  if (ma_sound_stop(&this->inner->sound) != MA_SUCCESS) {
+    panic("failed to stop sound.");
+  };
+}
+void Sound::resume() {
+  if (ma_sound_start(&this->inner->sound) != MA_SUCCESS) {
+    panic("failed to start sound.");
+  };
 }

@@ -2,22 +2,23 @@
 #include "fontdue.h"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
-#include "ioilib/utils/format.hpp"
 #include <cstdint>
 #include <cstdlib>
 #include <string>
 #include <vector>
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
-                         int fontSize, Color color) {
+                         int fontSize, Color color, Shader *shader) {
   if (!font) {
     return;
   }
   Vec2 pos = Vec2(posX, posY);
+  char fontKey[255];
   int i = 0;
   for (char ch : text) {
-    auto fontKey =
-        format("{}{}{}{}{}", fontSize, ch, color.r, color.g, color.b);
+    memset(fontKey, 0, 255);
+    snprintf(fontKey, 255, "%d%c%0.2f%0.2f%0.2f", fontSize, ch, color.r,
+             color.g, color.b);
     if (!font->mInternel->coordMap.contains(fontKey)) {
       metrics metrics;
       uint8_t *data;
@@ -49,6 +50,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
 
       auto texture = load_texture_blank_ex(width, height, width * height * 4,
                                            TextureFormat::R8G8B8A8_UNORM);
+      if (shader)
+        texture->set_shader(shader);
       update_texture(texture, data_converted);
 
       if (height > font->mInternel->curHighestHeight) {
@@ -70,7 +73,7 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       }
     }
 
-    // don't do an else statement here because if it was false here it might've
+    // don't do an else statement here because if it was false here itmight've
     // become true above
     if (font->mInternel->coordMap.contains(fontKey)) {
       auto c = font->mInternel->coordMap.at(fontKey);

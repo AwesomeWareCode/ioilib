@@ -15,7 +15,7 @@ template <typename... Args> void print(const std::string fmt, Args... args) {
 
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void print(const std::string fmt) {
-  print("{}", fmt.c_str());
+  puts(fmt.c_str());
 };
 
 /// Custom println function that uses Rust's instead.
@@ -25,7 +25,7 @@ template <typename... Args> void println(const std::string fmt, Args... args) {
 
 /// Custom print function that uses Rust's instead.
 template <typename... Args> void println(const std::string fmt) {
-  print("{}\n", fmt.c_str());
+  printf("%s\n", fmt.c_str());
 };
 
 /// Custom print function that uses Rust's instead.
