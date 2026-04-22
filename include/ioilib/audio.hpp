@@ -79,7 +79,8 @@ public:
   IOILIB_EXPORT bool loaded();
 
   IOILIB_EXPORT Sound load_sound_from_file(std::filesystem::path st,
-                                           uint32_t channels, uint32_t rate);
+                                           uint32_t channels = 0,
+                                           uint32_t rate = 0);
 
   IOILIB_EXPORT ~AudioContext(){};
 };

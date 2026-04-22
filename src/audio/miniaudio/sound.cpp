@@ -15,8 +15,10 @@ Sound AudioContext::load_sound_from_file(std::filesystem::path st,
 
   sound.inner = new SoundInner{};
   ma_engine_config engine_config = ma_engine_config_init();
-  engine_config.channels = channels;
-  engine_config.sampleRate = rate;
+  if (channels)
+    engine_config.channels = channels;
+  if (rate)
+    engine_config.sampleRate = rate;
 
   if (ma_engine_init(&engine_config, &sound.inner->engine) != MA_SUCCESS) {
     panic("engine initialization failed!");
