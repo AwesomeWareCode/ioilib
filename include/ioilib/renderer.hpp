@@ -82,8 +82,7 @@ public:
   /// Note that this is agnostic to the renderer implementation and requires a
   /// working implementation of loading/drawing textures.
   IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY,
-                               int fontSize, Color color,
-                               Shader *shader = nullptr);
+                               int fontSize, Color color);
 
   /// Take a screenshot of the renderer and execute the function with the
   /// resulting Image as an argument.

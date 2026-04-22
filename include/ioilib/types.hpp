@@ -399,6 +399,8 @@ class Font {
   friend class Renderer;
 
 public:
+  IOILIB_EXPORT void set_shader(Shader *shader);
+
   IOILIB_EXPORT ~Font();
   IOILIB_EXPORT static Font *from_file(std::string path);
 };

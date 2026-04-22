@@ -33,3 +33,5 @@ Font::~Font() {
   ioilib_rust_type_free(mInternel->font);
   delete mInternel;
 }
+
+void Font::set_shader(Shader *shader) { mInternel->mShader = shader; }

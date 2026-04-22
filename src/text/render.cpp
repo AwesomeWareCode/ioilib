@@ -8,7 +8,7 @@
 #include <vector>
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
-                         int fontSize, Color color, Shader *shader) {
+                         int fontSize, Color color) {
   if (!font) {
     return;
   }
@@ -50,8 +50,8 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
 
       auto texture = load_texture_blank_ex(width, height, width * height * 4,
                                            TextureFormat::R8G8B8A8_UNORM);
-      if (shader)
-        texture->set_shader(shader);
+      if (font->mInternel->mShader)
+        texture->set_shader(font->mInternel->mShader);
       update_texture(texture, data_converted);
 
       if (height > font->mInternel->curHighestHeight) {

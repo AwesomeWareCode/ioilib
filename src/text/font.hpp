@@ -11,6 +11,7 @@ typedef struct {
 
 class Font::FontInternal {
 public:
+  Shader *mShader;
   fontdue_font font;
 
   Vec2 cursor = Vec2(0, 0);
