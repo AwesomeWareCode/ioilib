@@ -438,6 +438,7 @@ bool WaylandWindow::gl_setup() {
 }
 
 void WaylandWindow::gl_swap_buffers() {
+  m_eglSwapInterval(mEGLDisplay, 0);
   m_eglSwapBuffers(mEGLDisplay, mEGLSurface);
 };
 void WaylandWindow::gl_make_current() {
