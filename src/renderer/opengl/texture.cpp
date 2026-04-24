@@ -190,7 +190,7 @@ void GLTexture::set_filter(TextureFilter filter) {
   unsigned int f;
   switch (filter) {
   case TextureFilter::Point:
-    f = GL_POINT;
+    f = GL_NEAREST;
     break;
   case TextureFilter::Linear:
     f = GL_LINEAR;
