@@ -1,8 +1,10 @@
 #pragma once
 
 #include <array>
+#include <csetjmp>
 #include <string>
 
+#include <csetjmp>
 #include <ioilib/dialog.hpp>
 #include <ioilib/utils/print.hpp>
 
@@ -41,3 +43,5 @@ static const std::array<DialogBoxPrivate *, 2> attemptedLibraries = {
     new QTUI(),
     new GTKUI(),
 };
+
+extern char absolute_fullback[255];

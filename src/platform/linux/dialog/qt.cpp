@@ -1,5 +1,6 @@
 // #include "QtCore/qbytearrayview.h"
 #include "dialog.hpp"
+#include <csetjmp>
 
 #define OPAQUE_TYPE(x, num)                                                    \
   class x {                                                                    \
@@ -78,7 +79,26 @@ extern "C" void _ZN10QArrayData10deallocateEPS_xx(QArrayData *data,
   gFuncMutex.unlock();
 }
 
+static void handler(int sig, siginfo_t *si, void *unused) {
+  printf("Got a segfault trying to call create a QTUI for the message box "
+         "(why? how? Do you have a working Qt6 installation?), "
+         "but the error would have been: \"%s\"\n",
+         absolute_fullback);
+
+  struct sigaction sa;
+  sa.sa_flags = SA_SIGINFO;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_sigaction = NULL;
+  sigaction(SIGSEGV, &sa, NULL);
+}
+
 bool QTUI::load() {
+  struct sigaction sa;
+  sa.sa_flags = SA_SIGINFO;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_sigaction = handler;
+  sigaction(SIGSEGV, &sa, NULL);
+
 #define FUNC_LOAD(var, lib, name)                                              \
   if ((var = reinterpret_cast<typeof(var)>(dlsym(lib, #name))) == nullptr) {   \
     println("{} not found, skipping.", #name);                                 \

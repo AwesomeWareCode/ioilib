@@ -25,7 +25,26 @@ class GTKUIPrivate {
   friend class GTKUI;
 };
 
+static void handler(int sig, siginfo_t *si, void *unused) {
+  printf("Got a segfault trying to call create a GTKUI for the message box "
+         "(why? how? Do you have a working GTK installation?), "
+         "but the error would have been: \"%s\"\n",
+         absolute_fullback);
+
+  struct sigaction sa;
+  sa.sa_flags = SA_SIGINFO;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_sigaction = NULL;
+  sigaction(SIGSEGV, &sa, NULL);
+}
+
 bool GTKUI::load() {
+  struct sigaction sa;
+  sa.sa_flags = SA_SIGINFO;
+  sigemptyset(&sa.sa_mask);
+  sa.sa_sigaction = handler;
+  sigaction(SIGSEGV, &sa, NULL);
+
 #define FUNC_LOAD(var, lib, name)                                              \
   if ((var = reinterpret_cast<typeof(var)>(dlsym(lib, #name))) == nullptr) {   \
     println("{} not found, skipping.", #name);                                 \
