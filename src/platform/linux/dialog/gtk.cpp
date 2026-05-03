@@ -26,8 +26,7 @@ class GTKUIPrivate {
 };
 
 static void handler(int sig, siginfo_t *si, void *unused) {
-  printf("Got a segfault trying to call create a GTKUI for the message box "
-         "(why? how? Do you have a working GTK installation?), "
+  printf("Got a segfault trying to call create a GTKUI for the message box, "
          "but the error would have been: \"%s\"\n",
          absolute_fullback);
 

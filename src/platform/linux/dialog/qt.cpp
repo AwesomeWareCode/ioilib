@@ -80,8 +80,7 @@ extern "C" void _ZN10QArrayData10deallocateEPS_xx(QArrayData *data,
 }
 
 static void handler(int sig, siginfo_t *si, void *unused) {
-  printf("Got a segfault trying to call create a QTUI for the message box "
-         "(why? how? Do you have a working Qt6 installation?), "
+  printf("Got a segfault trying to call create a QTUI for the message box, "
          "but the error would have been: \"%s\"\n",
          absolute_fullback);
 

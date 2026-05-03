@@ -39,9 +39,4 @@ public:
   ~GTKUI() override;
 };
 
-static const std::array<DialogBoxPrivate *, 2> attemptedLibraries = {
-    new QTUI(),
-    new GTKUI(),
-};
-
 extern char absolute_fullback[255];

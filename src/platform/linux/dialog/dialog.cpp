@@ -1,32 +1,55 @@
 #include "dialog.hpp"
+#include "ioilib/window.hpp"
 #include <cstring>
 
-char absolute_fullback[255];
+char absolute_fullback[255] = "Not yet known at this stage! (use a debugger)";
 
 Dialog Dialog::create() {
+  /*
+   * If a dialog box is created before a window is built (not an invalid use
+   * case) then we get a segfault from...?
+   * ...and in addition to being not sure, this is a bug that affects BOTH the
+   * Qt/GTK implementations.
+   * SOMETHING in the Wayland initialization code is required for jumpstarting
+   * things, clearly. What is it?
+   * ...meh. Creating/deleting a window here is also not an invalid use case,
+   * so... fuck it we'll just create it here.
+   *
+   * TODO(IOI_XD): Maybe find out how to fix this properly.
+   */
+  auto w = WindowBuilder().build("");
+  delete w;
+
   auto msg = Dialog();
   msg.mPrivate = nullptr;
   memset(absolute_fullback, 0, 255);
+  strncpy(absolute_fullback, "Not yet known at this stage! (use a debugger)",
+          254);
 
-  return msg;
-};
-
-void Dialog::show(std::string str) {
-  strncpy(absolute_fullback, str.c_str(), 254);
+  static const std::array<DialogBoxPrivate *, 2> attemptedLibraries = {
+      new QTUI(),
+      new GTKUI(),
+  };
 
   /* don't attempt to use any of the gui dialog boxes if we can't find a GUI */
   auto env = std::string(getenv("XDG_SESSION_TYPE"));
   if (!env.empty() && env != "tty") {
     for (auto lib : attemptedLibraries) {
       if (lib->load()) {
-        mPrivate = lib;
+        msg.mPrivate = lib;
         break;
       }
     }
   }
-  if (!mPrivate) {
-    mPrivate = new TerminalDialogBox();
+  if (!msg.mPrivate) {
+    msg.mPrivate = new TerminalDialogBox();
   }
+
+  return msg;
+};
+
+void Dialog::show(std::string str) {
+  strncpy(absolute_fullback, str.c_str(), 254);
 
   this->mPrivate->show_window(str);
 };
