@@ -112,7 +112,6 @@ if(NOT WASI)
   set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 endif()
 
-# todo: we should just actually allow static linking
 if(IOILIB_STATIC)
   add_library(${PROJECT_NAME} ${SOURCES})
 elseif(IOILIB_SHARED)
