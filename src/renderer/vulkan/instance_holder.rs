@@ -162,7 +162,7 @@ pub extern "C" fn new_instance_holder(
         .engine_name(b"No Engine\0")
         .engine_version(vk::make_version(1, 0, 0))
         .api_version(vk::make_version(1, 1, 0));
-    let instance = unsafe {
+    match unsafe {
         entry.create_instance(
             &vk::InstanceCreateInfo::builder()
                 .enabled_extension_names(enabled_extension_names.as_slice())
@@ -171,33 +171,41 @@ pub extern "C" fn new_instance_holder(
                 .application_info(&application_info),
             allocator,
         )
+    } {
+        Ok(instance) => {
+            let debug_messenger = if debug {
+                let debug_info = vk::DebugUtilsMessengerCreateInfoEXT::builder()
+                    .message_type(
+                        vk::DebugUtilsMessageTypeFlagsEXT::GENERAL
+                            | vk::DebugUtilsMessageTypeFlagsEXT::VALIDATION
+                            | vk::DebugUtilsMessageTypeFlagsEXT::PERFORMANCE,
+                    )
+                    .message_severity(
+                        vk::DebugUtilsMessageSeverityFlagsEXT::ERROR
+                            | vk::DebugUtilsMessageSeverityFlagsEXT::WARNING,
+                    )
+                    .user_callback(Some(debug_callback));
+
+                Some(
+                    unsafe { instance.create_debug_utils_messenger_ext(&debug_info, allocator) }
+                        .unwrap(),
+                )
+            } else {
+                None
+            };
+
+            Box::leak(Box::new(VkInstanceHolder {
+                instance,
+                entry,
+                debug_messenger,
+                debug,
+            }))
+        }
+        Err(err) => {
+            println!("Error initializing vulkan: {:?}", err);
+            return null_mut();
+        }
     }
-    .unwrap();
-
-    let debug_messenger = if debug {
-        let debug_info = vk::DebugUtilsMessengerCreateInfoEXT::builder()
-            .message_type(
-                vk::DebugUtilsMessageTypeFlagsEXT::GENERAL
-                    | vk::DebugUtilsMessageTypeFlagsEXT::VALIDATION
-                    | vk::DebugUtilsMessageTypeFlagsEXT::PERFORMANCE,
-            )
-            .message_severity(
-                vk::DebugUtilsMessageSeverityFlagsEXT::ERROR
-                    | vk::DebugUtilsMessageSeverityFlagsEXT::WARNING,
-            )
-            .user_callback(Some(debug_callback));
-
-        Some(unsafe { instance.create_debug_utils_messenger_ext(&debug_info, allocator) }.unwrap())
-    } else {
-        None
-    };
-
-    Box::leak(Box::new(VkInstanceHolder {
-        instance,
-        entry,
-        debug_messenger,
-        debug,
-    }))
 }
 
 #[unsafe(no_mangle)]

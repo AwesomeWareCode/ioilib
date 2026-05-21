@@ -2,6 +2,7 @@
 #include "glad/glad.h"
 #include "ioilib/types.hpp"
 #include "opengl.hpp"
+#include <cmath>
 #include <ioilib/utils/panic.hpp>
 
 GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
@@ -30,6 +31,7 @@ GLRenderer::~GLRenderer() {
 };
 
 void GLRenderer::begin_rendering() {
+  this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   mWindow->gl_make_current();
 
@@ -48,6 +50,16 @@ void GLRenderer::end_rendering() {
   // } else {
   //   panic("No valid framebuffers to render to");
   // }
+
+  auto now = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> diff = now - mFrameTimer;
+
+  while (diff.count() <= mMaxTime) {
+    now = std::chrono::high_resolution_clock::now();
+    diff = now - mFrameTimer;
+  }
+
+  this->mFPS = roundf((1.0 / diff.count()) * 10.0) / 10.0;
 
   mWindow->gl_swap_buffers();
 };
@@ -85,8 +97,8 @@ void GLRenderer::clear_background(Color color) {
   glClearColor(color.r / 255., color.g / 255., color.b / 255., color.a / 255.);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 };
-int64_t GLRenderer::fps() { return 0; };
-void GLRenderer::set_target_fps(int64_t fps) {};
+int64_t GLRenderer::fps() { return mFPS; };
+void GLRenderer::set_target_fps(int64_t fps) { mMaxTime = 1.0 / (double)fps; };
 Texture *GLRenderer::load_texture_from_image(Image image) {
   uint32_t imWidth = image.width();
   uint32_t imHeight = image.height();

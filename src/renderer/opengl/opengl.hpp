@@ -30,6 +30,9 @@ class GLRenderer : public Renderer,
                    public std::enable_shared_from_this<GLRenderer> {
   WindowWithGL *mWindow = NULL;
   GLShader *mShader = NULL;
+  int mFPS = 0;
+  int mMaxTime = 0;
+  std::chrono::system_clock::time_point mFrameTimer;
 
   std::vector<class GLTexture *> mFramebuffers;
 

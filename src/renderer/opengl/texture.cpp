@@ -133,7 +133,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
                                  0.0, 0.0,  0.0, 1.0};
 
   if (opts.flippedX) {
-    gtexture->mProjectionMatrix.m0 = -1.0;
+    // gtexture->mProjectionMatrix.m0 = -1.0;
     gtexture->mVerts[1].tex_coord.x = sx;
     gtexture->mVerts[0].tex_coord.x = sx + sw;
     gtexture->mVerts[3].tex_coord.x = sx + sw;
