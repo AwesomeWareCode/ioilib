@@ -4,7 +4,11 @@ if(APPLE)
   enable_language(OBJCXX)
 endif()
 
-if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}")
+
+# undocumented for a reason! this is here only for the rust crate
+option(IOILIB_IGNORE_IN_SOURCE OFF)
+
+if("${CMAKE_BINARY_DIR}" MATCHES "${CMAKE_CURRENT_SOURCE_DIR}" AND NOT ${IOILIB_IGNORE_IN_SOURCE})
   message(FATAL_ERROR "In-source builds are not allowed.")
 endif()
 
@@ -24,11 +28,14 @@ else()
   option(IOILIB_STATIC "Build as a static library" ON)
 endif()
 
+
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
-set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
+if(IOILIB_IGNORE_IN_SOURCE)
+  set(CMAKE_DISABLE_IN_SOURCE_BUILD ON)
+endif()
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 set(CIRCUMSIZING_FLAGS "-fvisibility=hidden -fvisibility-inlines-hidden -ffunction-sections -fdata-sections")

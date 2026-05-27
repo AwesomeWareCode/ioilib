@@ -9,6 +9,7 @@ ioilib is:
   - Windows 7 and above
   - MacOS (Monterery and above)
   - Linux (Wayland, kernel 3.2.0, glibc 2.34, glibcxx 3.4.36)
+- usable via rust
 
 Note that the codebase isn't completely portable. It has known issues under GCC, and I have no plans to support MSVC. You have to use Clang.
 
