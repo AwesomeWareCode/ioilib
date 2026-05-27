@@ -1,0 +1,41 @@
+[package]
+name = "ioilib_rust"
+version = "0.0.0"
+edition = "2024"
+
+[dependencies]
+regex = { version = "1.11.1", default-features = false }
+spin = { version = "0.10.0", default-features = false, features = ["mutex", "spin_mutex"] }
+
+# Almost all crates are compiled with different features under WASM. We want to prioritize binary size at all costs here.
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+image ={ version = "0.25.6", features = ["png", "webp", "avif"], default-features = false }
+fontdue = { version = "0.9.3", default-features = false }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+vulkanalia = { version = "0.33.0", features = ["libloading"] }
+gilrs = { version = "0.11.0", default-features = false, features = ["serde", "xinput"] }
+hashbrown = "0.16.0"
+image = "0.25.6"
+fontdue = "0.9.3"
+
+[target.x86_64-unknown-linux-gnu.dependencies]
+drm = "0.14.1"
+gbm = "0.18.0"
+input = "0.9.1"
+libc = "0.2.178"
+
+[lib]
+path = "./lib.rs"
+crate-type = ["staticlib"]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+
+opt-level = "z"
