@@ -14,6 +14,7 @@ fn main() {
             "./ioilib-rs/types/types_bridge.cpp",
             "./ioilib-rs/window/window_bridge.cpp",
             "./ioilib-rs/renderer/renderer_bridge.cpp",
+            "./ioilib-rs/dialog/dialog_bridge.cpp",
         ])
         .includes(vec!["./include/"])
         .cpp(true)
