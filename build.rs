@@ -15,6 +15,7 @@ fn main() {
             "./ioilib-rs/window/window_bridge.cpp",
             "./ioilib-rs/renderer/renderer_bridge.cpp",
             "./ioilib-rs/dialog/dialog_bridge.cpp",
+            "./ioilib-rs/gamepad/gamepad_bridge.cpp",
         ])
         .includes(vec!["./include/"])
         .cpp(true)
