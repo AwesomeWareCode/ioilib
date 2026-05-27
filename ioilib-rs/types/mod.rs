@@ -302,51 +302,51 @@ impl Rectangle {
     }
     pub fn x(&self) -> f32 {
         unsafe extern "C" {
-            fn il_vec4_get_x(v: il_vec4) -> f32;
+            fn il_rectangle_get_x(v: il_rectangle) -> f32;
         }
-        return unsafe { il_vec4_get_x(self.0) };
+        return unsafe { il_rectangle_get_x(self.0) };
     }
     pub fn y(&self) -> f32 {
         unsafe extern "C" {
-            fn il_vec4_get_y(v: il_vec4) -> f32;
+            fn il_rectangle_get_y(v: il_rectangle) -> f32;
         }
-        return unsafe { il_vec4_get_y(self.0) };
+        return unsafe { il_rectangle_get_y(self.0) };
     }
     pub fn width(&self) -> f32 {
         unsafe extern "C" {
-            fn il_vec4_get_width(v: il_vec4) -> f32;
+            fn il_rectangle_get_width(v: il_rectangle) -> f32;
         }
-        return unsafe { il_vec4_get_width(self.0) };
+        return unsafe { il_rectangle_get_width(self.0) };
     }
     pub fn height(&self) -> f32 {
         unsafe extern "C" {
-            fn il_vec4_get_height(v: il_vec4) -> f32;
+            fn il_rectangle_get_height(v: il_rectangle) -> f32;
         }
-        return unsafe { il_vec4_get_height(self.0) };
+        return unsafe { il_rectangle_get_height(self.0) };
     }
     pub fn set_x(&self, v: f32) {
         unsafe extern "C" {
-            fn il_vec4_set_x(v: il_vec4, v: f32);
+            fn il_rectangle_set_x(v: il_rectangle, v: f32);
         }
-        return unsafe { il_vec4_set_x(self.0, v) };
+        return unsafe { il_rectangle_set_x(self.0, v) };
     }
     pub fn set_y(&self, v: f32) {
         unsafe extern "C" {
-            fn il_vec4_set_y(v: il_vec4, v: f32);
+            fn il_rectangle_set_y(v: il_rectangle, v: f32);
         }
-        return unsafe { il_vec4_set_y(self.0, v) };
+        return unsafe { il_rectangle_set_y(self.0, v) };
     }
     pub fn set_width(&self, v: f32) {
         unsafe extern "C" {
-            fn il_vec4_set_width(v: il_vec4, v: f32);
+            fn il_rectangle_set_width(v: il_rectangle, v: f32);
         }
-        return unsafe { il_vec4_set_width(self.0, v) };
+        return unsafe { il_rectangle_set_width(self.0, v) };
     }
     pub fn set_height(&self, v: f32) {
         unsafe extern "C" {
-            fn il_vec4_set_height(v: il_vec4, v: f32);
+            fn il_rectangle_set_height(v: il_rectangle, v: f32);
         }
-        return unsafe { il_vec4_set_height(self.0, v) };
+        return unsafe { il_rectangle_set_height(self.0, v) };
     }
 }
 

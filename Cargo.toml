@@ -11,4 +11,5 @@ cc = "1.2.62"
 cmake = "0.1.58"
 
 [dependencies]
+bitfield = { version = "0.19.4", default-features = false }
 paste = "1.0.15"

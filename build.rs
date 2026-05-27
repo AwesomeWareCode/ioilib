@@ -10,7 +10,11 @@ fn main() {
     println!("cargo:rustc-link-lib=ioilib");
 
     cc::Build::new()
-        .files(vec!["./ioilib-rs/types/types_bridge.cpp"])
+        .files(vec![
+            "./ioilib-rs/types/types_bridge.cpp",
+            "./ioilib-rs/window/window_bridge.cpp",
+            "./ioilib-rs/renderer/renderer_bridge.cpp",
+        ])
         .includes(vec!["./include/"])
         .cpp(true)
         .compile("ioilib_bridge");

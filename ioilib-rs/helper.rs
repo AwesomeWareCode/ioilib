@@ -2,8 +2,21 @@
 macro_rules! gen_wrapper {
     ($back_type:ident, $front_type:ident, $doc:literal) => {
         #[doc = $doc]
-        type $back_type = *mut ::core::ffi::c_void;
-        pub struct $front_type($back_type);
+        #[derive(Clone, Copy)]
+        #[repr(C)]
+        pub struct $back_type([u8; size_of::<*mut ::core::ffi::c_void>()]);
+        pub struct $front_type(pub(super) $back_type);
+
+        impl $back_type {
+            #[doc = "Return null pointer for type."]
+            #[doc = "SAFETY: Make sure this is initialized!"]
+            pub(super) unsafe fn null() -> Self {
+                return Self([0; size_of::<*mut ::core::ffi::c_void>()]);
+            }
+            pub(super) fn is_null(&self) -> bool {
+                return self.0 == [0; size_of::<*mut ::core::ffi::c_void>()];
+            }
+        }
 
         paste::paste! {
             impl Drop for $front_type {
