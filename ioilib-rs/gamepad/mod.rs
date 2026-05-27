@@ -55,7 +55,7 @@ impl Gamepad {
         unsafe {
             il_gamepad_name(self.0, &mut buf);
         };
-        return String::from_utf8(buf.to_vec()).unwrap();
+        return String::from_utf8(buf.to_vec()).unwrap().replace("\0", "");
     }
     pub fn is_button_pressed(&self, button: GamepadButton) -> bool {
         unsafe extern "C" {

@@ -4,9 +4,8 @@
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
 #include <string>
-#include <unordered_map>
 
-// Union class representing all the engine's types, + basic C types.
+// Union class representing many the engine's types, + basic C types.
 class Variable {
 public:
   enum class Type : uint8_t {

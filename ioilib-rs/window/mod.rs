@@ -56,7 +56,7 @@ impl GPUInfo {
         }
         let mut buf = [0; 255];
         unsafe { il_gpu_info_get_name(self.0, &mut buf) };
-        return String::from_utf8(buf.to_vec()).unwrap();
+        return String::from_utf8(buf.to_vec()).unwrap().replace("\0", "");
     }
 }
 

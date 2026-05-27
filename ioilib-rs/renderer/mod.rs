@@ -207,8 +207,8 @@ impl Renderer {
     /// Draw the given text to the screen
     pub fn draw_text(
         &self,
-        font: Font,
-        text: String,
+        font: &Font,
+        mut text: String,
         pos_x: i32,
         pos_y: i32,
         font_size: i32,
