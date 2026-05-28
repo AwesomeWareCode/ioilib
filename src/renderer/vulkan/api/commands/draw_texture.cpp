@@ -90,6 +90,10 @@ void VulkanRenderer::draw_texture_command_execute(
 void VulkanRenderer::draw_polygon_command_execute(
     VRC cmd, struct draw_texture_state *state) {
 
+  println(
+      "WARNING: Shape drawing functions are currently known to be broken on "
+      "the vulkan backend. Set IOILIB_BACKEND to opengl");
+
   auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mDummyTexture);
