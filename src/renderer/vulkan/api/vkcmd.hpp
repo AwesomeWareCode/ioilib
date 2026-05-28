@@ -38,8 +38,14 @@ public:
   class DrawPolygon {
 
   public:
-    std::vector<Renderer::PolygonDrawPoint> vecs;
-    DrawPolygon(std::vector<Renderer::PolygonDrawPoint> vecs) : vecs(vecs) {};
+    std::vector<Renderer::PolygonDrawPoint> *vecs;
+    DrawPolygon(std::vector<Renderer::PolygonDrawPoint> vecs)
+        : vecs(new std::vector<Renderer::PolygonDrawPoint>(vecs)) {};
+    ~DrawPolygon() {
+      if (vecs) {
+        delete vecs;
+      }
+    }
   };
 };
 
@@ -57,12 +63,15 @@ public:
     DrawPolygon,
   } type;
   union Variant {
-    uint8_t none = 0;
+    uint64_t none = 0;
     VRCT::ClearBackground a;
     VRCT::DrawTexture b;
     VRCT::UpdateTexture c;
     VRCT::Screenshot d;
-    VRCT::DrawPolygon *e;
+    VRCT::DrawPolygon e;
+
+    // Variant(Variant &other);
+    ~Variant() {};
   } variant;
 
 private:
@@ -72,11 +81,7 @@ private:
 public:
   VRC() : type(Type::None), variant(Variant{.none = 0}) {};
 
-  ~VRC() {
-    if (type == Type::DrawPolygon) {
-      delete variant.e;
-    }
-  }
+  ~VRC() {}
 
   static VRC clear_background_cmd(Texture *dstTexture,
                                   VRCT::ClearBackground var) {
@@ -93,7 +98,7 @@ public:
   }
   static VRC draw_polygon_cmd(Texture *dstTexture, VRCT::DrawPolygon var) {
     return VRC(nullptr, Type::DrawPolygon,
-               Variant{.e = new VRCT::DrawPolygon(var)});
+               Variant{.e = VRCT::DrawPolygon(var)});
   }
 };
 

@@ -1,6 +1,7 @@
 
 #include "glad/glad.h"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include "opengl.hpp"
 #include <cmath>
 #include <ioilib/utils/panic.hpp>
@@ -24,6 +25,10 @@ GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  glGenVertexArrays(1, &mVAO);
+  glGenBuffers((sizeof(mBuffers.buffers) / sizeof(unsigned int)),
+               mBuffers.buffers);
 
   this->set_shader(this->default_shader());
 };
@@ -92,6 +97,7 @@ void GLRenderer::end_texture_render() {
 
 void GLRenderer::set_shader(Shader *shader) {
   this->mShader = reinterpret_cast<GLShader *>(shader);
+  this->update_shader_values();
 };
 void GLRenderer::reset_shader() { this->set_shader(default_shader()); };
 
@@ -101,6 +107,51 @@ void GLRenderer::clear_background(Color color) {
 };
 int64_t GLRenderer::fps() { return mFPS; };
 void GLRenderer::set_target_fps(int64_t fps) { mMaxTime = 1.0 / (double)fps; };
+
+void GLRenderer::update_shader_values() {
+#define PTR(x) (void *)x
+
+  glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
+
+  glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
+  glEnableVertexAttribArray(0);
+  glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
+                        PTR(offsetof(Vertex, color)));
+  glEnableVertexAttribArray(1);
+  glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
+                        PTR(offsetof(Vertex, tex_coord)));
+  glEnableVertexAttribArray(2);
+
+  auto placeholder =
+      glGetUniformBlockIndex(this->mShader->program, "UniformBufferObject");
+  if (placeholder != -1) {
+    glUniformBlockBinding(this->mShader->program, placeholder, 1);
+    glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                    &this->mProjectionMatrix);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    glBindBufferRange(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix, 0,
+                      sizeof(Matrix));
+  }
+  placeholder = glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO");
+  if (placeholder != -1) {
+    glUniformBlockBinding(this->mShader->program, placeholder, 2);
+    glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
+    glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
+                    &this->mProjectionMatrix);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+    glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
+                      sizeof(Matrix));
+  }
+
+  glUseProgram(this->mShader->program);
+  glUniform1i(0, 0);
+
+  glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&this->mProjectionMatrix);
+}
+
 Texture *GLRenderer::load_texture_from_image(Image image) {
   uint32_t imWidth = image.width();
   uint32_t imHeight = image.height();
@@ -122,7 +173,8 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
 
 void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
                               std::vector<uint16_t> indices) {
-  float dstWidth, dstHeight;
+  float dstWidth;
+  float dstHeight;
 
   if (mFramebuffers.size() >= 1) {
     auto fb = mFramebuffers[mFramebuffers.size() - 1];
@@ -132,13 +184,33 @@ void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
     dstWidth = (float)mWindow->width() / 2.0;
     dstHeight = (float)mWindow->height() / 2.0;
   }
-
-  glBegin(GL_TRIANGLES);
-
+  std::vector<float> vertices;
   for (auto vec : vecs) {
-    glColor3f(vec.color.r, vec.color.g, vec.color.b);
-    glVertex2f(vec.vec.x / dstWidth, vec.vec.y / dstHeight);
+    // xyz
+    vertices.push_back((vec.vec.x / dstWidth) - 1.0);
+    vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
+    vertices.push_back(0);
+    // rgba
+    vertices.push_back((vec.color.r / 255.0));
+    vertices.push_back((vec.color.g / 255.0));
+    vertices.push_back((vec.color.b / 255.0));
+    vertices.push_back((vec.color.a / 255.0));
+    // "tex coords"
+    vertices.push_back((vec.vec.x / dstWidth) - 1.0);
+    vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
   }
 
-  glEnd();
+  glBindVertexArray(mVAO);
+
+  glBindBuffer(GL_ARRAY_BUFFER, mBuffers.verts);
+  glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
+               vertices.data(), GL_STATIC_DRAW);
+
+  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mBuffers.indices);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(std::uint16_t),
+               indices.data(), GL_STATIC_DRAW);
+
+  update_shader_values();
+
+  glDrawElements(GL_TRIANGLES, vertices.size(), GL_UNSIGNED_SHORT, 0);
 };
