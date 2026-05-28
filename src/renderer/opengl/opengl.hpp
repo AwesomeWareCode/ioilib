@@ -119,23 +119,17 @@ class GLTexture : public Texture {
                               0.0, 0.0,  1.0, 0.0, // 3. column
                               0.0, 0.0,  0.0, 1.0};
 
-#ifndef IOILIB_WEB
-#define SHADER_TYPE unsigned int
-#else
-#define SHADER_TYPE JSObject
-#endif
-
-  SHADER_TYPE mVAO;
+  unsigned int mVAO;
   union {
     struct {
-      SHADER_TYPE pos;
-      SHADER_TYPE color;
-      SHADER_TYPE texCoord;
-      SHADER_TYPE verts;
-      SHADER_TYPE indices;
-      SHADER_TYPE matrix;
+      unsigned int pos;
+      unsigned int color;
+      unsigned int texCoord;
+      unsigned int verts;
+      unsigned int indices;
+      unsigned int matrix;
     };
-    SHADER_TYPE buffers[6];
+    unsigned int buffers[6];
   } mBuffers;
 
 public:
@@ -152,13 +146,7 @@ public:
   void copy_texture(Texture *dstImage, Vec2 source, Vec2 dest) override;
   Image to_image() override;
 
-  void setup_framebuffer() {
-#ifdef IOILIB_WEB
-    mFramebuffer = glCreateFramebuffer();
-#else
-    glGenFramebuffers(1, &mFramebuffer);
-#endif
-  };
+  void setup_framebuffer() { glGenFramebuffers(1, &mFramebuffer); };
   bool has_framebuffer() { return mFramebuffer != -1; }
   GLuint framebuffer() { return mFramebuffer; }
   void update_shader_values();

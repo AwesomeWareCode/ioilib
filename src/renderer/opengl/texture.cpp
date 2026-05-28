@@ -16,11 +16,8 @@ Texture *GLRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
                                            TextureFormat format) {
   GLuint id;
   unsigned char *data = (unsigned char *)malloc(length);
-#ifdef IOILIB_WEB
-  id = glCreateTexture();
-#else
+
   glGenTextures(1, &id);
-#endif
 
   glBindTexture(GL_TEXTURE_2D, id);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
@@ -225,21 +222,16 @@ Image GLTexture::to_image() {
 };
 
 void GLTexture::update_shader_values() {
-#ifdef IOILIB_WEB
-#define PTR(x) x
-#else
-#define PTR(x) (void *)x
-#endif
 
   glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
 
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);
   glEnableVertexAttribArray(0);
   glVertexAttribPointer(1, 4, GL_FLOAT, GL_FALSE, stride,
-                        PTR(offsetof(Vertex, color)));
+                        (void *)(offsetof(Vertex, color)));
   glEnableVertexAttribArray(1);
   glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, stride,
-                        PTR(offsetof(Vertex, tex_coord)));
+                        (void *)(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
 
   auto placeholder =
@@ -247,9 +239,7 @@ void GLTexture::update_shader_values() {
   if (placeholder != -1) {
     glUniformBlockBinding(this->mShader->program, placeholder, 1);
     glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
-#ifndef IOILIB_WEB
     glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
-#endif
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
                     &this->mProjectionMatrix);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
@@ -260,9 +250,7 @@ void GLTexture::update_shader_values() {
   if (placeholder != -1) {
     glUniformBlockBinding(this->mShader->program, placeholder, 2);
     glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
-#ifndef IOILIB_WEB
     glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
-#endif
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
                     &this->mProjectionMatrix);
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
@@ -275,12 +263,5 @@ void GLTexture::update_shader_values() {
 
   glUseProgram(this->mShader->program);
   glUniform1i(0, 0);
-
-#ifdef IOILIB_WEB
-  glUniformMatrix4fv(
-      glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO"), 1,
-      GL_FALSE, (float *)&this->mProjectionMatrix);
-#else
   glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&this->mProjectionMatrix);
-#endif
 }

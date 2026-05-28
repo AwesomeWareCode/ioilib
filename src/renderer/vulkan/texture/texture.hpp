@@ -17,7 +17,7 @@ private:
   VkPhysicalDeviceFeatures mSupportedFeatures;
   VkPhysicalDeviceProperties mProps;
 
-  Vertex mVerts[4] = {
+  std::vector<Vertex> mVerts = {
       Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
       Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
       Vertex(Vec3(0, 0, 0), Color::white(), Vec2(0, 0)),
@@ -123,6 +123,9 @@ public:
   void push_quads(VulkanRenderer *renderer, Renderer::TextureOptions opts,
                   VulkanTexture *dstImage);
   void draw_quads(VulkanRenderer *renderer);
+
+  void push_verts(VulkanRenderer *renderer, std::vector<Vertex> verts,
+                  std::vector<uint16_t> indices);
   void reset_quads();
 
   VkImageView image_view() { return mImageView; }

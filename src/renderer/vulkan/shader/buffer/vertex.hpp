@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../common/vertex.hpp"
+#include "../../../common/vertex.hpp"
 #include "buffer.hpp"
 #include <ioilib/types.hpp>
 
@@ -29,9 +29,6 @@ class VertexBuffer {
   VulkanRenderer *mRenderer = nullptr;
 
 public:
-  // const Vertex vertices[4096];
-  // const uint16_t indices[4096];
-
   Buffer *vertexBuffer = nullptr;
   Buffer *indexBuffer = nullptr;
 

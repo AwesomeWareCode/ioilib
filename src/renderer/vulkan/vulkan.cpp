@@ -27,7 +27,6 @@ VulkanRenderer::VulkanRenderer(WindowWithVulkanAndGL *win) {
 }
 
 void VulkanRenderer::init(size_t idx, bool *avail) {
-  this->mAvailPointer = avail;
   this->mSetup = VSetup::create(this, idx, avail);
   if (!*avail) {
     return;
@@ -83,8 +82,9 @@ void VulkanRenderer::init(size_t idx, bool *avail) {
 
   this->mFullySetup = true;
 
-  mFuckingFramebuffer = this->load_texture_blank(win->width(), win->height());
-  mFuckingFramebuffer->set_filter(TextureFilter::Point);
+  mDummyTexture = this->load_texture_blank(win->width(), win->height());
+  mDummyTexture->set_filter(TextureFilter::Point);
+  mDummyTexture->set_shader(default_shader());
 }
 
 VulkanRenderer::~VulkanRenderer() {

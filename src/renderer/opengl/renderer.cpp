@@ -200,6 +200,8 @@ void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
     vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
   }
 
+  glBindTexture(GL_TEXTURE_2D, -1);
+
   glBindVertexArray(mVAO);
 
   glBindBuffer(GL_ARRAY_BUFFER, mBuffers.verts);

@@ -1,6 +1,7 @@
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
 #include "../vkcmd.hpp"
+#include "ioilib/utils/print.hpp"
 #include <list>
 
 class draw_texture_state {
@@ -83,6 +84,70 @@ void VulkanRenderer::draw_texture_command_execute(
       state->curTexture = vtexture;
       state->textureBuffer.push_back(vtexture);
     }
+  }
+}
+
+void VulkanRenderer::draw_polygon_command_execute(
+    VRC cmd, struct draw_texture_state *state) {
+
+  println(
+      "WARNING: Shape drawing functions are currently known to be broken on "
+      "the vulkan backend. Set IOILIB_BACKEND to opengl");
+
+  auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
+
+  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mDummyTexture);
+
+  if (!state->curShader) {
+    state->curShader = vtexture->mShader;
+    set_shader_pipeline(vtexture->mShader);
+  }
+
+  if (!mPFNvkCmdBeginRenderingKHR) [[unlikely]] {
+    if (destImage != state->curDestTexture) {
+      flushRenderPass(this, state);
+    }
+  }
+
+  if (destImage != state->curDestTexture) {
+    flushRenderPass(this, state);
+
+    start_tex_render_pass(destImage);
+
+    state->inTextureDraw = true;
+
+    if (state->curDestTexture != destImage) {
+      state->curDestTexture = destImage;
+    }
+  }
+
+  if (state->curShader != vtexture->mShader) [[unlikely]] {
+    state->curShader = vtexture->mShader;
+    flushTextures(this, state);
+    set_shader_pipeline(vtexture->mShader);
+  }
+
+  float dstWidth = cmd.dstTexture->width() / 2.;
+  float dstHeight = cmd.dstTexture->height() / 2.;
+
+  std::vector<Vertex> vertices;
+  for (auto vec : *cmd.variant.e.vecs) {
+    auto placeholder = Vertex(
+        Vec3((vec.vec.x / dstWidth) - 1.0, ((vec.vec.y) / dstHeight) - 1.0, 0),
+        Color::white(), Vec2(0, 0)
+        //
+    );
+    placeholder.color.r = vec.color.r / 255.;
+    placeholder.color.g = vec.color.g / 255.;
+    placeholder.color.b = vec.color.b / 255.;
+    placeholder.color.a = vec.color.a / 255.;
+    vertices.push_back(placeholder);
+  }
+
+  vtexture->push_verts(this, vertices, *cmd.variant.e.indices);
+  if (vtexture != state->curTexture) {
+    state->curTexture = vtexture;
+    state->textureBuffer.push_back(vtexture);
   }
 }
 
