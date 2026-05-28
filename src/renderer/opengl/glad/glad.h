@@ -38,11 +38,8 @@ struct gladGLversionStruct {
 
 #include "glad_types.h"
 
-#ifdef IOILIB_WEB
-#include "glad_funcs_web.h"
-#else
 #include "glad_funcs_desktop.h"
-#endif
+
 #ifdef __cplusplus
 }
 #endif
