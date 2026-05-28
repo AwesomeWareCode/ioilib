@@ -38,7 +38,7 @@ class GLRenderer : public Renderer,
 
 public:
   GLRenderer(WindowWithGL *win, bool *avail);
-  ~GLRenderer();
+  ~GLRenderer() override;
 
   void begin_rendering() override;
   void end_rendering() override;
@@ -68,6 +68,9 @@ public:
   };
 
   void screenshot(void (*)(Image *)) override {};
+
+  void draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
+                    std::vector<uint16_t> indices) override;
 };
 
 class GLTexture : public Texture {

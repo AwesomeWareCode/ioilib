@@ -2,19 +2,19 @@
 #include "ioilib/utils/print.hpp"
 #include "window.hpp"
 
-bool X11Window::is_fullscreen() { panic("unimplemented"); };
-bool X11Window::is_hidden() { panic("unimplemented"); };
-bool X11Window::is_minimized() { panic("unimplemented"); };
-bool X11Window::is_maximized() { panic("unimplemented"); };
-void X11Window::toggle_fullscreen() { panic("unimplemented"); };
-void X11Window::toggle_borderless_windowed() { panic("unimplemented"); };
-void X11Window::maximize() { panic("unimplemented"); };
-void X11Window::minimize() { panic("unimplemented"); };
-void X11Window::restore() { panic("unimplemented"); };
-void X11Window::set_window_icon(Image image) { panic("unimplemented"); };
-void X11Window::set_window_title(std::string title) { panic("unimplemented"); };
-
-
+bool X11Window::is_fullscreen() { println("unimplemented"); };
+bool X11Window::is_hidden() { println("unimplemented"); };
+bool X11Window::is_minimized() { println("unimplemented"); };
+bool X11Window::is_maximized() { println("unimplemented"); };
+void X11Window::toggle_fullscreen() { println("unimplemented"); };
+void X11Window::toggle_borderless_windowed() { println("unimplemented"); };
+void X11Window::maximize() { println("unimplemented"); };
+void X11Window::minimize() { println("unimplemented"); };
+void X11Window::restore() { println("unimplemented"); };
+void X11Window::set_window_icon(Image image) { println("unimplemented"); };
+void X11Window::set_window_title(std::string title) {
+  println("unimplemented");
+};
 
 void X11Window::take_screenshot(std::string fileName) {
   panic("unimplemented");

@@ -24,6 +24,8 @@ GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+  this->set_shader(this->default_shader());
 };
 GLRenderer::~GLRenderer() {
   /* The window and the shader have a seperate lifetime so we don't delete them
@@ -116,4 +118,27 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
   tex->update_shader_values();
 
   return tex;
+};
+
+void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
+                              std::vector<uint16_t> indices) {
+  float dstWidth, dstHeight;
+
+  if (mFramebuffers.size() >= 1) {
+    auto fb = mFramebuffers[mFramebuffers.size() - 1];
+    dstWidth = (float)fb->width() / 2.0;
+    dstHeight = (float)fb->height() / 2.0;
+  } else {
+    dstWidth = (float)mWindow->width() / 2.0;
+    dstHeight = (float)mWindow->height() / 2.0;
+  }
+
+  glBegin(GL_TRIANGLES);
+
+  for (auto vec : vecs) {
+    glColor3f(vec.color.r, vec.color.g, vec.color.b);
+    glVertex2f(vec.vec.x / dstWidth, vec.vec.y / dstHeight);
+  }
+
+  glEnd();
 };

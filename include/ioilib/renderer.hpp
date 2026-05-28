@@ -6,6 +6,8 @@
 
 class Renderer {
 public:
+  virtual ~Renderer() {};
+
   /// Begin the process of rendering to the window.
   virtual void begin_rendering() = 0;
   /// End the process of rendering to the window.
@@ -87,6 +89,20 @@ public:
   /// Take a screenshot of the renderer and execute the function with the
   /// resulting Image as an argument.
   virtual void screenshot(void (*)(Image *)) = 0;
+
+  IOILIB_EXPORT void draw_line(Vec2 from, Vec2 to, Color color);
+  IOILIB_EXPORT void draw_circle(Vec2 point, float radius, Color color);
+  IOILIB_EXPORT void draw_rectangle(Rectangle bounds, Color color);
+  IOILIB_EXPORT void draw_triangle(Vec2 point_a, Vec2 point_b, Vec2 point_c,
+                                   Color color);
+
+  struct PolygonDrawPoint {
+    Vec2 vec;
+    Color color;
+  };
+
+  virtual void draw_polygon(std::vector<PolygonDrawPoint> vecs,
+                            std::vector<uint16_t> indices) = 0;
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation

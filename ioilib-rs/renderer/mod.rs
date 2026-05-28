@@ -4,8 +4,8 @@ use crate::{
     gen_wrapper,
     shader::{Shader, il_shader},
     types::{
-        Color, Font, Image, Rectangle, Texture, TextureFormat, il_color, il_font, il_image,
-        il_rectangle, il_texture,
+        Color, Font, Image, Rectangle, Texture, TextureFormat, Vec2, il_color, il_font, il_image,
+        il_rectangle, il_texture, il_vec2,
     },
 };
 
@@ -14,6 +14,12 @@ gen_wrapper!(
     il_texture_options,
     TextureOptions,
     "Options that can be passed to the texture when drawing it"
+);
+
+gen_wrapper!(
+    il_polygon_draw_point,
+    PolygonDrawPoint,
+    "polygon draw point"
 );
 
 /*
@@ -248,6 +254,70 @@ impl Renderer {
         }
         unsafe {
             il_renderer_screenshot(self.0, func);
+        }
+    }
+
+    pub fn draw_line(&self, from: Vec2, to: Vec2, color: Color) {
+        unsafe extern "C" {
+            fn il_renderer_draw_line(v: il_renderer, from: il_vec2, to: il_vec2, color: il_color);
+        }
+        unsafe {
+            il_renderer_draw_line(self.0, from.0, to.0, color.0);
+        }
+    }
+    pub fn draw_circle(&self, point: Vec2, radius: f32, color: Color) {
+        unsafe extern "C" {
+            fn il_renderer_draw_circle(
+                v: il_renderer,
+                point: il_vec2,
+                radius: f32,
+                color: il_color,
+            );
+        }
+        unsafe {
+            il_renderer_draw_circle(self.0, point.0, radius, color.0);
+        }
+    }
+    pub fn draw_rectangle(&self, bounds: Rectangle, color: Color) {
+        unsafe extern "C" {
+            fn il_renderer_draw_rectangle(v: il_renderer, bounds: il_rectangle, color: il_color);
+        }
+        unsafe {
+            il_renderer_draw_rectangle(self.0, bounds.0, color.0);
+        }
+    }
+    pub fn draw_triangle(&self, point_a: Vec2, point_b: Vec2, point_c: Vec2, color: Color) {
+        unsafe extern "C" {
+            fn il_renderer_draw_triangle(
+                v: il_renderer,
+                point_a: il_vec2,
+                point_b: il_vec2,
+                point_c: il_vec2,
+                color: il_color,
+            );
+        }
+        unsafe {
+            il_renderer_draw_triangle(self.0, point_a.0, point_b.0, point_c.0, color.0);
+        }
+    }
+    pub fn draw_polygon(&self, vecs: Vec<PolygonDrawPoint>, mut indices: Vec<u16>) {
+        unsafe extern "C" {
+            fn il_renderer_draw_polygon(
+                v: il_renderer,
+                vecs: *mut il_polygon_draw_point,
+                vecs_len: usize,
+                indices: *mut u16,
+                indices_len: usize,
+            );
+        }
+        unsafe {
+            il_renderer_draw_polygon(
+                self.0,
+                vecs.iter().map(|f| f.0).collect::<Vec<_>>().as_mut_ptr(),
+                vecs.len(),
+                indices.as_mut_ptr(),
+                indices.len(),
+            );
         }
     }
 }

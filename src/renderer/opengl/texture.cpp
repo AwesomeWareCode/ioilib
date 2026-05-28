@@ -33,17 +33,9 @@ Texture *GLRenderer::load_texture_blank_ex(uint32_t width, uint32_t height,
 
   auto t = new GLTexture(id, width, height, data, length);
 
-#ifdef IOILIB_WEB
-  t->mVAO = glCreateVertexArray();
-  for (int i = 0; i < (sizeof(t->mBuffers.buffers) / sizeof(unsigned int));
-       i++) {
-    t->mBuffers.buffers[i] = glCreateBuffer();
-  }
-#else
   glGenVertexArrays(1, &t->mVAO);
   glGenBuffers((sizeof(t->mBuffers.buffers) / sizeof(unsigned int)),
                t->mBuffers.buffers);
-#endif
 
   t->set_shader(default_shader());
 

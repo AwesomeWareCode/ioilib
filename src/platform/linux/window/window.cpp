@@ -12,7 +12,7 @@ Window *WindowBuilder::build(std::string title) {
   xkb_library_setup();
 
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));
-  if (getenv("WAYLAND_DISPLAY") || env == "wayland") {
+  if ((getenv("WAYLAND_DISPLAY") || env == "wayland") && !getenv("FORCE_X11")) {
   setup_wayland:
     WINDOW_BACKEND = WIN_BACKEND_WAYLAND;
     setup_wayland_func_table();

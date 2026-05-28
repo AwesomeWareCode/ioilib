@@ -11,8 +11,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
-#include <vector>
 #include <mutex>
+#include <vector>
 
 #define MAX_FRAMES_IN_FLIGHT 4
 
@@ -114,7 +114,7 @@ class VulkanRenderer : public Renderer,
 
 public:
   VulkanRenderer(WindowWithVulkanAndGL *win);
-  ~VulkanRenderer();
+  ~VulkanRenderer() override;
 
   void init(size_t idx, bool *avail);
   uint32_t find_mem_type(uint32_t typeFilter, VkMemoryPropertyFlags properties);
@@ -188,6 +188,9 @@ public:
   size_t gpu_num() override;
 
   void screenshot(void (*)(Image *)) override;
+
+  void draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
+                    std::vector<uint16_t> indices) override;
 };
 
 class HasVulkanRenderer {

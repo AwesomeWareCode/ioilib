@@ -10,6 +10,8 @@
 #include <vector>
 
 class Vec2 {
+  Vec2() {};
+
 public:
   float x; // Vector x component
   float y; // Vector y component
