@@ -1,3 +1,4 @@
+#include "../texture/texture.hpp"
 #include "../vulkan.hpp"
 #include "vkcmd.hpp"
 
@@ -7,6 +8,7 @@ void deleteDrawTextureState(class draw_texture_state *);
 void VulkanRenderer::execute_draw_commands() {
   auto drawTexState = create_draw_texture_state();
   bool updateTextureMissed = false;
+  bool doingPolyDraw = false;
 
   mCommandBufferMutex.lock();
   for (VRC cmd : mCommands) {
@@ -21,6 +23,10 @@ void VulkanRenderer::execute_draw_commands() {
     }
     case VRC::Type::Screenshot: {
       screenshot_command_execute(cmd);
+      break;
+    }
+    case VRC::Type::DrawPolygon: {
+      draw_polygon_command_execute(cmd, drawTexState);
       break;
     }
     default: {

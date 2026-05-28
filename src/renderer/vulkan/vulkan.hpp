@@ -31,8 +31,6 @@ class VulkanRenderer : public Renderer,
   Swapchain *mSwapchain = nullptr;
   Shader *mShader = nullptr;
 
-  Texture *mFuckingFramebuffer = nullptr;
-
   bool mFullySetup = false;
   bool mInCommandBuffer = false;
 
@@ -78,10 +76,10 @@ class VulkanRenderer : public Renderer,
 
   VkFramebuffer mRenderPassFramebuffer;
 
+  Texture *mDummyTexture;
+
   int mKnownWidth = 0;
   int mKnownHeight = 0;
-
-  bool *mAvailPointer;
 
   void resize();
   void execute_draw_commands();
@@ -97,6 +95,7 @@ class VulkanRenderer : public Renderer,
   void update_texture_command_execute(VRC cmd);
   void screenshot_command_execute(VRC cmd);
   void image_copy_command_execute();
+  void draw_polygon_command_execute(VRC cmd, struct draw_texture_state *state);
 
   Texture *internal_load_texture_blank(uint32_t width, uint32_t height,
                                        uint32_t length, VkFormat format);

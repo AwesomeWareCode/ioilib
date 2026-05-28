@@ -169,7 +169,8 @@ void VulkanRenderer::draw_texture_opt(TextureOptions options) {
 void VulkanRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
                                   std::vector<uint16_t> indices) {
   mCommandBufferMutex.lock();
-  mCommands.push_back(VRC::draw_polygon_cmd(mSelTex, VRCT::DrawPolygon(vecs)));
+  mCommands.push_back(
+      VRC::draw_polygon_cmd(mSelTex, VRCT::DrawPolygon(vecs, indices)));
   mCommandBufferMutex.unlock();
 };
 

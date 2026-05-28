@@ -38,12 +38,20 @@ public:
   class DrawPolygon {
 
   public:
-    std::vector<Renderer::PolygonDrawPoint> *vecs;
-    DrawPolygon(std::vector<Renderer::PolygonDrawPoint> vecs)
-        : vecs(new std::vector<Renderer::PolygonDrawPoint>(vecs)) {};
+    std::vector<Renderer::PolygonDrawPoint> *vecs = nullptr;
+    std::vector<uint16_t> *indices = nullptr;
+    DrawPolygon(std::vector<Renderer::PolygonDrawPoint> vecs,
+                std::vector<uint16_t> indices)
+        : vecs(new std::vector<Renderer::PolygonDrawPoint>(vecs)),
+          indices(new std::vector<uint16_t>(indices)) {};
     ~DrawPolygon() {
       if (vecs) {
-        delete vecs;
+        // delete vecs;
+        // vecs = nullptr;
+      }
+      if (indices) {
+        // delete indices;
+        // indices = nullptr;
       }
     }
   };
@@ -97,7 +105,7 @@ public:
     return VRC(nullptr, Type::Screenshot, Variant{.d = var});
   }
   static VRC draw_polygon_cmd(Texture *dstTexture, VRCT::DrawPolygon var) {
-    return VRC(nullptr, Type::DrawPolygon,
+    return VRC(dstTexture, Type::DrawPolygon,
                Variant{.e = VRCT::DrawPolygon(var)});
   }
 };
