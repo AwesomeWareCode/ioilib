@@ -123,7 +123,7 @@ public:
   virtual bool is_key_released(KeyboardKey key) = 0;
 
   /// Get the gamepads currently connected to the system.
-  IOILIB_EXPORT std::vector<Gamepad> gamepads();
+  IOILIB_EXPORT std::vector<Gamepad *> gamepads();
 
   /// Is this mouse button pressed?
   virtual bool is_mouse_button_pressed(MouseButton button) = 0;

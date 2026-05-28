@@ -71,7 +71,7 @@ void il_window_gamepads(il_window v, il_gamepad *gamepads) {
   auto g = v->gamepads();
   int i = 0;
   for (auto gamepad : g) {
-    gamepads[i] = new Gamepad(gamepad);
+    gamepads[i] = gamepad;
     if (++i >= 255) {
       break;
     }

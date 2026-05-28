@@ -62,21 +62,21 @@ void Window::gamepad_state_update() {
 #endif
 }
 
-std::vector<Gamepad> Window::gamepads() {
-  std::vector<Gamepad> gamepads;
+std::vector<Gamepad *> Window::gamepads() {
+  std::vector<Gamepad *> gamepads;
 #ifndef IOILIB_WEB
   if (!mGamepadsSupported) {
-    return std::vector<Gamepad>();
+    return std::vector<Gamepad *>();
   }
   size_t len;
   auto raw_gamepads = gilrs_get_gamepads(mGamepadState, &len);
   if (raw_gamepads == nullptr) {
-    return std::vector<Gamepad>();
+    return std::vector<Gamepad *>();
   }
   for (int i = 0; i < len; i++) {
-    Gamepad g;
-    g.mPrivate = raw_gamepads[i];
-    g.mGilrsState = this->mGamepadState;
+    Gamepad *g = new Gamepad();
+    g->mPrivate = raw_gamepads[i];
+    g->mGilrsState = this->mGamepadState;
     gamepads.push_back(g);
   }
   gilrs_free(raw_gamepads);
@@ -133,3 +133,8 @@ void Gamepad::set_vibration(float weak, float strong, uint32_t ms) {
   return gilrs_gamepad_set_vibration(mGilrsState, mPrivate, weak, strong, ms);
 #endif
 };
+
+Gamepad::~Gamepad() {
+  if (mPrivate)
+    gilrs_free(mPrivate);
+}

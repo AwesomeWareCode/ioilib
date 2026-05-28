@@ -1,8 +1,4 @@
-use std::{
-    ffi::CString,
-    os::raw::{c_char},
-    ptr::null_mut,
-};
+use std::{ffi::CString, os::raw::c_char, ptr::null_mut};
 
 use gilrs::{
     Axis, Button, GamepadId, Gilrs,
@@ -22,8 +18,8 @@ struct GamepadState {
     gamepad_axis_states: hashbrown::HashMap<GamepadId, hashbrown::HashMap<Axis, f32>>,
 }
 struct GamepadInner {
-    id: &'static mut GamepadId,
-    gamepad: &'static mut Gamepad<'static>,
+    id: GamepadId,
+    gamepad: Gamepad<'static>,
 }
 
 #[repr(C)]
@@ -137,8 +133,8 @@ extern "C" fn gilrs_get_gamepads(
         .gamepads()
         .map(|f| {
             Box::leak(Box::new(GamepadInner {
-                id: Box::leak(Box::new(f.0)),
-                gamepad: Box::leak(Box::new(f.1)),
+                id: f.0,
+                gamepad: f.1,
             })) as *mut GamepadInner
         })
         .collect::<Vec<_>>();
@@ -168,7 +164,7 @@ extern "C" fn gilrs_gamepad_name(inner: *mut GamepadInner, out: *mut c_char, len
     assert!(inner.is_aligned());
     let inner = unsafe { inner.as_mut() }.unwrap();
 
-    let st = Box::leak(Box::new(CString::new(inner.gamepad.name()).unwrap()));
+    let st = CString::new(inner.gamepad.name()).unwrap();
 
     unsafe { out.copy_from_nonoverlapping(st.as_ptr(), len) };
 }
@@ -210,7 +206,7 @@ extern "C" fn gilrs_gamepad_is_button_pressed(
         _ => Button::Unknown,
     };
 
-    if let Some(gamepad_state) = state.gamepad_states.get(inner.id) {
+    if let Some(gamepad_state) = state.gamepad_states.get(&inner.id) {
         if let Some(btn_state) = gamepad_state.get(&btn) {
             return (*btn_state & GAMEPAD_BUTTON_STATE_PRESSED) == GAMEPAD_BUTTON_STATE_PRESSED;
         }
@@ -256,7 +252,7 @@ extern "C" fn gilrs_gamepad_is_button_down(
         _ => Button::Unknown,
     };
 
-    if let Some(gamepad_state) = state.gamepad_states.get(inner.id) {
+    if let Some(gamepad_state) = state.gamepad_states.get(&inner.id) {
         if let Some(btn_state) = gamepad_state.get(&btn) {
             return ((*btn_state & GAMEPAD_BUTTON_STATE_PRESSED) == GAMEPAD_BUTTON_STATE_PRESSED)
                 || (*btn_state & GAMEPAD_BUTTON_STATE_DOWN) == GAMEPAD_BUTTON_STATE_DOWN;
@@ -300,7 +296,7 @@ extern "C" fn gilrs_gamepad_is_button_released(
         _ => Button::Unknown,
     };
 
-    if let Some(gamepad_state) = state.gamepad_states.get(inner.id) {
+    if let Some(gamepad_state) = state.gamepad_states.get(&inner.id) {
         if let Some(btn_state) = gamepad_state.get(&btn) {
             return (*btn_state & GAMEPAD_BUTTON_STATE_RELEASED) == GAMEPAD_BUTTON_STATE_RELEASED;
         }
@@ -332,7 +328,7 @@ extern "C" fn gilrs_gamepad_axis_movement(
         GamepadAxis::DPadY => Axis::DPadY,
         GamepadAxis::Unknown => Axis::Unknown,
     };
-    if let Some(axis_state) = state.gamepad_axis_states.get(inner.id) {
+    if let Some(axis_state) = state.gamepad_axis_states.get(&inner.id) {
         if let Some(ax_state) = axis_state.get(&ax) {
             return *ax_state;
         }
@@ -379,7 +375,7 @@ extern "C" fn gilrs_gamepad_set_vibration(
                 },
                 ..Default::default()
             })
-            .add_gamepad(inner.gamepad)
+            .add_gamepad(&inner.gamepad)
             .finish(&mut state.gilrs)
             .unwrap();
         effect.play().unwrap();

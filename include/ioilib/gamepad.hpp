@@ -1,9 +1,9 @@
 #pragma once
 
 // gamepad button
+#include "types.hpp"
 #include <cstdint>
 #include <string>
-#include "types.hpp"
 
 enum class GamepadButton : uint8_t {
   South = 1,
@@ -47,6 +47,8 @@ class Gamepad {
   friend class Window;
 
 public:
+  IOILIB_EXPORT ~Gamepad();
+
   /// Checks if a gamepad is connected
   IOILIB_EXPORT bool is_connected();
   /// Gets the name of this gamepad.
