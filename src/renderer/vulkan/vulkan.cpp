@@ -84,6 +84,7 @@ void VulkanRenderer::init(size_t idx, bool *avail) {
 
   mDummyTexture = this->load_texture_blank(win->width(), win->height());
   mDummyTexture->set_filter(TextureFilter::Point);
+  mDummyTexture->set_shader(default_shader());
 }
 
 VulkanRenderer::~VulkanRenderer() {

@@ -108,9 +108,6 @@ class VulkanRenderer : public Renderer,
   friend class VulkanTexture;
   friend class VulkanShader;
 
-  friend void flushTexturesDynamic(VulkanRenderer *renderer,
-                                   draw_texture_state *state);
-
 public:
   VulkanRenderer(WindowWithVulkanAndGL *win);
   ~VulkanRenderer() override;

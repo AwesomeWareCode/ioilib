@@ -594,6 +594,7 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
 void VulkanTexture::push_verts(VulkanRenderer *renderer,
                                std::vector<Vertex> verts,
                                std::vector<uint16_t> indices) {
+
   if (mIndCursor < mIndices.size()) {
     std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
     mIndCursor += indices.size();
@@ -601,10 +602,10 @@ void VulkanTexture::push_verts(VulkanRenderer *renderer,
     panic("Renderer ran out of indices space. Most likely, one texture was "
           "drawn too many times (the limit is 2048).");
   }
+
   if (mVertCursor < mVertices.size()) {
-    std::copy(verts.data(), verts.data() + (verts.size() * sizeof(Vertex)),
-              mVertices.begin() + mVertCursor);
-    mVertCursor += verts.size();
+    std::copy(verts.begin(), verts.end(), mVertices.begin() + mVertCursor);
+    mVertCursor += indices.size();
     mVertIndex += indices.size();
   } else [[unlikely]] {
     panic("Renderer ran out of vertices space. Most likely, one texture was "

@@ -122,9 +122,10 @@ public:
 
   void push_quads(VulkanRenderer *renderer, Renderer::TextureOptions opts,
                   VulkanTexture *dstImage);
-  void push_verts(VulkanRenderer *renderer, std::vector<Vertex> vertices,
-                  std::vector<uint16_t> quads);
   void draw_quads(VulkanRenderer *renderer);
+
+  void push_verts(VulkanRenderer *renderer, std::vector<Vertex> verts,
+                  std::vector<uint16_t> indices);
   void reset_quads();
 
   VkImageView image_view() { return mImageView; }

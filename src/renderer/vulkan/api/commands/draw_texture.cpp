@@ -1,6 +1,7 @@
 #include "../../texture/texture.hpp"
 #include "../../vulkan.hpp"
 #include "../vkcmd.hpp"
+#include "ioilib/utils/print.hpp"
 #include <list>
 
 class draw_texture_state {
@@ -104,9 +105,6 @@ void VulkanRenderer::draw_polygon_command_execute(
     }
   }
 
-  float dstWidth = cmd.dstTexture->width() / 2.;
-  float dstHeight = cmd.dstTexture->height() / 2.;
-
   if (destImage != state->curDestTexture) {
     flushRenderPass(this, state);
 
@@ -125,17 +123,24 @@ void VulkanRenderer::draw_polygon_command_execute(
     set_shader_pipeline(vtexture->mShader);
   }
 
+  float dstWidth = cmd.dstTexture->width() / 2.;
+  float dstHeight = cmd.dstTexture->height() / 2.;
+
   std::vector<Vertex> vertices;
   for (auto vec : *cmd.variant.e.vecs) {
-    vertices.push_back(Vertex(
+    auto placeholder = Vertex(
         Vec3((vec.vec.x / dstWidth) - 1.0, ((vec.vec.y) / dstHeight) - 1.0, 0),
-        vec.color, Vec2(0, 0)
+        Color::white(), Vec2(0, 0)
         //
-        ));
+    );
+    placeholder.color.r = vec.color.r / 255.;
+    placeholder.color.g = vec.color.g / 255.;
+    placeholder.color.b = vec.color.b / 255.;
+    placeholder.color.a = vec.color.a / 255.;
+    vertices.push_back(placeholder);
   }
 
   vtexture->push_verts(this, vertices, *cmd.variant.e.indices);
-
   if (vtexture != state->curTexture) {
     state->curTexture = vtexture;
     state->textureBuffer.push_back(vtexture);
