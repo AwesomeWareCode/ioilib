@@ -1,4 +1,5 @@
-Copyright © 2025 AwesomeSoft All Rights Reserved
+Copyright © 2025-2026 AwesomeSoft All Rights Reserved
+Copyright © 2025-2026 Gavin Parker All Rights Reserved
 
 Libraries used directly\* by the code are licensed as follows.
 
