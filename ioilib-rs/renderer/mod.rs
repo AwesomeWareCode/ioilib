@@ -54,7 +54,7 @@ impl Renderer {
         }
     }
     /// Begin the process of rendering to an off-screen texture.
-    pub fn begin_texture_render(&self, target: Texture) {
+    pub fn begin_texture_render(&self, target: &Texture) {
         unsafe extern "C" {
             fn il_renderer_begin_texture_render(v: il_renderer, target: il_texture);
         }
@@ -169,7 +169,7 @@ impl Renderer {
         }
     }
     /// Draw the given texture to the screen (standard version).
-    pub fn draw_texture(&self, texture: Texture, source: Rectangle, dest: Rectangle, tint: Color) {
+    pub fn draw_texture(&self, texture: &Texture, source: Rectangle, dest: Rectangle, tint: Color) {
         unsafe extern "C" {
             fn il_renderer_draw_texture(
                 v: il_renderer,

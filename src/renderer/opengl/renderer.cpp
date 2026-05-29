@@ -102,7 +102,7 @@ void GLRenderer::set_shader(Shader *shader) {
 void GLRenderer::reset_shader() { this->set_shader(default_shader()); };
 
 void GLRenderer::clear_background(Color color) {
-  glClearColor(color.r / 255., color.g / 255., color.b / 255., color.a / 255.);
+  glClearColor(color.r / 255., color.b / 255., color.g / 255., color.a / 255.);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 };
 int64_t GLRenderer::fps() { return mFPS; };
@@ -191,9 +191,9 @@ void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
     vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
     vertices.push_back(0);
     // rgba
+    vertices.push_back((vec.color.b / 255.0));
     vertices.push_back((vec.color.r / 255.0));
     vertices.push_back((vec.color.g / 255.0));
-    vertices.push_back((vec.color.b / 255.0));
     vertices.push_back((vec.color.a / 255.0));
     // "tex coords"
     vertices.push_back((vec.vec.x / dstWidth) - 1.0);
