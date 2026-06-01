@@ -22,7 +22,13 @@ bool load_vulkan_functions(VkInstance inst) {
   void *lib = dlopen("libvulkan.so", RTLD_LAZY | RTLD_GLOBAL);
 #endif
   if (!lib) {
-    return false;
+  #ifdef __linux__
+      lib = dlopen("libvulkan.so.1", RTLD_LAZY | RTLD_GLOBAL);
+      if(!lib)
+ #endif
+  {
+      return false;
+  }
   }
 
 #ifdef _WIN32

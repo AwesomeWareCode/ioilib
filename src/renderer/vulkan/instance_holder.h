@@ -5,7 +5,8 @@
 extern "C" {
 #endif
 
-#include <vulkan/vulkan_core.h>
+#include "include/vulkan/vulkan_core.h"
+#include <stdbool.h>
 
 typedef struct rs_vkInstanceHolder *vkInstanceHolder;
  vkInstanceHolder new_instance_holder(VkAllocationCallbacks *, bool);

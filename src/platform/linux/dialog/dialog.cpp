@@ -4,6 +4,8 @@
 
 char absolute_fullback[255] = "Not yet known at this stage! (use a debugger)";
 
+static bool createdWindowOnce = false;
+
 Dialog Dialog::create() {
   /*
    * If a dialog box is created before a window is built (not an invalid use
@@ -15,10 +17,15 @@ Dialog Dialog::create() {
    * ...meh. Creating/deleting a window here is also not an invalid use case,
    * so... fuck it we'll just create it here.
    *
+   * note that we also might panic inside WindowBuilder, so we have this guard to make sure it doesn't loop infinitely.
+   *
    * TODO(IOI_XD): Maybe find out how to fix this properly.
    */
-  auto w = WindowBuilder().build("");
-  delete w;
+  if(!createdWindowOnce){
+    createdWindowOnce = true;
+    auto w = WindowBuilder().build("");
+    delete w;
+  }
 
   auto msg = Dialog();
   msg.mPrivate = nullptr;

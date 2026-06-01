@@ -1,6 +1,6 @@
+#if defined(IOILIB_DEBUG) && defined(HAS_XCB)
 #include <EGL/egl.h>
 #include <dlfcn.h>
-#ifdef IOILIB_DEBUG
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"

@@ -28,17 +28,28 @@ pub extern "C" fn new_instance_holder(
 ) -> *mut VkInstanceHolder {
     let allocator = unsafe { allocator.as_ref() };
 
-    #[cfg(not(target_os = "windows"))]
-    #[cfg(not(target_os = "macos"))]
-    let loader = unsafe { LibloadingLoader::new("libvulkan.so") };
     #[cfg(target_os = "windows")]
     let loader = unsafe { LibloadingLoader::new("vulkan-1.dll") };
     #[cfg(target_os = "macos")]
     let loader = unsafe { LibloadingLoader::new("libvulkan.dylib") };
+    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(target_os = "macos"))]
+    let mut loader = unsafe { LibloadingLoader::new("libvulkan.so") };
+    // some linux distros have it as libvulkan.so.1
+    #[cfg(not(target_os = "windows"))]
+    #[cfg(not(target_os = "macos"))]
+    if let Err(err) = loader {
+        println!(
+            "Error loading libvulkan.so! {:?}. Trying libvulkan.so.1",
+            err
+        );
+        loader = unsafe { LibloadingLoader::new("libvulkan.so.1") };
+    }
 
     let loader = match loader {
         Ok(a) => a,
-        Err(_) => {
+        Err(err) => {
+            println!("Error loading Vulkan! {:?}. Returning null.", err);
             return null_mut();
         }
     };
