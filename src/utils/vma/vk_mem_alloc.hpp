@@ -131,7 +131,7 @@ extern "C" {
 #endif
 
 #if !defined(VULKAN_H_)
-#include <vulkan/vulkan.h>
+#include "../../renderer/vulkan/include/vulkan/vulkan.h"
 #endif
 
 #if !defined(VMA_VULKAN_VERSION)

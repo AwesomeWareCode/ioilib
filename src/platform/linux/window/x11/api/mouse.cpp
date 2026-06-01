@@ -1,4 +1,5 @@
-#ifdef IOILIB_DEBUG
+#if defined(IOILIB_DEBUG) && defined(HAS_XCB)
+
 #include "../window.hpp"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"

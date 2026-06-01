@@ -36,13 +36,17 @@ Window *WindowBuilder::build(std::string title) {
      * However, uh...I don't wanna provide forward facing support for a backend
      * I don't wanna finish. So we only do this for debug builds.
      */
-#ifdef IOILIB_DEBUG
+#if defined(IOILIB_DEBUG) and defined(HAS_XCB)
     WINDOW_BACKEND = WIN_BACKEND_X11;
     auto win = new X11Window(title, mFlags, mWidth, mHeight);
     win->internal_gamepad_setup();
     return win;
 #else
-    panic("{} does not support X11/XLibre. Please either switch to a Wayland "
+    panic("{} does not support X11/XLibre. "
+#if defined(IOILIB_DEBUG) and !defined(HAS_XCB)
+        "(and this debug build doesn't support it because the machine compiling it doesn't have the xcb devel libraries) "
+#endif
+        "Please either switch to a Wayland "
           "compositor, launch a Wayland compositor in a window by executing it "
           "from the terminal, or play the game under Wine/Proton.",
           title.c_str());
