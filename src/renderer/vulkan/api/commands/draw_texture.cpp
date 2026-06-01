@@ -90,6 +90,10 @@ void VulkanRenderer::draw_texture_command_execute(
 void VulkanRenderer::draw_polygon_command_execute(
     VRC cmd, struct draw_texture_state *state) {
 
+  println("[WARNING] Polygon drawing known to be broken on vulkan backend. If "
+          "you want to draw shapes, maunally set IOILIB_BACKEND to opengl "
+          "(where it's also broken...)");
+
   auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mDummyTexture);
@@ -144,7 +148,6 @@ void VulkanRenderer::draw_polygon_command_execute(
   vtexture->push_verts(this, vertices, *cmd.variant.e.indices);
   if (vtexture != state->curTexture) {
     state->curTexture = vtexture;
-    println("h");
     state->textureBuffer.push_back(vtexture);
     flushTextures(this, state);
   }
