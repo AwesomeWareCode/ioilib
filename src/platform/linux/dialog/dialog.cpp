@@ -2,7 +2,7 @@
 #include "ioilib/window.hpp"
 #include <cstring>
 
-char absolute_fullback[255] = "Not yet known at this stage! (use a debugger)";
+char absolute_fullback[2048] = "Not yet known at this stage! (use a debugger)";
 
 static bool createdWindowOnce = false;
 
@@ -17,11 +17,12 @@ Dialog Dialog::create() {
    * ...meh. Creating/deleting a window here is also not an invalid use case,
    * so... fuck it we'll just create it here.
    *
-   * note that we also might panic inside WindowBuilder, so we have this guard to make sure it doesn't loop infinitely.
+   * note that we also might panic inside WindowBuilder, so we have this guard
+   * to make sure it doesn't loop infinitely.
    *
    * TODO(IOI_XD): Maybe find out how to fix this properly.
    */
-  if(!createdWindowOnce){
+  if (!createdWindowOnce) {
     createdWindowOnce = true;
     auto w = WindowBuilder().build("");
     delete w;
@@ -56,7 +57,8 @@ Dialog Dialog::create() {
 };
 
 void Dialog::show(std::string str) {
-  strncpy(absolute_fullback, str.c_str(), 254);
+  memset(absolute_fullback, 0, 2048);
+  strncpy(absolute_fullback, str.c_str(), 2048 - 1);
 
   this->mPrivate->show_window(str);
 };

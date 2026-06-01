@@ -97,7 +97,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   VmaAllocation alloc;
 
   uint8_t *imageData = (uint8_t *)malloc(length);
-  memset(imageData, 0, length);
+  memset(imageData, 255, length);
 
   mTextureLoadMutex.lock();
   VK_CMD(vmaCreateImage(mAllocator, &imgInfo, &allocInfo, &vk_img, &alloc,
@@ -651,7 +651,7 @@ void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
   //           mBufferIndex);
   // }
 }
-void VulkanTexture::reset_quads() {
+void VulkanTexture::reset_verts() {
   mVertCursor = 0;
   mIndCursor = 0;
   mVertIndex = 0;

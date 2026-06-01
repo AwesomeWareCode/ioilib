@@ -164,6 +164,7 @@ bool QTUI::load() {
 }
 
 void QTUI::show_window(std::string str) {
+  println("{}", str.size());
   mPrivate->mQMessageBoxSetText(
       mPrivate->mQMessageBox,
       mPrivate->mQStringFromUtf8(QByteArrayView(str.data(), str.size())));

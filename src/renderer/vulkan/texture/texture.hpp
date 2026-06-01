@@ -126,7 +126,7 @@ public:
 
   void push_verts(VulkanRenderer *renderer, std::vector<Vertex> verts,
                   std::vector<uint16_t> indices);
-  void reset_quads();
+  void reset_verts();
 
   VkImageView image_view() { return mImageView; }
 };

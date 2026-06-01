@@ -130,9 +130,10 @@ std::string internal_formatter_function(std::string fmt,
                                         std::function<void()> f) {
   curFormatter = __formatter_new();
   f();
-  char *out = (char *)malloc(255);
-  memset(out, 0, 255);
-  __formatter_go_u(curFormatter, fmt.c_str(), fmt.size(), out, 255);
+  auto str_size = fmt.size() * 4;
+  char *out = (char *)malloc(str_size);
+  memset(out, 0, str_size);
+  __formatter_go_u(curFormatter, fmt.c_str(), fmt.size(), out, str_size - 1);
   __formatter_free(curFormatter);
   std::string s = std::string(out);
   free(out);
@@ -142,9 +143,10 @@ std::u16string internal_formatter_function_u16(std::u16string fmt,
                                                std::function<void()> f) {
   curFormatter = __formatter_new();
   f();
-  char16_t *out = (char16_t *)malloc(255 * sizeof(uint16_t));
-  memset(out, 0, 255 * sizeof(uint16_t));
-  __formatter_go_w(curFormatter, fmt.c_str(), fmt.size(), out, 255);
+  auto str_size = fmt.size() * 4;
+  char16_t *out = (char16_t *)malloc(str_size * sizeof(uint16_t));
+  memset(out, 0, str_size * sizeof(uint16_t));
+  __formatter_go_w(curFormatter, fmt.c_str(), fmt.size(), out, str_size - 1);
   __formatter_free(curFormatter);
   std::u16string s = std::u16string(out);
   free(out);

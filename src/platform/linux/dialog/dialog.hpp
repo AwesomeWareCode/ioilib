@@ -39,4 +39,4 @@ public:
   ~GTKUI() override;
 };
 
-extern char absolute_fullback[255];
+extern char absolute_fullback[2048];

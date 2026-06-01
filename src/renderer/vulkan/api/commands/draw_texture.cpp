@@ -21,7 +21,7 @@ static void flushTextures(VulkanRenderer *renderer, draw_texture_state *state) {
   for (auto tex : state->textureBuffer) {
     auto vtex = reinterpret_cast<VulkanTexture *>(tex);
     vtex->draw_quads(renderer);
-    vtex->reset_quads();
+    vtex->reset_verts();
   }
   state->textureBuffer.erase(state->textureBuffer.begin(),
                              state->textureBuffer.end());
@@ -90,10 +90,6 @@ void VulkanRenderer::draw_texture_command_execute(
 void VulkanRenderer::draw_polygon_command_execute(
     VRC cmd, struct draw_texture_state *state) {
 
-  println(
-      "WARNING: Shape drawing functions are currently known to be broken on "
-      "the vulkan backend. Set IOILIB_BACKEND to opengl");
-
   auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(mDummyTexture);
@@ -137,17 +133,20 @@ void VulkanRenderer::draw_polygon_command_execute(
         Color::white(), Vec2(0, 0)
         //
     );
-    placeholder.color.r = vec.color.r / 255.;
-    placeholder.color.g = vec.color.g / 255.;
-    placeholder.color.b = vec.color.b / 255.;
-    placeholder.color.a = vec.color.a / 255.;
+    // placeholder.color.r = vec.color.r / 255.;
+    // placeholder.color.g = vec.color.g / 255.;
+    // placeholder.color.b = vec.color.b / 255.;
+    // placeholder.color.a = vec.color.a / 255.;
     vertices.push_back(placeholder);
   }
 
+  vtexture->reset_verts();
   vtexture->push_verts(this, vertices, *cmd.variant.e.indices);
   if (vtexture != state->curTexture) {
     state->curTexture = vtexture;
+    println("h");
     state->textureBuffer.push_back(vtexture);
+    flushTextures(this, state);
   }
 }
 
