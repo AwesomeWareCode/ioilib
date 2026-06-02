@@ -49,10 +49,10 @@ class GLRenderer : public Renderer,
     unsigned int buffers[6];
   } mBuffers;
 
-  Matrix mProjectionMatrix = {1.0, 0.0,  0.0, 0.0, // 1. column
-                              0.0, -1.0, 0.0, 0.0, // 2. column
-                              0.0, 0.0,  1.0, 0.0, // 3. column
-                              0.0, 0.0,  0.0, 1.0};
+  Matrix mProjectionMatrix = {1.0, 0.0, 0.0, 0.0, // 1. column
+                              0.0, 1.0, 0.0, 0.0, // 2. column
+                              0.0, 0.0, 1.0, 0.0, // 3. column
+                              0.0, 0.0, 0.0, 1.0};
   void update_shader_values();
 
 public:
@@ -114,10 +114,10 @@ class GLTexture : public Texture {
       Vec3(0, 0, 0),
       Vec3(0, 0, 0),
   };
-  Matrix mProjectionMatrix = {1.0, 0.0,  0.0, 0.0, // 1. column
-                              0.0, -1.0, 0.0, 0.0, // 2. column
-                              0.0, 0.0,  1.0, 0.0, // 3. column
-                              0.0, 0.0,  0.0, 1.0};
+  Matrix mProjectionMatrix = {1.0, 0.0, 0.0, 0.0, // 1. column
+                              0.0, 1.0, 0.0, 0.0, // 2. column
+                              0.0, 0.0, 1.0, 0.0, // 3. column
+                              0.0, 0.0, 0.0, 1.0};
 
   unsigned int mVAO;
   union {
