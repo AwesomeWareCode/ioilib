@@ -1,8 +1,4 @@
-use std::{
-    ffi::CString,
-    os::raw::{c_char, c_int},
-    str::FromStr,
-};
+use std::{ffi::CString, os::raw::c_char, str::FromStr};
 
 use crate::{
     gamepad::{Gamepad, il_gamepad},

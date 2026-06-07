@@ -10,9 +10,11 @@ macro_rules! gen_wrapper {
         impl $back_type {
             #[doc = "Return null pointer for type."]
             #[doc = "SAFETY: Make sure this is initialized!"]
+            #[allow(dead_code)]
             pub(super) unsafe fn null() -> Self {
                 return Self([0; size_of::<*mut ::core::ffi::c_void>()]);
             }
+            #[allow(dead_code)]
             pub(super) fn is_null(&self) -> bool {
                 return self.0 == [0; size_of::<*mut ::core::ffi::c_void>()];
             }

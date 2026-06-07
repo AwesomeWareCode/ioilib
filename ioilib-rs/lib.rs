@@ -1,5 +1,3 @@
-use std::process::exit;
-
 use crate::dialog::Dialog;
 
 pub mod audio;

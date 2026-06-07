@@ -214,7 +214,7 @@ impl Renderer {
     pub fn draw_text(
         &self,
         font: &Font,
-        mut text: String,
+        text: String,
         pos_x: i32,
         pos_y: i32,
         font_size: i32,
