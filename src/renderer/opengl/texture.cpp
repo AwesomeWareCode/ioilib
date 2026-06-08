@@ -100,6 +100,8 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
   gtexture->mPos[2].x = (float)((dx + dw) - ox);
   gtexture->mPos[2].y = (float)((dy + dh) - oy);
 
+  println("{}", gtexture->mPos[0].x);
+
   gtexture->mVerts[0].pos = gtexture->mPos[0];
   gtexture->mVerts[1].pos = gtexture->mPos[1];
   gtexture->mVerts[2].pos = gtexture->mPos[2];
