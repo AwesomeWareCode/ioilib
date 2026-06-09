@@ -58,4 +58,6 @@ public:
   Renderer *get_renderer(size_t idx) override;
 
   void loop(void (*func)()) override;
+
+  Window::Backend backend() override;
 };

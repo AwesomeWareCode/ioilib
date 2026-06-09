@@ -1,8 +1,8 @@
 #include "window.hpp"
 
-#include <vulkan/vulkan_metal.h>
-#include <ioilib/utils/print.hpp>
 #include <ioilib/utils/panic.hpp>
+#include <ioilib/utils/print.hpp>
+#include <vulkan/vulkan_metal.h>
 
 CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
                          int height)
@@ -22,7 +22,8 @@ CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
   [this->application setActivationPolicy:NSApplicationActivationPolicyRegular];
   [this->application activateIgnoringOtherApps:YES];
 
-  // this->modal_session = [this->application beginModalSessionForWindow:this->window];
+  // this->modal_session = [this->application
+  // beginModalSessionForWindow:this->window];
 
   // in Debug mode, we want to request validation layers.
 #ifdef IOILIB_DEBUG
@@ -65,26 +66,26 @@ CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
 
   VK_CMD(vkCreateMetalSurfaceEXT(inst, &createInfo, NULL, &mVKSurface));
 
- //  CVDisplayLinkCreateWithActiveCGDisplays(&mDisplayLink);
-	// CVDisplayLinkSetOutputCallback(mDisplayLink, CocoaWindow::output_callback, view.layer);
-	// CVDisplayLinkStart(mDisplayLink);
+  //  CVDisplayLinkCreateWithActiveCGDisplays(&mDisplayLink);
+  // CVDisplayLinkSetOutputCallback(mDisplayLink, CocoaWindow::output_callback,
+  // view.layer); CVDisplayLinkStart(mDisplayLink);
 };
 CocoaWindow::~CocoaWindow() { [this->window release]; };
 
 void CocoaWindow::prepare() {
-    @autoreleasepool {
-        NSEvent *ev;
-        while ((ev = [NSApp nextEventMatchingMask:NSEventMaskAny
-                                        untilDate:[NSDate distantFuture]
-                                           inMode:NSDefaultRunLoopMode
-                                          dequeue:YES])) {
-            [NSApp sendEvent:ev];
-        }
-        [NSApp updateWindows];
+  @autoreleasepool {
+    NSEvent *ev;
+    while ((ev = [NSApp nextEventMatchingMask:NSEventMaskAny
+                                    untilDate:[NSDate distantFuture]
+                                       inMode:NSDefaultRunLoopMode
+                                      dequeue:YES])) {
+      [NSApp sendEvent:ev];
     }
+    [NSApp updateWindows];
+  }
 }
-void CocoaWindow::finish(){
-    // println("Test\n");
+void CocoaWindow::finish() {
+  // println("Test\n");
 
 };
 int CocoaWindow::width() { return this->window.frame.size.width; };
@@ -94,26 +95,26 @@ bool CocoaWindow::is_fullscreen() { return false; };
 bool CocoaWindow::is_hidden() { return false; };
 bool CocoaWindow::is_minimized() { return false; };
 bool CocoaWindow::is_maximized() { return false; };
-void CocoaWindow::toggle_fullscreen(){};
-void CocoaWindow::toggle_borderless_windowed(){};
-void CocoaWindow::maximize(){};
-void CocoaWindow::minimize(){};
-void CocoaWindow::restore(){};
-void CocoaWindow::set_window_icon(Image image){};
-void CocoaWindow::set_window_title(std::string title){};
-void CocoaWindow::set_window_min_size(int width, int height){};
-void CocoaWindow::set_window_max_size(int width, int height){};
-void CocoaWindow::set_window_size(int width, int height){};
+void CocoaWindow::toggle_fullscreen() {};
+void CocoaWindow::toggle_borderless_windowed() {};
+void CocoaWindow::maximize() {};
+void CocoaWindow::minimize() {};
+void CocoaWindow::restore() {};
+void CocoaWindow::set_window_icon(Image image) {};
+void CocoaWindow::set_window_title(std::string title) {};
+void CocoaWindow::set_window_min_size(int width, int height) {};
+void CocoaWindow::set_window_max_size(int width, int height) {};
+void CocoaWindow::set_window_size(int width, int height) {};
 
-Vec2 CocoaWindow::position(){return Vec2(0,0);};
-void CocoaWindow::set_position(Vec2 v){};
+Vec2 CocoaWindow::position() { return Vec2(0, 0); };
+void CocoaWindow::set_position(Vec2 v) {};
 Vec2 CocoaWindow::get_mouse_position() { return Vec2(0, 0); };
 Vec2 CocoaWindow::get_mouse_delta() { return Vec2(0, 0); };
 Vec2 CocoaWindow::get_mouse_wheel_move() { return Vec2(0, 0); };
-void CocoaWindow::set_mouse_cursor(MouseCursor cursor){};
+void CocoaWindow::set_mouse_cursor(MouseCursor cursor) {};
 
-void CocoaWindow::take_screenshot(std::string fileName){};
-void CocoaWindow::open_url(std::string url){};
+void CocoaWindow::take_screenshot(std::string fileName) {};
+void CocoaWindow::open_url(std::string url) {};
 
 VkInstance CocoaWindow::vk_instance() {
   return instance_holder_get_instance(this->mVkInstanceHolder);
@@ -121,13 +122,10 @@ VkInstance CocoaWindow::vk_instance() {
 VkSurfaceKHR CocoaWindow::vk_surface() { return this->mVKSurface; };
 
 Window *WindowBuilder::build(std::string title) {
-  WINDOW_BACKEND = WIN_BACKEND_COCOA;
-
   CocoaWindow *w = new CocoaWindow(title, mFlags, mWidth, mHeight);
   w->internal_gamepad_setup();
   return w;
 }
-
 
 // CVReturn CocoaWindow::output_callback(
 // CVDisplayLinkRef displayLink,

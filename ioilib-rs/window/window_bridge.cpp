@@ -122,4 +122,6 @@ il_window il_window_build(WindowFlags flags, uint32_t width, uint32_t height,
   win->set_flags(flags);
   return win;
 }
+
+Window::Backend il_window_backend(il_window v) { return v->backend(); }
 }

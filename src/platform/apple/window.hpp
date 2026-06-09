@@ -73,11 +73,12 @@ public:
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 
-  static CVReturn output_callback(
-		CVDisplayLinkRef displayLink,
-		const CVTimeStamp * inNow,
-		const CVTimeStamp * inOutputTime,
-		CVOptionFlags flagsIn,
-		CVOptionFlags * flagsOut,
-		void * CV_NULLABLE displayLinkContext);
+  static CVReturn output_callback(CVDisplayLinkRef displayLink,
+                                  const CVTimeStamp *inNow,
+                                  const CVTimeStamp *inOutputTime,
+                                  CVOptionFlags flagsIn,
+                                  CVOptionFlags *flagsOut,
+                                  void *CV_NULLABLE displayLinkContext);
+
+  Window::Backend backend() override { return Window::Backend::Cocoa; }
 };

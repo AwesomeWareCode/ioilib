@@ -14,7 +14,6 @@ Window *WindowBuilder::build(std::string title) {
   std::string env = std::string(getenv("XDG_SESSION_TYPE"));
   if ((getenv("WAYLAND_DISPLAY") || env == "wayland") && !getenv("FORCE_X11")) {
   setup_wayland:
-    WINDOW_BACKEND = WIN_BACKEND_WAYLAND;
     setup_wayland_func_table();
     auto win = new WaylandWindow(title, mFlags, mWidth, mHeight);
     win->internal_gamepad_setup();
@@ -37,22 +36,25 @@ Window *WindowBuilder::build(std::string title) {
      * I don't wanna finish. So we only do this for debug builds.
      */
 #if defined(IOILIB_DEBUG) and defined(HAS_XCB)
-    WINDOW_BACKEND = WIN_BACKEND_X11;
     auto win = new X11Window(title, mFlags, mWidth, mHeight);
     win->internal_gamepad_setup();
     return win;
 #else
     panic("{} does not support X11/XLibre. "
 #if defined(IOILIB_DEBUG) and !defined(HAS_XCB)
-        "(and this debug build doesn't support it because the machine compiling it doesn't have the xcb devel libraries) "
+          "(and this debug build doesn't support it because the machine "
+          "compiling it doesn't have the xcb devel libraries) "
 #endif
-        "Please either switch to a Wayland "
-          "compositor, launch a Wayland compositor in a window by executing it "
-          "from the terminal, or play the game under Wine/Proton.",
-          title.c_str());
+          "Please, either\n"
+          "* Switch to a Wayland compositor\n"
+          "* Launch a Wayland compositor in another window and play the game "
+          "from there.\n"
+          "* Play the game under Wine/Proton.\n"
+          // "* Launch the game in a new TTY session (it supports KMSDRM)\n"
+          ,
+          (title.empty()) ? "This application" : title.c_str());
 #endif
   } else if (env == "tty" || env.empty()) {
-    WINDOW_BACKEND = WIN_BACKEND_KMSDRM;
     auto win = DRMWindow::init(title, mFlags, mWidth, mHeight);
     if (win.has_value()) {
       win.value()->internal_gamepad_setup();

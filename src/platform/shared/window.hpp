@@ -60,16 +60,6 @@ public:
   void reset_state_map();
 };
 
-typedef enum WINDOW_BACKEND_ENUM {
-  WIN_BACKEND_UNKNOWN,
-  WIN_BACKEND_X11,
-  WIN_BACKEND_WAYLAND,
-  WIN_BACKEND_WIN32,
-  WIN_BACKEND_KMSDRM,
-  WIN_BACKEND_COCOA,
-} WINDOW_BACKEND_ENUM;
-extern WINDOW_BACKEND_ENUM WINDOW_BACKEND;
-
 int key_to_native_key(KeyboardKey key);
 KeyboardKey native_key_to_key(int key);
 

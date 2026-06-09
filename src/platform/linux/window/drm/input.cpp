@@ -15,7 +15,7 @@ void drm_libinput_key_to_cpp(void *data, uint32_t key, uint32_t state) {
   }
   char buf[128];
 
-  uint32_t keycode = key;
+  uint32_t keycode = key + 8;
 
   auto layout = xkb_state_key_get_layout(win->mXKBState, keycode);
   auto level_num =

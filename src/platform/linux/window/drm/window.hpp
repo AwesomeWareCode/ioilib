@@ -145,4 +145,6 @@ public:
 
   void take_screenshot(std::string fileName) override {};
   void open_url(std::string url) override {};
+
+  Window::Backend backend() override { return Window::Backend::KMSDRM; }
 };

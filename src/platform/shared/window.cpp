@@ -10,8 +10,6 @@
 #include "../../renderer/vulkan/vulkan.hpp"
 #endif
 
-WINDOW_BACKEND_ENUM WINDOW_BACKEND = WIN_BACKEND_UNKNOWN;
-
 WindowBuilder WindowBuilder::init() { return WindowBuilder(); }
 
 WindowBuilder &WindowBuilder::vsync_hint() {

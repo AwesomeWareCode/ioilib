@@ -396,4 +396,6 @@ public:
 
   void gl_swap_buffers() override;
   void gl_make_current() override;
+
+  Window::Backend backend() override { return Window::Backend::Wayland; }
 };

@@ -56,6 +56,17 @@ impl GPUInfo {
     }
 }
 
+#[repr(C)]
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub enum WindowBackend {
+    Unknown = 0,
+    X11 = 1,
+    Wayland = 2,
+    Win32 = 3,
+    KMSDRM = 4,
+    Cocoa = 5,
+}
+
 impl Window {
     /// Grab the renderer that the Window will use, using the nth gpu.
     pub fn get_renderer(&self, n: usize) -> Renderer {
@@ -409,6 +420,13 @@ impl Window {
             fn il_window_loop(v: il_window, func: unsafe extern "C" fn());
         }
         unsafe { il_window_loop(self.0, func) };
+    }
+
+    pub fn backend(&self) -> WindowBackend {
+        unsafe extern "C" {
+            fn il_window_backend(v: il_window) -> WindowBackend;
+        }
+        unsafe { il_window_backend(self.0) }
     }
 }
 

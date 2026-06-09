@@ -54,6 +54,15 @@ protected:
   friend class WindowBuilder;
 
 public:
+  enum class Backend {
+    Unknown = 0,
+    X11,
+    Wayland,
+    Win32,
+    KMSDRM,
+    Cocoa,
+  };
+
   virtual ~Window() {};
 
   /// Grab the renderer that the Window will use, using the nth gpu.
@@ -148,6 +157,9 @@ public:
 
   /// Fetch a list of all the GPUs.
   virtual std::vector<GPUInfo> get_gpus() = 0;
+
+  /// Return whatever backend the window is using
+  virtual Window::Backend backend() = 0;
 
   /// Get the name of the key
   IOILIB_EXPORT std::string get_key_name(KeyboardKey key) {

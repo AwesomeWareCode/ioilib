@@ -92,6 +92,8 @@ public:
   vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
+
+  Window::Backend backend() override { return Window::Backend::Win32; }
 };
 
 extern HINSTANCE gInstance;

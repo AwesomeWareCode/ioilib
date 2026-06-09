@@ -190,7 +190,7 @@ impl DRMWindow {
                     KeyboardEvent::Key(keyboard_key_event) => {
                         let key = unsafe {
                             libinput_event_keyboard_get_key(keyboard_key_event.as_raw() as *mut _)
-                        } + 8;
+                        };
                         let state = unsafe {
                             libinput_event_keyboard_get_key_state(
                                 keyboard_key_event.as_raw() as *mut _
