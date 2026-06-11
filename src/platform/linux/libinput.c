@@ -2,6 +2,7 @@
 #ifndef IOILIB_DEBUG
 #include <assert.h>
 #include <dlfcn.h>
+#include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

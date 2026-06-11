@@ -8,7 +8,7 @@ void WaylandWindow::logger(const char *fmt, va_list args) {
   vsnprintf(buf, 1024, fmt, args);
 
   // mesa warnings that i don't quite know how to ignore but i know we can.
-  if (std::string(buf).contains("still attached")) {
+  if (strstr(buf, "still attached")) {
     return;
   }
 
