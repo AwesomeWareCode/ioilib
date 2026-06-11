@@ -146,6 +146,7 @@ endif()
 # endif()
 
 
+
 if(WIN32)
   set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
   set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
@@ -192,6 +193,11 @@ else()
 
   if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     if (CMAKE_BUILD_TYPE STREQUAL "Release")
+      add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
+          COMMAND ${CMAKE_STRIP} -x $<TARGET_FILE:${PROJECT_NAME}>
+          COMMENT "Stripping unexported symbols"
+          VERBATIM
+      )
     else()
       find_package(X11)
       if(${X11_xcb_FOUND})

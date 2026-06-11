@@ -3,7 +3,7 @@
 #include <math.h>
 #include <stdarg.h>
 #include <stddef.h>
-#define WL_EXPORT __attribute__((visibility("default")))
+#define WL_EXPORT __attribute__((visibility("hidden")))
 #if defined(__GNUC__) && __GNUC__ >= 4
 #define WL_PRINTF(x, y) __attribute__((__format__(__printf__, x, y)))
 #else
@@ -278,126 +278,41 @@ void wl_display_set_max_buffer_size(struct wl_display *display,
 class WaylandFuncTable {
 public:
   void *mWaylandLib = NULL;
-  wl_func_type_event_queue_destroy *mFuncEventQueueDestroy = nullptr;
-  wl_func_type_proxy_marshal_flags *mFuncProxyMarshalFlags = nullptr;
-  wl_func_type_proxy_marshal_array_flags *mFuncProxyMarshalArrayFlags = nullptr;
-  wl_func_type_proxy_marshal *mFuncProxyMarshal = nullptr;
-  wl_func_type_proxy_marshal_array *mFuncProxyMarshalArray = nullptr;
-  wl_func_type_proxy_create *mFuncProxyCreate = nullptr;
-  wl_func_type_proxy_create_wrapper *mFuncProxyCreateWrapper = nullptr;
-  wl_func_type_proxy_wrapper_destroy *mFuncProxyWrapperDestroy = nullptr;
-  wl_func_type_proxy_marshal_constructor *mFuncProxyMarshalConstructor =
+  wl_func_type_proxy_marshal_flags *m_wl_proxy_marshal_flags = nullptr;
+  wl_func_type_proxy_destroy *m_wl_proxy_destroy = nullptr;
+  wl_func_type_proxy_add_listener *m_wl_proxy_add_listener = nullptr;
+  wl_func_type_proxy_get_version *m_wl_proxy_get_version = nullptr;
+  wl_func_type_display_connect *m_wl_display_connect = nullptr;
+  wl_func_type_display_get_fd *m_wl_display_get_fd = nullptr;
+  wl_func_type_display_dispatch *m_wl_display_dispatch = nullptr;
+  wl_func_type_display_dispatch_pending *m_wl_display_dispatch_pending =
       nullptr;
-  wl_func_type_proxy_marshal_constructor_versioned
-      *mFuncProxyMarshalConstructorVersioned = nullptr;
-  wl_func_type_proxy_marshal_array_constructor
-      *mFuncProxyMarshalArrayConstructor = nullptr;
-  wl_func_type_proxy_marshal_array_constructor_versioned
-      *mFuncProxyMarshalArrayConstructorVersioned = nullptr;
-  wl_func_type_proxy_destroy *mFuncProxyDestroy = nullptr;
-  wl_func_type_proxy_add_listener *mFuncProxyAddListener = nullptr;
-  wl_func_type_proxy_get_listener *mFuncProxyGetListener = nullptr;
-  wl_func_type_proxy_add_dispatcher *mFuncProxyAddDispatcher = nullptr;
-  wl_func_type_proxy_set_user_data *mFuncProxySetUserData = nullptr;
-  wl_func_type_proxy_get_user_data *mFuncProxyGetUserData = nullptr;
-  wl_func_type_proxy_get_version *mFuncProxyGetVersion = nullptr;
-  wl_func_type_proxy_get_id *mFuncProxyGetID = nullptr;
-  wl_func_type_proxy_set_tag *mFuncProxySetTag = nullptr;
-  wl_func_type_proxy_get_tag *mFuncProxyGetTag = nullptr;
-  wl_func_type_proxy_get_class *mFuncProxyGetClass = nullptr;
-  wl_func_type_proxy_get_display *mFuncProxyGetDisplay = nullptr;
-  wl_func_type_proxy_set_queue *mFuncProxySetQueue = nullptr;
-  wl_func_type_proxy_get_queue *mFuncProxyGetQueue = nullptr;
-  wl_func_type_event_queue_get_name *mFuncEventQueueGetName = nullptr;
-  wl_func_type_display_connect *mFuncDisplayConnect = nullptr;
-  wl_func_type_display_connect_to_fd *mFuncDisplayConnectToFd = nullptr;
-  wl_func_type_display_disconnect *mFuncDisplayDisconnect = nullptr;
-  wl_func_type_display_get_fd *mFuncDisplayGetFD = nullptr;
-  wl_func_type_display_dispatch *mFuncDisplayDispatch = nullptr;
-  wl_func_type_display_dispatch_queue *mFuncDisplayDispatchQueue = nullptr;
-  wl_func_type_display_dispatch_queue_pending
-      *mFuncDisplayDispatchQueuePending = nullptr;
-  wl_func_type_display_dispatch_pending *mFuncDisplayDispatchPending = nullptr;
-  wl_func_type_display_get_error *mFuncDisplayGetError = nullptr;
-  wl_func_type_display_get_protocol_error *mFuncDisplayGetProtocolError =
-      nullptr;
-  wl_func_type_display_flush *mFuncDisplayFlush = nullptr;
-  wl_func_type_display_roundtrip_queue *mFuncDisplayRoundtripQueue = nullptr;
-  wl_func_type_display_roundtrip *mFuncDisplayRoundtrip = nullptr;
-  wl_func_type_display_create_queue *mFuncDisplayCreateQueue = nullptr;
-  wl_func_type_display_create_queue_with_name *mFuncDisplayCreateQueueWithName =
-      nullptr;
-  wl_func_type_display_prepare_read_queue *mFuncDisplayPrepareReadQueue =
-      nullptr;
-  wl_func_type_display_prepare_read *mFuncDisplayPrepareRead = nullptr;
-  wl_func_type_display_cancel_read *mFuncDisplayCancelRead = nullptr;
-  wl_func_type_display_read_events *mFuncDisplayReadEvents = nullptr;
-  wl_func_type_log_set_handler_client *mFuncLogSetHandlerClient = nullptr;
-  wl_func_type_display_set_max_buffer_size *mFuncDisplaySetMaxBufferSize =
-      nullptr;
+  wl_func_type_display_flush *m_wl_display_flush = nullptr;
+  wl_func_type_display_roundtrip *m_wl_display_roundtrip = nullptr;
+  wl_func_type_display_prepare_read *m_wl_display_prepare_read = nullptr;
+  wl_func_type_display_read_events *m_wl_display_read_events = nullptr;
+  wl_func_type_log_set_handler_client *m_wl_log_set_handler_client = nullptr;
   WaylandFuncTable();
 };
 extern WaylandFuncTable *wayland_func_table;
 // Setup the function table for Wayland. Must be called before any calls to
 // Wayland.
 void setup_wayland_func_table();
-#define wl_event_queue_destroy wayland_func_table->mFuncEventQueueDestroy
-#define wl_proxy_marshal_flags wayland_func_table->mFuncProxyMarshalFlags
-#define wl_proxy_marshal_array_flags                                           \
-  wayland_func_table->mFuncProxyMarshalArrayFlags
-#define wl_proxy_marshal wayland_func_table->mFuncProxyMarshal
-#define wl_proxy_marshal_array wayland_func_table->mFuncProxyMarshalArray
-#define wl_proxy_create wayland_func_table->mFuncProxyCreate
-#define wl_proxy_create_wrapper wayland_func_table->mFuncProxyCreateWrapper
-#define wl_proxy_wrapper_destroy wayland_func_table->mFuncProxyWrapperDestroy
-#define wl_proxy_marshal_constructor                                           \
-  wayland_func_table->mFuncProxyMarshalConstructor
-#define wl_proxy_marshal_constructor_versioned                                 \
-  wayland_func_table->mFuncProxyMarshalConstructorVersioned
-#define wl_proxy_marshal_array_constructor                                     \
-  wayland_func_table->mFuncProxyMarshalArrayConstructor
-#define wl_proxy_marshal_array_constructor_versioned                           \
-  wayland_func_table->mFuncProxyMarshalArrayConstructorVersioned;
-#define wl_proxy_destroy wayland_func_table->mFuncProxyDestroy
-#define wl_proxy_add_listener wayland_func_table->mFuncProxyAddListener
-#define wl_proxy_get_listener wayland_func_table->mFuncProxyGetListener
-#define wl_proxy_add_dispatcher wayland_func_table->mFuncProxyAddDispatcher
-#define wl_proxy_set_user_data wayland_func_table->mFuncProxySetUserData
-#define wl_proxy_get_user_data wayland_func_table->mFuncProxyGetUserData
-#define wl_proxy_get_version wayland_func_table->mFuncProxyGetVersion
-#define wl_proxy_get_id wayland_func_table->mFuncProxyGetID
-#define wl_proxy_set_tag wayland_func_table->mFuncProxySetTag
-#define wl_proxy_get_tag wayland_func_table->mFuncProxyGetTag
-#define wl_proxy_get_class wayland_func_table->mFuncProxyGetClass
-#define wl_proxy_get_display wayland_func_table->mFuncProxyGetDisplay
-#define wl_proxy_set_queue wayland_func_table->mFuncProxySetQueue
-#define wl_proxy_get_queue wayland_func_table->mFuncProxyGetQueue
-#define wl_event_queue_get_name wayland_func_table->mFuncEventQueueGetName
-#define wl_display_connect wayland_func_table->mFuncDisplayConnect
-#define wl_display_connect_to_fd wayland_func_table->mFuncDisplayConnectToFd
-#define wl_display_disconnect wayland_func_table->mFuncDisplayDisconnect
-#define wl_display_get_fd wayland_func_table->mFuncDisplayGetFD
-#define wl_display_dispatch wayland_func_table->mFuncDisplayDispatch
-#define wl_display_dispatch_queue wayland_func_table->mFuncDisplayDispatchQueue
-#define wl_display_dispatch_queue_pending                                      \
-  wayland_func_table->mFuncDisplayDispatchQueuePending
+
+#ifndef SKIP_DEFINES
+#define wl_proxy_marshal_flags wayland_func_table->m_wl_proxy_marshal_flags
+#define wl_proxy_destroy wayland_func_table->m_wl_proxy_destroy
+#define wl_proxy_add_listener wayland_func_table->m_wl_proxy_add_listener
+#define wl_proxy_get_version wayland_func_table->m_wl_proxy_get_version
+#define wl_display_connect wayland_func_table->m_wl_display_connect
+#define wl_display_get_fd wayland_func_table->m_wl_display_get_fd
+#define wl_display_dispatch wayland_func_table->m_wl_display_dispatch
 #define wl_display_dispatch_pending                                            \
-  wayland_func_table->mFuncDisplayDispatchPending
-#define wl_display_get_error wayland_func_table->mFuncDisplayGetError
-#define wl_display_get_protocol_error                                          \
-  wayland_func_table->mFuncDisplayGetProtocolError
-#define wl_display_flush wayland_func_table->mFuncDisplayFlush
-#define wl_display_roundtrip_queue                                             \
-  wayland_func_table->mFuncDisplayRoundtripQueue
-#define wl_display_roundtrip wayland_func_table->mFuncDisplayRoundtrip
-#define wl_display_create_queue wayland_func_table->mFuncDisplayCreateQueue
-#define wl_display_create_queue_with_name                                      \
-  wayland_func_table->mFuncDisplayCreateQueueWithName
-#define wl_display_prepare_read_queue                                          \
-  wayland_func_table->mFuncDisplayPrepareReadQueue
-#define wl_display_prepare_read wayland_func_table->mFuncDisplayPrepareRead
-#define wl_display_cancel_read wayland_func_table->mFuncDisplayCancelRead
-#define wl_display_read_events wayland_func_table->mFuncDisplayReadEvents
-#define wl_log_set_handler_client wayland_func_table->mFuncLogSetHandlerClient
-#define wl_display_set_max_buffer_size                                         \
-  wayland_func_table->mFuncDisplaySetMaxBufferSize
+  wayland_func_table->m_wl_display_dispatch_pending
+#define wl_display_flush wayland_func_table->m_wl_display_flush
+#define wl_display_roundtrip wayland_func_table->m_wl_display_roundtrip
+#define wl_display_prepare_read wayland_func_table->m_wl_display_prepare_read
+#define wl_display_read_events wayland_func_table->m_wl_display_read_events
+#define wl_log_set_handler_client                                              \
+  wayland_func_table->m_wl_log_set_handler_client
+#endif

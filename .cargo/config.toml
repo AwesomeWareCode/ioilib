@@ -2,3 +2,6 @@
 rustflags = [
   "-Zunstable-options", "-C", "link-args=-z stack-size=134217728", "-Zlocation-detail=none", "-Zfmt-debug=none"
 ]
+
+[target.unknown-unknown-linux-gnu]
+rustflags = ["-Clink-arg=-Wl,--version-script=rust_linux_export_none.map"]
