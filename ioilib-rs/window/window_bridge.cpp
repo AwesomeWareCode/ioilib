@@ -37,7 +37,7 @@ bool il_window_is_hidden(il_window v) { return v->is_hidden(); };
 bool il_window_is_minimized(il_window v) { return v->is_minimized(); };
 bool il_window_is_maximized(il_window v) { return v->is_maximized(); };
 void il_window_toggle_fullscreen(il_window v) { v->toggle_fullscreen(); };
-void il_window_toggle_fullscreen_windowed(il_window v) {
+void il_window_toggle_borderless_windowed(il_window v) {
   v->toggle_borderless_windowed();
 };
 void il_window_maximize(il_window v) { v->maximize(); };

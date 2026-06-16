@@ -186,12 +186,12 @@ impl Window {
         }
     }
     /// Make the window borderless
-    pub fn toggle_fullscreen_windowed(&self) {
+    pub fn toggle_borderless_windowed(&self) {
         unsafe extern "C" {
-            fn il_window_toggle_fullscreen_windowed(v: il_window);
+            fn il_window_toggle_borderless_windowed(v: il_window);
         }
         unsafe {
-            il_window_toggle_fullscreen_windowed(self.0);
+            il_window_toggle_borderless_windowed(self.0);
         }
     }
     /// Maximize the window
