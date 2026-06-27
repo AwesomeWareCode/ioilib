@@ -35,6 +35,7 @@ class GLRenderer : public Renderer,
   std::chrono::system_clock::time_point mFrameTimer;
 
   std::vector<class GLTexture *> mFramebuffers;
+  Texture *mDummyTexture;
 
   unsigned int mVAO;
   union {
@@ -87,9 +88,6 @@ public:
   };
 
   void screenshot(void (*)(Image *)) override {};
-
-  void draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
-                    std::vector<uint16_t> indices) override;
 };
 
 class GLTexture : public Texture {

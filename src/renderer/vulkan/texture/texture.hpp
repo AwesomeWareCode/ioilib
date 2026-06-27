@@ -122,7 +122,7 @@ public:
 
   void push_quads(VulkanRenderer *renderer, Renderer::TextureOptions opts,
                   VulkanTexture *dstImage);
-  void draw_quads(VulkanRenderer *renderer);
+  void draw_verts(VulkanRenderer *renderer);
 
   void push_verts(VulkanRenderer *renderer, std::vector<Vertex> verts,
                   std::vector<uint16_t> indices);

@@ -25,10 +25,6 @@ void VulkanRenderer::execute_draw_commands() {
       screenshot_command_execute(cmd);
       break;
     }
-    case VRC::Type::DrawPolygon: {
-      draw_polygon_command_execute(cmd, drawTexState);
-      break;
-    }
     default: {
       break;
     }

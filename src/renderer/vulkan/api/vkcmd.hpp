@@ -34,27 +34,6 @@ public:
 
     Screenshot(void (*f)(Image *)) : function(f) {};
   };
-
-  class DrawPolygon {
-
-  public:
-    std::vector<Renderer::PolygonDrawPoint> *vecs = nullptr;
-    std::vector<uint16_t> *indices = nullptr;
-    DrawPolygon(std::vector<Renderer::PolygonDrawPoint> vecs,
-                std::vector<uint16_t> indices)
-        : vecs(new std::vector<Renderer::PolygonDrawPoint>(vecs)),
-          indices(new std::vector<uint16_t>(indices)) {};
-    ~DrawPolygon() {
-      if (vecs) {
-        // delete vecs;
-        // vecs = nullptr;
-      }
-      if (indices) {
-        // delete indices;
-        // indices = nullptr;
-      }
-    }
-  };
 };
 
 // Vulkan Renderer Command
@@ -68,7 +47,6 @@ public:
     DrawTexture,
     UpdateTexture,
     Screenshot,
-    DrawPolygon,
   } type;
   union Variant {
     uint64_t none = 0;
@@ -76,9 +54,7 @@ public:
     VRCT::DrawTexture b;
     VRCT::UpdateTexture c;
     VRCT::Screenshot d;
-    VRCT::DrawPolygon e;
 
-    // Variant(Variant &other);
     ~Variant() {};
   } variant;
 
@@ -103,10 +79,6 @@ public:
   }
   static VRC screenshot(VRCT::Screenshot var) {
     return VRC(nullptr, Type::Screenshot, Variant{.d = var});
-  }
-  static VRC draw_polygon_cmd(Texture *dstTexture, VRCT::DrawPolygon var) {
-    return VRC(dstTexture, Type::DrawPolygon,
-               Variant{.e = VRCT::DrawPolygon(var)});
   }
 };
 

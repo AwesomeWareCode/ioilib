@@ -493,102 +493,116 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   auto tint = opts.tint;
   auto origin = opts.origin;
 
-  auto image_index = renderer->image_index();
-
   auto srcWidth = mGeometry.x;
   auto srcHeight = mGeometry.y;
   auto dstWidth = dstImage->mGeometry.x / 2.0;
   auto dstHeight = dstImage->mGeometry.y / 2.0;
 
-  auto sx = (source.x / srcWidth);
-  auto sy = (source.y / srcHeight);
-  auto sw = (source.width / srcWidth);
-  auto sh = (source.height / srcHeight);
+  if (!opts.vecs) {
+    auto sx = (source.x / srcWidth);
+    auto sy = (source.y / srcHeight);
+    auto sw = (source.width / srcWidth);
+    auto sh = (source.height / srcHeight);
 
-  auto dx = (dest.x / dstWidth) - 1.0f;
-  auto dy = (dest.y / dstHeight) - 1.0f;
+    auto dx = (dest.x / dstWidth) - 1.0f;
+    auto dy = (dest.y / dstHeight) - 1.0f;
 
-  auto dw = (dest.width / dstWidth);
-  auto dh = (dest.height / dstHeight);
+    auto dw = (dest.width / dstWidth);
+    auto dh = (dest.height / dstHeight);
 
-  auto ox = (origin.x / dstWidth);
-  auto oy = (origin.y / dstHeight);
+    auto ox = (origin.x / dstWidth);
+    auto oy = (origin.y / dstHeight);
 
-  mVerts[0].tex_coord.x = sx;
-  mVerts[0].tex_coord.y = sy;
-  mVerts[1].tex_coord.x = sx + sw;
-  mVerts[1].tex_coord.y = sy;
-  mVerts[2].tex_coord.x = sx + sw;
-  mVerts[2].tex_coord.y = sy + sh;
-  mVerts[3].tex_coord.x = sx;
-  mVerts[3].tex_coord.y = sy + sh;
+    mVerts[0].tex_coord.x = sx;
+    mVerts[0].tex_coord.y = sy;
+    mVerts[1].tex_coord.x = sx + sw;
+    mVerts[1].tex_coord.y = sy;
+    mVerts[2].tex_coord.x = sx + sw;
+    mVerts[2].tex_coord.y = sy + sh;
+    mVerts[3].tex_coord.x = sx;
+    mVerts[3].tex_coord.y = sy + sh;
 
-  if (opts.rotation == 0) [[likely]] {
-    mPos[0].x = (float)(dx - ox);
-    mPos[0].y = (float)(dy - oy);
-    mPos[1].x = (float)((dx + dw) - ox);
-    mPos[1].y = (float)(dy - oy);
-    mPos[3].x = (float)(dx - ox);
-    mPos[3].y = (float)((dy + dh) - oy);
-    mPos[2].x = (float)((dx + dw) - ox);
-    mPos[2].y = (float)((dy + dh) - oy);
+    if (opts.rotation == 0) [[likely]] {
+      mPos[0].x = (float)(dx - ox);
+      mPos[0].y = (float)(dy - oy);
+      mPos[1].x = (float)((dx + dw) - ox);
+      mPos[1].y = (float)(dy - oy);
+      mPos[3].x = (float)(dx - ox);
+      mPos[3].y = (float)((dy + dh) - oy);
+      mPos[2].x = (float)((dx + dw) - ox);
+      mPos[2].y = (float)((dy + dh) - oy);
+    } else {
+      float sinRotation = sinf(opts.rotation);
+      float cosRotation = cosf(opts.rotation);
+
+      mPos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
+      mPos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
+
+      mPos[1].x = dx + (-ox + dw) * cosRotation - -oy * sinRotation;
+      mPos[1].y = dy + (-ox + dw) * sinRotation + -oy * cosRotation;
+
+      mPos[2].x = dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
+      mPos[2].y = dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
+
+      mPos[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
+      mPos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+    }
+
+    if (opts.flippedX && !opts.flippedY) {
+      mVerts[0].pos = mPos[1];
+      mVerts[1].pos = mPos[0];
+      mVerts[2].pos = mPos[3];
+      mVerts[3].pos = mPos[2];
+    } else if (!opts.flippedX && opts.flippedY) {
+      mVerts[0].pos = mPos[3];
+      mVerts[1].pos = mPos[2];
+      mVerts[2].pos = mPos[1];
+      mVerts[3].pos = mPos[0];
+    } else if (opts.flippedX && opts.flippedY) {
+      mVerts[0].pos = mPos[2];
+      mVerts[1].pos = mPos[3];
+      mVerts[2].pos = mPos[0];
+      mVerts[3].pos = mPos[1];
+    } else [[likely]] {
+      mVerts[0].pos = mPos[0];
+      mVerts[1].pos = mPos[1];
+      mVerts[2].pos = mPos[2];
+      mVerts[3].pos = mPos[3];
+    }
+
+    // color
+    for (int i = 0; i < 4; i++) {
+      mVerts[i].color.r = (tint.r / 255.0);
+      mVerts[i].color.g = (tint.g / 255.0);
+      mVerts[i].color.b = (tint.b / 255.0);
+      mVerts[i].color.a = (tint.a / 255.0);
+    }
+
+    std::vector<uint16_t> indices = {
+        uint16_t(mVertIndex + 0), //
+        uint16_t(mVertIndex + 1), //
+        uint16_t(mVertIndex + 2), //
+        uint16_t(mVertIndex + 2), //
+        uint16_t(mVertIndex + 3), //
+        uint16_t(mVertIndex + 0), //
+    };
+    this->push_verts(renderer, mVerts, indices);
   } else {
-    float sinRotation = sinf(opts.rotation);
-    float cosRotation = cosf(opts.rotation);
+    std::vector<Vertex> verts;
+    for (auto vec : *opts.vecs) {
+      Color color = Color::white();
+      color.r = vec.color.r / 255.0;
+      color.g = vec.color.g / 255.0;
+      color.b = vec.color.b / 255.0;
+      color.a = vec.color.a / 255.0;
+      verts.push_back(Vertex(
+          Vec3((vec.vec.x / dstWidth) - 1.0, (vec.vec.y / dstHeight) - 1.0, 0),
+          color,
+          Vec2((vec.vec.x / dstWidth) - 1.0, ((vec.vec.y) / dstHeight) - 1.0)));
+    }
 
-    mPos[0].x = dx + -ox * cosRotation - -oy * sinRotation;
-    mPos[0].y = dy + -ox * sinRotation + -oy * cosRotation;
-
-    mPos[1].x = dx + (-ox + dw) * cosRotation - -oy * sinRotation;
-    mPos[1].y = dy + (-ox + dw) * sinRotation + -oy * cosRotation;
-
-    mPos[2].x = dx + (-ox + dw) * cosRotation - (-oy + dh) * sinRotation;
-    mPos[2].y = dy + (-ox + dw) * sinRotation + (-oy + dh) * cosRotation;
-
-    mPos[3].x = dx + -ox * cosRotation - (-oy + dh) * sinRotation;
-    mPos[3].y = dy + -ox * sinRotation + (-oy + dh) * cosRotation;
+    this->push_verts(renderer, verts, *opts.indices);
   }
-
-  if (opts.flippedX && !opts.flippedY) {
-    mVerts[0].pos = mPos[1];
-    mVerts[1].pos = mPos[0];
-    mVerts[2].pos = mPos[3];
-    mVerts[3].pos = mPos[2];
-  } else if (!opts.flippedX && opts.flippedY) {
-    mVerts[0].pos = mPos[3];
-    mVerts[1].pos = mPos[2];
-    mVerts[2].pos = mPos[1];
-    mVerts[3].pos = mPos[0];
-  } else if (opts.flippedX && opts.flippedY) {
-    mVerts[0].pos = mPos[2];
-    mVerts[1].pos = mPos[3];
-    mVerts[2].pos = mPos[0];
-    mVerts[3].pos = mPos[1];
-  } else [[likely]] {
-    mVerts[0].pos = mPos[0];
-    mVerts[1].pos = mPos[1];
-    mVerts[2].pos = mPos[2];
-    mVerts[3].pos = mPos[3];
-  }
-
-  // color
-  for (int i = 0; i < 4; i++) {
-    mVerts[i].color.r = (tint.r / 255.0);
-    mVerts[i].color.g = (tint.g / 255.0);
-    mVerts[i].color.b = (tint.b / 255.0);
-    mVerts[i].color.a = (tint.a / 255.0);
-  }
-
-  std::vector<uint16_t> indices = {
-      uint16_t(mVertIndex + 0), //
-      uint16_t(mVertIndex + 1), //
-      uint16_t(mVertIndex + 2), //
-      uint16_t(mVertIndex + 2), //
-      uint16_t(mVertIndex + 3), //
-      uint16_t(mVertIndex + 0), //
-  };
-
-  this->push_verts(renderer, mVerts, indices);
 }
 
 void VulkanTexture::push_verts(VulkanRenderer *renderer,
@@ -613,7 +627,7 @@ void VulkanTexture::push_verts(VulkanRenderer *renderer,
   }
 }
 
-void VulkanTexture::draw_quads(VulkanRenderer *renderer) {
+void VulkanTexture::draw_verts(VulkanRenderer *renderer) {
   auto command_pool = renderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
 

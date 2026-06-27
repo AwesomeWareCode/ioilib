@@ -271,7 +271,7 @@ void VulkanShader::pipeline_setup(std::vector<uint32_t> vertBuffer,
       .cullMode = VK_CULL_MODE_NONE,
       .frontFace = VK_FRONT_FACE_CLOCKWISE,
       .depthBiasEnable = false,
-      .lineWidth = 1.0f,
+      .lineWidth = 10.0f,
   };
 
   // no multisampling

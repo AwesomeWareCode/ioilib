@@ -10,7 +10,7 @@ void Renderer::draw_circle(Vec2 point, float radius, Color color) {
   float sy = std::cos(0) * radius;
   float th = acosf(2 * powf(1 - 0.5 / radius, 2) - 1);
 
-  for (int i = 0; i < 360; i += radius) {
+  for (int i = 0; i < 360; i++) {
     float x = std::sin(i) * radius;
     float y = std::cos(i) * radius;
     float x2 = std::sin(i + th) * radius;
@@ -53,3 +53,16 @@ void Renderer::draw_triangle(Vec2 point_a, Vec2 point_b, Vec2 point_c,
       },
       {0, 1, 2});
 };
+
+void Renderer::draw_polygon(std::vector<PolygonDrawPoint> vecs,
+                            std::vector<uint16_t> indices) {
+  TextureOptions opts = TextureOptions();
+  opts.texture = nullptr;
+  opts.source = Rectangle(0, 0, 32, 32);
+  opts.dest = Rectangle(0, 0, 32, 32);
+  opts.tint = Color::white();
+  opts.vecs = new std::vector(vecs);
+  opts.indices = new std::vector(indices);
+
+  draw_texture_opt(opts);
+}

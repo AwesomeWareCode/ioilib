@@ -48,6 +48,9 @@ void GLRenderer::update_texture(Texture *texture, std::vector<uint8_t> data) {
 };
 
 void GLRenderer::draw_texture_opt(TextureOptions opts) {
+  if (!opts.texture) {
+    opts.texture = mDummyTexture;
+  }
   GLTexture *gtexture = reinterpret_cast<GLTexture *>(opts.texture);
   auto source = opts.source;
   auto dest = opts.dest;
@@ -81,37 +84,8 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
 
   auto ox = (origin.x / dstWidth);
   auto oy = (origin.y / dstHeight);
-
-  gtexture->mVerts[0].tex_coord.x = sx;
-  gtexture->mVerts[0].tex_coord.y = sy;
-  gtexture->mVerts[1].tex_coord.x = sx + sw;
-  gtexture->mVerts[1].tex_coord.y = sy;
-  gtexture->mVerts[2].tex_coord.x = sx + sw;
-  gtexture->mVerts[2].tex_coord.y = sy + sh;
-  gtexture->mVerts[3].tex_coord.x = sx;
-  gtexture->mVerts[3].tex_coord.y = sy + sh;
-
-  gtexture->mPos[0].x = (float)(dx - ox);
-  gtexture->mPos[0].y = (float)(dy - oy);
-  gtexture->mPos[1].x = (float)((dx + dw) - ox);
-  gtexture->mPos[1].y = (float)(dy - oy);
-  gtexture->mPos[3].x = (float)(dx - ox);
-  gtexture->mPos[3].y = (float)((dy + dh) - oy);
-  gtexture->mPos[2].x = (float)((dx + dw) - ox);
-  gtexture->mPos[2].y = (float)((dy + dh) - oy);
-
-  gtexture->mVerts[0].pos = gtexture->mPos[0];
-  gtexture->mVerts[1].pos = gtexture->mPos[1];
-  gtexture->mVerts[2].pos = gtexture->mPos[2];
-  gtexture->mVerts[3].pos = gtexture->mPos[3];
-
-  // color
-  for (int i = 0; i < 4; i++) {
-    gtexture->mVerts[i].color.r = (tint.r / 255.0);
-    gtexture->mVerts[i].color.g = (tint.g / 255.0);
-    gtexture->mVerts[i].color.b = (tint.b / 255.0);
-    gtexture->mVerts[i].color.a = (tint.a / 255.0);
-  }
+  std::vector<float> vertices;
+  std::vector<uint16_t> indices;
 
   glBindVertexArray(gtexture->mVAO);
 
@@ -121,41 +95,97 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
                                  0.0, 0.0,  1.0, 0.0, // 3. column
                                  0.0, 0.0,  0.0, 1.0};
 
-  if (opts.flippedX) {
-    // gtexture->mProjectionMatrix.m0 = -1.0;
-    gtexture->mVerts[1].tex_coord.x = sx;
-    gtexture->mVerts[0].tex_coord.x = sx + sw;
-    gtexture->mVerts[3].tex_coord.x = sx + sw;
-    gtexture->mVerts[2].tex_coord.x = sx;
-  }
+  if (!opts.vecs) {
+    gtexture->mVerts[0].tex_coord.x = sx;
+    gtexture->mVerts[0].tex_coord.y = sy;
+    gtexture->mVerts[1].tex_coord.x = sx + sw;
+    gtexture->mVerts[1].tex_coord.y = sy;
+    gtexture->mVerts[2].tex_coord.x = sx + sw;
+    gtexture->mVerts[2].tex_coord.y = sy + sh;
+    gtexture->mVerts[3].tex_coord.x = sx;
+    gtexture->mVerts[3].tex_coord.y = sy + sh;
 
-  if (opts.rotation) {
-    float c = cos(opts.rotation);
-    float s = sin(opts.rotation);
-    gtexture->mProjectionMatrix.m0 = c;
-    gtexture->mProjectionMatrix.m1 = -s;
-    gtexture->mProjectionMatrix.m4 = s;
-    gtexture->mProjectionMatrix.m5 = c;
-  }
+    gtexture->mPos[0].x = (float)(dx - ox);
+    gtexture->mPos[0].y = (float)(dy - oy);
+    gtexture->mPos[1].x = (float)((dx + dw) - ox);
+    gtexture->mPos[1].y = (float)(dy - oy);
+    gtexture->mPos[3].x = (float)(dx - ox);
+    gtexture->mPos[3].y = (float)((dy + dh) - oy);
+    gtexture->mPos[2].x = (float)((dx + dw) - ox);
+    gtexture->mPos[2].y = (float)((dy + dh) - oy);
+
+    gtexture->mVerts[0].pos = gtexture->mPos[0];
+    gtexture->mVerts[1].pos = gtexture->mPos[1];
+    gtexture->mVerts[2].pos = gtexture->mPos[2];
+    gtexture->mVerts[3].pos = gtexture->mPos[3];
+
+    // color
+    for (int i = 0; i < 4; i++) {
+      gtexture->mVerts[i].color.r = (tint.r / 255.0);
+      gtexture->mVerts[i].color.g = (tint.g / 255.0);
+      gtexture->mVerts[i].color.b = (tint.b / 255.0);
+      gtexture->mVerts[i].color.a = (tint.a / 255.0);
+    }
+
+    if (opts.flippedX) {
+      // gtexture->mProjectionMatrix.m0 = -1.0;
+      gtexture->mVerts[1].tex_coord.x = sx;
+      gtexture->mVerts[0].tex_coord.x = sx + sw;
+      gtexture->mVerts[3].tex_coord.x = sx + sw;
+      gtexture->mVerts[2].tex_coord.x = sx;
+    }
+
+    if (opts.rotation) {
+      float c = cos(opts.rotation);
+      float s = sin(opts.rotation);
+      gtexture->mProjectionMatrix.m0 = c;
+      gtexture->mProjectionMatrix.m1 = -s;
+      gtexture->mProjectionMatrix.m4 = s;
+      gtexture->mProjectionMatrix.m5 = c;
+    }
 
 #define H(_x)                                                                  \
-  gtexture->mVerts[_x].pos.x, gtexture->mVerts[_x].pos.y,                      \
-      gtexture->mVerts[_x].pos.z, gtexture->mVerts[_x].color.r,                \
-      gtexture->mVerts[_x].color.g, gtexture->mVerts[_x].color.b,              \
-      gtexture->mVerts[_x].color.a, gtexture->mVerts[_x].tex_coord.x,          \
-      gtexture->mVerts[_x].tex_coord.y,
+  vertices.push_back(gtexture->mVerts[_x].pos.x);                              \
+  vertices.push_back(gtexture->mVerts[_x].pos.y);                              \
+  vertices.push_back(gtexture->mVerts[_x].pos.z);                              \
+  vertices.push_back(gtexture->mVerts[_x].color.r);                            \
+  vertices.push_back(gtexture->mVerts[_x].color.g);                            \
+  vertices.push_back(gtexture->mVerts[_x].color.b);                            \
+  vertices.push_back(gtexture->mVerts[_x].color.a);                            \
+  vertices.push_back(gtexture->mVerts[_x].tex_coord.x);                        \
+  vertices.push_back(gtexture->mVerts[_x].tex_coord.y);
+    H(0) H(1) H(2) H(3);
 
-  float vertices[] = {H(0) H(1) H(2) H(3)};
-  unsigned int indices[] = {
-      0, 1, 2, 2, 3, 0,
-  };
+    indices = {
+        0, 1, 2, 2, 3, 0,
+    };
+
+  } else {
+    for (auto vec : *opts.vecs) {
+      // xyz
+      vertices.push_back((vec.vec.x / dstWidth) - 1.0);
+      vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
+      vertices.push_back(0);
+      // rgba
+      vertices.push_back((vec.color.b / 255.0));
+      vertices.push_back((vec.color.r / 255.0));
+      vertices.push_back((vec.color.g / 255.0));
+      vertices.push_back((vec.color.a / 255.0));
+      // "tex coords"
+      vertices.push_back((vec.vec.x / dstWidth) - 1.0);
+      vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
+    }
+
+    indices = *opts.indices;
+  }
 
   glBindBuffer(GL_ARRAY_BUFFER, gtexture->mBuffers.verts);
-  glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+  glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
+               vertices.data(), GL_STATIC_DRAW);
 
   glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gtexture->mBuffers.indices);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-               GL_STATIC_DRAW);
+  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(uint16_t),
+               indices.data(), GL_STATIC_DRAW);
 
   /* opengl decides that framebuffers and only framebuffers should be rendered
    * to upside down. This is Dumb. So in addition to flipping the coordinates if
@@ -171,7 +201,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
    */
   gtexture->update_shader_values();
 
-  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+  glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_SHORT, 0);
 };
 int GLTexture::width() { return mWidth; };
 int GLTexture::height() { return mHeight; };

@@ -86,8 +86,8 @@ void VulkanRenderer::init(size_t idx, bool *avail) {
   mDummyTexture = this->load_texture_blank(win->width(), win->height());
   mDummyTexture->set_filter(TextureFilter::Point);
   mDummyTexture->set_shader(default_shader());
-  // std::vector<uint8_t> data(win->width()*win->height()*4, 255);
-  // this->update_texture(mDummyTexture, data);
+  std::vector<uint8_t> data(win->width() * win->height() * 4, 255);
+  this->update_texture(mDummyTexture, data);
 }
 
 VulkanRenderer::~VulkanRenderer() {

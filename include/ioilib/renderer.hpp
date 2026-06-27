@@ -48,6 +48,11 @@ public:
   /// Update this texture with the following data.
   virtual void update_texture(Texture *texture, std::vector<uint8_t>) = 0;
 
+  struct PolygonDrawPoint {
+    Vec2 vec = Vec2(0, 0);
+    Color color = Color::white();
+  };
+
   /// Options that can be passed to the texture when drawing it
   struct TextureOptions {
     Texture *texture = nullptr;
@@ -58,6 +63,8 @@ public:
     bool flippedY = false;
     Vec2 origin = Vec2(0, 0);
     double rotation = 0.0;
+    std::vector<PolygonDrawPoint> *vecs;
+    std::vector<uint16_t> *indices;
   };
 
   /// Draw the given texture to the screen (standard version).
@@ -96,13 +103,8 @@ public:
   IOILIB_EXPORT void draw_triangle(Vec2 point_a, Vec2 point_b, Vec2 point_c,
                                    Color color);
 
-  struct PolygonDrawPoint {
-    Vec2 vec;
-    Color color;
-  };
-
-  virtual void draw_polygon(std::vector<PolygonDrawPoint> vecs,
-                            std::vector<uint16_t> indices) = 0;
+  void draw_polygon(std::vector<PolygonDrawPoint> vecs,
+                    std::vector<uint16_t> indices);
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation

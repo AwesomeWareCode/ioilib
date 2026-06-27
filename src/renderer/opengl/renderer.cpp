@@ -31,6 +31,13 @@ GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
                mBuffers.buffers);
 
   this->set_shader(this->default_shader());
+
+  mDummyTexture = this->load_texture_blank(win->width(), win->height());
+  mDummyTexture->set_filter(TextureFilter::Point);
+  mDummyTexture->set_shader(default_shader());
+  std::vector<uint8_t> data(win->width() * win->height() * 4, 255);
+  this->update_texture(mDummyTexture,
+                       data); // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 };
 GLRenderer::~GLRenderer() {
   /* The window and the shader have a seperate lifetime so we don't delete them
@@ -169,50 +176,4 @@ Texture *GLRenderer::load_texture_from_image(Image image) {
   tex->update_shader_values();
 
   return tex;
-};
-
-void GLRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
-                              std::vector<uint16_t> indices) {
-  float dstWidth;
-  float dstHeight;
-
-  if (mFramebuffers.size() >= 1) {
-    auto fb = mFramebuffers[mFramebuffers.size() - 1];
-    dstWidth = (float)fb->width() / 2.0;
-    dstHeight = (float)fb->height() / 2.0;
-  } else {
-    dstWidth = (float)mWindow->width() / 2.0;
-    dstHeight = (float)mWindow->height() / 2.0;
-  }
-  std::vector<float> vertices;
-  for (auto vec : vecs) {
-    // xyz
-    vertices.push_back((vec.vec.x / dstWidth) - 1.0);
-    vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
-    vertices.push_back(0);
-    // rgba
-    vertices.push_back((vec.color.b / 255.0));
-    vertices.push_back((vec.color.r / 255.0));
-    vertices.push_back((vec.color.g / 255.0));
-    vertices.push_back((vec.color.a / 255.0));
-    // "tex coords"
-    vertices.push_back((vec.vec.x / dstWidth) - 1.0);
-    vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
-  }
-
-  glBindTexture(GL_TEXTURE_2D, -1);
-
-  glBindVertexArray(mVAO);
-
-  glBindBuffer(GL_ARRAY_BUFFER, mBuffers.verts);
-  glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(float),
-               vertices.data(), GL_STATIC_DRAW);
-
-  glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mBuffers.indices);
-  glBufferData(GL_ELEMENT_ARRAY_BUFFER, indices.size() * sizeof(std::uint16_t),
-               indices.data(), GL_STATIC_DRAW);
-
-  update_shader_values();
-
-  glDrawElements(GL_TRIANGLES, vertices.size(), GL_UNSIGNED_SHORT, 0);
 };

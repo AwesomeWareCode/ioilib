@@ -184,9 +184,6 @@ public:
   size_t gpu_num() override;
 
   void screenshot(void (*)(Image *)) override;
-
-  void draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
-                    std::vector<uint16_t> indices) override;
 };
 
 class HasVulkanRenderer {

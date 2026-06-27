@@ -161,16 +161,11 @@ void VulkanRenderer::clear_background(Color color) {
 
 void VulkanRenderer::draw_texture_opt(TextureOptions options) {
   mCommandBufferMutex.lock();
+  if (!options.texture) {
+    options.texture = mDummyTexture;
+  }
   mCommands.push_back(
       VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
-  mCommandBufferMutex.unlock();
-};
-
-void VulkanRenderer::draw_polygon(std::vector<Renderer::PolygonDrawPoint> vecs,
-                                  std::vector<uint16_t> indices) {
-  mCommandBufferMutex.lock();
-  mCommands.push_back(
-      VRC::draw_polygon_cmd(mSelTex, VRCT::DrawPolygon(vecs, indices)));
   mCommandBufferMutex.unlock();
 };
 
