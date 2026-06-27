@@ -49,9 +49,9 @@ public:
     Screenshot,
   } type;
   union Variant {
-    uint64_t none = 0;
+    uint64_t none;
     VRCT::ClearBackground a;
-    VRCT::DrawTexture b;
+    VRCT::DrawTexture *b = nullptr;
     VRCT::UpdateTexture c;
     VRCT::Screenshot d;
 
@@ -71,7 +71,7 @@ public:
                                   VRCT::ClearBackground var) {
     return VRC(dstTexture, Type::ClearBackground, Variant{.a = var});
   };
-  static VRC draw_texture_cmd(Texture *dstTexture, VRCT::DrawTexture var) {
+  static VRC draw_texture_cmd(Texture *dstTexture, VRCT::DrawTexture *var) {
     return VRC(dstTexture, Type::DrawTexture, Variant{.b = var});
   };
   static VRC update_texture_cmd(Texture *dstTexture, VRCT::UpdateTexture var) {

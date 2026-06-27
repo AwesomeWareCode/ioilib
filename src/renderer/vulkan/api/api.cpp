@@ -165,7 +165,7 @@ void VulkanRenderer::draw_texture_opt(TextureOptions options) {
     options.texture = mDummyTexture;
   }
   mCommands.push_back(
-      VRC::draw_texture_cmd(mSelTex, VRCT::DrawTexture(options)));
+      VRC::draw_texture_cmd(mSelTex, new VRCT::DrawTexture(options)));
   mCommandBufferMutex.unlock();
 };
 

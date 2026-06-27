@@ -95,7 +95,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
                                  0.0, 0.0,  1.0, 0.0, // 3. column
                                  0.0, 0.0,  0.0, 1.0};
 
-  if (!opts.vecs) {
+  if (opts.vecs.empty()) {
     gtexture->mVerts[0].tex_coord.x = sx;
     gtexture->mVerts[0].tex_coord.y = sy;
     gtexture->mVerts[1].tex_coord.x = sx + sw;
@@ -161,7 +161,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
     };
 
   } else {
-    for (auto vec : *opts.vecs) {
+    for (auto vec : opts.vecs) {
       // xyz
       vertices.push_back((vec.vec.x / dstWidth) - 1.0);
       vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
@@ -176,7 +176,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
       vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
     }
 
-    indices = *opts.indices;
+    indices = opts.indices;
   }
 
   glBindBuffer(GL_ARRAY_BUFFER, gtexture->mBuffers.verts);

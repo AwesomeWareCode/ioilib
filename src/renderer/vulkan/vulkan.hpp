@@ -86,6 +86,11 @@ class VulkanRenderer : public Renderer,
   void execute_meta_commands();
   void clear_commands() {
     mCommandBufferMutex.lock();
+    for (auto cmd : mCommands) {
+      if (cmd.type == VRC::Type::DrawTexture) {
+        delete cmd.variant.b;
+      }
+    }
     mCommands.resize(0);
     mCommandBufferMutex.unlock();
   }

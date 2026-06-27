@@ -61,8 +61,8 @@ void Renderer::draw_polygon(std::vector<PolygonDrawPoint> vecs,
   opts.source = Rectangle(0, 0, 32, 32);
   opts.dest = Rectangle(0, 0, 32, 32);
   opts.tint = Color::white();
-  opts.vecs = new std::vector(vecs);
-  opts.indices = new std::vector(indices);
+  opts.vecs = vecs;
+  opts.indices = indices;
 
   draw_texture_opt(opts);
 }

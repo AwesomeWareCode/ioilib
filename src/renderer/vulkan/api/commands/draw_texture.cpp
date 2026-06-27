@@ -38,7 +38,7 @@ void flushRenderPass(VulkanRenderer *renderer, draw_texture_state *state) {
 void VulkanRenderer::draw_texture_command_execute(
     VRC cmd, struct draw_texture_state *state) {
 
-  auto texture = cmd.variant.b.opts.texture;
+  auto texture = cmd.variant.b->opts.texture;
   auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
   VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
@@ -59,7 +59,7 @@ void VulkanRenderer::draw_texture_command_execute(
   }
 
   if (vtexture->mShader == nullptr) [[unlikely]] {
-    vtexture->draw_blit(this, cmd.variant.b.opts, destImage);
+    vtexture->draw_blit(this, cmd.variant.b->opts, destImage);
   } else [[likely]] {
     if (destImage != state->curDestTexture) {
       flushRenderPass(this, state);
@@ -79,7 +79,7 @@ void VulkanRenderer::draw_texture_command_execute(
       set_shader_pipeline(vtexture->mShader);
     }
 
-    vtexture->push_quads(this, cmd.variant.b.opts, destImage);
+    vtexture->push_quads(this, cmd.variant.b->opts, destImage);
     if (vtexture != state->curTexture) {
       state->curTexture = vtexture;
       state->textureBuffer.push_back(vtexture);

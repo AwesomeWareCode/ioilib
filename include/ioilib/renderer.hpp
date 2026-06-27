@@ -63,8 +63,8 @@ public:
     bool flippedY = false;
     Vec2 origin = Vec2(0, 0);
     double rotation = 0.0;
-    std::vector<PolygonDrawPoint> *vecs;
-    std::vector<uint16_t> *indices;
+    std::vector<PolygonDrawPoint> vecs;
+    std::vector<uint16_t> indices;
   };
 
   /// Draw the given texture to the screen (standard version).

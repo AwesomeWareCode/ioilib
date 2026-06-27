@@ -5,8 +5,6 @@
 
 void VulkanRenderer::clear_command_execute(VRC cmd) {
   Color color = cmd.variant.a.color;
-  auto texture = cmd.variant.b.opts.texture;
-  VulkanTexture *vtexture = reinterpret_cast<VulkanTexture *>(texture);
   auto destImage = reinterpret_cast<VulkanTexture *>(cmd.dstTexture);
 
   VkClearColorValue clearValue = {

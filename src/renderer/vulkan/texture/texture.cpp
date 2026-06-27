@@ -498,7 +498,7 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
   auto dstWidth = dstImage->mGeometry.x / 2.0;
   auto dstHeight = dstImage->mGeometry.y / 2.0;
 
-  if (!opts.vecs) {
+  if (opts.vecs.empty()) {
     auto sx = (source.x / srcWidth);
     auto sy = (source.y / srcHeight);
     auto sw = (source.width / srcWidth);
@@ -589,7 +589,7 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
     this->push_verts(renderer, mVerts, indices);
   } else {
     std::vector<Vertex> verts;
-    for (auto vec : *opts.vecs) {
+    for (auto vec : opts.vecs) {
       Color color = Color::white();
       color.r = vec.color.r / 255.0;
       color.g = vec.color.g / 255.0;
@@ -601,7 +601,7 @@ void VulkanTexture::push_quads(VulkanRenderer *renderer,
           Vec2((vec.vec.x / dstWidth) - 1.0, ((vec.vec.y) / dstHeight) - 1.0)));
     }
 
-    this->push_verts(renderer, verts, *opts.indices);
+    this->push_verts(renderer, verts, opts.indices);
   }
 }
 
