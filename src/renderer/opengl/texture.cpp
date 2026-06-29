@@ -173,6 +173,7 @@ void GLRenderer::draw_texture_opt(TextureOptions opts) {
       vertices.push_back((vec.color.a / 255.0));
       // "tex coords"
       vertices.push_back((vec.vec.x / dstWidth) - 1.0);
+      vertices.push_back(((vec.vec.y) / dstHeight) - 1.0);
     }
 
     indices = opts.indices;
