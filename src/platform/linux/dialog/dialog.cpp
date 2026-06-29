@@ -2,9 +2,9 @@
 #include "ioilib/window.hpp"
 #include <cstring>
 
-char absolute_fullback[2048] = "Not yet known at this stage! (use a debugger)";
+#include "../window/wayland/window.hpp"
 
-static bool createdWindowOnce = false;
+char absolute_fullback[2048] = "Not yet known at this stage! (use a debugger)";
 
 Dialog Dialog::create() {
   /*
@@ -22,8 +22,7 @@ Dialog Dialog::create() {
    *
    * TODO(IOI_XD): Maybe find out how to fix this properly.
    */
-  if (!createdWindowOnce) {
-    createdWindowOnce = true;
+  if (!WaylandWindow::mAlreadyInitialized) {
     auto w = WindowBuilder().build("");
     delete w;
   }

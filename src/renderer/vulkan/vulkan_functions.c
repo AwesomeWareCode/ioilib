@@ -1,15 +1,18 @@
 #include "vulkan_functions.h"
 #include <assert.h>
+#include <stdio.h>
 
 #ifdef _WIN32
 #include <windows.h>
 #else
+#define __USE_GNU
 #include <dlfcn.h>
 #endif
 
 ioilib_vulkan_table IL_VK_TABLE;
 
 bool load_vulkan_functions(VkInstance inst) {
+  const char *vname = "libvulkan.so";
 /* Annoying, because we also load the library in the instance loader...but we do
  * it in Rust, and the Rust bindings (vulkanalia) has its own import of
  * libloading, amidst other problems, disallowing us from actually getting the
@@ -19,16 +22,17 @@ bool load_vulkan_functions(VkInstance inst) {
 #elif __APPLE__
   void *lib = dlopen("libvulkan.dylib", RTLD_LAZY | RTLD_GLOBAL);
 #else
-  void *lib = dlopen("libvulkan.so", RTLD_LAZY | RTLD_GLOBAL);
+  void *lib = dlopen(vname, RTLD_LAZY | RTLD_GLOBAL);
 #endif
   if (!lib) {
-  #ifdef __linux__
-      lib = dlopen("libvulkan.so.1", RTLD_LAZY | RTLD_GLOBAL);
-      if(!lib)
- #endif
-  {
+#ifdef __linux__
+    vname = "libvulkan.so.1";
+    lib = dlopen(vname, RTLD_LAZY | RTLD_GLOBAL);
+    if (!lib)
+#endif
+    {
       return false;
-  }
+    }
   }
 
 #ifdef _WIN32
@@ -39,10 +43,19 @@ bool load_vulkan_functions(VkInstance inst) {
       (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr");
 #endif
 
-  assert(IL_VK_TABLE._vkGetInstanceProcAddr);
+  if (!IL_VK_TABLE._vkGetInstanceProcAddr) {
+    printf(
+        "vkGetInstanceProcAddr not found in %s (\?\?\?\?), not continuing with "
+        "Vulkan\n",
+        vname);
+    return false;
+  }
 
 #define LOAD_VK_FUNC(x)                                                        \
-  IL_VK_TABLE._##x = (PFN_##x)IL_VK_TABLE._vkGetInstanceProcAddr(inst, #x);
+  IL_VK_TABLE._##x = (PFN_##x)IL_VK_TABLE._vkGetInstanceProcAddr(inst, #x);    \
+  if (!IL_VK_TABLE._##x) {                                                     \
+    printf(#x " not found in %s, not continuing with Vulkan\n", vname);        \
+  }
 
   LOAD_VK_FUNC(vkCreateInstance);
   LOAD_VK_FUNC(vkDestroyInstance);

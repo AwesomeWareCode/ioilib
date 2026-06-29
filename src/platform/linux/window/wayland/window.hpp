@@ -55,6 +55,9 @@ public:
 };
 
 class WaylandWindow : public DesktopPlatform {
+
+  static bool mAlreadyInitialized;
+
   void *mWaylandLib = nullptr;
 
   WindowFlags mFlags;
@@ -351,6 +354,8 @@ class WaylandWindow : public DesktopPlatform {
   // Use window positioning as a hack to tell which monitor the window is on.
   // Returns null if not found or if the compositor doesn't support xx_zones.
   struct wl_output *get_current_output();
+
+  friend class Dialog;
 
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);
