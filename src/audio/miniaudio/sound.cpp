@@ -8,7 +8,7 @@
 #include <locale>
 #endif
 
-Sound AudioContext::load_sound_from_file(std::filesystem::path st,
+Sound AudioContext::load_sound_from_file(std::string str,
                                          uint32_t channels, uint32_t rate) {
   Sound sound;
   ma_result result;
@@ -27,8 +27,6 @@ Sound AudioContext::load_sound_from_file(std::filesystem::path st,
   if (ma_engine_start(&sound.inner->engine) != MA_SUCCESS) {
     panic("engine initialization failed!");
   };
-
-  auto str = st.string();
 
   // println("loading {}", st);
   result = ma_sound_init_from_file(&sound.inner->engine, str.c_str(), 0, NULL,

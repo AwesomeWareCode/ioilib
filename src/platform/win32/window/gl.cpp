@@ -51,7 +51,7 @@ bool Win32Window::gl_setup() {
   SetPixelFormat(mHDC, pf, &pfd);
 
 #ifdef WIN32
-#define typeof __typeof__
+#define typeof decltype
 #endif
 
 #define WINGLFUNC(x)                                                           \

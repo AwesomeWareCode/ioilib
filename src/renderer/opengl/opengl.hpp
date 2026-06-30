@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include <chrono>
 
 struct Vertex {
   Vec3 pos = Vec3(0, 0, 0);
@@ -32,7 +33,7 @@ class GLRenderer : public Renderer,
   GLShader *mShader = NULL;
   int mFPS = 0;
   int mMaxTime = 0;
-  std::chrono::system_clock::time_point mFrameTimer;
+  std::chrono::high_resolution_clock::time_point mFrameTimer;
 
   std::vector<class GLTexture *> mFramebuffers;
   Texture *mDummyTexture;

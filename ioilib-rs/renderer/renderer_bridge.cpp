@@ -93,4 +93,8 @@ void il_renderer_draw_polygon(il_renderer v, il_polygon_draw_point *vecs,
   v->draw_polygon(rv, std::vector<uint16_t>(indices, indices + indices_len));
 };
 void il_renderer_drop(il_renderer v) { delete v; }
+void il_polygon_draw_point_drop(il_polygon_draw_point v) {delete v;}
+void il_texture_options_drop(il_texture_options v) {delete v;}
+
+
 }

@@ -103,7 +103,7 @@ public:
   IOILIB_EXPORT void draw_triangle(Vec2 point_a, Vec2 point_b, Vec2 point_c,
                                    Color color);
 
-  void draw_polygon(std::vector<PolygonDrawPoint> vecs,
+ IOILIB_EXPORT void draw_polygon(std::vector<PolygonDrawPoint> vecs,
                     std::vector<uint16_t> indices);
 
   /// Measure the width of the given text given our font and the font size.

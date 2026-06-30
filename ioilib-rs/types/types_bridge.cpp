@@ -9,6 +9,7 @@ typedef Image *il_image;
 typedef Texture *il_texture;
 typedef Rectangle *il_rectangle;
 typedef Font *il_font;
+typedef Shader *il_shader;
 
 extern "C" {
 il_vec2 il_vec2_construct(int32_t x, int32_t y) { return new Vec2(x, y); };
@@ -27,7 +28,9 @@ void il_vec3_set_x(il_vec3 v, float x) { v->x = x; };
 void il_vec3_set_y(il_vec3 v, float y) { v->y = y; };
 void il_vec3_set_z(il_vec3 v, float z) { v->z = z; };
 void il_vec3_drop(il_vec3 v) { delete v; };
-il_vec4 il_vec4_construct(int32_t x, int32_t y, int32_t z, int32_t w);
+il_vec4 il_vec4_construct(int32_t x, int32_t y, int32_t z, int32_t w) {
+    return new Vec4(x,y,z,w);
+};
 float il_vec4_get_x(il_vec4 v) { return v->x; };
 float il_vec4_get_y(il_vec4 v) { return v->y; };
 float il_vec4_get_z(il_vec4 v) { return v->z; };
@@ -115,4 +118,7 @@ il_image il_texture_to_image(il_texture ptr) {
 void il_texture_drop(il_texture v) { delete v; };
 il_font il_font_from_file(const char *file) { return Font::from_file(file); };
 void il_font_drop(il_font v) { delete v; };
+
+void il_shader_drop(il_shader v) {}
+
 }

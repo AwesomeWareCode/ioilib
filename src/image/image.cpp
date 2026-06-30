@@ -9,7 +9,6 @@
 #include <ioilib/utils/panic.hpp>
 #include <ios>
 #include <iostream>
-#include <optional>
 
 uint8_t Image::channels() { return this->inner->layout.channels; };
 size_t Image::channel_stride() { return this->inner->layout.channel_stride; };
@@ -201,14 +200,14 @@ Image::Strides Image::strides_cwh() {
   return Image::Strides({.a = strides.a, .b = strides.b, .c = strides.c});
 };
 
-std::optional<uint8_t> Image::get_sample(uint8_t channel, uint32_t x,
+uint8_t Image::get_sample(uint8_t channel, uint32_t x,
                                          uint32_t y) {
 
   uint8_t res = 0;
   if (ir_image_get_sample_u8(this->inner, channel, x, y, &res)) {
     return res;
   } else {
-    return {};
+    return 0;
   };
 };
 

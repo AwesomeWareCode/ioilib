@@ -6,6 +6,8 @@
 #include "window.hpp"
 #include <cstdlib>
 
+#include <algorithm>
+
 #ifndef IOILIB_WEB
 #include "../../renderer/vulkan/vulkan.hpp"
 #endif

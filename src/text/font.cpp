@@ -1,10 +1,34 @@
 #include "font.hpp"
 #include "ioilib/utils/print.hpp"
 #include <cstdlib>
-#include <filesystem>
 #include <fstream>
 #include <ioilib/types.hpp>
 #include <vector>
+
+#ifndef _WIN32
+#include <filesystem>
+#else
+#include <windows.h>
+__int64 FileSize(const char* name)
+{
+    HANDLE hFile = CreateFile(name, GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING,
+        FILE_ATTRIBUTE_NORMAL, NULL);
+    if (hFile==INVALID_HANDLE_VALUE)
+        return -1; // error condition, could call GetLastError to find out more
+
+    LARGE_INTEGER size;
+    if (!GetFileSizeEx(hFile, &size))
+    {
+        CloseHandle(hFile);
+        return -1; // error condition, could call GetLastError to find out more
+    }
+
+    CloseHandle(hFile);
+    return size.QuadPart;
+}
+#endif
+
 
 Font *Font::from_file(std::string path) {
   std::vector<Font *> fonts;
@@ -13,7 +37,11 @@ Font *Font::from_file(std::string path) {
 
   std::ifstream f(path);
 
+#ifndef _WIN32
   size_t s = std::filesystem::file_size(path);
+#else
+  size_t s = FileSize(path.c_str());
+#endif
 
   std::vector<uint8_t> buf;
   buf.resize(s);

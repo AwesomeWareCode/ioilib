@@ -2,7 +2,6 @@
 
 #include "types.hpp"
 #include <cstdint>
-#include <filesystem>
 #include <functional>
 #include <string>
 
@@ -78,7 +77,7 @@ public:
   // library is missing.
   IOILIB_EXPORT bool loaded();
 
-  IOILIB_EXPORT Sound load_sound_from_file(std::filesystem::path st,
+  IOILIB_EXPORT Sound load_sound_from_file(std::string st,
                                            uint32_t channels = 0,
                                            uint32_t rate = 0);
 

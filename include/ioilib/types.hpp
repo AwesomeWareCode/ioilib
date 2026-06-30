@@ -4,7 +4,6 @@
 
 // Vector2, 2 components
 #include <cstdint>
-#include <optional>
 #include <string.h>
 #include <string>
 #include <vector>
@@ -311,7 +310,7 @@ public:
   IOILIB_EXPORT std::vector<uint8_t> image_slice();
 
   /// Get a reference to a single sample.
-  IOILIB_EXPORT std::optional<uint8_t> get_sample(uint8_t channel, uint32_t x,
+  IOILIB_EXPORT uint8_t get_sample(uint8_t channel, uint32_t x,
                                                   uint32_t y);
 
   /// Return a resized copy of the image

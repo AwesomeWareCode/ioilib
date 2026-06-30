@@ -15,7 +15,7 @@ AudioContext *AudioContext::create() {
 }
 
 bool AudioContext::loaded() { return true; };
-Sound AudioContext::load_sound_from_file(std::filesystem::path st,
+Sound AudioContext::load_sound_from_file(std::string st,
                                          uint32_t channels, uint32_t rate) {
   Sound sound;
   return sound;
