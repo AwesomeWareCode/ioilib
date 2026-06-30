@@ -103,6 +103,7 @@ typedef struct ioilib_vulkan_table_t {
   PFN_vkGetSwapchainImagesKHR _vkGetSwapchainImagesKHR;
   PFN_vkAcquireNextImageKHR _vkAcquireNextImageKHR;
   PFN_vkQueuePresentKHR _vkQueuePresentKHR;
+#ifdef __linux__
   PFN_vkGetPhysicalDeviceDisplayPropertiesKHR
       _vkGetPhysicalDeviceDisplayPropertiesKHR;
   PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR
@@ -112,6 +113,7 @@ typedef struct ioilib_vulkan_table_t {
   PFN_vkGetDisplayModePropertiesKHR _vkGetDisplayModePropertiesKHR;
   PFN_vkGetDisplayPlaneCapabilitiesKHR _vkGetDisplayPlaneCapabilitiesKHR;
   PFN_vkCreateDisplayPlaneSurfaceKHR _vkCreateDisplayPlaneSurfaceKHR;
+#endif
 } ioilib_vulkan_table;
 
 extern ioilib_vulkan_table IL_VK_TABLE;
@@ -212,6 +214,8 @@ bool load_vulkan_functions(VkInstance inst);
 #define vkGetSwapchainImagesKHR IL_VK_TABLE._vkGetSwapchainImagesKHR
 #define vkAcquireNextImageKHR IL_VK_TABLE._vkAcquireNextImageKHR
 #define vkQueuePresentKHR IL_VK_TABLE._vkQueuePresentKHR
+
+#ifdef __linux__
 #define vkGetPhysicalDeviceDisplayPropertiesKHR                                \
   IL_VK_TABLE._vkGetPhysicalDeviceDisplayPropertiesKHR
 #define vkGetPhysicalDeviceDisplayPlanePropertiesKHR                           \
@@ -223,6 +227,7 @@ bool load_vulkan_functions(VkInstance inst);
   IL_VK_TABLE._vkGetDisplayPlaneCapabilitiesKHR
 #define vkCreateDisplayPlaneSurfaceKHR                                         \
   IL_VK_TABLE._vkCreateDisplayPlaneSurfaceKHR
+#endif
 
 #ifdef __cplusplus
 }
