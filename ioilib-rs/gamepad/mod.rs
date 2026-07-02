@@ -40,12 +40,14 @@ pub enum GamepadAxis {
 /// gamepad
 impl Gamepad {
     pub fn is_connected(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_is_connected(g: il_gamepad) -> bool;
         }
         unsafe { il_gamepad_is_connected(self.0) }
     }
     pub fn name(&self) -> String {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_name(g: il_gamepad, buf: *mut [u8; 255]);
         }
@@ -56,30 +58,35 @@ impl Gamepad {
         return String::from_utf8(buf.to_vec()).unwrap().replace("\0", "");
     }
     pub fn is_button_pressed(&self, button: GamepadButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_is_button_pressed(g: il_gamepad, button: GamepadButton) -> bool;
         }
         unsafe { il_gamepad_is_button_pressed(self.0, button) }
     }
     pub fn is_button_down(&self, button: GamepadButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_is_button_down(g: il_gamepad, button: GamepadButton) -> bool;
         }
         unsafe { il_gamepad_is_button_down(self.0, button) }
     }
     pub fn is_button_released(&self, button: GamepadButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_is_button_released(g: il_gamepad, button: GamepadButton) -> bool;
         }
         unsafe { il_gamepad_is_button_released(self.0, button) }
     }
     pub fn axis_movement(&self, axis: GamepadAxis) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_axis_movement(g: il_gamepad, axis: GamepadAxis) -> f32;
         }
         unsafe { il_gamepad_axis_movement(self.0, axis) }
     }
     pub fn set_vibration(&self, weak: f32, strong: f32, ms: u32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gamepad_set_vibration(g: il_gamepad, weak: f32, strong: f32, ms: u32);
         }

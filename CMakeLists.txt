@@ -50,7 +50,7 @@ list(FILTER _SOURCES EXCLUDE REGEX "src\/platform\/(.*).(cpp|c)$")
 list(FILTER _SOURCES EXCLUDE REGEX "src\/audio\/(.*).(cpp|c)$")
 list(FILTER _SOURCES EXCLUDE REGEX "target/(.*)$")
 
-if(${CMAKE_SYSTEM_NAME} STREQUAL "Windows")
+if(WIN32)
   FILE(GLOB_RECURSE SOURCES ${_SOURCES} src/platform/shared/*.cpp src/platform/shared/*.c src/platform/win32/*.cpp src/platform/win32/*.c src/audio/miniaudio/*.cpp src/audio/miniaudio/*.c)
 endif()
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")

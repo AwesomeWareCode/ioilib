@@ -23,6 +23,7 @@ macro_rules! gen_wrapper {
         paste::paste! {
             impl Drop for $front_type {
                 fn drop(&mut self) {
+                    #[link(name = "ioilib")]
                     unsafe extern "C" {
                         fn [<$back_type _drop>](v: $back_type);
                     }

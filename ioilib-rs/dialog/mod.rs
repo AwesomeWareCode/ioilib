@@ -15,12 +15,14 @@ the user has installed, since it doesn't have a real native UI."
 
 impl Dialog {
     pub fn new() -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_dialog_construct() -> il_dialog;
         }
         Self(unsafe { il_dialog_construct() })
     }
     pub fn show(&self, str: String) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_dialog_show(d: il_dialog, str: *const c_char);
         }

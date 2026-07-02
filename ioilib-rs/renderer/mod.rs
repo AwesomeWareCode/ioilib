@@ -37,6 +37,7 @@ struct TextureOptions {
 impl Renderer {
     /// Begin the process of rendering to the window.
     pub fn begin_rendering(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_begin_rendering(v: il_renderer);
         }
@@ -46,6 +47,7 @@ impl Renderer {
     }
     /// End the process of rendering to the window.
     pub fn end_rendering(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_end_rendering(v: il_renderer);
         }
@@ -55,6 +57,7 @@ impl Renderer {
     }
     /// Begin the process of rendering to an off-screen texture.
     pub fn begin_texture_render(&self, target: &Texture) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_begin_texture_render(v: il_renderer, target: il_texture);
         }
@@ -64,6 +67,7 @@ impl Renderer {
     }
     /// End the process of rendering to an off-screen texture.
     pub fn end_texture_render(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_end_texture_render(v: il_renderer);
         }
@@ -73,6 +77,7 @@ impl Renderer {
     }
     /// Set the shader to be used for the rest of the rendering code.
     pub fn set_shader(&self, shader: Shader) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_set_shader(v: il_renderer, shader: il_shader);
         }
@@ -80,6 +85,7 @@ impl Renderer {
     }
     /// Reset the shader being used for the rest of the rendering code.
     pub fn reset_shader(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_reset_shader(v: il_renderer);
         }
@@ -89,6 +95,7 @@ impl Renderer {
     /// !!! For use within texture render mode! The actual screen is cleared on
     /// its own.
     pub fn clear_background(&self, color: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_clear_background(v: il_renderer, color: il_color);
         }
@@ -96,6 +103,7 @@ impl Renderer {
     }
     /// Get the FPS of the game.
     pub fn fps(&self) -> i64 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_fps(v: il_renderer) -> i64;
         }
@@ -103,6 +111,7 @@ impl Renderer {
     }
     /// Set the FPS we should be reaching.
     pub fn set_target_fps(&self, target: i64) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_set_target_fps(v: il_renderer, target: i64);
         }
@@ -110,6 +119,7 @@ impl Renderer {
     }
     /// Load a texture from this file name.
     pub fn load_texture(&self, filename: String) -> Texture {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_load_texture(v: il_renderer, filename: *const c_char) -> il_texture;
         }
@@ -118,6 +128,7 @@ impl Renderer {
     }
     /// Load a texture from this image.
     pub fn load_texture_from_image(&self, image: Image) -> Texture {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_load_texture_from_image(v: il_renderer, image: il_image) -> il_texture;
         }
@@ -125,6 +136,7 @@ impl Renderer {
     }
     /// Create a blank RGBA8 texture with the given dimensions
     pub fn load_texture_blank(&self, width: u32, height: u32) -> Texture {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_load_texture_blank(
                 v: il_renderer,
@@ -143,6 +155,7 @@ impl Renderer {
         length: u32,
         format: TextureFormat,
     ) -> Texture {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_load_texture_blank_ex(
                 v: il_renderer,
@@ -156,6 +169,7 @@ impl Renderer {
     }
     /// Update this texture with the following data.
     pub fn update_texture(&self, texture: Texture, data: Vec<u8>) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_update_texture(
                 v: il_renderer,
@@ -170,6 +184,7 @@ impl Renderer {
     }
     /// Draw the given texture to the screen (standard version).
     pub fn draw_texture(&self, texture: &Texture, source: Rectangle, dest: Rectangle, tint: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_texture(
                 v: il_renderer,
@@ -185,6 +200,7 @@ impl Renderer {
     }
     /// Draw the given texture to the screen (multiple options version).
     pub fn draw_texture_opt(&self, options: TextureOptions) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_texture_opt(v: il_renderer, options: il_texture_options);
         }
@@ -196,6 +212,7 @@ impl Renderer {
     // pub fn shader_from_builder(&self, )
     /// Number of GPUs found on the system.
     pub fn gpu_num(&self) -> usize {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_gpu_num(v: il_renderer) -> usize;
         }
@@ -205,6 +222,7 @@ impl Renderer {
     /// the shader is actually compiled/loaded; subsequent calls return the same
     /// shader.
     pub fn default_shader(&self) -> Shader {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_default_shader(v: il_renderer) -> il_shader;
         }
@@ -220,6 +238,7 @@ impl Renderer {
         font_size: i32,
         color: Color,
     ) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_text(
                 v: il_renderer,
@@ -249,6 +268,7 @@ impl Renderer {
     /// resulting Image as an argument.
     /// NOTE: this is known not to actually work, it should be fixed if any game wants to use it.
     pub fn screenshot(&self, func: extern "C" fn(il_image)) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_screenshot(v: il_renderer, func: extern "C" fn(il_image));
         }
@@ -258,6 +278,7 @@ impl Renderer {
     }
 
     pub fn draw_line(&self, from: Vec2, to: Vec2, color: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_line(v: il_renderer, from: il_vec2, to: il_vec2, color: il_color);
         }
@@ -266,6 +287,7 @@ impl Renderer {
         }
     }
     pub fn draw_circle(&self, point: Vec2, radius: f32, color: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_circle(
                 v: il_renderer,
@@ -279,6 +301,7 @@ impl Renderer {
         }
     }
     pub fn draw_rectangle(&self, bounds: Rectangle, color: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_rectangle(v: il_renderer, bounds: il_rectangle, color: il_color);
         }
@@ -287,6 +310,7 @@ impl Renderer {
         }
     }
     pub fn draw_triangle(&self, point_a: Vec2, point_b: Vec2, point_c: Vec2, color: Color) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_triangle(
                 v: il_renderer,
@@ -301,6 +325,7 @@ impl Renderer {
         }
     }
     pub fn draw_polygon(&self, vecs: Vec<PolygonDrawPoint>, mut indices: Vec<u16>) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_renderer_draw_polygon(
                 v: il_renderer,

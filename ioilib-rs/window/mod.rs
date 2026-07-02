@@ -41,12 +41,14 @@ gen_wrapper!(il_window, Window, "Window");
 
 impl GPUInfo {
     pub fn idx(&self) -> usize {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gpu_info_get_idx(inner: il_gpu_info) -> usize;
         }
         unsafe { il_gpu_info_get_idx(self.0) }
     }
     pub fn name(&self) -> String {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_gpu_info_get_name(inner: il_gpu_info, name: *mut [u8; 255]);
         }
@@ -67,17 +69,27 @@ pub enum WindowBackend {
     Cocoa = 5,
 }
 
+#[repr(C)]
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+pub enum RendererType {
+    Auto = 0,
+    Vulkan = 1,
+    OpenGL = 2,
+}
+
 impl Window {
     /// Grab the renderer that the Window will use, using the nth gpu.
-    pub fn get_renderer(&self, n: usize) -> Renderer {
+    pub fn get_renderer(&self, n: usize, ty: RendererType) -> Renderer {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
-            fn il_window_get_renderer(v: il_window, n: usize) -> il_renderer;
+            fn il_window_get_renderer(v: il_window, n: usize, ty: RendererType) -> il_renderer;
         }
-        Renderer(unsafe { il_window_get_renderer(self.0, n) })
+        Renderer(unsafe { il_window_get_renderer(self.0, n, ty) })
     }
     /// Prepare the window for the following code. Called at the beginning of the
     /// game loop.
     pub fn prepare(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_prepare(v: il_window);
         }
@@ -88,6 +100,7 @@ impl Window {
     /// Consider the window finished with any tasks. Called at the end of the game
     /// loop.
     pub fn finish(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_finish(v: il_window);
         }
@@ -97,6 +110,7 @@ impl Window {
     }
     /// Get the position of the window
     pub fn position(&self) -> Vec2 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_position(v: il_window) -> il_vec2;
         }
@@ -104,6 +118,7 @@ impl Window {
     }
     /// Set the position of the window
     pub fn set_position(&self, v: Vec2) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_position(v: il_window, v: il_vec2);
         }
@@ -113,6 +128,7 @@ impl Window {
     }
     /// Get the width of the window
     pub fn width(&self) -> i32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_width(v: il_window) -> i32;
         }
@@ -120,6 +136,7 @@ impl Window {
     }
     /// Get the height of the window
     pub fn height(&self) -> i32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_height(v: il_window) -> i32;
         }
@@ -127,6 +144,7 @@ impl Window {
     }
     /// Get the Window's flags
     pub fn flags(&self) -> WindowFlags {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_flags(v: il_window) -> WindowFlags;
         }
@@ -134,6 +152,7 @@ impl Window {
     }
     /// Set the window's flags
     pub fn set_flags(&self, flags: WindowFlags) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_flags(v: il_window, flags: WindowFlags);
         }
@@ -143,6 +162,7 @@ impl Window {
     }
     /// Get whether the window is closing
     pub fn should_close(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_should_close(v: il_window) -> bool;
         }
@@ -150,6 +170,7 @@ impl Window {
     }
     /// Get whether the window is fullscreen
     pub fn is_fullscreen(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_fullscreen(v: il_window) -> bool;
         }
@@ -157,6 +178,7 @@ impl Window {
     }
     /// Get whether the window is hidden
     pub fn is_hidden(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_hidden(v: il_window) -> bool;
         }
@@ -164,6 +186,7 @@ impl Window {
     }
     /// Get whether the window is minimized
     pub fn is_minimized(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_minimized(v: il_window) -> bool;
         }
@@ -171,6 +194,7 @@ impl Window {
     }
     /// Get whether the window is maximized
     pub fn is_maximized(&self) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_maximized(v: il_window) -> bool;
         }
@@ -178,6 +202,7 @@ impl Window {
     }
     /// Toggle fullscreen
     pub fn toggle_fullscreen(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_toggle_fullscreen(v: il_window);
         }
@@ -187,6 +212,7 @@ impl Window {
     }
     /// Make the window borderless
     pub fn toggle_borderless_windowed(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_toggle_borderless_windowed(v: il_window);
         }
@@ -196,6 +222,7 @@ impl Window {
     }
     /// Maximize the window
     pub fn maximize(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_maximize(v: il_window);
         }
@@ -205,6 +232,7 @@ impl Window {
     }
     /// Minimize it
     pub fn minimize(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_minimize(v: il_window);
         }
@@ -214,6 +242,7 @@ impl Window {
     }
     /// Restore the window from being minimized
     pub fn restore(&self) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_restore(v: il_window);
         }
@@ -223,6 +252,7 @@ impl Window {
     }
     /// Set the window's icon
     pub fn set_window_icon(&self, img: Image) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_window_icon(v: il_window, img: il_image);
         }
@@ -232,6 +262,7 @@ impl Window {
     }
     /// Set the window title
     pub fn set_window_title(&self, t: String) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_window_title(v: il_window, title: *const c_char);
         }
@@ -242,6 +273,7 @@ impl Window {
     }
     /// Set the minimum size of the window
     pub fn set_window_min_size(&self, width: i32, height: i32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_window_min_size(v: il_window, width: i32, height: i32);
         }
@@ -251,6 +283,7 @@ impl Window {
     }
     /// Set the maximum size of the window
     pub fn set_window_max_size(&self, width: i32, height: i32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_window_max_size(v: il_window, width: i32, height: i32);
         }
@@ -260,6 +293,7 @@ impl Window {
     }
     /// Set the window's size
     pub fn set_window_size(&self, width: i32, height: i32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_window_size(v: il_window, width: i32, height: i32);
         }
@@ -269,6 +303,7 @@ impl Window {
     }
     /// Is this key pressed?
     pub fn is_key_pressed(&self, key: KeyboardKey) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_key_pressed(v: il_window, key: KeyboardKey) -> bool;
         }
@@ -276,6 +311,7 @@ impl Window {
     }
     /// Is this key held down?
     pub fn is_key_down(&self, key: KeyboardKey) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_key_down(v: il_window, key: KeyboardKey) -> bool;
 
@@ -284,6 +320,7 @@ impl Window {
     }
     /// Was this key released?
     pub fn is_key_released(&self, key: KeyboardKey) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_key_released(v: il_window, key: KeyboardKey) -> bool;
         }
@@ -291,6 +328,7 @@ impl Window {
     }
     /// Get the gamepads currently connected to the system.
     pub fn gamepads(&self) -> Vec<Gamepad> {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_gamepads(v: il_window, gamepads: *mut [il_gamepad; 255]);
         }
@@ -305,6 +343,7 @@ impl Window {
 
     /// Is this mouse button pressed?
     pub fn is_mouse_button_pressed(&self, button: MouseButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_mouse_button_pressed(v: il_window, button: MouseButton) -> bool;
         }
@@ -312,6 +351,7 @@ impl Window {
     }
     /// Is this mouse button held down?
     pub fn is_mouse_button_down(&self, button: MouseButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_mouse_button_down(v: il_window, button: MouseButton) -> bool;
         }
@@ -319,6 +359,7 @@ impl Window {
     }
     /// Is this mouse button released?
     pub fn is_mouse_button_released(&self, button: MouseButton) -> bool {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_is_mouse_button_released(v: il_window, button: MouseButton) -> bool;
         }
@@ -326,6 +367,7 @@ impl Window {
     }
     /// Get the position of the mouse in the window
     pub fn get_mouse_position(&self) -> Vec2 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_get_mouse_position(v: il_window) -> il_vec2;
         }
@@ -334,6 +376,7 @@ impl Window {
     /// Get the difference in position between the mouse's current position and
     /// last position
     pub fn get_mouse_delta(&self) -> Vec2 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_get_mouse_delta(v: il_window) -> il_vec2;
         }
@@ -341,6 +384,7 @@ impl Window {
     }
     /// Get the mouse wheel's movement.
     pub fn get_mouse_wheel_move(&self) -> Vec2 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_get_mouse_wheel_move(v: il_window) -> il_vec2;
         }
@@ -348,6 +392,7 @@ impl Window {
     }
     /// Set the mouse cursor
     pub fn set_mouse_cursor(&self, cursor: MouseCursor) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_set_mouse_cursor(v: il_window, cursor: MouseCursor);
         }
@@ -358,6 +403,7 @@ impl Window {
 
     /// Take a screenshot of the current game.
     pub fn take_screenshot(&self, file_name: String) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_take_screenshot(v: il_window, file_name: *const c_char);
         }
@@ -368,6 +414,7 @@ impl Window {
     }
     /// Open this URL in the user's preferred browser.
     pub fn open_url(&self, url: String) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_open_url(v: il_window, url: *const c_char);
         }
@@ -379,7 +426,9 @@ impl Window {
 
     /// Fetch a list of all the GPUs.
     pub fn get_gpus(&self) -> Vec<GPUInfo> {
+        #[link(name = "ioilib")]
         unsafe extern "C" {}
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_get_gpus(v: il_window, gpus: *mut [il_gpu_info; 255]);
         }
@@ -394,6 +443,7 @@ impl Window {
 
     /// Get the name of the key
     pub fn get_key_name(&self, key: KeyboardKey) -> String {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_get_key_name(v: il_window, key: KeyboardKey, buf: *mut [u8; 255]);
         }
@@ -416,6 +466,7 @@ impl Window {
      * hence why you should avoid this unless you absolutely need it.
      */
     pub fn r#loop(&self, func: unsafe extern "C" fn()) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_loop(v: il_window, func: unsafe extern "C" fn());
         }
@@ -423,6 +474,7 @@ impl Window {
     }
 
     pub fn backend(&self) -> WindowBackend {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_backend(v: il_window) -> WindowBackend;
         }
@@ -492,6 +544,7 @@ impl WindowBuilder {
     }
 
     pub fn build(&self, title: &str) -> Window {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_window_build(
                 flags: WindowFlags,

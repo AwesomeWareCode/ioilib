@@ -1,15 +1,5 @@
-#include <ioilib/renderer.hpp>
+#include <ioilib/utils/c.hpp>
 
-typedef Renderer *il_renderer;
-typedef Texture *il_texture;
-typedef Shader *il_shader;
-typedef Color *il_color;
-typedef Image *il_image;
-typedef Rectangle *il_rectangle;
-typedef Renderer::TextureOptions *il_texture_options;
-typedef Font *il_font;
-typedef Vec2 *il_vec2;
-typedef Renderer::PolygonDrawPoint *il_polygon_draw_point;
 
 extern "C" {
 void il_renderer_begin_rendering(il_renderer v) { v->begin_rendering(); };

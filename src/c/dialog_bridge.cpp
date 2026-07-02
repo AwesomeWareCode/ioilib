@@ -1,6 +1,5 @@
-#include <ioilib/dialog.hpp>
+#include <ioilib/utils/c.hpp>
 
-typedef Dialog *il_dialog;
 
 extern "C" {
 il_dialog il_dialog_construct() { return new Dialog(Dialog::create()); };

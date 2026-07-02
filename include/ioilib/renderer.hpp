@@ -6,6 +6,12 @@
 
 class Renderer {
 public:
+    enum class Type {
+        Auto = 0,
+        Vulkan,
+        OpenGL,
+    };
+
   virtual ~Renderer() {};
 
   /// Begin the process of rendering to the window.

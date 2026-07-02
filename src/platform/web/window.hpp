@@ -55,7 +55,7 @@ public:
   bool is_mouse_button_released(MouseButton button) override;
 
   std::vector<GPUInfo> get_gpus() override;
-  Renderer *get_renderer(size_t idx) override;
+  Renderer *get_renderer(size_t idx, Renderer::Type ty) override;
 
   void loop(void (*func)()) override;
 

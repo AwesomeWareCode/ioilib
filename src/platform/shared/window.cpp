@@ -58,7 +58,7 @@ WindowBuilder &WindowBuilder::height(int height) {
   return *this;
 };
 
-Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
+Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
   bool avail = true;
   GLRenderer *grenderer;
 #ifndef IOILIB_WEB
@@ -67,11 +67,23 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
   bool tried_vk = false, tried_gl = false;
   const char *_backend;
   println("Selecting ioilib backend...");
+
+      switch(ty) {
+      case Renderer::Type::Auto:
+        break;
+      case Renderer::Type::Vulkan:
+        goto try_vk;
+        break;
+      case Renderer::Type::OpenGL:
+        goto try_gl;
+        break;
+      }
   if ((_backend = getenv("IOILIB_BACKEND"))) {
     std::string backend = _backend;
     /* convert it to lower case */
     std::transform(backend.begin(), backend.end(), backend.begin(),
                    [](unsigned char c) { return std::tolower(c); });
+    println("IOILIB_BACKEND={}",backend.c_str());
     if (backend == "opengl") {
       goto try_gl;
     }
@@ -92,7 +104,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
     vrenderer->init(0, &avail);
     if (!avail) {
       println("fail.");
-      if (_backend) {
+      if (_backend || ty != Renderer::Type::Auto) {
         panic(
             "Requested Vulkan backend but it is unavaliable on this machine.");
       }
@@ -107,7 +119,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx) {
     grenderer = new GLRenderer(this, &avail);
     if (!avail) {
       println("fail.");
-      if (_backend) {
+      if (_backend || ty != Renderer::Type::Auto) {
         panic("Requested OpenGL backend but it is unsupported with with your "
               "configuration.");
       }

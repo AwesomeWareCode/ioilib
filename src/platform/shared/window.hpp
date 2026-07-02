@@ -28,7 +28,7 @@ protected:
 
 public:
   std::vector<GPUInfo> get_gpus() override;
-  Renderer *get_renderer(size_t idx) override;
+  Renderer *get_renderer(size_t idx, Renderer::Type ty) override;
 
   virtual vkInstanceHolder vk_instance_holder() = 0;
   virtual VkInstance vk_instance() = 0;

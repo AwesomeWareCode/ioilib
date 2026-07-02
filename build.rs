@@ -20,15 +20,9 @@ fn main() {
 
     println!("cargo:rustc-link-lib=ioilib");
 
-    cc::Build::new()
-        .files(vec![
-            "./ioilib-rs/types/types_bridge.cpp",
-            "./ioilib-rs/window/window_bridge.cpp",
-            "./ioilib-rs/renderer/renderer_bridge.cpp",
-            "./ioilib-rs/dialog/dialog_bridge.cpp",
-            "./ioilib-rs/gamepad/gamepad_bridge.cpp",
-        ])
-        .includes(vec!["./include/"])
-        .cpp(true)
-        .compile("ioilib_bridge");
+    // cc::Build::new()
+    //     .files(vec!["./ioilib-rs/dummy.cpp"])
+    //     .includes(vec!["./include/"])
+    //     .cpp(true)
+    //     .compile("ioilib_bridge");
 }

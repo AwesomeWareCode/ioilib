@@ -1,6 +1,5 @@
 #include <cstdio>
-#include <ioilib/gamepad.hpp>
-typedef Gamepad *il_gamepad;
+#include <ioilib/utils/c.hpp>
 
 extern "C" {
 bool il_gamepad_is_connected(il_gamepad g) { return g->is_connected(); };

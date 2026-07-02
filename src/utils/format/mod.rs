@@ -207,7 +207,7 @@ fn formatter_go_gen(fmtter: *mut Formatter, fmt: String) -> String {
     return format!("{}", args);
 }
 
-// unsafe extern "C" {
+// extern "C" {
 //     fn printf(format: *const c_char, ...) -> c_int;
 //     fn exit(_: c_int);
 // }

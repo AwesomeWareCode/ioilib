@@ -263,12 +263,12 @@ extern "C" fn new_drm_window(title: *const c_char, window: *mut c_void) -> *mut 
     ))) as *mut _;
 }
 #[unsafe(no_mangle)]
-extern "C" fn drop_drm_window(ptr: *mut DRMWindow) {
+unsafe extern "C" fn drop_drm_window(ptr: *mut DRMWindow) {
     let _ = unsafe { Box::from_raw(ptr) };
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn drm_window_dp_table() -> DRMWindowDispatchTable {
+unsafe extern "C" fn drm_window_dp_table() -> DRMWindowDispatchTable {
     return DRMWindowDispatchTable {
         prepare: DRMWindow::prepare,
         finish: DRMWindow::finish,
@@ -286,6 +286,6 @@ extern "C" fn drm_window_dp_table() -> DRMWindowDispatchTable {
     };
 }
 
-unsafe extern "C" {
+extern "C" {
     fn drm_libinput_key_to_cpp(window: *mut c_void, key: u32, state: u32);
 }

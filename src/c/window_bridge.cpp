@@ -1,13 +1,8 @@
-#include <ioilib/window.hpp>
+#include <ioilib/utils/c.hpp>
 
-typedef GPUInfo *il_gpu_info;
-typedef Window *il_window;
-typedef Renderer *il_renderer;
-typedef Vec2 *il_vec2;
-typedef Image *il_image;
-typedef Gamepad *il_gamepad;
 
 extern "C" {
+
 size_t il_gpu_info_get_idx(il_gpu_info v) { return v->idx; }
 
 void il_gpu_info_get_name(il_gpu_info v, char *buf) {
@@ -18,8 +13,8 @@ void il_gpu_info_drop(il_gpu_info v) { delete v; }
 
 void il_window_drop(il_window v) { delete v; }
 
-il_renderer il_window_get_renderer(il_window v, size_t n) {
-  return v->get_renderer(n);
+il_renderer il_window_get_renderer(il_window v, size_t n, Renderer::Type ty) {
+  return v->get_renderer(n, ty);
 };
 void il_window_prepare(il_window v) { v->prepare(); };
 void il_window_finish(il_window v) { v->finish(); };

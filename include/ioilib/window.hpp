@@ -66,7 +66,7 @@ public:
   virtual ~Window() {};
 
   /// Grab the renderer that the Window will use, using the nth gpu.
-  virtual Renderer *get_renderer(size_t gpu_idx) = 0;
+  virtual Renderer *get_renderer(size_t gpu_idx, Renderer::Type ty = Renderer::Type::Auto) = 0;
 
   /// Prepare the window for the following code. Called at the beginning of the
   /// game loop.

@@ -27,30 +27,35 @@ gen_wrapper!(il_font, Font, "Font.");
 
 impl Vec2 {
     pub fn new(x: i32, y: i32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec2_construct(x: i32, y: i32) -> il_vec2;
         }
         return Self(unsafe { il_vec2_construct(x, y) });
     }
     pub fn x(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec2_get_x(v: il_vec2) -> f32;
         }
         return unsafe { il_vec2_get_x(self.0) };
     }
     pub fn y(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec2_get_y(v: il_vec2) -> f32;
         }
         return unsafe { il_vec2_get_y(self.0) };
     }
     pub fn set_x(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec2_set_x(v: il_vec2, v: f32);
         }
         return unsafe { il_vec2_set_x(self.0, v) };
     }
     pub fn set_y(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec2_set_y(v: il_vec2, v: f32);
         }
@@ -60,42 +65,49 @@ impl Vec2 {
 
 impl Vec3 {
     pub fn new(x: i32, y: i32, z: i32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_construct(x: i32, y: i32, z: i32) -> il_vec3;
         }
         return Self(unsafe { il_vec3_construct(x, y, z) });
     }
     pub fn x(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_get_x(v: il_vec3) -> f32;
         }
         return unsafe { il_vec3_get_x(self.0) };
     }
     pub fn y(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_get_y(v: il_vec3) -> f32;
         }
         return unsafe { il_vec3_get_y(self.0) };
     }
     pub fn z(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_get_z(v: il_vec3) -> f32;
         }
         return unsafe { il_vec3_get_z(self.0) };
     }
     pub fn set_x(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_set_x(v: il_vec3, v: f32);
         }
         return unsafe { il_vec3_set_x(self.0, v) };
     }
     pub fn set_y(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_set_y(v: il_vec3, v: f32);
         }
         return unsafe { il_vec3_set_y(self.0, v) };
     }
     pub fn set_z(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec3_set_z(v: il_vec3, v: f32);
         }
@@ -105,54 +117,63 @@ impl Vec3 {
 
 impl Vec4 {
     pub fn new(x: i32, y: i32, z: i32, w: i32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_construct(x: i32, y: i32, z: i32, w: i32) -> il_vec4;
         }
         return Self(unsafe { il_vec4_construct(x, y, z, w) });
     }
     pub fn x(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_get_x(v: il_vec4) -> f32;
         }
         return unsafe { il_vec4_get_x(self.0) };
     }
     pub fn y(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_get_y(v: il_vec4) -> f32;
         }
         return unsafe { il_vec4_get_y(self.0) };
     }
     pub fn z(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_get_z(v: il_vec4) -> f32;
         }
         return unsafe { il_vec4_get_z(self.0) };
     }
     pub fn w(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_get_w(v: il_vec4) -> f32;
         }
         return unsafe { il_vec4_get_w(self.0) };
     }
     pub fn set_x(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_set_x(v: il_vec4, v: f32);
         }
         return unsafe { il_vec4_set_x(self.0, v) };
     }
     pub fn set_y(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_set_y(v: il_vec4, v: f32);
         }
         return unsafe { il_vec4_set_y(self.0, v) };
     }
     pub fn set_z(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_set_z(v: il_vec4, v: f32);
         }
         return unsafe { il_vec4_set_z(self.0, v) };
     }
     pub fn set_w(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_vec4_set_w(v: il_vec4, v: f32);
         }
@@ -162,54 +183,63 @@ impl Vec4 {
 
 impl Color {
     pub fn from_rgb(r: i32, g: i32, b: i32, a: i32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_from_rgb(x: i32, y: i32, z: i32, w: i32) -> il_color;
         }
         return Self(unsafe { il_color_from_rgb(r, g, b, a) });
     }
     pub fn r(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_get_r(v: il_color) -> f32;
         }
         return unsafe { il_color_get_r(self.0) };
     }
     pub fn g(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_get_g(v: il_color) -> f32;
         }
         return unsafe { il_color_get_g(self.0) };
     }
     pub fn b(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_get_b(v: il_color) -> f32;
         }
         return unsafe { il_color_get_b(self.0) };
     }
     pub fn a(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_get_a(v: il_color) -> f32;
         }
         return unsafe { il_color_get_a(self.0) };
     }
     pub fn set_r(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_set_r(v: il_color, v: f32);
         }
         return unsafe { il_color_set_r(self.0, v) };
     }
     pub fn set_g(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_set_g(v: il_color, v: f32);
         }
         return unsafe { il_color_set_g(self.0, v) };
     }
     pub fn set_b(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_set_b(v: il_color, v: f32);
         }
         return unsafe { il_color_set_b(self.0, v) };
     }
     pub fn set_a(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_color_set_a(v: il_color, v: f32);
         }
@@ -295,54 +325,63 @@ impl Color {
 
 impl Rectangle {
     pub fn new(x: i32, y: i32, width: i32, height: i32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_construct(x: i32, y: i32, z: i32, w: i32) -> il_rectangle;
         }
         return Self(unsafe { il_rectangle_construct(x, y, width, height) });
     }
     pub fn x(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_get_x(v: il_rectangle) -> f32;
         }
         return unsafe { il_rectangle_get_x(self.0) };
     }
     pub fn y(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_get_y(v: il_rectangle) -> f32;
         }
         return unsafe { il_rectangle_get_y(self.0) };
     }
     pub fn width(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_get_width(v: il_rectangle) -> f32;
         }
         return unsafe { il_rectangle_get_width(self.0) };
     }
     pub fn height(&self) -> f32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_get_height(v: il_rectangle) -> f32;
         }
         return unsafe { il_rectangle_get_height(self.0) };
     }
     pub fn set_x(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_set_x(v: il_rectangle, v: f32);
         }
         return unsafe { il_rectangle_set_x(self.0, v) };
     }
     pub fn set_y(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_set_y(v: il_rectangle, v: f32);
         }
         return unsafe { il_rectangle_set_y(self.0, v) };
     }
     pub fn set_width(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_set_width(v: il_rectangle, v: f32);
         }
         return unsafe { il_rectangle_set_width(self.0, v) };
     }
     pub fn set_height(&self, v: f32) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_rectangle_set_height(v: il_rectangle, v: f32);
         }
@@ -354,6 +393,7 @@ impl Image {
     /// Open the image located at the path specified. The image’s format is
     /// determined from the path’s file extension.
     pub fn from_file(file: impl Into<String>) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_from_file(file: *const c_char) -> il_image;
         }
@@ -365,6 +405,7 @@ impl Image {
     /// Create a new image from the given byte array that represents a file
     /// format.
     pub fn from_mem(data: Vec<u8>, fmt: ImageFormat) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_from_mem(data: *const u8, data_len: usize, fmt: ImageFormat) -> il_image;
         }
@@ -372,6 +413,7 @@ impl Image {
     }
     /// Create a new image from the given RGBA8 byte array
     pub fn from_raw(width: u32, height: u32, data: Vec<u8>) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_from_raw(
                 width: u32,
@@ -384,6 +426,7 @@ impl Image {
     }
 
     pub fn blank(width: u32, height: u32) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_blank(width: u32, height: u32) -> il_image;
         }
@@ -391,36 +434,42 @@ impl Image {
     }
 
     pub fn width(&self) -> u32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_width(ptr: il_image) -> u32;
         }
         return unsafe { il_image_get_width(self.0) };
     }
     pub fn height(&self) -> u32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_height(ptr: il_image) -> u32;
         }
         return unsafe { il_image_get_height(self.0) };
     }
     pub fn channels(&self) -> u8 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_channels(ptr: il_image) -> u8;
         }
         return unsafe { il_image_get_channels(self.0) };
     }
     pub fn channel_stride(&self) -> usize {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_channel_stride(ptr: il_image) -> usize;
         }
         return unsafe { il_image_get_channel_stride(self.0) };
     }
     pub fn width_stride(&self) -> usize {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_width_stride(ptr: il_image) -> usize;
         }
         return unsafe { il_image_get_width_stride(self.0) };
     }
     pub fn height_stride(&self) -> usize {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_image_get_height_stride(ptr: il_image) -> usize;
         }
@@ -431,24 +480,28 @@ impl Image {
 // Texture, tex data stored in GPU memory (VRAM)
 impl Texture {
     pub fn width(&self) -> u32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_get_width(ptr: il_texture) -> u32;
         }
         return unsafe { il_texture_get_width(self.0) };
     }
     pub fn height(&self) -> u32 {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_get_height(ptr: il_texture) -> u32;
         }
         return unsafe { il_texture_get_height(self.0) };
     }
     pub fn set_filter(&self, filter: TextureFilter) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_set_filter(ptr: il_texture, filter: TextureFilter);
         }
         unsafe { il_texture_set_filter(self.0, filter) };
     }
     pub fn set_wrap(&self, wrap: TextureWrap) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_set_wrap(ptr: il_texture, wrap: TextureWrap);
         }
@@ -459,6 +512,7 @@ impl Texture {
     }
 
     pub fn bounding_box(&self) -> Rectangle {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_bounding_box(ptr: il_texture) -> il_rectangle;
         }
@@ -466,6 +520,7 @@ impl Texture {
     }
 
     pub fn copy_texture(&self, src: Vec2, dest: Vec2, tx: &mut Texture) {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_texture_copy_texture(
                 ptr: il_texture,
@@ -480,6 +535,7 @@ impl Texture {
 
 impl Font {
     pub fn from_file(path: impl Into<PathBuf>) -> Self {
+        #[link(name = "ioilib")]
         unsafe extern "C" {
             fn il_font_from_file(file: *const c_char) -> il_font;
         }

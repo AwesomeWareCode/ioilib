@@ -1,15 +1,6 @@
-#include <ioilib/types.hpp>
 #include <stdint.h>
+#include <ioilib/utils/c.hpp>
 
-typedef Vec2 *il_vec2;
-typedef Vec3 *il_vec3;
-typedef Vec4 *il_vec4;
-typedef Color *il_color;
-typedef Image *il_image;
-typedef Texture *il_texture;
-typedef Rectangle *il_rectangle;
-typedef Font *il_font;
-typedef Shader *il_shader;
 
 extern "C" {
 il_vec2 il_vec2_construct(int32_t x, int32_t y) { return new Vec2(x, y); };
