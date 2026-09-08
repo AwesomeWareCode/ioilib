@@ -7,9 +7,9 @@
 
 use std::ffi::c_void;
 
-#[cfg(not(target_arch = "wasm32"))]
-#[path = "./renderer/vulkan/mod.rs"]
-mod vulkan;
+// #[cfg(not(target_arch = "wasm32"))]
+// #[path = "./renderer/vulkan/mod.rs"]
+// mod vulkan;
 
 #[cfg(target_os = "linux")]
 #[path = "./platform/linux/window/drm/drm.rs"]

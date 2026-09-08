@@ -43,7 +43,7 @@ class DRMWindow : public DesktopPlatform {
   VkDisplayKHR mDRMDisplay = nullptr;
   VkDisplayModeKHR mDRMDisplayMode = nullptr;
 
-  vkInstanceHolder mVkInstanceHolder = nullptr;
+  VkInstance mVkInst = nullptr;
   VkSurfaceKHR mVKSurface = nullptr;
 
   PFN_vkGetDrmDisplayEXT mVkGetDrmDisplayEXT = nullptr;
@@ -88,10 +88,7 @@ public:
   DRMWindow(const DRMWindow &) = delete;
   DRMWindow &operator=(const DRMWindow &) = delete;
 
-  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
-  VkInstance vk_instance() override {
-    return instance_holder_get_instance(this->mVkInstanceHolder);
-  };
+  VkInstance vk_instance() override { return mVkInst; };
   VkSurfaceKHR vk_surface() override { return mVKSurface; };
 
   void prepare() override { mDispatchTable.prepare(mDRMWindowRS); };

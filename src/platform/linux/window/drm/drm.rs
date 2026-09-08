@@ -1,12 +1,12 @@
 use std::{
-    ffi::{CStr, c_void},
+    ffi::{c_void, CStr},
     fs::{File, OpenOptions},
     os::{fd::AsRawFd, raw::c_char, unix::fs::OpenOptionsExt},
     sync::Arc,
 };
 
+use drm::control::{connector::State, Device as ControlDevice};
 use drm::Device;
-use drm::control::{Device as ControlDevice, connector::State};
 
 use gbm::{BufferObjectFlags, Device as GBMDevice, Surface};
 use hashbrown::HashMap;
@@ -286,6 +286,6 @@ unsafe extern "C" fn drm_window_dp_table() -> DRMWindowDispatchTable {
     };
 }
 
-extern "C" {
+unsafe extern "C" {
     fn drm_libinput_key_to_cpp(window: *mut c_void, key: u32, state: u32);
 }

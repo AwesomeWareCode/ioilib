@@ -21,7 +21,7 @@
 
 class CocoaWindow : public DesktopPlatform {
   WindowFlags mFlags;
-  vkInstanceHolder mVkInstanceHolder;
+  // vkInstanceHolder mVkInstanceHolder;
 
   NSApplication *application;
   NSWindow *window;
@@ -69,7 +69,6 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 

@@ -1,19 +1,19 @@
 #if defined(IOILIB_DEBUG) && defined(HAS_XCB)
-#include <EGL/egl.h>
-#include <dlfcn.h>
+#include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
-#include "ioilib/window.hpp"
 #include "window.hpp"
+#include <EGL/egl.h>
 #include <cassert>
 #include <cerrno>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <dlfcn.h>
 #include <vulkan/vulkan_xcb.h>
 #include <xcb/xcb.h>
 #include <xcb/xcb_icccm.h>
@@ -82,45 +82,8 @@ X11Window::X11Window(std::string title, WindowFlags flags, int width,
     mXKBState = xkb_x11_state_new_from_device(mXKBKeymap, mConn, key_dev_id);
   }
 
-  // in Debug mode, we want to request validation layers.
-#ifdef IOILIB_DEBUG
-#define ENABLE_VALIDATION true
-#else
-#define ENABLE_VALIDATION false
-#endif
-#ifdef IOILIB_DEBUG
-  mVkInstanceHolder = new_instance_holder(nullptr, true);
-#else
-  mVkInstanceHolder = new_instance_holder(nullptr, false);
-#endif
-  if (!mVkInstanceHolder) {
-    mHasVulkan = false;
-    return;
-  };
-  auto inst = instance_holder_get_instance(mVkInstanceHolder);
-  if (!load_vulkan_functions(inst)) {
-    mHasVulkan = false;
-    return;
-  };
-
-  PFN_vkCreateXcbSurfaceKHR fpCreateXcbSurfaceKHR =
-      (PFN_vkCreateXcbSurfaceKHR)vkGetInstanceProcAddr(inst,
-                                                       "vkCreateXcbSurfaceKHR");
-  if (!fpCreateXcbSurfaceKHR) {
-    panic("Function pointer for vkCreateXcbSurfaceKHR not found.");
-  }
-
-  VkXcbSurfaceCreateInfoKHR info = {
-      .sType = VK_STRUCTURE_TYPE_XCB_SURFACE_CREATE_INFO_KHR,
-      .connection = mConn,
-      .window = mWindow,
-  };
-
-  VkResult res;
-  if ((res = fpCreateXcbSurfaceKHR(inst, &info, nullptr, &mVKSurface)) !=
-      VK_SUCCESS) {
-    panic("Failed to create Vulkan surface from xcb: {}", (int)(res));
-  }
+  println("[WARNING] Will be using OpenGL.");
+  mHasVulkan = false;
 }
 
 X11Window::~X11Window() {
@@ -304,9 +267,7 @@ void X11Window::event_handle(uint8_t ev_type) {
 }
 
 // vkb::Instance X11Window::vkb() { return mVKBInst; };
-VkInstance X11Window::vk_instance() {
-  return instance_holder_get_instance(this->mVkInstanceHolder);
-};
+VkInstance X11Window::vk_instance() { return mVkInst; };
 VkSurfaceKHR X11Window::vk_surface() { return mVKSurface; };
 
 bool X11Window::gl_setup() {

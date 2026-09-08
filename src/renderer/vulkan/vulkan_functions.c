@@ -1,6 +1,15 @@
 #include "vulkan_functions.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
+
+#ifdef _WIN32
+#include "include/vulkan/vulkan_win32.h"
+#endif
+
+#ifdef __linux__
+#include "include/vulkan/vulkan_wayland.h"
+#endif
 
 #ifdef _WIN32
 #include <windows.h>
@@ -11,17 +20,18 @@
 
 ioilib_vulkan_table IL_VK_TABLE;
 
-bool load_vulkan_functions(VkInstance inst) {
-  const char *vname = "libvulkan.so";
-/* Annoying, because we also load the library in the instance loader...but we do
- * it in Rust, and the Rust bindings (vulkanalia) has its own import of
- * libloading, amidst other problems, disallowing us from actually getting the
- * handle it loads. */
+static const char *validation_layer = "VK_LAYER_KHRONOS_validation";
+
+VkInstance vk_instantiate() {
+
 #ifdef _WIN32
-  HMODULE lib = LoadLibrary("vulkan-1.dll");
+  const char *vname = "vulkan-1.dll";
+  HMODULE lib = LoadLibrary(vname);
 #elif __APPLE__
-  void *lib = dlopen("libvulkan.dylib", RTLD_LAZY | RTLD_GLOBAL);
+  const char *vname = vname;
+  void *lib = dlopen(vname, RTLD_LAZY | RTLD_GLOBAL);
 #else
+  const char *vname = "libvulkan.so";
   void *lib = dlopen(vname, RTLD_LAZY | RTLD_GLOBAL);
 #endif
   if (!lib) {
@@ -31,32 +41,26 @@ bool load_vulkan_functions(VkInstance inst) {
     if (!lib)
 #endif
     {
-      return false;
+      printf("[WARNING] %s not found! Refusing to use OpenGL!\n", vname);
+      return NULL;
     }
   }
 
 #ifdef _WIN32
-  IL_VK_TABLE._vkGetInstanceProcAddr =
-      (PFN_vkGetInstanceProcAddr)GetProcAddress(lib, "vkGetInstanceProcAddr");
-#else
-  IL_VK_TABLE._vkGetInstanceProcAddr =
-      (PFN_vkGetInstanceProcAddr)dlsym(lib, "vkGetInstanceProcAddr");
-#endif
-
-  if (!IL_VK_TABLE._vkGetInstanceProcAddr) {
-    printf(
-        "vkGetInstanceProcAddr not found in %s (\?\?\?\?), not continuing with "
-        "Vulkan\n",
-        vname);
-    return false;
-  }
-
 #define LOAD_VK_FUNC(x)                                                        \
-  IL_VK_TABLE._##x = (PFN_##x)IL_VK_TABLE._vkGetInstanceProcAddr(inst, #x);    \
+  IL_VK_TABLE._##x = (PFN_##x)GetProcAddress(lib, #x);                         \
   if (!IL_VK_TABLE._##x) {                                                     \
     printf(#x " not found in %s, not continuing with Vulkan\n", vname);        \
   }
+#else
+#define LOAD_VK_FUNC(x)                                                        \
+  IL_VK_TABLE._##x = (PFN_##x)dlsym(lib, #x);                                  \
+  if (!IL_VK_TABLE._##x) {                                                     \
+    printf(#x " not found in %s, not continuing with Vulkan\n", vname);        \
+  }
+#endif
 
+  LOAD_VK_FUNC(vkGetInstanceProcAddr);
   LOAD_VK_FUNC(vkCreateInstance);
   LOAD_VK_FUNC(vkDestroyInstance);
   LOAD_VK_FUNC(vkEnumeratePhysicalDevices);
@@ -146,6 +150,8 @@ bool load_vulkan_functions(VkInstance inst) {
   LOAD_VK_FUNC(vkGetSwapchainImagesKHR);
   LOAD_VK_FUNC(vkAcquireNextImageKHR);
   LOAD_VK_FUNC(vkQueuePresentKHR);
+  LOAD_VK_FUNC(vkEnumerateInstanceExtensionProperties);
+  LOAD_VK_FUNC(vkEnumerateInstanceLayerProperties);
 #ifdef __linux__
   LOAD_VK_FUNC(vkGetPhysicalDeviceDisplayPropertiesKHR);
   LOAD_VK_FUNC(vkGetPhysicalDeviceDisplayPlanePropertiesKHR);
@@ -155,5 +161,62 @@ bool load_vulkan_functions(VkInstance inst) {
   LOAD_VK_FUNC(vkCreateDisplayPlaneSurfaceKHR);
 #endif
 
-  return true;
+  uint32_t propCount = 0;
+  VkExtensionProperties *extProps = NULL;
+  vkEnumerateInstanceExtensionProperties(NULL, &propCount, NULL);
+  extProps = malloc(sizeof(VkExtensionProperties) * propCount);
+  vkEnumerateInstanceExtensionProperties(NULL, &propCount, extProps);
+
+  uint32_t layerCount = 0;
+  VkLayerProperties *layerProps = NULL;
+  vkEnumerateInstanceLayerProperties(&layerCount, NULL);
+  layerProps = malloc(sizeof(VkLayerProperties) * layerCount);
+  vkEnumerateInstanceLayerProperties(&layerCount, layerProps);
+
+  const char *surface_ext = VK_KHR_SURFACE_EXTENSION_NAME;
+#ifdef _WIN32
+  const char *win32_ext = VK_KHR_WIN32_SURFACE_EXTENSION_NAME;
+#endif
+#ifdef __linux__
+  const char *wayland_ext = VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME;
+  const char *drm_acquire_disp_ext = VK_EXT_ACQUIRE_DRM_DISPLAY_EXTENSION_NAME;
+  const char *drm_direct_disp_ext = VK_EXT_DIRECT_MODE_DISPLAY_EXTENSION_NAME;
+  const char *drm_disp_ext = VK_KHR_DISPLAY_EXTENSION_NAME;
+#endif
+
+  const char *enabled_extension_names[] = {
+      surface_ext,
+#ifdef _WIN32
+      win32_ext,
+#endif
+#ifdef __linux__
+      wayland_ext, drm_acquire_disp_ext, drm_direct_disp_ext, drm_disp_ext,
+#endif
+  };
+
+  VkApplicationInfo applInf = {0};
+  applInf.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+  applInf.pApplicationName = "ioilib application (vulkan)";
+  applInf.applicationVersion = VK_MAKE_VERSION(1, 1, 0);
+  applInf.pEngineName = "ioilib";
+  applInf.engineVersion = VK_MAKE_VERSION(1, 0, 0);
+  applInf.apiVersion = VK_MAKE_VERSION(1, 0, 0);
+
+  VkInstanceCreateInfo createInf = {0};
+  createInf.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+  createInf.ppEnabledExtensionNames = enabled_extension_names;
+  createInf.enabledExtensionCount =
+      sizeof(enabled_extension_names) / sizeof(*enabled_extension_names);
+
+#ifdef IOILIB_DEBUG
+  createInf.ppEnabledLayerNames = &validation_layer;
+  createInf.enabledLayerCount = 1;
+#else
+  createInf.enabledLayerCount = 0;
+#endif
+
+  VkInstance inst = NULL;
+  vkCreateInstance(&createInf, NULL, &inst);
+  assert(inst);
+  return inst;
 }

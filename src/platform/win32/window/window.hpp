@@ -27,6 +27,7 @@ class Win32Window : public DesktopPlatform {
 
   vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
+  VkInstance mVkInst = nullptr;
 
   RAWINPUT *mRawInput;
   int mRawInputSize = -1;
@@ -89,7 +90,6 @@ public:
   void gl_make_current() override;
 
   // vkb::Instance vkb() override;
-  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 

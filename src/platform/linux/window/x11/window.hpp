@@ -18,6 +18,7 @@ class X11Window : public DesktopPlatform {
   Vec2 mPosition = Vec2(0, 0);
   int mWidth = 1024;
   int mHeight = 768;
+  VkInstance mVkInst = nullptr;
 
   xcb_connection_t *mConn;
   xcb_screen_t *mScreen;
@@ -104,7 +105,6 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
   bool gl_setup() override;

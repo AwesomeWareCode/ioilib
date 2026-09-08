@@ -8,19 +8,12 @@
 DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
                      int height)
     : mFlags(flags), mDispatchTable(drm_window_dp_table()) {
-#ifdef IOILIB_DEBUG
-  mVkInstanceHolder = new_instance_holder(nullptr, true);
-#else
-  mVkInstanceHolder = new_instance_holder(nullptr, false);
-#endif
-  if (!mVkInstanceHolder) {
-  vulkanMissing:
-    panic("Vulkan Library (libvulkan.so) not found. Note that OpenGL is not "
-          "supported on the DRM backend.");
-  }
 
-  if (!load_vulkan_functions(instance_holder_get_instance(mVkInstanceHolder))) {
-    goto vulkanMissing;
+  mVkInst = vk_instantiate();
+
+  if (!mVkInst) {
+    printf("DRM FAILED: Currently only OpenGL supported in this mode.\n");
+    exit(0);
   };
 
   if (has_xkb()) {
@@ -33,15 +26,15 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
   tcgetattr(0, &mTermiosOld);
   cfmakeraw(&mTermios);
   tcsetattr(0, TCSANOW, &mTermios);
-  auto inst = instance_holder_get_instance(mVkInstanceHolder);
 
   // enumerate physical devices to find the one matching the given
   // gbm device.
   std::vector<VkPhysicalDevice> physDevices;
   uint32_t physDeviceNum;
-  VK_CMD(vkEnumeratePhysicalDevices(inst, &physDeviceNum, NULL));
+  VK_CMD(vkEnumeratePhysicalDevices(mVkInst, &physDeviceNum, NULL));
   physDevices.resize(physDeviceNum);
-  VK_CMD(vkEnumeratePhysicalDevices(inst, &physDeviceNum, physDevices.data()));
+  VK_CMD(
+      vkEnumeratePhysicalDevices(mVkInst, &physDeviceNum, physDevices.data()));
 
   if (physDevices.size() < 0) {
     panic("ioilib: no physical devices found.");
@@ -191,5 +184,5 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
           .height = (uint32_t)this->height(),
       }};
 
-  vkCreateDisplayPlaneSurfaceKHR(inst, &surfaceInfo, NULL, &mVKSurface);
+  vkCreateDisplayPlaneSurfaceKHR(mVkInst, &surfaceInfo, NULL, &mVKSurface);
 }

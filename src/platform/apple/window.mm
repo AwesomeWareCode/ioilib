@@ -43,8 +43,7 @@ CocoaWindow::CocoaWindow(std::string title, WindowFlags flags, int width,
           "Either yell at them, or install the Vulkan SDK onto your computer "
           "to force this to work.");
   }
-  auto inst = instance_holder_get_instance(mVkInstanceHolder);
-  if (!load_vulkan_functions(inst)) {
+  if (!vk_instantiate()) {
     goto vulkanMissing;
   };
 
@@ -116,9 +115,7 @@ void CocoaWindow::set_mouse_cursor(MouseCursor cursor) {};
 void CocoaWindow::take_screenshot(std::string fileName) {};
 void CocoaWindow::open_url(std::string url) {};
 
-VkInstance CocoaWindow::vk_instance() {
-  return instance_holder_get_instance(this->mVkInstanceHolder);
-};
+VkInstance CocoaWindow::vk_instance() { return mVkInst; };
 VkSurfaceKHR CocoaWindow::vk_surface() { return this->mVKSurface; };
 
 Window *WindowBuilder::build(std::string title) {

@@ -119,7 +119,6 @@ class WaylandWindow : public DesktopPlatform {
 
   int mMouseEnterSerial = 0;
 
-  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
   struct xx_zone_item_v1_listener mZoneListener = {
@@ -357,6 +356,8 @@ class WaylandWindow : public DesktopPlatform {
 
   friend class Dialog;
 
+  VkInstance mVkInst = nullptr;
+
 public:
   WaylandWindow(std::string title, WindowFlags flags, int width, int height);
   ~WaylandWindow() override;
@@ -393,7 +394,6 @@ public:
   void take_screenshot(std::string fileName) override;
   void open_url(std::string url) override;
 
-  vkInstanceHolder vk_instance_holder() override { return mVkInstanceHolder; };
   VkInstance vk_instance() override;
   VkSurfaceKHR vk_surface() override;
 

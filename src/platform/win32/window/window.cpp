@@ -85,40 +85,27 @@ Win32Window::Win32Window(std::string title, WindowFlags flags, int width,
     panic("Failed to register raw input device");
   }
 
-  // in Debug mode, we want to request validation layers.
-#ifdef IOILIB_DEBUG
-#define ENABLE_VALIDATION true
-#else
-#define ENABLE_VALIDATION false
-#endif
-#ifdef IOILIB_DEBUG
-  mVkInstanceHolder = new_instance_holder(nullptr, true);
-#else
-  mVkInstanceHolder = new_instance_holder(nullptr, false);
-#endif
-  if (!mVkInstanceHolder) {
+  mVkInst = vk_instantiate();
+  if (!mVkInst) {
+    println("[WARNING] Will be using OpenGL.");
     mHasVulkan = false;
-    return;
+  };
+
+  if (mHasVulkan) {
+    VkWin32SurfaceCreateInfoKHR createInfo{
+        .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
+        .pNext = NULL,
+        .flags = 0,
+        .hinstance = mWndClass.hInstance,
+        .hwnd = mHWND,
+    };
+
+    PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHR =
+        (PFN_vkCreateWin32SurfaceKHR)vkGetInstanceProcAddr(
+            mVkInst, "vkCreateWin32SurfaceKHR");
+
+    VK_CMD(vkCreateWin32SurfaceKHR(mVkInst, &createInfo, NULL, &mVKSurface));
   }
-  auto inst = instance_holder_get_instance(mVkInstanceHolder);
-  if (!load_vulkan_functions(inst)) {
-    mHasVulkan = false;
-    return;
-  };
-
-  VkWin32SurfaceCreateInfoKHR createInfo{
-      .sType = VK_STRUCTURE_TYPE_WIN32_SURFACE_CREATE_INFO_KHR,
-      .pNext = NULL,
-      .flags = 0,
-      .hinstance = mWndClass.hInstance,
-      .hwnd = mHWND,
-  };
-
-  PFN_vkCreateWin32SurfaceKHR vkCreateWin32SurfaceKHR =
-      (PFN_vkCreateWin32SurfaceKHR)vkGetInstanceProcAddr(
-          inst, "vkCreateWin32SurfaceKHR");
-
-  VK_CMD(vkCreateWin32SurfaceKHR(inst, &createInfo, NULL, &mVKSurface));
 };
 Win32Window::~Win32Window() {
   UnregisterClass(mWndClass.lpszClassName, mWndClass.hInstance);
@@ -159,9 +146,7 @@ void Win32Window::set_flags(WindowFlags flags) { mFlags = flags; }
 bool Win32Window::should_close() { return !mRunning; }
 
 // vkb::Instance Win32Window::vkb() { return mVKBInst; }
-VkInstance Win32Window::vk_instance() {
-  return instance_holder_get_instance(this->mVkInstanceHolder);
-}
+VkInstance Win32Window::vk_instance() { return mVkInst; }
 VkSurfaceKHR Win32Window::vk_surface() { return mVKSurface; }
 
 void Win32Window::prepare() {

@@ -6,7 +6,7 @@ Definitions for virtual classes that are only needed internally.
 
 #pragma once
 
-#include "../../renderer/vulkan/instance_holder.h"
+#include "../../include/vulkan/vulkan_core.h"
 #include <cassert>
 #include <ioilib/window.hpp>
 #include <vector>
@@ -30,7 +30,6 @@ public:
   std::vector<GPUInfo> get_gpus() override;
   Renderer *get_renderer(size_t idx, Renderer::Type ty) override;
 
-  virtual vkInstanceHolder vk_instance_holder() = 0;
   virtual VkInstance vk_instance() = 0;
   virtual VkSurfaceKHR vk_surface() = 0;
 

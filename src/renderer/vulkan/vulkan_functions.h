@@ -4,8 +4,8 @@
 extern "C" {
 #endif
 
-#include <stdbool.h>
 #include "include/vulkan/vulkan_core.h"
+#include <stdbool.h>
 
 typedef struct ioilib_vulkan_table_t {
   PFN_vkCreateInstance _vkCreateInstance;
@@ -103,6 +103,10 @@ typedef struct ioilib_vulkan_table_t {
   PFN_vkGetSwapchainImagesKHR _vkGetSwapchainImagesKHR;
   PFN_vkAcquireNextImageKHR _vkAcquireNextImageKHR;
   PFN_vkQueuePresentKHR _vkQueuePresentKHR;
+
+  PFN_vkEnumerateInstanceExtensionProperties
+      _vkEnumerateInstanceExtensionProperties;
+  PFN_vkEnumerateInstanceLayerProperties _vkEnumerateInstanceLayerProperties;
 #ifdef __linux__
   PFN_vkGetPhysicalDeviceDisplayPropertiesKHR
       _vkGetPhysicalDeviceDisplayPropertiesKHR;
@@ -118,7 +122,7 @@ typedef struct ioilib_vulkan_table_t {
 
 extern ioilib_vulkan_table IL_VK_TABLE;
 
-bool load_vulkan_functions(VkInstance inst);
+// bool vk_instantiate();
 
 #define vkGetInstanceProcAddr IL_VK_TABLE._vkGetInstanceProcAddr
 #define vkCreateInstance IL_VK_TABLE._vkCreateInstance
@@ -214,6 +218,10 @@ bool load_vulkan_functions(VkInstance inst);
 #define vkGetSwapchainImagesKHR IL_VK_TABLE._vkGetSwapchainImagesKHR
 #define vkAcquireNextImageKHR IL_VK_TABLE._vkAcquireNextImageKHR
 #define vkQueuePresentKHR IL_VK_TABLE._vkQueuePresentKHR
+#define vkEnumerateInstanceExtensionProperties                                 \
+  IL_VK_TABLE._vkEnumerateInstanceExtensionProperties
+#define vkEnumerateInstanceLayerProperties                                     \
+  IL_VK_TABLE._vkEnumerateInstanceLayerProperties
 
 #ifdef __linux__
 #define vkGetPhysicalDeviceDisplayPropertiesKHR                                \
@@ -228,6 +236,8 @@ bool load_vulkan_functions(VkInstance inst);
 #define vkCreateDisplayPlaneSurfaceKHR                                         \
   IL_VK_TABLE._vkCreateDisplayPlaneSurfaceKHR
 #endif
+
+VkInstance vk_instantiate();
 
 #ifdef __cplusplus
 }
