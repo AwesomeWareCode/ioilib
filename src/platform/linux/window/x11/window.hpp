@@ -24,7 +24,6 @@ class X11Window : public DesktopPlatform {
   xcb_screen_t *mScreen;
   xcb_window_t mWindow = -1;
   xcb_generic_event_t *mEvent = nullptr;
-  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
 
   xcb_key_symbols_t *mSyms;

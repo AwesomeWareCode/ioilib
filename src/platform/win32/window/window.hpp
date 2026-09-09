@@ -25,7 +25,6 @@ class Win32Window : public DesktopPlatform {
   WindowFlags mFlags;
   bool mRunning = true;
 
-  vkInstanceHolder mVkInstanceHolder;
   VkSurfaceKHR mVKSurface;
   VkInstance mVkInst = nullptr;
 
