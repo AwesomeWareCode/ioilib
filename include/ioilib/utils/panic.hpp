@@ -2,6 +2,7 @@
 
 #include <ioilib/dialog.hpp>
 #include <ioilib/utils/format.hpp>
+#include <string>
 
 #if defined(WIN32) || defined(IOILIB_WEB)
 #else

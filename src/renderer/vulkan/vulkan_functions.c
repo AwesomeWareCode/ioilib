@@ -18,6 +18,8 @@
 #include <dlfcn.h>
 #endif
 
+#include "include/vulkan/vk_enum_string_helper.h"
+
 ioilib_vulkan_table IL_VK_TABLE;
 
 static const char *validation_layer = "VK_LAYER_KHRONOS_validation";
@@ -173,24 +175,18 @@ VkInstance vk_instantiate() {
   layerProps = malloc(sizeof(VkLayerProperties) * layerCount);
   vkEnumerateInstanceLayerProperties(&layerCount, layerProps);
 
-  const char *surface_ext = VK_KHR_SURFACE_EXTENSION_NAME;
-#ifdef _WIN32
-  const char *win32_ext = VK_KHR_WIN32_SURFACE_EXTENSION_NAME;
-#endif
-#ifdef __linux__
-  const char *wayland_ext = VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME;
-  const char *drm_acquire_disp_ext = VK_EXT_ACQUIRE_DRM_DISPLAY_EXTENSION_NAME;
-  const char *drm_direct_disp_ext = VK_EXT_DIRECT_MODE_DISPLAY_EXTENSION_NAME;
-  const char *drm_disp_ext = VK_KHR_DISPLAY_EXTENSION_NAME;
-#endif
-
   const char *enabled_extension_names[] = {
-      surface_ext,
+      VK_KHR_SURFACE_EXTENSION_NAME,
+      VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME,
+
 #ifdef _WIN32
-      win32_ext,
+      VK_KHR_WIN32_SURFACE_EXTENSION_NAME,
 #endif
 #ifdef __linux__
-      wayland_ext, drm_acquire_disp_ext, drm_direct_disp_ext, drm_disp_ext,
+      VK_KHR_WAYLAND_SURFACE_EXTENSION_NAME,
+      VK_EXT_ACQUIRE_DRM_DISPLAY_EXTENSION_NAME,
+      VK_EXT_DIRECT_MODE_DISPLAY_EXTENSION_NAME,
+      VK_KHR_DISPLAY_EXTENSION_NAME,
 #endif
   };
 
@@ -199,8 +195,8 @@ VkInstance vk_instantiate() {
   applInf.pApplicationName = "ioilib application (vulkan)";
   applInf.applicationVersion = VK_MAKE_VERSION(1, 1, 0);
   applInf.pEngineName = "ioilib";
-  applInf.engineVersion = VK_MAKE_VERSION(1, 0, 0);
-  applInf.apiVersion = VK_MAKE_VERSION(1, 0, 0);
+  applInf.engineVersion = VK_MAKE_VERSION(1, 1, 0);
+  applInf.apiVersion = VK_MAKE_VERSION(1, 1, 0);
 
   VkInstanceCreateInfo createInf = {0};
   createInf.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -216,7 +212,14 @@ VkInstance vk_instantiate() {
 #endif
 
   VkInstance inst = NULL;
-  vkCreateInstance(&createInf, NULL, &inst);
-  assert(inst);
+#define VK_CMD(cmd)                                                            \
+  do {                                                                         \
+    VkResult res = cmd;                                                        \
+    if (res != VK_SUCCESS) {                                                   \
+      printf("Error at %s:%d\n%s\n", __FILE__, __LINE__,                       \
+             string_VkResult(res));                                            \
+    }                                                                          \
+  } while (0);
+  VK_CMD(vkCreateInstance(&createInf, NULL, &inst));
   return inst;
 }
