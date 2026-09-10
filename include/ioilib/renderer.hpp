@@ -6,11 +6,11 @@
 
 class Renderer {
 public:
-    enum class Type {
-        Auto = 0,
-        Vulkan,
-        OpenGL,
-    };
+  enum class Type {
+    Auto = 0,
+    Vulkan,
+    OpenGL,
+  };
 
   virtual ~Renderer() {};
 
@@ -96,8 +96,39 @@ public:
   /// Draw the given text to the screen.
   /// Note that this is agnostic to the renderer implementation and requires a
   /// working implementation of loading/drawing textures.
+  ///
+  /// On use of *dedicated*:
+  /// There's a strange bug where, when using the Vulkan renderer and drawing
+  /// text that's outlined, with multiple lines using the same font, then it
+  /// only ever wants to draw characters that appear in the first line in the
+  /// way they're drawn in that line; if you have "abc" in one line and "bcd" in
+  /// the next, then change the color of "bcd", you get "  d".
+  /// The final "dedicated" parameter is a weird but working solution where we
+  /// allocate space for the letters seperately for each instance of the
+  /// contents of text. This, naturally, wastes a lot more memory, but it kicks
+  /// some sense into the Vulkan renderer and gets things to draw correctly.
+  ///
+  /// I have no idea why this is specific to the Vulkan renderer? It just does
+  /// not show up on OpenGL. Also, I think I recall this happening only on my
+  /// AMD card. Alas, dedicated works until I feel like going through the Vulkan
+  /// trenches again!
   IOILIB_EXPORT void draw_text(Font *font, std::string text, int posX, int posY,
-                               int fontSize, Color color);
+                               int fontSize, Color color,
+                               bool dedicated = false);
+
+  /// Helper function for drawing text with a shadow around it.
+  inline void draw_text_outlined(Font *font, std::string text, int posX,
+                                 int posY, int fontSize, int shadow_size,
+                                 Color color, Color shadowColor,
+                                 bool dedicated = true) {
+    for (int offy = -shadow_size; offy <= shadow_size; offy++) {
+      for (int offx = -shadow_size; offx <= shadow_size; offx++) {
+        draw_text(font, text, posX + offx, posY + offy, fontSize, shadowColor,
+                  dedicated);
+      }
+    }
+    draw_text(font, text, posX, posY, fontSize, color, dedicated);
+  };
 
   /// Take a screenshot of the renderer and execute the function with the
   /// resulting Image as an argument.
@@ -109,8 +140,8 @@ public:
   IOILIB_EXPORT void draw_triangle(Vec2 point_a, Vec2 point_b, Vec2 point_c,
                                    Color color);
 
- IOILIB_EXPORT void draw_polygon(std::vector<PolygonDrawPoint> vecs,
-                    std::vector<uint16_t> indices);
+  IOILIB_EXPORT void draw_polygon(std::vector<PolygonDrawPoint> vecs,
+                                  std::vector<uint16_t> indices);
 
   /// Measure the width of the given text given our font and the font size.
   /// Note that this is agnostic to the renderer implementation

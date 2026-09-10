@@ -8,17 +8,23 @@
 #include <vector>
 
 void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
-                         int fontSize, Color color) {
+                         int fontSize, Color color, bool dedicated) {
   if (!font) {
     return;
   }
   Vec2 pos = Vec2(posX, posY);
-  char fontKey[255];
+
+  size_t fontKeySize = 1024 + (text.size());
+  char *fontKey = (char *)malloc(fontKeySize);
   int i = 0;
   for (char ch : text) {
-    memset(fontKey, 0, 255);
-    snprintf(fontKey, 255, "%d%c%0.2f%0.2f%0.2f", fontSize, ch, color.r,
-             color.g, color.b);
+    memset(fontKey, 0, fontKeySize);
+    if (dedicated)
+      snprintf(fontKey, fontKeySize, "%d%s_%c%0.5f%0.5f%0.5f", fontSize,
+               text.c_str(), ch, color.r, color.g, color.b);
+    else
+      snprintf(fontKey, fontKeySize, "%d_%c%0.5f%0.5f%0.5f", fontSize, ch,
+               color.r, color.g, color.b);
     if (!font->mInternel->coordMap.contains(fontKey)) {
       metrics metrics;
       uint8_t *data;
@@ -64,13 +70,6 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       };
 
       font->mInternel->coordMap.insert_or_assign(fontKey, idk);
-
-      font->mInternel->cursor.x += width;
-      if (font->mInternel->cursor.x >= 4096) {
-        font->mInternel->cursor.x = 0;
-        font->mInternel->cursor.y = font->mInternel->curHighestHeight;
-        font->mInternel->curHighestHeight = 0;
-      }
     }
 
     // don't do an else statement here because if it was false here itmight've
@@ -91,6 +90,10 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
       } else {
         pos.x += fontSize / 2.0;
       }
+    } else {
+      printf("WARNING: SOMEHOW MISSING FONT KEY \"%s\"\n", fontKey);
     }
   }
+
+  free(fontKey);
 }

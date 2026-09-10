@@ -14,7 +14,6 @@ public:
   Shader *mShader;
   fontdue_font font;
 
-  Vec2 cursor = Vec2(0, 0);
   double curHighestHeight = 0;
 
   ankerl::unordered_dense::map<std::string, std::optional<IDK>> coordMap;
