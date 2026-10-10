@@ -12,6 +12,7 @@ use std::ffi::c_void;
 // mod vulkan;
 
 #[cfg(target_os = "linux")]
+#[cfg(feature = "drm")]
 #[path = "./platform/linux/window/drm/drm.rs"]
 mod drm;
 
@@ -23,6 +24,7 @@ mod image;
 
 // funny because gilrs Does support wasm and would work here, but it uses wasm_bindgen which doesn't place nice with wasi
 #[cfg(not(target_arch = "wasm32"))]
+#[cfg(feature = "gilrs")]
 #[path = "./gamepad/mod.rs"]
 mod gamepad;
 

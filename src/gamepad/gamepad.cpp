@@ -6,7 +6,7 @@
 #include <dlfcn.h>
 #endif
 
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
 extern "C" {
 struct gilrs_state *gilrs_internal_setup();
 #define gilrs_free(g) ioilib_rust_type_free(g);
@@ -34,7 +34,7 @@ void gilrs_gamepad_set_vibration(struct gilrs_state *,
 #endif
 
 void Window::internal_gamepad_setup() {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
 #ifdef __linux__
   /* If libudev.so is not present at runtime, bail and don't allow gamepads to
    * be used. */
@@ -55,7 +55,7 @@ void Window::internal_gamepad_setup() {
 }
 
 void Window::gamepad_state_update() {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   if (mGamepadsSupported) {
     gilrs_state_update(mGamepadState);
   }
@@ -64,7 +64,7 @@ void Window::gamepad_state_update() {
 
 std::vector<Gamepad *> Window::gamepads() {
   std::vector<Gamepad *> gamepads;
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   if (!mGamepadsSupported) {
     return std::vector<Gamepad *>();
   }
@@ -85,7 +85,7 @@ std::vector<Gamepad *> Window::gamepads() {
 }
 
 bool Gamepad::is_connected() {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_is_connected(mPrivate);
 #else
   return false;
@@ -94,47 +94,49 @@ bool Gamepad::is_connected() {
 std::string Gamepad::name() {
   char st[255];
 
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   gilrs_gamepad_name(mPrivate, st, 255);
 #endif
 
   return st;
 };
 bool Gamepad::is_button_pressed(GamepadButton button) {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_is_button_pressed(mGilrsState, mPrivate, button);
 #else
   return false;
 #endif
 };
 bool Gamepad::is_button_down(GamepadButton button) {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_is_button_down(mGilrsState, mPrivate, button);
 #else
   return false;
 #endif
 };
 bool Gamepad::is_button_released(GamepadButton button) {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_is_button_released(mGilrsState, mPrivate, button);
 #else
   return false;
 #endif
 };
 float Gamepad::axis_movement(GamepadAxis axis) {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_axis_movement(mGilrsState, mPrivate, axis);
 #else
   return 0.0;
 #endif
 };
 void Gamepad::set_vibration(float weak, float strong, uint32_t ms) {
-#ifndef IOILIB_WEB
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   return gilrs_gamepad_set_vibration(mGilrsState, mPrivate, weak, strong, ms);
 #endif
 };
 
 Gamepad::~Gamepad() {
+#if !defined(IOILIB_WEB) && !defined(IOILIB_NO_GAMEPAD)
   if (mPrivate)
     gilrs_free(mPrivate);
+#endif
 }

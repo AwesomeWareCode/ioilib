@@ -17,7 +17,6 @@
 #include "protocol/xx-zones-v1.hpp"
 
 #include <EGL/egl.h>
-
 #include <kwinpp.hpp>
 
 class WaylandOutput {
@@ -354,6 +353,10 @@ public:
 
   void gl_swap_buffers() override;
   void gl_make_current() override;
+
+#ifdef IOILIB_KWINPP
+  KWin::Window *kwin_window() override;
+#endif
 
   Window::Backend backend() override { return Window::Backend::Wayland; }
 };

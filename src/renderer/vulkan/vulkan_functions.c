@@ -155,12 +155,14 @@ VkInstance vk_instantiate() {
   LOAD_VK_FUNC(vkEnumerateInstanceExtensionProperties);
   LOAD_VK_FUNC(vkEnumerateInstanceLayerProperties);
 #ifdef __linux__
+#if !defined(IOILIB_NO_DRM)
   LOAD_VK_FUNC(vkGetPhysicalDeviceDisplayPropertiesKHR);
   LOAD_VK_FUNC(vkGetPhysicalDeviceDisplayPlanePropertiesKHR);
   LOAD_VK_FUNC(vkGetDisplayPlaneSupportedDisplaysKHR);
   LOAD_VK_FUNC(vkGetDisplayModePropertiesKHR);
   LOAD_VK_FUNC(vkGetDisplayPlaneCapabilitiesKHR);
   LOAD_VK_FUNC(vkCreateDisplayPlaneSurfaceKHR);
+#endif
 #endif
 
   uint32_t propCount = 0;

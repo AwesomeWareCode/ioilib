@@ -1,8 +1,12 @@
 #include "ioilib/window.hpp"
 #include "../../shared/window.hpp"
+#if !defined(IOILIB_NO_DRM)
 #include "drm/window.hpp"
+#endif
 #include "wayland/window.hpp"
 #include "xkb.h"
+
+#include <ioilib/utils/panic.hpp>
 
 #ifdef IOILIB_DEBUG
 #include "x11/window.hpp"
@@ -54,6 +58,7 @@ Window *WindowBuilder::build(std::string title) {
           ,
           (title.empty()) ? "This application" : title.c_str());
 #endif
+#ifndef IOILIB_NO_DRM
   } else if (env == "tty" || env.empty()) {
     auto win = DRMWindow::init(title, mFlags, mWidth, mHeight);
     if (win.has_value()) {
@@ -66,6 +71,7 @@ Window *WindowBuilder::build(std::string title) {
                            : "XDG_SESSION_TYPE was blank (and "
                              "WAYLAND_DISPLAY/DISPLAY is unset)");
     }
+#endif
   } else {
     panic("Unknown XDG_SESSION_TYPE value '{}'. Are you running a "
           "Wayland session or under a TTY?",

@@ -27,8 +27,23 @@ if(NOT WASI)
 else()
   option(IOILIB_STATIC "Build as a static library" ON)
 endif()
+if(IOILIB_STATIC)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(WARNING "Gamepads disabled when linking ioilib statically on Linux")
+    option(IOILIB_NO_GAMEPAD "Disable gamepad support" ON)
+    option(IOILIB_NO_DRM "Disable kmsdrm support" ON)
+  else()
+    option(IOILIB_NO_GAMEPAD "Disable gamepad support" OFF)
+    option(IOILIB_NO_DRM "Disable kmsdrm support" OFF)
+  endif()
+else()
+  option(IOILIB_NO_GAMEPAD "Disable gamepad support" OFF)
+endif()
+
 
 option(BUILD_IOILIB_TEST_PROGRAM "Build the ioilib test program" OFF)
+
+option(IOILIB_KWINPP "Expose KDE/Linux specific functions" OFF)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -87,7 +102,11 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Corrosion)
 
-corrosion_import_crate(MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml)
+corrosion_import_crate(
+  MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+  NO_DEFAULT_FEATURES
+)
+
 
 include_directories(${PROJECT_NAME} PUBLIC include)
 
@@ -130,12 +149,47 @@ else()
 endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
+
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
   set(KWINPP_EXAMPLES OFF)
+  # if(NOT IOILIB_KWINPP)
   set(KWINPP_SHARED OFF)
+  # endif()
   add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp)
-  target_link_libraries(${PROJECT_NAME} PRIVATE kwinpp)
+  target_link_libraries(${PROJECT_NAME} PUBLIC kwinpp)
+  target_include_directories(${PROJECT_NAME} PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp/include)
 endif()
+if(IOILIB_KWINPP)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)
+endif()
+
+if(NOT IOILIB_NO_GAMEPAD)
+  corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES "gilrs")
+endif()
+if(NOT IOILIB_NO_DRM)
+  corrosion_import_crate(
+    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    NO_DEFAULT_FEATURES
+  )
+endif()
+
+set(CORR_FEATURES)
+
+if(IOILIB_NO_GAMEPAD)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_GAMEPAD=1)
+else()
+  list(APPEND CORR_FEATURES "gilrs")
+endif()
+
+if(IOILIB_NO_DRM)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
+else()
+  list(APPEND CORR_FEATURES "kmsdrm")
+endif()
+
+corrosion_set_features(${PROJECT_NAME}
+  NO_DEFAULT_FEATURES FEATURES ${CORR_FEATURES})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
@@ -224,3 +278,5 @@ endif()
 if(BUILD_IOILIB_TEST_PROGRAM)
   add_subdirectory(ioilib_test_program)
 endif()
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/include)

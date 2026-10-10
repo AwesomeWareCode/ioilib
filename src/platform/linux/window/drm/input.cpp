@@ -1,3 +1,4 @@
+#if !defined(IOILIB_NO_DRM)
 #include "../xkb.h"
 #include "window.hpp"
 #include <cstdint>
@@ -40,3 +41,4 @@ void drm_libinput_key_to_cpp(void *data, uint32_t key, uint32_t state) {
   }
 };
 }
+#endif

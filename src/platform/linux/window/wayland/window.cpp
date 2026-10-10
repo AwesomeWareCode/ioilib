@@ -436,3 +436,7 @@ void WaylandWindow::gl_swap_buffers() {
 void WaylandWindow::gl_make_current() {
   m_eglMakeCurrent(mEGLDisplay, mEGLSurface, mEGLSurface, mEGLContext);
 };
+
+#ifdef IOILIB_KWINPP
+KWin::Window *WaylandWindow::kwin_window() { return mKWinWindow; };
+#endif

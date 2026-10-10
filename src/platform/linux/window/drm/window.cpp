@@ -1,3 +1,4 @@
+#if !defined(IOILIB_NO_DRM)
 #include "window.hpp"
 #include "../xkb.h"
 #include <cstdint>
@@ -186,3 +187,4 @@ DRMWindow::DRMWindow(std::string title, WindowFlags flags, int width,
 
   vkCreateDisplayPlaneSurfaceKHR(mVkInst, &surfaceInfo, NULL, &mVKSurface);
 }
+#endif

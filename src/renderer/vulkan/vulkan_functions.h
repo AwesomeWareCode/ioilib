@@ -108,6 +108,7 @@ typedef struct ioilib_vulkan_table_t {
       _vkEnumerateInstanceExtensionProperties;
   PFN_vkEnumerateInstanceLayerProperties _vkEnumerateInstanceLayerProperties;
 #ifdef __linux__
+#if !defined(IOILIB_NO_DRM)
   PFN_vkGetPhysicalDeviceDisplayPropertiesKHR
       _vkGetPhysicalDeviceDisplayPropertiesKHR;
   PFN_vkGetPhysicalDeviceDisplayPlanePropertiesKHR
@@ -117,6 +118,7 @@ typedef struct ioilib_vulkan_table_t {
   PFN_vkGetDisplayModePropertiesKHR _vkGetDisplayModePropertiesKHR;
   PFN_vkGetDisplayPlaneCapabilitiesKHR _vkGetDisplayPlaneCapabilitiesKHR;
   PFN_vkCreateDisplayPlaneSurfaceKHR _vkCreateDisplayPlaneSurfaceKHR;
+#endif
 #endif
 } ioilib_vulkan_table;
 
@@ -224,6 +226,7 @@ extern ioilib_vulkan_table IL_VK_TABLE;
   IL_VK_TABLE._vkEnumerateInstanceLayerProperties
 
 #ifdef __linux__
+#if !defined(IOILIB_NO_DRM)
 #define vkGetPhysicalDeviceDisplayPropertiesKHR                                \
   IL_VK_TABLE._vkGetPhysicalDeviceDisplayPropertiesKHR
 #define vkGetPhysicalDeviceDisplayPlanePropertiesKHR                           \
@@ -235,6 +238,7 @@ extern ioilib_vulkan_table IL_VK_TABLE;
   IL_VK_TABLE._vkGetDisplayPlaneCapabilitiesKHR
 #define vkCreateDisplayPlaneSurfaceKHR                                         \
   IL_VK_TABLE._vkCreateDisplayPlaneSurfaceKHR
+#endif
 #endif
 
 VkInstance vk_instantiate();

@@ -8,6 +8,8 @@
 #include <stdlib.h>
 #include <sys/types.h>
 
+#include <ioilib/utils/export.hpp>
+
 #include <assert.h>
 #include <stdio.h>
 
@@ -781,7 +783,8 @@ udev_hwdb_get_properties_list_entry(struct udev_hwdb *hwdb,
          "unresolved reference to it");
   return _udev_hwdb_get_properties_list_entry(hwdb, modalias, flags);
 };
-int udev_util_encode_string(const char *str, char *str_enc, size_t len) {
+IOILIB_EXPORT int udev_util_encode_string(const char *str, char *str_enc,
+                                          size_t len) {
   assert(_udev_util_encode_string &&
          "tried to call udev_util_encode_string when there's an unresolved "
          "reference to it");
