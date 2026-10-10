@@ -3,6 +3,7 @@
 #include "../../../../renderer/vulkan/vulkan_functions.h"
 #include "../xkb.h"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/format.hpp"
 #include "ioilib/utils/print.hpp"
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
@@ -18,6 +19,15 @@
 
 bool WaylandWindow::mAlreadyInitialized = false;
 
+static bool replace(std::string &str, const std::string &from,
+                    const std::string &to) {
+  size_t start_pos = str.find(from);
+  if (start_pos == std::string::npos)
+    return false;
+  str.replace(start_pos, from.length(), to);
+  return true;
+}
+
 WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
                              int height) {
   mAlreadyInitialized = true;
@@ -25,6 +35,26 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   mFlags = flags;
   mWidth = width;
   mHeight = height;
+
+  std::string app_id_suffix = title;
+  replace(app_id_suffix, " ", "_");
+  std::string app_id =
+      format("ioilib_app_{}_{}", app_id_suffix.c_str(),
+             std::chrono::system_clock::now().time_since_epoch().count());
+
+  /* if we access to kwin scripting get the window movement shit in */
+  if (!kwinpp::get_exception().has_value()) {
+    KWin::workspace.onWindowAdded([=, this](KWin::Window *win) {
+      if (win->resourceClass().find(app_id) != std::string::npos) {
+        if (mKWinWindow == nullptr) {
+          mKWinWindow = win;
+        }
+      }
+    });
+  } else {
+    println("kwinpp not avaliable: {}",
+            kwinpp::get_exception().value().c_str());
+  }
 
   // Connect to the Wayland compositor
   mDisplay = wl_display_connect(NULL);
@@ -66,7 +96,7 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   xdg_toplevel_add_listener(mXDGTopLevel, &mXDGToplevelListener, this);
 
   xdg_toplevel_set_title(mXDGTopLevel, title.c_str());
-  xdg_toplevel_set_app_id(mXDGTopLevel, title.c_str());
+  xdg_toplevel_set_app_id(mXDGTopLevel, app_id.c_str());
 
   if (!mFlags.windowResizable) {
     xdg_toplevel_set_min_size(mXDGTopLevel, mWidth, mHeight);
@@ -98,37 +128,6 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
 
     zxdg_toplevel_decoration_v1_set_mode(
         mToplevelDecoration, ZXDG_TOPLEVEL_DECORATION_V1_MODE_SERVER_SIDE);
-  }
-
-  // setup drm if we can
-  if (mDRMLeaseDevice && mDRMLeaseConnector) {
-    println("drm device and connector found.\n");
-    // mDRMLeaseRequest =
-    //     wp_drm_lease_device_v1_create_lease_request(mDRMLeaseDevice);
-    // wp_drm_lease_request_v1_request_connector(mDRMLeaseRequest,
-    //                                           mDRMLeaseConnector);
-
-    // mDRMLease = wp_drm_lease_request_v1_submit(mDRMLeaseRequest);
-
-    // if (mDRMLeaseConnector) {
-    //   printf("drm connector %p\n", mDRMLeaseConnector);
-    //   mDRMAvaliable = true;
-    // }
-  }
-
-  // Wait up to a second for the DRM connector ID, give up if nothing.
-  if (mDRMAvaliable) {
-    auto now = std::chrono::system_clock::now();
-    println("waiting for drm fd...");
-    while (mDRMDeviceFD == -1) {
-      if ((std::chrono::system_clock::now() - now).count() >= 1000000000) {
-        println("gave up.");
-        break;
-      }
-    }
-    if (mDRMDeviceFD != -1) {
-      println("drm fd {}", mDRMDeviceFD);
-    }
   }
 
   // in Debug mode, we want to request validation layers.

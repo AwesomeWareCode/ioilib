@@ -18,6 +18,8 @@
 
 #include <EGL/egl.h>
 
+#include <kwinpp.hpp>
+
 class WaylandOutput {
 private:
   struct wl_output *mOutput;
@@ -121,6 +123,8 @@ class WaylandWindow : public DesktopPlatform {
 
   VkSurfaceKHR mVKSurface;
 
+  KWin::Window *mKWinWindow = nullptr;
+
   struct xx_zone_item_v1_listener mZoneListener = {
       .frame_extents = zones_frame_extents,
       .position = zones_position,
@@ -167,20 +171,6 @@ class WaylandWindow : public DesktopPlatform {
 
   struct zxdg_toplevel_decoration_v1_listener mDecorationListener = {
       .configure = decoration_configure,
-  };
-
-  struct wp_drm_lease_device_v1_listener mDRMLeaseListener = {
-      .drm_fd = drm_device_drm_fd,
-      .connector = drm_device_connector,
-      .done = drm_device_done,
-      .released = drm_device_released,
-  };
-  struct wp_drm_lease_connector_v1_listener mDRMListener = {
-      .name = drm_name,
-      .description = drm_description,
-      .connector_id = drm_connector_id,
-      .done = drm_done,
-      .withdrawn = drm_withdrawn,
   };
 
   EGLNativeWindowType mEGLWindowNative;
@@ -293,43 +283,6 @@ class WaylandWindow : public DesktopPlatform {
   static void wl_shm_format(void *data, struct wl_shm *wl_shm, uint32_t format);
 
   static void logger(const char *fmt, va_list args);
-
-  static void
-  drm_name(void *data,
-           struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
-           const char *name);
-  static void
-  drm_description(void *data,
-                  struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
-                  const char *description);
-  static void
-  drm_connector_id(void *data,
-                   struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1,
-                   uint32_t connector_id);
-  static void
-  drm_done(void *data,
-           struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1);
-  static void
-  drm_withdrawn(void *data,
-                struct wp_drm_lease_connector_v1 *wp_drm_lease_connector_v1);
-  static void
-  drm_released(void *data,
-               struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
-
-  static void
-  drm_device_drm_fd(void *data,
-                    struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1,
-                    int32_t fd);
-  static void
-  drm_device_connector(void *data,
-                       struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1,
-                       struct wp_drm_lease_connector_v1 *id);
-  static void
-  drm_device_done(void *data,
-                  struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
-  static void
-  drm_device_released(void *data,
-                      struct wp_drm_lease_device_v1 *wp_drm_lease_device_v1);
 
   static void zones_frame_extents(void *data,
                                   struct xx_zone_item_v1 *xx_zone_item_v1,

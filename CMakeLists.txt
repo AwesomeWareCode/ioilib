@@ -28,6 +28,7 @@ else()
   option(IOILIB_STATIC "Build as a static library" ON)
 endif()
 
+option(BUILD_IOILIB_TEST_PROGRAM "Build the ioilib test program" OFF)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -129,6 +130,12 @@ else()
 endif()
 
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
+if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
+  set(KWINPP_EXAMPLES OFF)
+  set(KWINPP_SHARED OFF)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp)
+  target_link_libraries(${PROJECT_NAME} PRIVATE kwinpp)
+endif()
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
@@ -212,4 +219,8 @@ else()
       target_link_libraries(${PROJECT_NAME} PRIVATE wayland-client wayland-server)
     endif()
   endif()
+endif()
+
+if(BUILD_IOILIB_TEST_PROGRAM)
+  add_subdirectory(ioilib_test_program)
 endif()
