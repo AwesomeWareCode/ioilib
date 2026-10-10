@@ -4,6 +4,3 @@
 [submodule "submodules/unordered_dense"]
 	path = submodules/unordered_dense
 	url = https://github.com/martinus/unordered_dense
-[submodule "submodules/kwinpp"]
-	path = submodules/kwinpp
-	url = https://github.com/ioixd/kwinpp
