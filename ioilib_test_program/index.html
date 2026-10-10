@@ -1,0 +1,20 @@
+<html>
+    <head></head>
+    <body>
+        <canvas id="canvas"></canvas>
+        <script type="module">
+            import { ioilib_start } from "./submodules/ioilib/src/platform/web/ioilib.js";
+
+            fetch("./build-web/ioilibTestProgram")
+                .then((response) => response.arrayBuffer())
+                .then((bytes) =>
+                    ioilib_start(
+                        bytes,
+                        document.getElementById("canvas"), //
+                        "assets",
+                        ["spheres.png", "layover.mp3"],
+                    ),
+                );
+        </script>
+    </body>
+</html>

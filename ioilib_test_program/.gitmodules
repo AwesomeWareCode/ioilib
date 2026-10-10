@@ -1,0 +1,3 @@
+[submodule "submodules/ioilib"]
+	path = submodules/ioilib
+	url = ssh://git@github.com/AwesomeSoftInc/ioilib/
