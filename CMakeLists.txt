@@ -100,7 +100,7 @@ include(FetchContent)
 FetchContent_Declare(
     Corrosion
     GIT_REPOSITORY https://github.com/corrosion-rs/corrosion.git
-    GIT_TAG v0.6 # Optionally specify a commit hash, version tag or branch here
+    GIT_TAG v0.6.0
 )
 FetchContent_MakeAvailable(Corrosion)
 
@@ -163,16 +163,6 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
 endif()
 if(IOILIB_KWINPP)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)
-endif()
-
-if(NOT IOILIB_NO_GAMEPAD)
-  corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES "gilrs")
-endif()
-if(NOT IOILIB_NO_DRM)
-  corrosion_import_crate(
-    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    NO_DEFAULT_FEATURES
-  )
 endif()
 
 set(CORR_FEATURES)
