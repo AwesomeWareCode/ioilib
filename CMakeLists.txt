@@ -209,9 +209,6 @@ else()
   list(APPEND CORR_FEATURES "drm ")
 endif()
 
-
-message(${CORR_FEATURES})
-
 corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES ${CORR_FEATURES})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
