@@ -1,5 +1,6 @@
 #include "../setup/vsetup.hpp"
 #include "../vulkan_functions.h"
+#include "ioilib/utils/panic.hpp"
 #include "ioilib/utils/print.hpp"
 #include "texture.hpp"
 #include <cstddef>
@@ -240,6 +241,10 @@ void Swapchain::recreate() {
   }
 
   vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount, nullptr);
+  if (mImageCount > MAX_SWAPCHAIN_IMAGES) {
+    panic("driver gave us {} swapchain images, but MAX_SWAPCHAIN_IMAGES is {}",
+          mImageCount, MAX_SWAPCHAIN_IMAGES);
+  }
   VK_CMD(vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount,
                                  &mImages[0]));
   for (int i = 0; i < this->mImageCount; i++) {

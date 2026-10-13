@@ -6,6 +6,10 @@
 
 class VulkanRenderer;
 
+// how many vertices/indices a texture can batch per frame. VertexBuffer is sized
+// to match VulkanTexture::mVertices/mIndices, so keep them in sync through this.
+#define MAX_TEXTURE_VERTICES (1024 * 12)
+
 // A Vertex is exactly what you think it is.
 // Since our engine doesn't do 3D, and we only need it for shaders, we define it
 // here.

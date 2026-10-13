@@ -9,6 +9,7 @@
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "vulkan/vulkan_core.h"
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cmath>
@@ -119,8 +120,7 @@ Texture *VulkanRenderer::internal_load_texture_blank(uint32_t width,
   }
 
   if (mInCommandBuffer) {
-    command_pool()->transition_image_vtex(
-        tex, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+    command_pool()->transition_image_vtex(tex, VK_IMAGE_LAYOUT_GENERAL);
   }
 
   free(imageData);
@@ -426,10 +426,8 @@ void VulkanTexture::draw_blit(VulkanRenderer *renderer,
 
   auto command_pool = renderer->command_pool();
 
-  command_pool->transition_image_vtex(this,
-                                      VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
-  command_pool->transition_image_vtex(vdimage,
-                                      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  command_pool->transition_image_vtex(this, VK_IMAGE_LAYOUT_GENERAL);
+  command_pool->transition_image_vtex(vdimage, VK_IMAGE_LAYOUT_GENERAL);
 
   VkImageBlit blitRegion{.srcSubresource =
                              {
@@ -609,7 +607,7 @@ void VulkanTexture::push_verts(VulkanRenderer *renderer,
                                std::vector<Vertex> verts,
                                std::vector<uint16_t> indices) {
 
-  if (mIndCursor < mIndices.size()) {
+  if (mIndCursor + indices.size() <= mIndices.size()) {
     std::copy(indices.begin(), indices.end(), mIndices.begin() + mIndCursor);
     mIndCursor += indices.size();
   } else [[unlikely]] {
@@ -617,7 +615,8 @@ void VulkanTexture::push_verts(VulkanRenderer *renderer,
           "drawn too many times (the limit is 2048).");
   }
 
-  if (mVertCursor < mVertices.size()) {
+  if (mVertCursor + std::max(verts.size(), indices.size()) <=
+      mVertices.size()) {
     std::copy(verts.begin(), verts.end(), mVertices.begin() + mVertCursor);
     mVertCursor += indices.size();
     mVertIndex += indices.size();

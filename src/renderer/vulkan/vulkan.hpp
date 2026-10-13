@@ -16,6 +16,7 @@
 #include <vector>
 
 #define MAX_FRAMES_IN_FLIGHT 4
+#define MAX_SWAPCHAIN_IMAGES 8
 
 // forward declarations of the vulkan renderer's subclasses.
 class VSetup;
@@ -40,7 +41,7 @@ class VulkanRenderer : public Renderer,
   VkSemaphore mImageAvaliableSemaphores[MAX_FRAMES_IN_FLIGHT];
   VkSemaphore mRenderFinishedSemaphores[MAX_FRAMES_IN_FLIGHT];
   VkFence mInFlightFences[MAX_FRAMES_IN_FLIGHT];
-  VkFramebuffer mFramebuffers[MAX_FRAMES_IN_FLIGHT];
+  VkFramebuffer mFramebuffers[MAX_SWAPCHAIN_IMAGES] = {};
   CommandPool *mCommandPools[MAX_FRAMES_IN_FLIGHT];
 
   std::chrono::time_point<std::chrono::high_resolution_clock> mFrameTimer;

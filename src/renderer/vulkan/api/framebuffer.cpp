@@ -5,7 +5,7 @@
 
 void VulkanRenderer::draw_framebuffer_as_blit() {
   VulkanTexture *vtexture =
-      reinterpret_cast<VulkanTexture *>(mFrametextures.at(mImageIndex));
+      reinterpret_cast<VulkanTexture *>(mFrametextures.at(mFrameNumber));
 
   auto destWidth = (int32_t)this->mSwapchain->width();
   auto destHeight = (int32_t)this->mSwapchain->height();

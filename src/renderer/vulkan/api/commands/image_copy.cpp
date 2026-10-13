@@ -10,14 +10,9 @@ void VulkanRenderer::image_copy_command_execute() {
     auto source = cmd.source;
     auto dest = cmd.dest;
 
-    if (srcTexture->cur_layout() == VK_IMAGE_LAYOUT_UNDEFINED) {
-      command_pool()->transition_image_vtex(srcTexture,
-                                            VK_IMAGE_LAYOUT_GENERAL);
-    }
-    if (destTexture->cur_layout() == VK_IMAGE_LAYOUT_UNDEFINED) {
-      command_pool()->transition_image_vtex(destTexture,
-                                            VK_IMAGE_LAYOUT_GENERAL);
-    }
+    command_pool()->transition_image_vtex(srcTexture, VK_IMAGE_LAYOUT_GENERAL);
+    command_pool()->transition_image_vtex(destTexture,
+                                          VK_IMAGE_LAYOUT_GENERAL);
 
     VkImageCopy blitRegion = {
         .srcSubresource =
@@ -42,6 +37,9 @@ void VulkanRenderer::image_copy_command_execute() {
     vkCmdCopyImage(command_pool()->buffer(), srcTexture->mImage,
                    srcTexture->cur_layout(), destTexture->mImage,
                    destTexture->cur_layout(), 1, &blitRegion);
+
+    command_pool()->transition_image_vtex(destTexture,
+                                          VK_IMAGE_LAYOUT_GENERAL);
   }
 
   mTextureCopyCommands.erase(mTextureCopyCommands.begin(),

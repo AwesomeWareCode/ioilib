@@ -37,7 +37,7 @@ std::array<VkVertexInputAttributeDescription, 3> Vertex::attr_desc() {
 
 VertexBuffer::VertexBuffer(VulkanRenderer *renderer) : mRenderer(renderer) {
 
-  VkDeviceSize vertBufSize = sizeof(Vertex) * 16384 * 4;
+  VkDeviceSize vertBufSize = sizeof(Vertex) * MAX_TEXTURE_VERTICES;
 
   vertexBuffer = mRenderer->create_buffer(
       vertBufSize,
@@ -45,7 +45,7 @@ VertexBuffer::VertexBuffer(VulkanRenderer *renderer) : mRenderer(renderer) {
       VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
           VK_MEMORY_PROPERTY_HOST_COHERENT_BIT);
 
-  auto indSize = sizeof(uint16_t) * 16384;
+  auto indSize = sizeof(uint16_t) * MAX_TEXTURE_VERTICES;
 
   indexBuffer = mRenderer->create_buffer(
       indSize,

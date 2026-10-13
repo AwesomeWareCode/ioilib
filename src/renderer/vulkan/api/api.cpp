@@ -44,11 +44,11 @@ void VulkanRenderer::begin_rendering() {
   VK_CMD(vkBeginCommandBuffer(command_pool()->buffer(),
                               &COMMON_COMMAND_BUFFER_BEGIN_INFO));
 
-  // must be updated before picking the frame texture, end_rendering() blits
-  // mFrametextures[mImageIndex] to the swapchain.
   this->mImageIndex = this->mCurrentSwapchainImage->index;
 
-  this->begin_texture_render(mFrametextures.at(mImageIndex));
+  // the frame texture is only used within this frame's submission, so it's
+  // per frame in flight (guarded by the fence above), not per swapchain image.
+  this->begin_texture_render(mFrametextures.at(mFrameNumber));
 };
 
 void VulkanRenderer::end_rendering() {
@@ -60,8 +60,19 @@ void VulkanRenderer::end_rendering() {
 
   auto commandPool = command_pool();
 
-  commandPool->transition_image_swapchain(this->mCurrentSwapchainImage,
-                                          VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  // make the frame texture's writes visible to the blit.
+  commandPool->transition_image_vtex(
+      reinterpret_cast<VulkanTexture *>(mFrametextures.at(mFrameNumber)),
+      VK_IMAGE_LAYOUT_GENERAL);
+
+  // mCurrentSwapchainImage is shared between all swapchain images, so its
+  // tracked layout isn't this image's. we overwrite the whole thing anyway,
+  // so discard whatever was there.
+  commandPool->transition_image(this->mCurrentSwapchainImage->image,
+                                VK_IMAGE_LAYOUT_UNDEFINED,
+                                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+  this->mCurrentSwapchainImage->register_cur_layout(
+      VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
   this->draw_framebuffer_as_blit();
   commandPool->transition_image_swapchain(this->mCurrentSwapchainImage,
                                           VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
@@ -73,7 +84,9 @@ void VulkanRenderer::end_rendering() {
   VkSubmitInfo submitInfo{};
   submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_2_ALL_GRAPHICS_BIT};
+  // the swapchain image is first touched by a transfer (the blit), which
+  // ALL_GRAPHICS doesn't cover.
+  VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_ALL_COMMANDS_BIT};
   submitInfo.waitSemaphoreCount = 1;
   submitInfo.pWaitSemaphores = &mImageAvaliableSemaphores[mFrameNumber];
   submitInfo.pWaitDstStageMask = waitStages;

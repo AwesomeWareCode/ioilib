@@ -87,8 +87,10 @@ void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
   VkImageMemoryBarrier barrier{
       .sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER,
       .pNext = nullptr,
-      .srcAccessMask = 0,
-      .dstAccessMask = 0,
+      // full memory dependency: every transition is also used as the barrier
+      // between e.g. rendering to a texture and then blitting/sampling it.
+      .srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT,
+      .dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
       .oldLayout = oldLayout,
       .newLayout = newLayout,
       .srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
@@ -104,19 +106,19 @@ void CommandPool::transition_image(VkImage img, VkImageLayout oldLayout,
           },
   };
 
-  vkCmdPipelineBarrier(mBuffer, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-                       VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, 0, 0,
-                       nullptr, 0, nullptr, 1, &barrier);
+  vkCmdPipelineBarrier(mBuffer, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                       VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, nullptr, 0,
+                       nullptr, 1, &barrier);
 }
 
 void CommandPool::transition_image_vtex(VulkanTexture *tex,
                                         VkImageLayout newLayout) {
-  this->transition_image(tex->image(), tex->old_layout(), newLayout);
+  this->transition_image(tex->image(), tex->cur_layout(), newLayout);
   tex->register_cur_layout(newLayout);
 };
 void CommandPool::transition_image_swapchain(SwapchainImage *tex,
                                              VkImageLayout newLayout) {
-  this->transition_image(tex->image, tex->old_layout(), newLayout);
+  this->transition_image(tex->image, tex->cur_layout(), newLayout);
   tex->register_cur_layout(newLayout);
 };
 

@@ -52,8 +52,8 @@ private:
   int mBufferIndex = 0;
   int mVertIndex = 0;
 
-  std::array<Vertex, 1024 * 12> mVertices;
-  std::array<uint16_t, 1024 * 12> mIndices;
+  std::array<Vertex, MAX_TEXTURE_VERTICES> mVertices;
+  std::array<uint16_t, MAX_TEXTURE_VERTICES> mIndices;
   size_t mVertCursor = 0;
   size_t mIndCursor = 0;
 
@@ -178,8 +178,8 @@ class Swapchain {
   SwapchainImage mCurrImage;
   uint32_t mImageCount = 0;
 
-  VkImage mImages[MAX_FRAMES_IN_FLIGHT] = {};
-  VkImageView mViews[MAX_FRAMES_IN_FLIGHT] = {};
+  VkImage mImages[MAX_SWAPCHAIN_IMAGES] = {};
+  VkImageView mViews[MAX_SWAPCHAIN_IMAGES] = {};
   VkImageViewCreateInfo mViewCreateInfo;
   VkSwapchainCreateInfoKHR mSwapchainCreateInfo;
 

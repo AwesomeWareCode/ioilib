@@ -15,8 +15,7 @@ void VulkanRenderer::start_tex_render_pass(Texture *destTex) {
 
       auto vtex = reinterpret_cast<VulkanTexture *>(destTex);
 
-      command_pool->transition_image_vtex(vtex,
-                                          VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
+      command_pool->transition_image_vtex(vtex, VK_IMAGE_LAYOUT_GENERAL);
 
       VkRenderingAttachmentInfoKHR rendAttachInfo{
           .sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO,
