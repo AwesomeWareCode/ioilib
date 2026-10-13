@@ -14,21 +14,24 @@ pub struct WindowFlags(u16);
 /// try enabling V-Sync on GPU
 vsync_hint, set_vsync_hint: 0;
 /// run program in fullscreen
-fullscreen_mode, set_fullscreen_mode: 0;
+fullscreen_mode, set_fullscreen_mode: 1;
 /// allow resizable window
-window_resizable, set_window_resizable: 0;
+window_resizable, set_window_resizable: 2;
 /// disable window decoration (frame and buttons)
-window_undecorated, set_window_undecorated: 0;
+window_undecorated, set_window_undecorated: 3;
 /// hide window
-window_hidden, set_window_hidden: 0;
+window_hidden, set_window_hidden: 4;
 /// minimize window (iconify)
-window_minimized, set_window_minimized: 0;
+window_minimized, set_window_minimized: 5;
 /// maximize window (expanded to monitor)
-window_maximized, set_window_maximized: 0;
+window_maximized, set_window_maximized: 6;
 /// window non focused
-window_unfocused, set_window_unfocused: 0;
+window_unfocused, set_window_unfocused: 7;
 /// window always on top
-window_topmost, set_window_topmost: 0;
+window_topmost, set_window_topmost: 8;
+/// allow the framebuffer's alpha channel to show what's behind the window
+/// (the compositor treats the output as premultiplied alpha)
+window_transparent, set_window_transparent: 9;
 }
 
 gen_wrapper!(
@@ -532,6 +535,10 @@ impl WindowBuilder {
     }
     pub fn topmost(&mut self) -> &mut Self {
         self.flags.set_window_topmost(true);
+        self
+    }
+    pub fn transparent(&mut self) -> &mut Self {
+        self.flags.set_window_transparent(true);
         self
     }
     pub fn width(&mut self, width: u32) -> &mut Self {

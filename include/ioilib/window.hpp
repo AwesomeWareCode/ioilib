@@ -32,6 +32,9 @@ public:
   bool windowMaximized : 1;   // maximize window (expanded to monitor)
   bool windowUnfocused : 1;   // window non focused
   bool windowTopmost : 1;     // window always on top
+  bool windowTransparent : 1; // allow the framebuffer's alpha channel to show
+                              // what's behind the window. The compositor
+                              // treats the output as premultiplied alpha.
 };
 
 /// Information about a GPU in the system.
@@ -420,6 +423,7 @@ public:
   maximized(); // maximize window (expanded to monitor)
   IOILIB_EXPORT WindowBuilder &unfocused(); // window non focused
   IOILIB_EXPORT WindowBuilder &topmost();   // window always on top
+  IOILIB_EXPORT WindowBuilder &transparent(); // transparent framebuffer
 
   IOILIB_EXPORT WindowBuilder &width(int width);
   IOILIB_EXPORT WindowBuilder &height(int height);

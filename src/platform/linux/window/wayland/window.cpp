@@ -301,6 +301,8 @@ bool WaylandWindow::gl_setup() {
                         8,
                         EGL_BLUE_SIZE,
                         8,
+                        EGL_ALPHA_SIZE,
+                        mFlags.windowTransparent ? 8 : 0,
                         EGL_DEPTH_SIZE,
                         24,
                         EGL_RENDERABLE_TYPE,

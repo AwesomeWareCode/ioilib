@@ -115,6 +115,23 @@ void Swapchain::setup() {
     mMode = VK_PRESENT_MODE_FIFO_RELAXED_KHR;
   }
 
+  // Transparent windows need a non-opaque composite alpha mode. Our blending
+  // produces premultiplied output, so prefer that.
+  VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+  if (window->flags().windowTransparent) {
+    auto supported = capabilities->supportedCompositeAlpha;
+    if (supported & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR) {
+      compositeAlpha = VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR;
+    } else if (supported & VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR) {
+      compositeAlpha = VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR;
+    } else if (supported & VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR) {
+      compositeAlpha = VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
+    } else {
+      println("Transparent window requested, but the surface only supports "
+              "opaque composite alpha");
+    }
+  }
+
   this->mSwapchainCreateInfo = {
       .sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR,
       .surface = window->vk_surface(),
@@ -129,7 +146,7 @@ void Swapchain::setup() {
                     VK_IMAGE_USAGE_SAMPLED_BIT,
       // th is how we specify no transformation.
       .preTransform = capabilities->currentTransform,
-      .compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
+      .compositeAlpha = compositeAlpha,
       .presentMode = mMode,
       .clipped =
           true, // we don't care about the color of pixels that are obscured.

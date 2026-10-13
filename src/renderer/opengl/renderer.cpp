@@ -24,7 +24,11 @@ GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
 #endif
 
   glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  // Blend alpha with "over" so the framebuffer ends up premultiplied, which
+  // is what the compositor expects for transparent windows (and matches the
+  // vulkan backend).
+  glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
+                      GL_ONE_MINUS_SRC_ALPHA);
 
   glGenVertexArrays(1, &mVAO);
   glGenBuffers((sizeof(mBuffers.buffers) / sizeof(unsigned int)),
@@ -50,7 +54,7 @@ void GLRenderer::begin_rendering() {
   mWindow->gl_make_current();
 
   // clear the screen
-  glClearColor(0, 0, 0, 1);
+  glClearColor(0, 0, 0, mWindow->flags().windowTransparent ? 0 : 1);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 };
 void GLRenderer::end_rendering() {
@@ -109,7 +113,7 @@ void GLRenderer::set_shader(Shader *shader) {
 void GLRenderer::reset_shader() { this->set_shader(default_shader()); };
 
 void GLRenderer::clear_background(Color color) {
-  glClearColor(color.r / 255., color.b / 255., color.g / 255., color.a / 255.);
+  glClearColor(color.r / 255., color.g / 255., color.b / 255., color.a / 255.);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 };
 int64_t GLRenderer::fps() { return mFPS; };

@@ -47,6 +47,10 @@ WindowBuilder &WindowBuilder::topmost() {
   this->mFlags.windowTopmost = 1;
   return *this;
 };
+WindowBuilder &WindowBuilder::transparent() {
+  this->mFlags.windowTransparent = 1;
+  return *this;
+};
 
 WindowBuilder &WindowBuilder::width(int width) {
   this->mWidth = width;
