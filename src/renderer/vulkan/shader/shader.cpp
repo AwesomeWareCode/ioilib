@@ -135,7 +135,9 @@ Shader *VulkanRenderer::shader_from_builder(class ShaderBuilder *builder) {
     }
   }
 
-  vshader->mUniformBuffer = new UniformBuffer(this, builder->mVariables);
+  for (auto &uniformBuffer : vshader->mUniformBuffers) {
+    uniformBuffer = new UniformBuffer(this, builder->mVariables);
+  }
   vshader->mProjMatrixBuffer = new UniformBuffer(this, vshader->mProjMatrix);
 
   vshader->vertBuffer =
@@ -503,9 +505,9 @@ void VulkanShader::desc_setup() {
         .range = mProjMatrixBuffer->size(),
     };
     VkDescriptorBufferInfo bufInfo{
-        .buffer = mUniformBuffer->buffer(),
+        .buffer = mUniformBuffers[i]->buffer(),
         .offset = 0,
-        .range = mUniformBuffer->size(),
+        .range = mUniformBuffers[i]->size(),
     };
 
     std::vector<VkWriteDescriptorSet> descWrite = {
@@ -520,7 +522,7 @@ void VulkanShader::desc_setup() {
         },
     };
 
-    if (mUniformBuffer->buffer()) {
+    if (mUniformBuffers[i]->buffer()) {
       descWrite.push_back(VkWriteDescriptorSet{
           .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
           .dstSet = mDescSets[i],
@@ -541,7 +543,7 @@ void VulkanShader::desc_setup() {
         .pBufferInfo = &matInfo,
     });
 
-    mUniformBuffer->update();
+    mUniformBuffers[i]->update();
 
     mProjMatrixBuffer->write((uint8_t *)&mProjMatrix, sizeof(Matrix));
 

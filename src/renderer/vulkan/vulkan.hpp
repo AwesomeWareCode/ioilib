@@ -146,6 +146,7 @@ public:
 #endif
     return mSwapchain;
   }
+  inline uint32_t frame_number() { return mFrameNumber; }
   inline CommandPool *command_pool() {
 #ifdef IOILIB_DEBUG
     assert(mCommandPools[mFrameNumber] != nullptr);

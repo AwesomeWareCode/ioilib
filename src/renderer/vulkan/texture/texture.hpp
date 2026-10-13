@@ -43,9 +43,12 @@ private:
 
   VkDescriptorSetLayout mDescLayout = VK_NULL_HANDLE;
   VkDescriptorPool mDescPool = VK_NULL_HANDLE;
-  VkDescriptorSet mDescSet = VK_NULL_HANDLE;
+  // one per frame in flight, each pointing at that frame's uniform buffer.
+  VkDescriptorSet mDescSets[MAX_FRAMES_IN_FLIGHT] = {};
 
-  VertexBuffer *mVertexBuffer = NULL;
+  // one per frame in flight: these are host-mapped and rewritten every frame,
+  // so a single buffer would be overwritten while older frames still read it.
+  VertexBuffer *mVertexBuffers[MAX_FRAMES_IN_FLIGHT] = {};
   int mBufferIndex = 0;
   int mVertIndex = 0;
 

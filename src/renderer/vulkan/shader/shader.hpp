@@ -38,7 +38,8 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
   VkPipelineShaderStageCreateInfo mShaderStages[2] = {{}, {}};
   VertexBuffer *mVertexBuffer;
   UniformBuffer *mProjMatrixBuffer;
-  UniformBuffer *mUniformBuffer;
+  // one per frame in flight, since update() rewrites it every frame.
+  UniformBuffer *mUniformBuffers[MAX_FRAMES_IN_FLIGHT] = {};
 
   struct ExtraBinding {
     VkDescriptorSetLayoutBinding layout;
@@ -54,7 +55,9 @@ class VulkanShader : public Shader, public HasVulkanRenderer {
 
   VertexBuffer *vertex_buffer() { return mVertexBuffer; }
   UniformBuffer *proj_buffer() { return mProjMatrixBuffer; }
-  UniformBuffer *uniform_buffer() { return mUniformBuffer; }
+  UniformBuffer *uniform_buffer(uint32_t frame) {
+    return mUniformBuffers[frame];
+  }
   void pipeline_setup(std::vector<uint32_t> vertBuffer,
                       std::vector<uint32_t> fragBuffer, VkExtent2D extent,
                       VkFormat format);

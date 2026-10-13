@@ -230,8 +230,6 @@ VulkanTexture::VulkanTexture(VulkanRenderer *renderer, VkImage img,
 
   this->view_setup(renderer);
   this->sampler_setup(renderer);
-
-  mVertexBuffer = new VertexBuffer(renderer);
 }
 
 void VulkanTexture::view_setup(VulkanRenderer *renderer) {
@@ -342,9 +340,11 @@ void VulkanTexture::destroy(VulkanRenderer *renderer) {
     vkDestroyDescriptorSetLayout(device, mDescLayout, nullptr);
   }
 
-  if (mVertexBuffer != nullptr) {
-    delete mVertexBuffer;
-    mVertexBuffer = nullptr;
+  for (auto &vertexBuffer : mVertexBuffers) {
+    if (vertexBuffer != nullptr) {
+      delete vertexBuffer;
+      vertexBuffer = nullptr;
+    }
   }
 }
 
@@ -630,9 +630,10 @@ void VulkanTexture::push_verts(VulkanRenderer *renderer,
 void VulkanTexture::draw_verts(VulkanRenderer *renderer) {
   auto command_pool = renderer->command_pool();
   auto vshader = reinterpret_cast<VulkanShader *>(mShader);
+  auto frame = renderer->frame_number();
 
   if (vshader != nullptr) [[likely]] {
-    vshader->mUniformBuffer->update();
+    vshader->uniform_buffer(frame)->update();
   }
 
   // if (mBufferIndex < mVertexBuffers.size()) {
@@ -640,21 +641,24 @@ void VulkanTexture::draw_verts(VulkanRenderer *renderer) {
     return;
   }
 
-  if (mVertexBuffer == nullptr) {
-    mVertexBuffer = new VertexBuffer(renderer);
+  // the fence for this frame slot was waited on in begin_rendering(), so the
+  // gpu is done with this frame's buffer and it's safe to overwrite.
+  auto &vertexBuffer = mVertexBuffers[frame];
+  if (vertexBuffer == nullptr) {
+    vertexBuffer = new VertexBuffer(renderer);
   }
-  mVertexBuffer->set_vertices(mVertices.data(), mVertCursor);
-  mVertexBuffer->set_indices(mIndices.data(), mIndCursor);
+  vertexBuffer->set_vertices(mVertices.data(), mVertCursor);
+  vertexBuffer->set_indices(mIndices.data(), mIndCursor);
 
   vkCmdBindVertexBuffers(command_pool->buffer(), 0, 1,
-                         &mVertexBuffer->vertexBuffer->buffer, offsets);
+                         &vertexBuffer->vertexBuffer->buffer, offsets);
   vkCmdBindIndexBuffer(command_pool->buffer(),
-                       mVertexBuffer->indexBuffer->buffer, 0,
+                       vertexBuffer->indexBuffer->buffer, 0,
                        VK_INDEX_TYPE_UINT16);
 
   vkCmdBindDescriptorSets(
       command_pool->buffer(), VK_PIPELINE_BIND_POINT_GRAPHICS,
-      vshader->mPipelineLayout, 0, 1, &mDescSet, 0, nullptr);
+      vshader->mPipelineLayout, 0, 1, &mDescSets[frame], 0, nullptr);
 
   // command_pool->untransition_image_vtex(this);
   vkCmdDrawIndexed(command_pool->buffer(), mIndCursor, 1, 0, 0, 0);
@@ -718,13 +722,13 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
 
   std::vector<VkDescriptorPoolSize> poolSizes = {VkDescriptorPoolSize{
       .type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-      .descriptorCount = 1,
+      .descriptorCount = MAX_FRAMES_IN_FLIGHT,
   }};
 
   if (mShader != NULL) {
     poolSizes.push_back(VkDescriptorPoolSize{
         .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-        .descriptorCount = 1,
+        .descriptorCount = MAX_FRAMES_IN_FLIGHT,
     });
     for (auto extra : mShader->mExtraBindings) {
       poolSizes.push_back(extra.pool_size);
@@ -732,12 +736,12 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
   };
   poolSizes.push_back(VkDescriptorPoolSize{
       .type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-      .descriptorCount = 1,
+      .descriptorCount = MAX_FRAMES_IN_FLIGHT,
   });
 
   VkDescriptorPoolCreateInfo poolCreate{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
-      .maxSets = 1,
+      .maxSets = MAX_FRAMES_IN_FLIGHT,
       .poolSizeCount = (uint32_t)poolSizes.size(),
       .pPoolSizes = poolSizes.data(),
   };
@@ -746,14 +750,19 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
 
   // desc setup
 
+  VkDescriptorSetLayout layouts[MAX_FRAMES_IN_FLIGHT];
+  for (auto &layout : layouts) {
+    layout = mDescLayout;
+  }
+
   VkDescriptorSetAllocateInfo allocInfo{
       .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
       .descriptorPool = mDescPool,
-      .descriptorSetCount = 1,
-      .pSetLayouts = &mDescLayout,
+      .descriptorSetCount = MAX_FRAMES_IN_FLIGHT,
+      .pSetLayouts = layouts,
   };
 
-  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, &mDescSet));
+  VK_CMD(vkAllocateDescriptorSets(device, &allocInfo, mDescSets));
 
   VkDescriptorImageInfo imgInfo{
       .sampler = mSampler,
@@ -761,60 +770,65 @@ void VulkanTexture::desc_setup(VulkanRenderer *renderer) {
       .imageLayout = VK_IMAGE_LAYOUT_GENERAL,
   };
 
-  std::vector<VkWriteDescriptorSet> descWrite = {VkWriteDescriptorSet{
-      .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-      .dstSet = mDescSet,
-      .dstBinding = 0,
-      .dstArrayElement = 0,
-      .descriptorCount = 1,
-      .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-      .pImageInfo = &imgInfo,
-  }};
+  for (int i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    std::vector<VkWriteDescriptorSet> descWrite = {VkWriteDescriptorSet{
+        .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+        .dstSet = mDescSets[i],
+        .dstBinding = 0,
+        .dstArrayElement = 0,
+        .descriptorCount = 1,
+        .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+        .pImageInfo = &imgInfo,
+    }};
 
-  if (mShader != NULL) {
-    auto uniformBuf = mShader->uniform_buffer();
-    auto matBuf = mShader->proj_buffer();
+    VkDescriptorBufferInfo bufInfo;
+    VkDescriptorBufferInfo matInfo;
 
-    VkDescriptorBufferInfo bufInfo{
-        .buffer = uniformBuf->buffer(),
-        .offset = 0,
-        .range = uniformBuf->size(),
-    };
-    if (uniformBuf->buffer()) {
-      descWrite.push_back(VkWriteDescriptorSet{
-          .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-          .dstSet = mDescSet,
-          .dstBinding = 1,
-          .dstArrayElement = 0,
-          .descriptorCount = 1,
-          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-          .pBufferInfo = &bufInfo,
-      });
-    }
+    if (mShader != NULL) {
+      auto uniformBuf = mShader->uniform_buffer(i);
+      auto matBuf = mShader->proj_buffer();
 
-    VkDescriptorBufferInfo matInfo{
-        .buffer = matBuf->buffer(),
-        .offset = 0,
-        .range = matBuf->size(),
-    };
-    if (matBuf->buffer()) {
-      descWrite.push_back(VkWriteDescriptorSet{
-          .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
-          .dstSet = mDescSet,
-          .dstBinding = 2,
-          .dstArrayElement = 0,
-          .descriptorCount = 1,
-          .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
-          .pBufferInfo = &matInfo,
-      });
+      bufInfo = VkDescriptorBufferInfo{
+          .buffer = uniformBuf->buffer(),
+          .offset = 0,
+          .range = uniformBuf->size(),
+      };
+      if (uniformBuf->buffer()) {
+        descWrite.push_back(VkWriteDescriptorSet{
+            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+            .dstSet = mDescSets[i],
+            .dstBinding = 1,
+            .dstArrayElement = 0,
+            .descriptorCount = 1,
+            .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+            .pBufferInfo = &bufInfo,
+        });
+      }
+
+      matInfo = VkDescriptorBufferInfo{
+          .buffer = matBuf->buffer(),
+          .offset = 0,
+          .range = matBuf->size(),
+      };
+      if (matBuf->buffer()) {
+        descWrite.push_back(VkWriteDescriptorSet{
+            .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+            .dstSet = mDescSets[i],
+            .dstBinding = 2,
+            .dstArrayElement = 0,
+            .descriptorCount = 1,
+            .descriptorType = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER,
+            .pBufferInfo = &matInfo,
+        });
+      }
+      for (auto extra : mShader->mExtraBindings) {
+        extra.writeSet.dstSet = mDescSets[i];
+        descWrite.push_back(extra.writeSet);
+      }
     }
-    for (auto extra : mShader->mExtraBindings) {
-      extra.writeSet.dstSet = mDescSet;
-      descWrite.push_back(extra.writeSet);
-    }
+    vkUpdateDescriptorSets(device, descWrite.size(), descWrite.data(), 0,
+                           nullptr);
   }
-  vkUpdateDescriptorSets(device, descWrite.size(), descWrite.data(), 0,
-                         nullptr);
 }
 
 Image VulkanTexture::to_image() {

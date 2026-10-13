@@ -150,15 +150,14 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
   if(IOILIB_KWINPP)
+    set(KWINPP_SHARED OFF)
     set(KWINPP_EXAMPLES OFF)
     add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp)
     target_link_libraries(${PROJECT_NAME} PUBLIC kwinpp)
     target_include_directories(${PROJECT_NAME} PUBLIC
       ${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp/include)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)
   endif()
-endif()
-if(IOILIB_KWINPP)
-  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)
 endif()
 
 # so corrosion is supposed to let us selectively add features after a
