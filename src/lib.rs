@@ -24,7 +24,7 @@ mod image;
 
 // funny because gilrs Does support wasm and would work here, but it uses wasm_bindgen which doesn't place nice with wasi
 #[cfg(not(target_arch = "wasm32"))]
-#[cfg(feature = "gilrs")]
+#[cfg(feature = "gamepad")]
 #[path = "./gamepad/mod.rs"]
 mod gamepad;
 

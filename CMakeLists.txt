@@ -104,10 +104,6 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(Corrosion)
 
-corrosion_import_crate(
-  MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-  NO_DEFAULT_FEATURES
-)
 
 
 include_directories(${PROJECT_NAME} PUBLIC include)
@@ -165,22 +161,58 @@ if(IOILIB_KWINPP)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)
 endif()
 
-set(CORR_FEATURES)
-
-if(IOILIB_NO_GAMEPAD)
-  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_GAMEPAD=1)
+# so corrosion is supposed to let us selectively add features after a
+# crate is imported? it just doesn't work for me.
+# idk it's 12am i cba i'm just gonna manually account for the 1-2
+# feature flags we actually have and if we ever add more i'll fix this
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  if(IOILIB_NO_GAMEPAD AND IOILIB_NO_DRM)
+    corrosion_import_crate(
+    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    NO_DEFAULT_FEATURES
+  )
+  elseif(IOILIB_NO_GAMEPAD AND NOT IOILIB_NO_DRM)
+    corrosion_import_crate(
+    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    NO_DEFAULT_FEATURES
+    FEATURES drm
+  )
+  elseif(IOILIB_NO_DRM AND NOT IOILIB_NO_GAMEPAD)
+    corrosion_import_crate(
+    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    NO_DEFAULT_FEATURES
+    FEATURES gamepad
+  )
+  else()
+    corrosion_import_crate(
+    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    NO_DEFAULT_FEATURES
+    FEATURES gamepad drm
+  )
+  endif()
 else()
-  list(APPEND CORR_FEATURES "gilrs")
+  if(IOILIB_NO_GAMEPAD)
+    corrosion_import_crate(
+      MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+      NO_DEFAULT_FEATURES
+    )
+  else()
+    corrosion_import_crate(
+      MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+    )
+  endif()
 endif()
 
 if(IOILIB_NO_DRM)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
 else()
-  list(APPEND CORR_FEATURES "kmsdrm")
+  list(APPEND CORR_FEATURES "drm ")
 endif()
 
-corrosion_set_features(${PROJECT_NAME}
-  NO_DEFAULT_FEATURES FEATURES ${CORR_FEATURES})
+
+message(${CORR_FEATURES})
+
+corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES ${CORR_FEATURES})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
