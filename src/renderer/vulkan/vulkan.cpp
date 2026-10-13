@@ -110,31 +110,49 @@ VulkanRenderer::~VulkanRenderer() {
   }
 }
 
+// frame textures are allocated in steps of this, so that a window being
+// dragged bigger doesn't reallocate them on every pixel.
+#define FRAMETEXTURE_GRANULARITY 256
+
+static int frametexture_capacity(int needed, int current) {
+  // reuse the current allocation if it fits and isn't wastefully big
+  // (hysteresis, so dragging back and forth over a boundary doesn't thrash)
+  if (needed <= current && needed * 2 > current) {
+    return current;
+  }
+  return ((needed + FRAMETEXTURE_GRANULARITY - 1) / FRAMETEXTURE_GRANULARITY) *
+         FRAMETEXTURE_GRANULARITY;
+}
+
 void VulkanRenderer::resize() {
-  auto device = this->setup()->logical_device();
   auto win = window();
+  auto width = win->width();
+  auto height = win->height();
 
-  VK_CMD(vkDeviceWaitIdle(device));
-
-  // recreate swapchain
+  // recreate swapchain (this waits for the device to go idle). on wayland the
+  // buffer size is the surface size, so this has to happen on every resize.
   this->mSwapchain->recreate();
 
-  // recreate frame textures
+  // the frame textures only need to be at least as big as the swapchain;
+  // draws are mapped by the texture's own size and the blit to the swapchain
+  // only copies the swapchain's extent out of the top-left corner.
   for (int i = 0; i < mFrametextures.size(); i++) {
-    reinterpret_cast<VulkanTexture *>(mFrametextures[i])
-        ->resize(this, window()->width(), window()->height());
+    auto vtex = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
+    auto newWidth = frametexture_capacity(width, vtex->width());
+    auto newHeight = frametexture_capacity(height, vtex->height());
+    if (newWidth != vtex->width() || newHeight != vtex->height()) {
+      vtex->resize(this, newWidth, newHeight);
+    }
   }
 
-  // recreate shader (if we have one)
-
+  // the shader's pipeline doesn't need reloading: viewport/scissor are dynamic
+  // state and recreate() keeps the same format, so it doesn't depend on size.
+  // set_shader still (re)creates the framebuffers on the non-dynamic-rendering
+  // path, since the swapchain's image views changed.
   if (this->mShader != nullptr) [[likely]] {
-    auto vshader = reinterpret_cast<VulkanShader *>(this->mShader);
-    vshader->reload();
-    this->set_shader(vshader);
+    this->set_shader(this->mShader);
   }
 
-  this->mKnownWidth = win->width();
-  this->mKnownHeight = win->height();
-
-  println("{} {}", win->width(), win->height());
+  this->mKnownWidth = width;
+  this->mKnownHeight = height;
 }

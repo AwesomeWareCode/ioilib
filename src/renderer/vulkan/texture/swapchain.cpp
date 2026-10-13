@@ -218,13 +218,7 @@ void Swapchain::recreate() {
     }
   }
 
-  if ((std::ptrdiff_t)mSwapchain <= sizeof(Swapchain)) {
-    mSwapchain = VK_NULL_HANDLE;
-  }
-
-  if (mSwapchain) {
-    // vkDestroySwapchainKHR(logical_device, mSwapchain, nullptr);
-  }
+  VkSwapchainKHR oldSwapchain = this->mSwapchain;
 
   this->mSwapExtent = VkExtent2D{
       .width = (uint32_t)window->width(),
@@ -232,12 +226,18 @@ void Swapchain::recreate() {
   };
 
   this->mSwapchainCreateInfo.imageExtent = mSwapExtent;
-  this->mSwapchainCreateInfo.oldSwapchain = this->mSwapchain;
+  this->mSwapchainCreateInfo.oldSwapchain = oldSwapchain;
 
   VK_CMD(vkDeviceWaitIdle(logical_device));
 
   VK_CMD(vkCreateSwapchainKHR(logical_device, &mSwapchainCreateInfo, nullptr,
                               &mSwapchain));
+
+  // passing it as oldSwapchain only retires it, it still owns its images (and
+  // on wayland, their dmabuf/syncobj fds) until we destroy it.
+  if (oldSwapchain != VK_NULL_HANDLE) {
+    vkDestroySwapchainKHR(logical_device, oldSwapchain, nullptr);
+  }
 
   vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount, nullptr);
   VK_CMD(vkGetSwapchainImagesKHR(logical_device, mSwapchain, &mImageCount,

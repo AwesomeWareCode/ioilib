@@ -44,9 +44,11 @@ void VulkanRenderer::begin_rendering() {
   VK_CMD(vkBeginCommandBuffer(command_pool()->buffer(),
                               &COMMON_COMMAND_BUFFER_BEGIN_INFO));
 
-  this->begin_texture_render(mFrametextures.at(mImageIndex));
-
+  // must be updated before picking the frame texture, end_rendering() blits
+  // mFrametextures[mImageIndex] to the swapchain.
   this->mImageIndex = this->mCurrentSwapchainImage->index;
+
+  this->begin_texture_render(mFrametextures.at(mImageIndex));
 };
 
 void VulkanRenderer::end_rendering() {

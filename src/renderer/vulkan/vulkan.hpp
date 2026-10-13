@@ -6,6 +6,7 @@
 #include "api/vkcmd.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/types.hpp"
+#include "ioilib/utils/print.hpp"
 #include <cassert>
 #include <chrono>
 #include <cstddef>
@@ -206,6 +207,7 @@ public:
   do {                                                                         \
     VkResult res = cmd;                                                        \
     if (res != VK_SUCCESS) {                                                   \
-      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, (int)res);           \
+      println("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, (int)res);         \
+      raise(SIGTRAP);                                                          \
     }                                                                          \
   } while (0);
