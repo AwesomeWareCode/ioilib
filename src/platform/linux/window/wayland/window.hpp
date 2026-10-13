@@ -17,7 +17,9 @@
 #include "protocol/xx-zones-v1.hpp"
 
 #include <EGL/egl.h>
+#ifdef IOILIB_KWINPP
 #include <kwinpp.hpp>
+#endif
 
 class WaylandOutput {
 private:
@@ -122,7 +124,9 @@ class WaylandWindow : public DesktopPlatform {
 
   VkSurfaceKHR mVKSurface;
 
+#ifdef IOILIB_KWINPP
   KWin::Window *mKWinWindow = nullptr;
+#endif
 
   struct xx_zone_item_v1_listener mZoneListener = {
       .frame_extents = zones_frame_extents,
@@ -353,10 +357,6 @@ public:
 
   void gl_swap_buffers() override;
   void gl_make_current() override;
-
-#ifdef IOILIB_KWINPP
-  KWin::Window *kwin_window() override;
-#endif
 
   Window::Backend backend() override { return Window::Backend::Wayland; }
 };

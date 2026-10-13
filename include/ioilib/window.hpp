@@ -8,10 +8,6 @@
 #include <string>
 #include <vector>
 
-#ifdef IOILIB_KWINPP
-#include <kwinpp.hpp>
-#endif
-
 #pragma once
 
 // int get_monitor_count();
@@ -402,10 +398,6 @@ public:
       func();
     }
   }
-
-#ifdef IOILIB_KWINPP
-  virtual KWin::Window *kwin_window() { return nullptr; }
-#endif
 };
 
 class WindowBuilder {

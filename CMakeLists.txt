@@ -43,7 +43,9 @@ endif()
 
 option(BUILD_IOILIB_TEST_PROGRAM "Build the ioilib test program" OFF)
 
-option(IOILIB_KWINPP "Expose KDE/Linux specific functions" OFF)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  option(IOILIB_KWINPP "Allow usage of KWin scripting to move the window" ON)
+endif()
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -151,14 +153,13 @@ endif()
 target_link_libraries(${PROJECT_NAME} PRIVATE ioilib_rust ${GLSLANG_LINK_ARGS})
 
 if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
-  set(KWINPP_EXAMPLES OFF)
-  # if(NOT IOILIB_KWINPP)
-  set(KWINPP_SHARED OFF)
-  # endif()
-  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp)
-  target_link_libraries(${PROJECT_NAME} PUBLIC kwinpp)
-  target_include_directories(${PROJECT_NAME} PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp/include)
+  if(IOILIB_KWINPP)
+    set(KWINPP_EXAMPLES OFF)
+    add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp)
+    target_link_libraries(${PROJECT_NAME} PUBLIC kwinpp)
+    target_include_directories(${PROJECT_NAME} PUBLIC
+      ${CMAKE_CURRENT_SOURCE_DIR}/submodules/kwinpp/include)
+  endif()
 endif()
 if(IOILIB_KWINPP)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_KWINPP=1)

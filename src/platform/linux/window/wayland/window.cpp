@@ -42,6 +42,7 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
       format("ioilib_app_{}_{}", app_id_suffix.c_str(),
              std::chrono::system_clock::now().time_since_epoch().count());
 
+#ifdef IOILIB_KWINPP
   /* if we access to kwin scripting get the window movement shit in */
   if (!kwinpp::get_exception().has_value()) {
     KWin::workspace.onWindowAdded([=, this](KWin::Window *win) {
@@ -55,6 +56,7 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
     println("kwinpp not avaliable: {}",
             kwinpp::get_exception().value().c_str());
   }
+#endif
 
   // Connect to the Wayland compositor
   mDisplay = wl_display_connect(NULL);
@@ -436,7 +438,3 @@ void WaylandWindow::gl_swap_buffers() {
 void WaylandWindow::gl_make_current() {
   m_eglMakeCurrent(mEGLDisplay, mEGLSurface, mEGLSurface, mEGLContext);
 };
-
-#ifdef IOILIB_KWINPP
-KWin::Window *WaylandWindow::kwin_window() { return mKWinWindow; };
-#endif
