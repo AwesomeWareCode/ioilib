@@ -2,6 +2,7 @@
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
 #include <mutex>
+#include <unordered_map>
 
 static char vertShader[] = R"VOGON(#version 450
 layout(location = 0) in vec3 inPosition;
@@ -29,26 +30,22 @@ void main() {
 }
 )VOGON";
 
-static Shader *gShader;
+// shaders belong to the renderer (and so the GL context / Vulkan device) that
+// built them, so each renderer gets its own copy of the default one.
+static std::unordered_map<Renderer *, Shader *> gShaders;
 static std::mutex gMutex;
-
-static Shader *init_and_get(Renderer *);
-static Shader *get(Renderer *);
-
-typedef Shader *(*shaderGetFuncSig)(Renderer *);
-static shaderGetFuncSig shaderGetFunc = init_and_get;
 
 std::string Shader::default_frag() { return fragShader; }
 std::string Shader::default_vert() { return vertShader; }
 
-static Shader *init_and_get(Renderer *r) {
-  gMutex.lock();
+Shader *Renderer::default_shader() {
+  std::lock_guard<std::mutex> lock(gMutex);
+  auto it = gShaders.find(this);
+  if (it != gShaders.end()) {
+    return it->second;
+  }
   auto builder = ShaderBuilder();
-  gShader = builder.build(r);
-  gMutex.unlock();
-  shaderGetFunc = get;
-  return gShader;
-};
-static Shader *get(Renderer *r) { return gShader; };
-
-Shader *Renderer::default_shader() { return shaderGetFunc(this); }
+  auto shader = builder.build(this);
+  gShaders[this] = shader;
+  return shader;
+}

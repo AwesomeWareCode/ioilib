@@ -290,7 +290,6 @@ bool WaylandWindow::gl_setup() {
   EGLint majorVersion;
   EGLint minorVersion;
   EGLContext context;
-  EGLSurface surface;
   EGLint fbAttribs[] = {EGL_SURFACE_TYPE,
                         EGL_WINDOW_BIT,
                         EGL_RENDERABLE_TYPE,
@@ -396,20 +395,6 @@ bool WaylandWindow::gl_setup() {
     return false;
   }
 
-  mEGLWindowNative =
-      (EGLNativeWindowType)wl_egl_window_create(mSurface, mWidth, mHeight);
-  if (!mEGLWindowNative) {
-    printf("ERROR: wl_egl_window_create, EGL_NO_SURFACE\n");
-    return false;
-  }
-
-  /* Create a surface */
-  surface = eglCreateWindowSurface(display, mEGLConfig, mEGLWindowNative, NULL);
-  if (surface == EGL_NO_SURFACE) {
-    printf("ERROR: eglCreateWindowSurface, %0X\n", eglGetError());
-    return false;
-  }
-
   eglBindAPI(EGL_OPENGL_API);
 
   /* Create a GL context */
@@ -420,16 +405,45 @@ bool WaylandWindow::gl_setup() {
     return false;
   }
 
-  if (!eglMakeCurrent(display, surface, surface, context)) {
-    printf("ERROR: eglMakeCurrent (setup): %0X\n", eglGetError());
-  }
-  eglSwapInterval(mEGLDisplay, 0);
-
   mEGLDisplay = display;
-  mEGLSurface = surface;
   mEGLContext = context;
+  mEGLSurface = EGL_NO_SURFACE;
+
+  /* The window surface is created on the first gl_make_current, since the
+   * window is usually resized between now and the first frame and the first
+   * buffer EGL hands out would otherwise be stuck at the initial size (and the
+   * compositor would then configure us back to it). Until then, the context is
+   * made current without a surface so the renderer can still set things up. */
+  if (!eglMakeCurrent(display, EGL_NO_SURFACE, EGL_NO_SURFACE, context)) {
+    /* no surfaceless context support, so create the surface now */
+    if (!gl_create_surface()) {
+      return false;
+    }
+    if (!eglMakeCurrent(display, mEGLSurface, mEGLSurface, context)) {
+      printf("ERROR: eglMakeCurrent (setup): %0X\n", eglGetError());
+    }
+  }
 
   // Disable before committing until the GL backend is done
+  return true;
+}
+
+bool WaylandWindow::gl_create_surface() {
+  mEGLWindowNative = (EGLNativeWindowType)m_wl_egl_window_create(
+      mSurface, mWidth, mHeight);
+  if (!mEGLWindowNative) {
+    printf("ERROR: wl_egl_window_create, EGL_NO_SURFACE\n");
+    return false;
+  }
+  mEGLWidth = mWidth;
+  mEGLHeight = mHeight;
+
+  mEGLSurface = m_eglCreateWindowSurface(mEGLDisplay, mEGLConfig,
+                                         mEGLWindowNative, NULL);
+  if (mEGLSurface == EGL_NO_SURFACE) {
+    printf("ERROR: eglCreateWindowSurface, %0X\n", m_eglGetError());
+    return false;
+  }
   return true;
 }
 
@@ -438,5 +452,15 @@ void WaylandWindow::gl_swap_buffers() {
   m_eglSwapBuffers(mEGLDisplay, mEGLSurface);
 };
 void WaylandWindow::gl_make_current() {
+  if (mEGLSurface == EGL_NO_SURFACE) {
+    gl_create_surface();
+  } else if (mEGLWidth != mWidth || mEGLHeight != mHeight) {
+    // the window may have been resized since the EGL window was created
+    // (either by us or by the compositor), so keep the EGL buffer in sync.
+    m_wl_egl_window_resize((struct wl_egl_window *)mEGLWindowNative, mWidth,
+                           mHeight, 0, 0);
+    mEGLWidth = mWidth;
+    mEGLHeight = mHeight;
+  }
   m_eglMakeCurrent(mEGLDisplay, mEGLSurface, mEGLSurface, mEGLContext);
 };

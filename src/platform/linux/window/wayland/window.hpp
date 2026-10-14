@@ -177,6 +177,9 @@ class WaylandWindow : public DesktopPlatform {
   };
 
   EGLNativeWindowType mEGLWindowNative;
+  // size the EGL window was last created/resized to
+  int mEGLWidth = 0;
+  int mEGLHeight = 0;
   EGLDisplay mEGLDisplay;
   EGLContext mEGLContext;
   EGLSurface mEGLSurface;
@@ -357,6 +360,7 @@ public:
 
   void gl_swap_buffers() override;
   void gl_make_current() override;
+  bool gl_create_surface();
 
   Window::Backend backend() override { return Window::Backend::Wayland; }
 };

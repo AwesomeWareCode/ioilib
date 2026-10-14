@@ -52,6 +52,7 @@ void GLRenderer::begin_rendering() {
   this->mFrameTimer = std::chrono::high_resolution_clock::now();
 
   mWindow->gl_make_current();
+  glViewport(0, 0, mWindow->width(), mWindow->height());
 
   // clear the screen
   glClearColor(0, 0, 0, mWindow->flags().windowTransparent ? 0 : 1);
