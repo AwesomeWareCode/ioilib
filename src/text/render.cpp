@@ -19,12 +19,12 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
   int i = 0;
   for (char ch : text) {
     memset(fontKey, 0, fontKeySize);
+    // glyphs are rasterized in white and tinted when drawn, so the color
+    // doesn't need to be part of the key.
     if (dedicated)
-      snprintf(fontKey, fontKeySize, "%d%s_%c%0.5f%0.5f%0.5f", fontSize,
-               text.c_str(), ch, color.r, color.g, color.b);
+      snprintf(fontKey, fontKeySize, "%d%s_%c", fontSize, text.c_str(), ch);
     else
-      snprintf(fontKey, fontKeySize, "%d_%c%0.5f%0.5f%0.5f", fontSize, ch,
-               color.r, color.g, color.b);
+      snprintf(fontKey, fontKeySize, "%d_%c", fontSize, ch);
     if (!font->mInternel->coordMap.contains(fontKey)) {
       metrics metrics;
       uint8_t *data;
@@ -41,14 +41,14 @@ void Renderer::draw_text(Font *font, std::string text, int posX, int posY,
         continue;
       }
 
-      // convert it to rgba
+      // convert it to rgba.
       std::vector<uint8_t> data_converted;
 
       int n = 0;
       for (n = 0; n < data_size; n++) {
-        data_converted.push_back(color.b);
-        data_converted.push_back(color.g);
-        data_converted.push_back(color.r);
+        data_converted.push_back(255);
+        data_converted.push_back(255);
+        data_converted.push_back(255);
         data_converted.push_back(data[n]);
       }
 
