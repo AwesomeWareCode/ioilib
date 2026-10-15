@@ -101,6 +101,10 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
       println("Definitely cannot use Vulkan, trying OpenGL...");
       goto try_gl;
     }
+    if (this->prefer_gl()) {
+      println("Platform prefers OpenGL for this window, trying it first...");
+      goto try_gl;
+    }
   try_vk:
 #ifndef IOILIB_WEB
     print("Trying Vulkan...");

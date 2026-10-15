@@ -13,7 +13,9 @@
 
 class Win32Window : public DesktopPlatform {
   WNDCLASS mWndClass = {};
-  HWND mHWND;
+  HWND mHWND = NULL;
+  DWORD mStyle = 0;
+  DWORD mExStyle = 0;
 
   HMODULE mGLLib;
   HDC mHDC;
@@ -28,7 +30,7 @@ class Win32Window : public DesktopPlatform {
   VkSurfaceKHR mVKSurface;
   VkInstance mVkInst = nullptr;
 
-  RAWINPUT *mRawInput;
+  RAWINPUT *mRawInput = nullptr;
   int mRawInputSize = -1;
   Vec2 mMousePos = Vec2(0, 0);
   Vec2 mMouseDelta = Vec2(0, 0);
@@ -93,6 +95,10 @@ public:
   VkSurfaceKHR vk_surface() override;
 
   Window::Backend backend() override { return Window::Backend::Win32; }
+
+  // win32 vulkan drivers generally only offer opaque swapchains, so
+  // transparent windows go through opengl, which DWM will blend.
+  bool prefer_gl() override { return mFlags.windowTransparent; }
 };
 
 extern HINSTANCE gInstance;

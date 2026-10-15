@@ -209,7 +209,6 @@ public:
   do {                                                                         \
     VkResult res = cmd;                                                        \
     if (res != VK_SUCCESS) {                                                   \
-      println("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, (int)res);         \
-      raise(SIGTRAP);                                                          \
+      panic("Error at {}:{}\n{}\n{}", __FILE__, __LINE__, (int)res);           \
     }                                                                          \
   } while (0);

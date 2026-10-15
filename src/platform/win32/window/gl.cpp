@@ -22,6 +22,8 @@ static std::string winError() {
 
   // Free the Win32's string's buffer.
   LocalFree(messageBuffer);
+
+  return message;
 }
 
 bool Win32Window::gl_setup() {
@@ -37,9 +39,13 @@ bool Win32Window::gl_setup() {
   memset(&pfd, 0, sizeof(pfd));
   pfd.nSize = sizeof(pfd);
   pfd.nVersion = 1;
-  pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER;
-  pfd.cDepthBits = 32;
+  pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER |
+                PFD_SUPPORT_COMPOSITION;
+  pfd.iPixelType = PFD_TYPE_RGBA;
+  pfd.cDepthBits = 24;
   pfd.cColorBits = 32;
+  // transparent windows are blended by DWM using this.
+  pfd.cAlphaBits = 8;
 
   mHDC = GetDC(mHWND);
   if (!mHDC) {

@@ -24,9 +24,7 @@ void VulkanRenderer::begin_rendering() {
   auto winWidth = window()->width();
   auto winHeight = window()->height();
 
-  if (this->window()->flags().windowResizable &&
-          this->mKnownWidth != winWidth ||
-      this->mKnownHeight != winHeight) {
+  if (this->mKnownWidth != winWidth || this->mKnownHeight != winHeight) {
     this->resize();
     winWidth = window()->width();
     winHeight = window()->height();

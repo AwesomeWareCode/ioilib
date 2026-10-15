@@ -7,18 +7,34 @@ void Win32Window::handleMouseMove(WPARAM param1, LPARAM param2) {
 }
 
 void Win32Window::handleMouseButton(int msg, WPARAM param1, LPARAM param2) {
+    // keep getting mouse events while a button is held, even once the cursor
+    // leaves the window, so drags work like they do elsewhere.
+    switch (msg) {
+    case WM_LBUTTONDOWN:
+    case WM_MBUTTONDOWN:
+    case WM_RBUTTONDOWN:
+        SetCapture(mHWND);
+        break;
+    default:
+        if (!(param1 & (MK_LBUTTON | MK_MBUTTON | MK_RBUTTON))) {
+            ReleaseCapture();
+        }
+        break;
+    }
+    handleMouseMove(param1, param2);
+
     switch (msg) {
     case WM_LBUTTONDOWN: 
-        mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_PRESSED;
-        mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Left] =
+            BITWISE_BUTTON_PRESSED | BITWISE_BUTTON_DOWN;
     break;
     case WM_MBUTTONDOWN:
-        mouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_PRESSED;
-        mouseButtonMap[(int)MouseButton::Middle] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Middle] =
+            BITWISE_BUTTON_PRESSED | BITWISE_BUTTON_DOWN;
     break;
     case WM_RBUTTONDOWN:
-        mouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_PRESSED;
-        mouseButtonMap[(int)MouseButton::Right] = BITWISE_BUTTON_DOWN;
+        mouseButtonMap[(int)MouseButton::Right] =
+            BITWISE_BUTTON_PRESSED | BITWISE_BUTTON_DOWN;
     break;
     case WM_LBUTTONUP:
         mouseButtonMap[(int)MouseButton::Left] = BITWISE_BUTTON_RELEASED;

@@ -3,14 +3,20 @@
 
 long long Win32Window::winProc(HWND__* handle, unsigned int msg,
     WPARAM param1, LPARAM param2) {
-    auto window = (Win32Window*)GetWindowLongPtr(handle, -21);
+    auto window = (Win32Window*)GetWindowLongPtr(handle, GWLP_USERDATA);
+
+    // a few messages (WM_NCCREATE, WM_GETMINMAXINFO...) come in before
+    // WM_CREATE has told us which window this is.
+    if (window == nullptr && msg != WM_CREATE) {
+        return DefWindowProc(handle, msg, param1, param2);
+    }
 
     switch (msg) {
     case WM_CREATE: {
         // collected here..
         auto parent = (Win32Window*)((LPCREATESTRUCT)param2)->lpCreateParams;
         // .. and then stored for later lookup
-        SetWindowLongPtr(handle, -21, (LONG_PTR)parent);
+        SetWindowLongPtr(handle, GWLP_USERDATA, (LONG_PTR)parent);
         return 0;
     } break;
     case WM_MOVE: {
@@ -24,6 +30,7 @@ long long Win32Window::winProc(HWND__* handle, unsigned int msg,
     case WM_SETCURSOR: {
         if (LOWORD(param2) == HTCLIENT) {
             SetCursor(window->mCursor);
+            return TRUE;
         };
     } break;
     case WM_SIZE: {

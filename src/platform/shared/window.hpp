@@ -35,6 +35,10 @@ public:
 
   const bool has_vulkan() { return mHasVulkan; }
 
+  /// whether Auto should pick OpenGL over Vulkan for this window, e.g.
+  /// because Vulkan can't do something the window was asked for.
+  virtual bool prefer_gl() { return false; }
+
   const bool validation_layers() {
 #ifdef IOILIB_DEBUG
     return true;

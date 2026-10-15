@@ -13,10 +13,15 @@ void Win32Window::handleKeyEvent(int msg, WPARAM param1, LPARAM param2) {
 	WPARAM key = keyStateMap.at(param1);
 	switch (msg) {
 	case WM_KEYDOWN:
+	case WM_SYSKEYDOWN:
 		key |= BITWISE_BUTTON_DOWN;
-		key |= BITWISE_BUTTON_PRESSED;
+		// auto-repeat isn't a new press.
+		if (!(param2 & (1 << 30))) {
+			key |= BITWISE_BUTTON_PRESSED;
+		}
 		break;
 	case WM_KEYUP:
+	case WM_SYSKEYUP:
 		key = BITWISE_BUTTON_RELEASED;
 		break;
 	}
