@@ -20,11 +20,8 @@ struct Vertex {
 
 public:
   Vertex() {};
-  Vertex(Vec3 pos, Color color, Vec2 texCoord) {
-    pos = pos;
-    color = color;
-    tex_coord = texCoord;
-  };
+  Vertex(Vec3 pos, Color color, Vec2 texCoord)
+      : pos(pos), color(color), tex_coord(texCoord) {};
   static VkVertexInputBindingDescription binding_desc();
   static std::array<VkVertexInputAttributeDescription, 3> attr_desc();
 };
