@@ -42,7 +42,7 @@ static const std::vector<std::array<uint8_t, 32>> spheres = {
 };
 // clang-format on
 
-#ifdef IOILIB_WEB
+#if 0
 static char fragShader[] = R"VOGON(#version 300 es
 precision highp float;
 precision highp int;

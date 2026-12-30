@@ -1,0 +1,9 @@
+{
+  "rust-analyzer.cargo.target": "wasm32-unknown-emscripten",
+  "rust-analyzer.cargo.extraEnv": {
+    "EMSDK": "/home/gavin/Sources/emsdk",
+    "PATH": "/home/gavin/Sources/emsdk:/home/gavin/Sources/emsdk/upstream/emscripten:/home/gavin/.cargo/bin:/usr/local/bin:/usr/bin:/bin"
+  },
+  "rust-analyzer.linkedProjects": ["src/Cargo.toml"],
+  "rust-analyzer.cargo.targetDir": true
+}

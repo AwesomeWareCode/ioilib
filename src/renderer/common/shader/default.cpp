@@ -1,10 +1,10 @@
-#include "ioilib/renderer.hpp"
-#include "ioilib/shader.hpp"
-#include "ioilib/types.hpp"
+#include <ioilib/renderer.hpp>
+#include <ioilib/shader.hpp>
+#include <ioilib/types.hpp>
 #include <mutex>
 #include <unordered_map>
 
-#ifdef IOILIB_WEB
+#if 0
 static char vertShader[] = R"VOGON(#version 300 es
 
 layout(location = 0) in vec3 inPosition;

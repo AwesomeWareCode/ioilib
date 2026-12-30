@@ -37,7 +37,9 @@ if(IOILIB_STATIC)
 else()
   option(IOILIB_NO_GAMEPAD "Disable gamepad support" OFF)
 endif()
-
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  option(IOILIB_USE_WGPU "(UNSUPPORTED/FOR TESTING) Use wgpu as the backend on Linux" OFF)
+endif()
 
 option(BUILD_IOILIB_TEST_PROGRAM "Build the ioilib test program" OFF)
 
@@ -136,6 +138,13 @@ if(NOT EMSCRIPTEN)
   set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 endif()
 
+if(EMSCRIPTEN)
+  if (NOT ${CMAKE_BUILD_TYPE} STREQUAL "Release")
+    add_compile_options(-g -O0)
+    add_link_options(-g -sASSERTIONS=2 -sSTACK_OVERFLOW_CHECK=2)
+  endif()
+endif()
+
 if(IOILIB_STATIC)
   add_library(${PROJECT_NAME} ${SOURCES})
 elseif(IOILIB_SHARED)
@@ -158,47 +167,30 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
   endif()
 endif()
 
-# so corrosion is supposed to let us selectively add features after a
-# crate is imported? it just doesn't work for me.
-# idk it's 12am i cba i'm just gonna manually account for the 1-2
-# feature flags we actually have and if we ever add more i'll fix this
+set(IOILIB_FEATURES "")
+
+if(NOT IOILIB_NO_GAMEPAD)
+  list(APPEND IOILIB_FEATURES gamepad)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_GAMEPAD=1)
+endif()
+
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  if(IOILIB_NO_GAMEPAD AND IOILIB_NO_DRM)
-    corrosion_import_crate(
-    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    NO_DEFAULT_FEATURES
-  )
-  elseif(IOILIB_NO_GAMEPAD AND NOT IOILIB_NO_DRM)
-    corrosion_import_crate(
-    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    NO_DEFAULT_FEATURES
-    FEATURES drm
-  )
-  elseif(IOILIB_NO_DRM AND NOT IOILIB_NO_GAMEPAD)
-    corrosion_import_crate(
-    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    NO_DEFAULT_FEATURES
-    FEATURES gamepad
-  )
-  else()
-    corrosion_import_crate(
-    MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    NO_DEFAULT_FEATURES
-    FEATURES gamepad drm
-  )
-  endif()
-else()
-  if(IOILIB_NO_GAMEPAD)
-    corrosion_import_crate(
-      MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-      NO_DEFAULT_FEATURES
-    )
-  else()
-    corrosion_import_crate(
-      MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
-    )
+  if(NOT IOILIB_NO_DRM)
+    list(APPEND IOILIB_FEATURES drm)
+    target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
   endif()
 endif()
+
+if(IOILIB_USE_WGPU OR EMSCRIPTEN)
+  list(APPEND IOILIB_FEATURES wgpu)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_USE_WGPU=1)
+endif()
+
+corrosion_import_crate(
+  MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
+  NO_DEFAULT_FEATURES
+  FEATURES ${IOILIB_FEATURES}
+)
 
 if(IOILIB_NO_DRM)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
@@ -254,7 +246,7 @@ elseif(EMSCRIPTEN)
   target_link_options(${PROJECT_NAME} PUBLIC -sFULL_ES3=1)
   target_link_options(${PROJECT_NAME} PUBLIC -sMIN_WEBGL_VERSION=2)
   target_link_options(${PROJECT_NAME} PUBLIC -sMAX_WEBGL_VERSION=2)
-  target_link_options(${PROJECT_NAME} PUBLIC -sGL_ENABLE_GET_PROC_ADDRESS)
+  target_link_options(${PROJECT_NAME} PUBLIC -sABORT_ON_WASM_EXCEPTIONS)
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--no-entry --allow-undefined --export-all --import-memory")
 
 else()
@@ -267,7 +259,6 @@ else()
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -Wno-nullability-completeness)
   include_directories(${Vulkan_INCLUDE_DIRS})
   target_link_libraries(${PROJECT_NAME} PRIVATE )
-
 
   if(${CMAKE_SYSTEM_NAME} STREQUAL "Linux")
     if (CMAKE_BUILD_TYPE STREQUAL "Release")

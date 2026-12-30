@@ -1,8 +1,9 @@
 #include "window.hpp"
-#include "../../renderer/opengl/opengl.hpp"
 #include "ioilib/utils/export.hpp"
 #include "ioilib/window.hpp"
 #include <vector>
+
+#include "../../renderer/wgpu/wgpu.hpp"
 
 WebWindow::WebWindow(std::string title, WindowFlags flags, int width,
                      int height)
@@ -95,8 +96,12 @@ Window *WindowBuilder::build(std::string title) {
 
 std::vector<GPUInfo> WebWindow::get_gpus() { return std::vector<GPUInfo>(); };
 Renderer *WebWindow::get_renderer(size_t idx, Renderer::Type ty) {
+  return (Renderer *)new WGPURenderer();
+
+#if 0
   bool avail = true;
   return (Renderer *)new GLRenderer(this, &avail);
+#endif
 };
 
 void WebWindow::loop(void (*func)()) {

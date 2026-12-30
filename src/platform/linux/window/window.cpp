@@ -39,7 +39,7 @@ Window *WindowBuilder::build(std::string title) {
      * However, uh...I don't wanna provide forward facing support for a backend
      * I don't wanna finish. So we only do this for debug builds.
      */
-#if defined(IOILIB_DEBUG) and defined(HAS_XCB)
+#if defined(IOILIB_DEBUG) and !defined(IOILIB_USE_WGPU) and defined(HAS_XCB)
     auto win = new X11Window(title, mFlags, mWidth, mHeight);
     win->internal_gamepad_setup();
     return win;
@@ -48,6 +48,9 @@ Window *WindowBuilder::build(std::string title) {
 #if defined(IOILIB_DEBUG) and !defined(HAS_XCB)
           "(and this debug build doesn't support it because the machine "
           "compiling it doesn't have the xcb devel libraries) "
+#endif
+#if defined(IOILIB_DEBUG) and !defined(IOILIB_USE_WGPU)
+          "(and x11 is disabled when using wgpu) "
 #endif
           "Please, either\n"
           "* Switch to a Wayland compositor\n"

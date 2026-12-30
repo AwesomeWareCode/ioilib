@@ -1,5 +1,4 @@
 #include "ioilib/window.hpp"
-#include "../../renderer/opengl/opengl.hpp"
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/utils/print.hpp"
@@ -8,6 +7,11 @@
 
 #include <algorithm>
 
+#ifdef IOILIB_USE_WGPU
+#include "../../renderer/wgpu/wgpu.hpp"
+#else
+#include "../../renderer/opengl/opengl.hpp"
+#endif
 #ifndef IOILIB_WEB
 #include "../../renderer/vulkan/vulkan.hpp"
 #endif
@@ -62,6 +66,7 @@ WindowBuilder &WindowBuilder::height(int height) {
   return *this;
 };
 
+#if !defined(IOILIB_USE_WGPU)
 Renderer *WindowWithGL::get_renderer(size_t gpu_idx, Renderer::Type ty) {
   bool avail = true;
   GLRenderer *grenderer;
@@ -80,9 +85,17 @@ Renderer *WindowWithGL::get_renderer(size_t gpu_idx, Renderer::Type ty) {
     return grenderer;
   }
 }
+#else
+Renderer *WindowWithGL::get_renderer(size_t gpu_idx, Renderer::Type ty) {
+  return nullptr;
+}
+#endif
 
 #ifndef IOILIB_WEB
 Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
+#if defined(IOILIB_USE_WGPU)
+  return new WGPURenderer();
+#else
   bool avail = true;
   GLRenderer *grenderer;
 #ifndef IOILIB_WEB
@@ -144,7 +157,7 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
 #endif
   try_gl:
     print("Trying OpenGL...");
-    grenderer = WindowWithGL::get_renderer(idx, ty);
+    grenderer = (GLRenderer *)WindowWithGL::get_renderer(idx, ty);
     if (grenderer) {
       return grenderer;
     }
@@ -153,5 +166,6 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
         "something prevents us from "
         "setting up OpenGL. Check to make sure you have the right drivers "
         "installed.");
+#endif
 };
 #endif

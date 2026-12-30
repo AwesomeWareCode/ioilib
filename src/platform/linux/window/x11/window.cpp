@@ -1,4 +1,4 @@
-#if defined(IOILIB_DEBUG) && defined(HAS_XCB)
+#if defined(IOILIB_DEBUG) && !defined(IOILIB_USE_WGPU) && defined(HAS_XCB)
 #include "ioilib/window.hpp"
 #include "../../../../renderer/vulkan/vulkan.hpp"
 #include "../../../../renderer/vulkan/vulkan_functions.h"

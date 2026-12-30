@@ -5,7 +5,7 @@
 #![feature(formatting_options)]
 #![allow(dead_code)]
 
-use std::ffi::c_void;
+use std::ffi::{CString, c_char, c_void};
 
 // #[cfg(not(target_arch = "wasm32"))]
 // #[path = "./renderer/vulkan/mod.rs"]
@@ -20,7 +20,7 @@ mod drm;
 mod format;
 
 #[path = "./image/mod.rs"]
-mod image;
+pub mod image;
 
 /* gilrs is supposed to support wasm, however due to the way we build it will not work. */
 #[cfg(not(target_family = "wasm"))]
@@ -31,7 +31,20 @@ mod gamepad;
 #[path = "./text/mod.rs"]
 mod text;
 
+#[cfg(feature = "wgpu")]
+#[path = "./renderer/wgpu/wgpu.rs"]
+mod wgpu;
+
 #[unsafe(no_mangle)]
 pub extern "C" fn ioilib_rust_type_free(ty: *mut c_void) {
     let _ = unsafe { Box::from_raw(ty.as_mut().unwrap()) };
+}
+
+/// Install a panic hook to have Rust's panic mimic what you get with ioilib's panic.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn il_rust_install_panic(func: unsafe extern "C" fn(c: *const c_char)) {
+    std::panic::set_hook(Box::new(move |info| {
+        let st = Box::leak(Box::new(CString::new(info.to_string()).unwrap()));
+        func(st.as_ptr());
+    }));
 }

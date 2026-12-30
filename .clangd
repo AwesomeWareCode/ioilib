@@ -1,3 +1,5 @@
 CompileFlags:
   Add:
-    - "-I/home/gavin/Sources/emsdk/upstream/emscripten/cache/sysroot/include"
+    - --target=wasm32-unknown-emscripten
+    - --sysroot=/home/gavin/Sources/emsdk/upstream/emscripten/cache/sysroot
+    - -D__EMSCRIPTEN__

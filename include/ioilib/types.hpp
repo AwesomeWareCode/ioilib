@@ -175,6 +175,10 @@ class Image {
 
   IOILIB_EXPORT Image() {};
 
+  /* being in rust, it can actually use ir_image */
+  friend class WGPURenderer;
+  friend class WGPUTexture;
+
 public:
   IOILIB_EXPORT ~Image();
 

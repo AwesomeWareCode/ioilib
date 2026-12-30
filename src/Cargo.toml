@@ -51,4 +51,5 @@ opt-level = "z"
 [features]
 gamepad = ["dep:gilrs"]
 drm = ["dep:drm", "dep:gbm", "dep:input", "dep:libc"]
-default = ["gamepad"]
+wgpu = []
+default = ["gamepad", "wgpu"]
