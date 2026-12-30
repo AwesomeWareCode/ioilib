@@ -7,7 +7,7 @@ ioilib is:
 - very self-contained. dependencies are either Rust crates, single header libs, or they're dynamically loaded at runtime with `LoadLibrary`/`dlopen`. An exception is made for statically linking to glslang, for which there is no replacement.
 - supports
   - Windows 7 and above
-  - MacOS (Monterery and above)
+  - **(TODO)** MacOS (Monterery and above)
   - Linux (Wayland, kernel 3.2.0, glibc 2.34, glibcxx 3.4.36)
 - usable via rust
 
