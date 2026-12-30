@@ -1,0 +1,5 @@
+ioilib does not accept AI code contributions or issues.
+Being only a renderer that the user has to hook into other things, ioilib is somewhat of a fragile/critical component; which is funny because my code fucking sucks. But I trust my own code that I've tested across several different configurations more then I'd trust any AI code. This is a hard enough thing for people to code, and I've heard enough stories of vibecoded projects bricking people's GPUs. 
+The moral/ethical benefits from this rule are nice too, and if anyone asks, I can claim streetcred from having done a renderer like this with my own bare hands.
+
+Given that I don't anticipate professional use of this, I don't anticipate much arguments in favor of this. If you have an issue, feel free to do a fork...at which point you may as well just use raylib, Godot, Unity, etc... 
