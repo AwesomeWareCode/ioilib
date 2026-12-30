@@ -13,4 +13,4 @@ ioilib is:
 
 Note that the codebase isn't completely portable. It has known issues under GCC, and I have no plans to support MSVC. You have to use Clang.
 
-Other then that, theres no special setup. Just add as a cmake submodule and get started. If I ever open source this, remind me to add some examples on how to use it.
+Other then that, theres no special setup. Just add as a cmake submodule and get started. 
