@@ -122,19 +122,19 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/inclu
 
 # glslang
 # note that we don't need this on web platforms.
-if(NOT EMSCRIPTEN)
-  set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
-  set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
-  set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
-  set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
-  set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
-  set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
-  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
+# if(NOT EMSCRIPTEN)
+set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
+set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
+set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
+set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
+set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
+set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
-  set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
-endif()
+set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
+# endif()
 
 if(IOILIB_STATIC)
   add_library(${PROJECT_NAME} ${SOURCES})
