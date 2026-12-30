@@ -4,7 +4,48 @@
 #include <mutex>
 #include <unordered_map>
 
+#ifdef IOILIB_WEB
+static char vertShader[] = R"VOGON(#version 300 es
+
+layout(location = 0) in vec3 inPosition;
+layout(location = 1) in vec4 inColor;
+layout(location = 2) in vec2 inTexCoord;
+
+out vec4 fragColor;
+out vec2 fragTexCoord;
+
+layout(std140) uniform ProjMatrixUBO {
+    mat4 projMatrix;
+};
+
+void main() {
+    gl_Position = vec4(inPosition.xy, 0.5, 1.0) * projMatrix;
+    fragColor = inColor;
+    fragTexCoord = inTexCoord;
+}
+)VOGON";
+
+static char fragShader[] = R"VOGON(#version 300 es
+precision highp float;
+
+layout(location = 0) out vec4 outColor;
+
+in vec4 fragColor;
+in vec2 fragTexCoord;
+
+uniform sampler2D texSampler;
+
+void main() {
+    vec4 fColor = texture(texSampler, fragTexCoord) * fragColor;
+    fColor.a = 1.0f;
+    outColor = fColor;
+    // outColor = vec4(1,1,1,1);
+}
+)VOGON";
+
+#else
 static char vertShader[] = R"VOGON(#version 450
+
 layout(location = 0) in vec3 inPosition;
 layout(location = 1) in vec4 inColor;
 layout(location = 2) in vec2 inTexCoord;
@@ -29,9 +70,8 @@ void main() {
     outColor = texture(texSampler, texCoord) * fragColor;
 }
 )VOGON";
+#endif
 
-// shaders belong to the renderer (and so the GL context / Vulkan device) that
-// built them, so each renderer gets its own copy of the default one.
 static std::unordered_map<Renderer *, Shader *> gShaders;
 static std::mutex gMutex;
 

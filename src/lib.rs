@@ -22,6 +22,8 @@ mod format;
 #[path = "./image/mod.rs"]
 mod image;
 
+/* gilrs is supposed to support wasm, however due to the way we build it will not work. */
+#[cfg(not(target_family = "wasm"))]
 #[cfg(feature = "gamepad")]
 #[path = "./gamepad/mod.rs"]
 mod gamepad;

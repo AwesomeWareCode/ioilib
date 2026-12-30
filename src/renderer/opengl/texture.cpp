@@ -1,5 +1,5 @@
 
-#include "glad/glad.h"
+
 #include "opengl.hpp"
 #include <ioilib/utils/panic.hpp>
 #include <ioilib/utils/print.hpp>
@@ -229,7 +229,7 @@ void GLTexture::set_wrap(TextureWrap wrap) {
     println("[WARNING] TextureWrap::MirrorClamp unsupported under OpenGL, "
             "using TextureWrap::Clamp");
   case TextureWrap::Clamp:
-    w = GL_CLAMP;
+    w = GL_CLAMP_TO_EDGE;
     break;
   case TextureWrap::MirrorRepeat:
     w = GL_MIRRORED_REPEAT;
@@ -252,7 +252,6 @@ Image GLTexture::to_image() {
 };
 
 void GLTexture::update_shader_values() {
-
   glBindBuffer(GL_ARRAY_BUFFER, this->mBuffers.verts);
 
   glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, stride, 0);

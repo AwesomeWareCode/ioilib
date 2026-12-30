@@ -397,11 +397,16 @@ public:
    * actually take a C++ function, it has to be a C style function pointer,
    * hence why you should avoid this unless you absolutely need it.
    */
-  virtual void loop(void (*func)()) {
+  virtual void loop(void (*func)())
+#ifdef IOILIB_WEB
+      = 0;
+#else
+  {
     while (!this->should_close()) {
       func();
     }
   }
+#endif
 };
 
 class WindowBuilder {

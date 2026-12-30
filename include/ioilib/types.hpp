@@ -3,7 +3,7 @@
 #include "utils/export.hpp"
 
 // Vector2, 2 components
-#include <cstdint>
+#include <stdint.h>
 #include <string.h>
 #include <string>
 #include <vector>

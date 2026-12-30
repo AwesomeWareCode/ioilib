@@ -9,10 +9,6 @@ spin = { version = "0.10.0", default-features = false, features = [
     "mutex",
     "spin_mutex",
 ] }
-gilrs = { version = "0.11.0", default-features = false, features = [
-    "serde",
-    "xinput",
-], optional = true }
 
 # Almost all crates are compiled with different features under WASM. We want to prioritize binary size at all costs here.
 
@@ -28,6 +24,10 @@ fontdue = { version = "0.9.3", default-features = false }
 hashbrown = "0.16.0"
 image = "0.25.6"
 fontdue = "0.9.3"
+gilrs = { version = "0.11.0", default-features = false, features = [
+    "serde",
+    "xinput",
+], optional = true }
 
 [target.x86_64-unknown-linux-gnu.dependencies]
 drm = { version = "0.14.1", optional = true }

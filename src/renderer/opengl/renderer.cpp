@@ -1,5 +1,4 @@
 
-#include "glad/glad.h"
 #include "ioilib/types.hpp"
 #include "ioilib/utils/print.hpp"
 #include "opengl.hpp"
@@ -120,10 +119,13 @@ void GLRenderer::update_shader_values() {
                         PTR(offsetof(Vertex, tex_coord)));
   glEnableVertexAttribArray(2);
 
-  auto placeholder =
+  auto block =
       glGetUniformBlockIndex(this->mShader->program, "UniformBufferObject");
-  if (placeholder != -1) {
-    glUniformBlockBinding(this->mShader->program, placeholder, 1);
+  if (block != -1) {
+    glUniformBlockBinding(this->mShader->program, block, 1);
+#ifdef IOILIB_WEB
+    glBindBufferBase(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix);
+#else
     glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
     glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
@@ -131,10 +133,14 @@ void GLRenderer::update_shader_values() {
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
     glBindBufferRange(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix, 0,
                       sizeof(Matrix));
+#endif
   }
-  placeholder = glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO");
-  if (placeholder != -1) {
-    glUniformBlockBinding(this->mShader->program, placeholder, 2);
+  block = glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO");
+  if (block != -1) {
+    glUniformBlockBinding(this->mShader->program, block, 2);
+#ifdef IOILIB_WEB
+    glBindBufferBase(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix);
+#else
     glBindBuffer(GL_UNIFORM_BUFFER, this->mBuffers.matrix);
     glBufferData(GL_UNIFORM_BUFFER, sizeof(Matrix), NULL, GL_STATIC_DRAW);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(Matrix),
@@ -142,10 +148,11 @@ void GLRenderer::update_shader_values() {
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
     glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
                       sizeof(Matrix));
+#endif
   }
 
   glUseProgram(this->mShader->program);
-  glUniform1i(0, 0);
+  glUniform1i(glGetUniformLocation(this->mShader->program, "texSampler"), 0);
 
   glUniformMatrix4fv(3, 1, GL_FALSE, (float *)&this->mProjectionMatrix);
 }

@@ -1,4 +1,4 @@
-#include "glad/glad.h"
+
 #include "opengl.hpp"
 #include <ioilib/utils/panic.hpp>
 
@@ -13,6 +13,7 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
   glCompileShader(glshader->vert);
   glGetShaderiv(glshader->vert, GL_COMPILE_STATUS, &success);
   if (!success) {
+    printf("vert failure\n");
     glGetShaderInfoLog(glshader->vert, 512, NULL, infoLog);
     panic("Vertex Shader Compilation failed:\n{}", infoLog);
   };
@@ -24,6 +25,7 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
   glCompileShader(glshader->frag);
   glGetShaderiv(glshader->frag, GL_COMPILE_STATUS, &success);
   if (!success) {
+    printf("frag failure\n");
     glGetShaderInfoLog(glshader->frag, 512, NULL, infoLog);
     panic("Fragment Shader Compilation failed:\n{}", infoLog);
   };
@@ -33,6 +35,9 @@ Shader *GLRenderer::shader_from_builder(class ShaderBuilder *builder) {
   glAttachShader(glshader->program, glshader->vert);
   glAttachShader(glshader->program, glshader->frag);
 
+  glBindAttribLocation(glshader->program, 0, "inPosition");
+  glBindAttribLocation(glshader->program, 1, "inColor");
+  glBindAttribLocation(glshader->program, 2, "inTexCoord");
   glLinkProgram(glshader->program);
   glGetProgramiv(glshader->program, GL_LINK_STATUS, &success);
   if (!success) {

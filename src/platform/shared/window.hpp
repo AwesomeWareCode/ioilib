@@ -8,10 +8,9 @@ Definitions for virtual classes that are only needed internally.
 
 #ifndef IOILIB_WEB
 #include "../../include/vulkan/vulkan_core.h"
-#endif
 #include <cassert>
+#endif
 #include <ioilib/window.hpp>
-#include <vector>
 
 class WindowWithGL : public Window {
 public:

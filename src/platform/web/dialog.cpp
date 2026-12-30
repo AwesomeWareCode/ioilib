@@ -7,6 +7,6 @@ Dialog Dialog::create() {
   return msg;
 };
 
-void Dialog::show(std::string str) { println("{}", str.c_str()); };
+void Dialog::show(std::string str) { printf("%s\n", str.c_str()); };
 
 Dialog::~Dialog() {}

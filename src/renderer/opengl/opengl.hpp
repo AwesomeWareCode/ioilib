@@ -1,7 +1,13 @@
 #pragma once
 
 #include "../../platform/shared/window.hpp"
+
+#ifdef IOILIB_WEB
+#include <GLES3/gl3.h>
+#include <emscripten/html5.h>
+#else
 #include "glad/glad.h"
+#endif
 #include "ioilib/renderer.hpp"
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
@@ -25,9 +31,9 @@ static const size_t stride = (9 * sizeof(float));
 
 class GLShader : public Shader {
 public:
-  unsigned int vert = NULL;
-  unsigned int frag = NULL;
-  unsigned int program = NULL;
+  unsigned int vert = 0;
+  unsigned int frag = 0;
+  unsigned int program = 0;
 };
 
 class GLRenderer : public Renderer,

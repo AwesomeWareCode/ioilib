@@ -3,10 +3,17 @@
 #include "../shared/window.hpp"
 #include "ioilib/window.hpp"
 
+#include <emscripten.h>
+#include <emscripten/html5.h>
+
+#include <GLES3/gl3.h>
+
 class WebWindow : public WindowWithGL {
   WindowFlags mFlags;
   int mWidth;
   int mHeight;
+
+  EMSCRIPTEN_WEBGL_CONTEXT_HANDLE mContext;
 
 public:
   WebWindow(std::string title, WindowFlags flags, int width, int height);
