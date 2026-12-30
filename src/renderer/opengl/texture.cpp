@@ -274,6 +274,7 @@ void GLTexture::update_shader_values() {
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
     glBindBufferRange(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix, 0,
                       sizeof(Matrix));
+    glBindBufferBase(GL_UNIFORM_BUFFER, 1, this->mBuffers.matrix);
   }
   placeholder = glGetUniformBlockIndex(this->mShader->program, "ProjMatrixUBO");
   if (placeholder != -1) {
@@ -285,6 +286,7 @@ void GLTexture::update_shader_values() {
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
     glBindBufferRange(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix, 0,
                       sizeof(Matrix));
+    glBindBufferBase(GL_UNIFORM_BUFFER, 2, this->mBuffers.matrix);
   }
 
   glActiveTexture(GL_TEXTURE0);
