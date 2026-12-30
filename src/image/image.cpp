@@ -58,32 +58,33 @@ ImageFormat Image::guess_format(std::vector<uint8_t> data) {
 }
 
 Image Image::from_file(std::string file) {
-#ifndef IOILIB_WEB
+  // #ifndef IOILIB_WEB
   Image im = Image();
   im.inner = ir_open(file.c_str());
   if (!im.inner) {
     panic("Image::from_file error on {}: {}", file.c_str(), ir_get_error());
   }
   return im;
-#endif
-
-/* Rust doesn't like loading files on WASI so we'll load it here instead */
-#ifdef IOILIB_WEB
-  std::ifstream f(file, std::ios::binary | std::ios::ate);
-
-  f.seekg(0, std::ios::end);
-  std::streamsize size = f.tellg();
-  f.seekg(0, std::ios::beg);
-
-  std::vector<uint8_t> buffer;
-  buffer.resize(size);
-  if (f.read((char *)buffer.data(), size)) {
-    return Image::from_mem(buffer, guess_format(buffer));
-  } else {
-    panic("Image::from_file error on {}: couldn't read file: {}", file.c_str(),
-          strerror(errno));
-  }
-#endif
+  // #endif
+  //
+  // /* Rust doesn't like loading files on WASI so we'll load it here instead */
+  // #ifdef IOILIB_WEB
+  //   std::ifstream f(file, std::ios::binary | std::ios::ate);
+  //
+  //   f.seekg(0, std::ios::end);
+  //   std::streamsize size = f.tellg();
+  //   f.seekg(0, std::ios::beg);
+  //
+  //   std::vector<uint8_t> buffer;
+  //   buffer.resize(size);
+  //   if (f.read((char *)buffer.data(), size)) {
+  //     return Image::from_mem(buffer, guess_format(buffer));
+  //   } else {
+  //     panic("Image::from_file error on {}: couldn't read file: {}",
+  //     file.c_str(),
+  //           strerror(errno));
+  //   }
+  // #endif
 };
 Image Image::from_mem(std::vector<uint8_t> data, ImageFormat fmt_) {
   Image im = Image();
@@ -200,8 +201,7 @@ Image::Strides Image::strides_cwh() {
   return Image::Strides({.a = strides.a, .b = strides.b, .c = strides.c});
 };
 
-uint8_t Image::get_sample(uint8_t channel, uint32_t x,
-                                         uint32_t y) {
+uint8_t Image::get_sample(uint8_t channel, uint32_t x, uint32_t y) {
 
   uint8_t res = 0;
   if (ir_image_get_sample_u8(this->inner, channel, x, y, &res)) {

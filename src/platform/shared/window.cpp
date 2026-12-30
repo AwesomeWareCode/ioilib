@@ -62,6 +62,26 @@ WindowBuilder &WindowBuilder::height(int height) {
   return *this;
 };
 
+Renderer *WindowWithGL::get_renderer(size_t gpu_idx, Renderer::Type ty) {
+  bool avail = true;
+  GLRenderer *grenderer;
+  const char *_backend;
+  grenderer = new GLRenderer(this, &avail);
+  if (!avail) {
+    println("fail.");
+    if (_backend || ty != Renderer::Type::Auto) {
+      panic("Requested OpenGL backend but it is unsupported with with your "
+            "configuration.");
+    }
+    return nullptr;
+  } else {
+    println("chosen.");
+    grenderer->set_shader(grenderer->default_shader());
+    return grenderer;
+  }
+}
+
+#ifndef IOILIB_WEB
 Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
   bool avail = true;
   GLRenderer *grenderer;
@@ -72,22 +92,22 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
   const char *_backend;
   println("Selecting ioilib backend...");
 
-      switch(ty) {
-      case Renderer::Type::Auto:
-        break;
-      case Renderer::Type::Vulkan:
-        goto try_vk;
-        break;
-      case Renderer::Type::OpenGL:
-        goto try_gl;
-        break;
-      }
+  switch (ty) {
+  case Renderer::Type::Auto:
+    break;
+  case Renderer::Type::Vulkan:
+    goto try_vk;
+    break;
+  case Renderer::Type::OpenGL:
+    goto try_gl;
+    break;
+  }
   if ((_backend = getenv("IOILIB_BACKEND"))) {
     std::string backend = _backend;
     /* convert it to lower case */
     std::transform(backend.begin(), backend.end(), backend.begin(),
                    [](unsigned char c) { return std::tolower(c); });
-    println("IOILIB_BACKEND={}",backend.c_str());
+    println("IOILIB_BACKEND={}", backend.c_str());
     if (backend == "opengl") {
       goto try_gl;
     }
@@ -124,16 +144,8 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
 #endif
   try_gl:
     print("Trying OpenGL...");
-    grenderer = new GLRenderer(this, &avail);
-    if (!avail) {
-      println("fail.");
-      if (_backend || ty != Renderer::Type::Auto) {
-        panic("Requested OpenGL backend but it is unsupported with with your "
-              "configuration.");
-      }
-    } else {
-      println("chosen.");
-      grenderer->set_shader(grenderer->default_shader());
+    grenderer = WindowWithGL::get_renderer(idx, ty);
+    if (grenderer) {
       return grenderer;
     }
   }
@@ -142,3 +154,4 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
         "setting up OpenGL. Check to make sure you have the right drivers "
         "installed.");
 };
+#endif

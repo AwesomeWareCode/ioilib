@@ -59,5 +59,5 @@ public:
 
   void loop(void (*func)()) override;
 
-  Window::Backend backend() override;
+  Window::Backend backend() override { return Window::Backend::Emscripten; };
 };

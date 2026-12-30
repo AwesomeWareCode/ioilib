@@ -6,7 +6,9 @@ Definitions for virtual classes that are only needed internally.
 
 #pragma once
 
+#ifndef IOILIB_WEB
 #include "../../include/vulkan/vulkan_core.h"
+#endif
 #include <cassert>
 #include <ioilib/window.hpp>
 #include <vector>
@@ -20,8 +22,11 @@ public:
 
   virtual void gl_swap_buffers() {};
   virtual void gl_make_current() {};
+
+  Renderer *get_renderer(size_t idx, Renderer::Type ty) override;
 };
 
+#ifndef IOILIB_WEB
 class WindowWithVulkanAndGL : public WindowWithGL {
 protected:
   bool mHasVulkan = true;
@@ -47,8 +52,13 @@ public:
 #endif
   }
 };
+#endif
 
+#ifndef IOILIB_WEB
 class DesktopPlatform : public WindowWithVulkanAndGL {
+#else
+class DesktopPlatform : public WindowWithGL {
+#endif
 public:
   std::unordered_map<unsigned int, unsigned int> keyStateMap;
   uint8_t mouseButtonMap[7] = {0};

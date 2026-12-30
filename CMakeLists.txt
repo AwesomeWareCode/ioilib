@@ -18,11 +18,9 @@ message("BUILD TYPE: "${CMAKE_BUILD_TYPE})
 project(ioilib)
 
 # Options for shared/static library.
-# Default to shared, but don't even allow that on WASI because it's not a thing.
-if(NOT WASI)
+# Default to shared, but don't even allow that on web because it's not a thing.
+if(NOT EMSCRIPTEN)
   option(IOILIB_SHARED "Build as a shared library" ON)
-endif()
-if(NOT WASI)
   option(IOILIB_STATIC "Build as a static library" OFF)
 else()
   option(IOILIB_STATIC "Build as a static library" ON)
@@ -82,7 +80,7 @@ if(${CMAKE_SYSTEM_NAME} STREQUAL "Darwin")
         src/audio/miniaudio/*.cpp src/audio/miniaudio/*.c
     )
 endif()
-if(WASI)
+if(EMSCRIPTEN)
   list(FILTER _SOURCES EXCLUDE REGEX "src\/audio\/miniaudio\/(.*).(cpp|c)$")
   list(FILTER _SOURCES EXCLUDE REGEX "src\/renderer\/vulkan\/(.*).(cpp|c)$")
   FILE(GLOB_RECURSE SOURCES ${_SOURCES}
@@ -90,7 +88,7 @@ if(WASI)
         src/platform/web/*.cpp    src/platform/web/*.c
         src/audio/web/*.cpp src/audio/web/*.c
     )
-  set(Rust_CARGO_TARGET wasm32-unknown-unknown)
+  set(Rust_CARGO_TARGET wasm32-unknown-emscripten)
   set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -Oz")
   set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -Oz")
 endif()
@@ -124,7 +122,7 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/inclu
 
 # glslang
 # note that we don't need this on web platforms.
-if(NOT WASI)
+if(NOT EMSCRIPTEN)
   set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
   set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
   set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
@@ -212,7 +210,7 @@ corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES ${CORR_FEATU
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 
-if(WASI)
+if(EMSCRIPTEN)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_WEB)
 endif()
 
@@ -220,20 +218,11 @@ if (NOT ${CMAKE_BUILD_TYPE} STREQUAL "Release")
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_DEBUG=1)
 endif()
 
-
-# if (CMAKE_BUILD_TYPE STREQUAL "Release" AND NOT WIN32)
-#     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
-#     COMMAND ${CMAKE_STRIP} ${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/$<TARGET_FILE_NAME:${PROJECT_NAME}>)
-# endif()
-
-
-
 if(WIN32)
   set(CMAKE_EXE_LINKER_FLAGS_INIT "-fuse-ld=lld")
   set(CMAKE_MODULE_LINKER_FLAGS_INIT "-fuse-ld=lld")
   set(CMAKE_SHARED_LINKER_FLAGS_INIT "-fuse-ld=lld")
 endif()
-
 
 target_include_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/renderer/vulkan/include/)
 if(MSVC)
@@ -255,11 +244,13 @@ elseif(APPLE)
   target_link_libraries(${PROJECT_NAME} PRIVATE "-framework IOKit")
   target_link_libraries(${PROJECT_NAME} PRIVATE "-framework QuartzCore")
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "-Wl,-F/Library/Frameworks")
-elseif(WASI)
-  # We can't use these at all on WASM
+elseif(EMSCRIPTEN)
+  # We can't use these at all on Emscripten
   target_compile_options(${PROJECT_NAME} PRIVATE -fno-exceptions -fno-rtti)
-  target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--max-memory=134217728 -Wl,-z,stack-size=1048576 ")
+  target_link_options(${PROJECT_NAME} PRIVATE -Wl,--max-memory=134217728 -Wl,-z,stack-size=1048576)
+  target_link_options(${PROJECT_NAME} PUBLIC -sERROR_ON_UNDEFINED_SYMBOLS=0)
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--no-entry --allow-undefined --export-all --import-memory")
+
 else()
   # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
   find_package(PkgConfig REQUIRED)

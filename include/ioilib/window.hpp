@@ -64,6 +64,7 @@ public:
     Win32,
     KMSDRM,
     Cocoa,
+    Emscripten,
   };
 
   virtual ~Window() {};
@@ -421,8 +422,8 @@ public:
   IOILIB_EXPORT WindowBuilder &minimized();       // minimize window (iconify)
   IOILIB_EXPORT WindowBuilder &
   maximized(); // maximize window (expanded to monitor)
-  IOILIB_EXPORT WindowBuilder &unfocused(); // window non focused
-  IOILIB_EXPORT WindowBuilder &topmost();   // window always on top
+  IOILIB_EXPORT WindowBuilder &unfocused();   // window non focused
+  IOILIB_EXPORT WindowBuilder &topmost();     // window always on top
   IOILIB_EXPORT WindowBuilder &transparent(); // transparent framebuffer
 
   IOILIB_EXPORT WindowBuilder &width(int width);

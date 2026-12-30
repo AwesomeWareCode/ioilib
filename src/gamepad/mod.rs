@@ -6,7 +6,11 @@ use gilrs::{
 };
 
 use gilrs::Gamepad;
+
+#[cfg(not(target_arch = "wasm32"))]
 use hashbrown::HashMap;
+#[cfg(target_arch = "wasm32")]
+use std::collections::HashMap;
 
 const GAMEPAD_BUTTON_STATE_PRESSED: u8 = 0b001;
 const GAMEPAD_BUTTON_STATE_DOWN: u8 = 0b010;
@@ -14,8 +18,8 @@ const GAMEPAD_BUTTON_STATE_RELEASED: u8 = 0b100;
 
 struct GamepadState {
     gilrs: Gilrs,
-    gamepad_states: hashbrown::HashMap<GamepadId, hashbrown::HashMap<Button, u8>>,
-    gamepad_axis_states: hashbrown::HashMap<GamepadId, hashbrown::HashMap<Axis, f32>>,
+    gamepad_states: HashMap<GamepadId, HashMap<Button, u8>>,
+    gamepad_axis_states: HashMap<GamepadId, HashMap<Axis, f32>>,
 }
 struct GamepadInner {
     id: GamepadId,

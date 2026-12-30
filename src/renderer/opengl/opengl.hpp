@@ -6,16 +6,19 @@
 #include "ioilib/shader.hpp"
 #include "ioilib/types.hpp"
 #include <cassert>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <vector>
-#include <chrono>
 
 struct Vertex {
   Vec3 pos = Vec3(0, 0, 0);
   Color color = Color::from_rgb(1, 1, 1, 1);
   Vec2 tex_coord = Vec2(0, 0);
+
+  Vertex(Vec3 pos, Color color, Vec2 tex_coord)
+      : pos(pos), color(color), tex_coord(tex_coord) {}
 };
 
 static const size_t stride = (9 * sizeof(float));

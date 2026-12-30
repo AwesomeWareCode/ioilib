@@ -24,9 +24,6 @@ GLRenderer::GLRenderer(WindowWithGL *win, bool *avail) : mWindow(win) {
 #endif
 
   glEnable(GL_BLEND);
-  // Blend alpha with "over" so the framebuffer ends up premultiplied, which
-  // is what the compositor expects for transparent windows (and matches the
-  // vulkan backend).
   glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE,
                       GL_ONE_MINUS_SRC_ALPHA);
 
@@ -59,17 +56,6 @@ void GLRenderer::begin_rendering() {
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 };
 void GLRenderer::end_rendering() {
-  // glBindFramebuffer(GL_FRAMEBUFFER, 0);
-
-  // Texture *tex;
-  // if (this->mFramebuffers.size() >= 1 && (tex = this->mFramebuffers[0])) {
-  //   GLTexture *gtexture = reinterpret_cast<GLTexture *>(tex);
-  //   this->draw_texture(tex, tex->bounding_box(), tex->bounding_box(),
-  //                      Color::white());
-  // } else {
-  //   panic("No valid framebuffers to render to");
-  // }
-
   auto now = std::chrono::high_resolution_clock::now();
   std::chrono::duration<double> diff = now - mFrameTimer;
 
