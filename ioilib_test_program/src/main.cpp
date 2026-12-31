@@ -95,13 +95,8 @@ int main(int argc, char **argv) {
   static float textTimer = 0.0;
   static auto cameraX = 0, cameraY = 0;
 
-  static auto win = WindowBuilder::init()
-                        .width(640)
-                        .height(480)
-#ifndef IOILIB_WEB
-                        .resizable()
-#endif
-                        .build("ioilib test");
+  static auto win =
+      WindowBuilder::init().width(640).height(480).build("ioilib test");
 
   static auto renderer = win->get_renderer(0);
   renderer->set_shader(renderer->default_shader());
@@ -157,6 +152,10 @@ int main(int argc, char **argv) {
 
   win->loop([]() {
     win->prepare();
+
+    if (win->is_key_released(KeyboardKey::F11)) {
+      win->toggle_fullscreen();
+    }
 
     auto curTime = std::chrono::system_clock::now();
 #ifdef IOILIB_WEB
