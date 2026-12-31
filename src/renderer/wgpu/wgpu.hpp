@@ -1,7 +1,9 @@
 #pragma once
 
-#include "ioilib/types.hpp"
+#include <cassert>
 #include <ioilib/renderer.hpp>
+#include <ioilib/shader.hpp>
+#include <ioilib/types.hpp>
 #include <ioilib/utils/panic.hpp>
 #include <memory>
 
@@ -9,6 +11,7 @@ class WGPURenderer;
 class WGPUTexture;
 
 struct wgpu_texture;
+struct wgpu_renderer;
 
 static struct WGPUTexturePFN {
   void (*mDestroyFunc)(wgpu_texture *self);
@@ -63,61 +66,69 @@ public:
 };
 
 static struct WGPURendererPFN {
-  void (*mBeginRenderingFunc)(WGPURenderer *self);
-  void (*mEndRenderingFunc)(WGPURenderer *self);
-  void (*mBeginTextureRenderFunc)(WGPURenderer *self, wgpu_texture *target);
-  void (*mEndTextureRenderFunc)(WGPURenderer *self);
-  void (*mSetShaderFunc)(WGPURenderer *self, Shader *shader);
-  void (*mResetShaderFunc)(WGPURenderer *self);
-  void (*mClearBackgroundFunc)(WGPURenderer *self, float r, float g, float b,
+  wgpu_renderer *(*mCreateFunc)(int width, int height);
+  void (*mBeginRenderingFunc)(wgpu_renderer *self);
+  void (*mEndRenderingFunc)(wgpu_renderer *self);
+  void (*mBeginTextureRenderFunc)(wgpu_renderer *self, wgpu_texture *target);
+  void (*mEndTextureRenderFunc)(wgpu_renderer *self);
+  void (*mSetShaderFunc)(wgpu_renderer *self, Shader *shader);
+  void (*mResetShaderFunc)(wgpu_renderer *self);
+  void (*mClearBackgroundFunc)(wgpu_renderer *self, float r, float g, float b,
                                float a);
-  int64_t (*mFPSFunc)(WGPURenderer *self);
-  void (*mSetTargetFPSFunc)(WGPURenderer *self, int64_t fps);
-  wgpu_texture *(*mLoadTextureFromImageFunc)(WGPURenderer *self,
+  int64_t (*mFPSFunc)(wgpu_renderer *self);
+  void (*mSetTargetFPSFunc)(wgpu_renderer *self, int64_t fps);
+  wgpu_texture *(*mLoadTextureFromImageFunc)(wgpu_renderer *self,
                                              struct ir_image *image);
-  wgpu_texture *(*mLoadTextureBlankExFunc)(WGPURenderer *self, uint32_t width,
+  wgpu_texture *(*mLoadTextureBlankExFunc)(wgpu_renderer *self, uint32_t width,
                                            uint32_t height, uint32_t length,
                                            TextureFormat format);
-  void (*mUpdateTextureFunc)(WGPURenderer *self, wgpu_texture *texture,
+  void (*mUpdateTextureFunc)(wgpu_renderer *self, wgpu_texture *texture,
                              uint8_t *data, size_t len);
-  void (*mDrawTextureOptFunc)(WGPURenderer *self,
-                              Renderer::TextureOptions options);
-  Shader *(*mShaderFromBuilderFunc)(WGPURenderer *self, ShaderBuilder *builder);
-  size_t (*mGpuNumFunc)(WGPURenderer *self) = nullptr;
-  void (*mScreenshotFunc)(void (*)(WGPURenderer *self, struct ir_image *image));
+  void (*mDrawTextureOptFunc)(wgpu_renderer *self,
+                              const Renderer::TextureOptions *options);
+  Shader *(*mShaderFromBuilderFunc)(wgpu_renderer *self,
+                                    ShaderBuilder *builder);
+  size_t (*mGpuNumFunc)(wgpu_renderer *self) = nullptr;
+  void (*mScreenshotFunc)(void (*)(wgpu_renderer *self,
+                                   struct ir_image *image));
 } pfn;
 
 extern "C" void il_wgpu_populate(WGPURendererPFN *pfn);
 
 class WGPURenderer : public Renderer,
                      public std::enable_shared_from_this<WGPURenderer> {
+  wgpu_renderer *mHandle;
+
 public:
-  WGPURenderer() { il_wgpu_populate(&pfn); };
+  WGPURenderer(int width, int height) {
+    il_wgpu_populate(&pfn);
+    mHandle = pfn.mCreateFunc(width, height);
+  };
   WGPURenderer(const WGPURenderer &) = default;
   WGPURenderer(WGPURenderer &&) = delete;
   WGPURenderer &operator=(const WGPURenderer &) = default;
   WGPURenderer &operator=(WGPURenderer &&) = delete;
   ~WGPURenderer() {};
 
-  void begin_rendering() override { pfn.mBeginRenderingFunc(this); };
-  void end_rendering() override { pfn.mEndRenderingFunc(this); };
+  void begin_rendering() override { pfn.mBeginRenderingFunc(mHandle); };
+  void end_rendering() override { pfn.mEndRenderingFunc(mHandle); };
   void begin_texture_render(Texture *target) override {
-    pfn.mBeginTextureRenderFunc(this, WGPUTexture::unwrap(target));
+    pfn.mBeginTextureRenderFunc(mHandle, WGPUTexture::unwrap(target));
   };
-  void end_texture_render() override { pfn.mEndTextureRenderFunc(this); };
+  void end_texture_render() override { pfn.mEndTextureRenderFunc(mHandle); };
   void set_shader(class Shader *shader) override {
-    pfn.mSetShaderFunc(this, shader);
+    pfn.mSetShaderFunc(mHandle, shader);
   };
-  void reset_shader() override { pfn.mResetShaderFunc(this); };
+  void reset_shader() override { pfn.mResetShaderFunc(mHandle); };
   void clear_background(Color color) override {
-    pfn.mClearBackgroundFunc(this, color.r, color.g, color.b, color.a);
+    pfn.mClearBackgroundFunc(mHandle, color.r, color.g, color.b, color.a);
   };
-  int64_t fps() override { return pfn.mFPSFunc(this); };
+  int64_t fps() override { return pfn.mFPSFunc(mHandle); };
   void set_target_fps(int64_t fps) override {
-    pfn.mSetTargetFPSFunc(this, fps);
+    pfn.mSetTargetFPSFunc(mHandle, fps);
   };
   Texture *load_texture_from_image(Image image) override {
-    auto handle = pfn.mLoadTextureFromImageFunc(this, image.inner);
+    auto handle = pfn.mLoadTextureFromImageFunc(mHandle, image.inner);
     return handle ? new WGPUTexture(handle) : nullptr;
   };
   Texture *load_texture_blank(uint32_t width, uint32_t height) override {
@@ -128,20 +139,19 @@ public:
                                  uint32_t length,
                                  TextureFormat format) override {
     auto handle =
-        pfn.mLoadTextureBlankExFunc(this, width, height, length, format);
+        pfn.mLoadTextureBlankExFunc(mHandle, width, height, length, format);
     return handle ? new WGPUTexture(handle) : nullptr;
   };
   void update_texture(Texture *texture, std::vector<uint8_t> arr) override {
-    pfn.mUpdateTextureFunc(this, WGPUTexture::unwrap(texture), arr.data(),
+    pfn.mUpdateTextureFunc(mHandle, WGPUTexture::unwrap(texture), arr.data(),
                            arr.size());
   };
   void draw_texture_opt(TextureOptions options) override {
-    // pfn.mDrawTextureOptFunc(this, options);
+    pfn.mDrawTextureOptFunc(mHandle, &options);
   };
-  Shader *shader_from_builder(ShaderBuilder *builder) override {
-    return pfn.mShaderFromBuilderFunc(this, builder);
-  };
-  size_t gpu_num() override { return pfn.mGpuNumFunc(this); };
+  Shader *shader_from_builder(ShaderBuilder *builder) override;
+
+  size_t gpu_num() override { return pfn.mGpuNumFunc(mHandle); };
   void screenshot(void (*func)(Image *img)) override {
     panic("unimplemented");
     // return mScreenshotFunc()

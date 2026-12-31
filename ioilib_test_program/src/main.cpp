@@ -225,6 +225,9 @@ int main(int argc, char **argv) {
 
     renderer->begin_rendering();
 
+    /* for testing sake */
+    renderer->clear_background(Color::red());
+
     renderer->draw_texture(background, background->bounding_box(),
                            background->bounding_box(), Color::white());
 

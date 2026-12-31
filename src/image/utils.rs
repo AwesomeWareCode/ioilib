@@ -3,6 +3,8 @@ use std::ptr::null_mut;
 
 use image::imageops::FilterType;
 use image::{ColorType, DynamicImage, ExtendedColorType, FlatSamples, ImageError, ImageFormat};
+use wgpu::wgc::resource::TextureDimensionError::HeightNotMultipleOf;
+use wgpu::wgt::Utf16SourceLocation;
 
 use crate::image::{
     ERR_STR, ir_color_type, ir_extended_color_type, ir_image, ir_image_format, ir_samples,
@@ -46,7 +48,7 @@ pub fn ir_color_type_to_real(col_type: ir_color_type) -> Option<ColorType> {
     }
 }
 
-pub fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>) -> ir_image {
+pub fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>, width: u32, height: u32) -> ir_image {
     ir_image {
         samples: ir_samples {
             a: Box::leak(Box::new(img.samples.to_vec())).as_mut_ptr() as *mut u8,
@@ -54,6 +56,8 @@ pub fn flat_samples_to_image_u8(img: FlatSamples<&[u8]>) -> ir_image {
         samples_len: img.samples.len(),
         layout: img.layout,
         ty: color_type_to_ffi(img.color_hint),
+        width,
+        height,
     }
 }
 
@@ -69,8 +73,13 @@ pub fn image_to_ffi(img: Result<DynamicImage, ImageError>) -> *mut ir_image {
             //     FilterType::Nearest,
             // );
 
+            let width = a.width();
+            let height = a.height();
+
             Box::leak(Box::new(flat_samples_to_image_u8(
                 a.into_rgba8().as_flat_samples(),
+                width,
+                height,
             )))
         }
         Err(err) => {

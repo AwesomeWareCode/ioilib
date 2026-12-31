@@ -102,6 +102,8 @@ pub union ir_samples {
 }
 
 pub struct ir_image {
+    pub width: u32,
+    pub height: u32,
     samples: ir_samples,
     samples_len: usize,
     layout: ir_layout,
@@ -109,7 +111,7 @@ pub struct ir_image {
 }
 
 impl ir_image {
-    fn to_real_u8(&mut self) -> FlatSamples<&mut [u8]> {
+    pub fn to_real_u8(&mut self) -> FlatSamples<&mut [u8]> {
         let samples: &mut [u8] =
             unsafe { std::slice::from_raw_parts_mut(self.samples.a, self.samples_len) };
 

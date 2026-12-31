@@ -178,6 +178,7 @@ class ShaderBuilder {
 
   friend class VulkanRenderer;
   friend class GLRenderer;
+  friend class WGPURenderer;
 
 public:
   IOILIB_EXPORT ShaderBuilder();

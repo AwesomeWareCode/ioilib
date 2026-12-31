@@ -94,7 +94,7 @@ Renderer *WindowWithGL::get_renderer(size_t gpu_idx, Renderer::Type ty) {
 #ifndef IOILIB_WEB
 Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
 #if defined(IOILIB_USE_WGPU)
-  return new WGPURenderer();
+  return new WGPURenderer(mWidth, mHeight);
 #else
   bool avail = true;
   GLRenderer *grenderer;

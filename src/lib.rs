@@ -2,8 +2,8 @@
 
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(static_mut_refs)] // haha weeee :3
-#![feature(formatting_options)]
 #![allow(dead_code)]
+#![feature(formatting_options)]
 
 use std::ffi::{CString, c_char, c_void};
 
@@ -32,8 +32,8 @@ mod gamepad;
 mod text;
 
 #[cfg(feature = "wgpu")]
-#[path = "./renderer/wgpu/wgpu.rs"]
-mod wgpu;
+#[path = "./renderer/wgpu/mod.rs"]
+mod wgpu_mod;
 
 #[unsafe(no_mangle)]
 pub extern "C" fn ioilib_rust_type_free(ty: *mut c_void) {

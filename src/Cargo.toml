@@ -4,11 +4,13 @@ version = "0.0.0"
 edition = "2024"
 
 [dependencies]
+pollster = { version = "1.0.3", optional = true }
 regex = { version = "1.11.1", default-features = false }
 spin = { version = "0.10.0", default-features = false, features = [
     "mutex",
     "spin_mutex",
 ] }
+wgpu = { version = "31.0.1", optional = true, features = ["spirv"] }
 
 # Almost all crates are compiled with different features under WASM. We want to prioritize binary size at all costs here.
 
@@ -51,5 +53,5 @@ opt-level = "z"
 [features]
 gamepad = ["dep:gilrs"]
 drm = ["dep:drm", "dep:gbm", "dep:input", "dep:libc"]
-wgpu = []
+wgpu = ["dep:wgpu", "dep:pollster"]
 default = ["gamepad", "wgpu"]

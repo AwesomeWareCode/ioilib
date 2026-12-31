@@ -96,7 +96,7 @@ Window *WindowBuilder::build(std::string title) {
 
 std::vector<GPUInfo> WebWindow::get_gpus() { return std::vector<GPUInfo>(); };
 Renderer *WebWindow::get_renderer(size_t idx, Renderer::Type ty) {
-  return (Renderer *)new WGPURenderer();
+  return (Renderer *)new WGPURenderer(mWidth, mHeight);
 
 #if 0
   bool avail = true;

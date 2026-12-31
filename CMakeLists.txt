@@ -123,20 +123,17 @@ add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/unordered_dense/include)
 
 # glslang
-# note that we don't need this on web platforms.
-if(NOT EMSCRIPTEN)
-  set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
-  set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
-  set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
-  set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
-  set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
-  set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
-  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
-  include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
+set(ENABLE_OPT OFF CACHE BOOL "Enables spirv-opt capability if present" FORCE)
+set(ENABLE_HLSL OFF CACHE BOOL "Enables HLSL input support" FORCE)
+set(ENABLE_EXCEPTIONS OFF CACHE BOOL "Enables Exceptions" FORCE)
+set(ENABLE_RTTI OFF CACHE BOOL "Enables RTTI" FORCE)
+set(GLSLANG_TESTS OFF CACHE BOOL "Enable glslang testing" FORCE)
+set(ENABLE_GLSLANG_BINARIES OFF CACHE BOOL "Builds glslang and spirv-remap" FORCE)
+add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Include)
+include_directories(${CMAKE_CURRENT_SOURCE_DIR}/submodules/glslang/glslang/Public)
 
-  set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
-endif()
+set(GLSLANG_LINK_ARGS glslang glslang-default-resource-limits)
 
 if(EMSCRIPTEN)
   if (NOT ${CMAKE_BUILD_TYPE} STREQUAL "Release")
@@ -248,6 +245,7 @@ elseif(EMSCRIPTEN)
   target_link_options(${PROJECT_NAME} PUBLIC -sMAX_WEBGL_VERSION=2)
   target_link_options(${PROJECT_NAME} PUBLIC -sABORT_ON_WASM_EXCEPTIONS)
   set_target_properties(${PROJECT_NAME} PROPERTIES LINK_FLAGS "--no-entry --allow-undefined --export-all --import-memory")
+  target_link_libraries(${PROJECT_NAME} PRIVATE "-lEGL")
 
 else()
   # use pkg-config to get the include directories for gtk/qt (though we do not link to them, we dlopen them).
