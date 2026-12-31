@@ -94,12 +94,25 @@ public:
   virtual int height() = 0;
 
   /// Get the Window's flags
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   virtual WindowFlags flags() = 0;
 
   /// Set the window's flags
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   virtual void set_flags(WindowFlags flags) = 0;
 
   /// Get whether the window is closing
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated(
+      "On web platforms, should_close cannot be implemented. Use "
+      "Window::loop() instead. Mute this warning with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   virtual bool should_close() = 0;
   /// Get whether the window is fullscreen
   virtual bool is_fullscreen() = 0;
@@ -398,7 +411,7 @@ public:
    * hence why you should avoid this unless you absolutely need it.
    */
   virtual void loop(void (*func)())
-#ifdef IOILIB_WEB
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
       = 0;
 #else
   {
@@ -418,17 +431,57 @@ private:
 public:
   IOILIB_EXPORT static WindowBuilder init();
 
-  IOILIB_EXPORT WindowBuilder &vsync_hint();      // try enabling V-Sync on GPU
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &vsync_hint(); // try enabling V-Sync on GPU
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   IOILIB_EXPORT WindowBuilder &fullscreen_mode(); // run program in fullscreen
-  IOILIB_EXPORT WindowBuilder &resizable();       // allow resizable window
-  IOILIB_EXPORT WindowBuilder &undecorated();     // disable window decoration
-                                                  // (frame and buttons)
-  IOILIB_EXPORT WindowBuilder &hidden();          // hide window
-  IOILIB_EXPORT WindowBuilder &minimized();       // minimize window (iconify)
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &resizable(); // allow resizable window
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &undecorated(); // disable window decoration
+                                              // (frame and buttons)
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &hidden(); // hide window
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &minimized(); // minimize window (iconify)
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   IOILIB_EXPORT WindowBuilder &
   maximized(); // maximize window (expanded to monitor)
-  IOILIB_EXPORT WindowBuilder &unfocused();   // window non focused
-  IOILIB_EXPORT WindowBuilder &topmost();     // window always on top
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &unfocused(); // window non focused
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
+  IOILIB_EXPORT WindowBuilder &topmost(); // window always on top
+#if defined(IOILIB_WEB) && !defined(IOILIB_NO_WEB_WARNINGS)
+  [[deprecated("On web platforms, Window flags do not apply. Mute this warning "
+               "with IOILIB_NO_WEB_WARNINGS")]]
+#endif
   IOILIB_EXPORT WindowBuilder &transparent(); // transparent framebuffer
 
   IOILIB_EXPORT WindowBuilder &width(int width);

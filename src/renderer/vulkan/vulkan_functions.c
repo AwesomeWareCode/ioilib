@@ -217,14 +217,19 @@ VkInstance vk_instantiate() {
 #endif
 
   VkInstance inst = NULL;
-#define VK_CMD(cmd)                                                            \
-  do {                                                                         \
-    VkResult res = cmd;                                                        \
-    if (res != VK_SUCCESS) {                                                   \
-      printf("Error at %s:%d\n%s\n", __FILE__, __LINE__,                       \
-             string_VkResult(res));                                            \
-    }                                                                          \
-  } while (0);
-  VK_CMD(vkCreateInstance(&createInf, NULL, &inst));
+
+  VkResult res;
+try_again:
+  res = vkCreateInstance(&createInf, NULL, &inst);
+  if (res == VK_ERROR_LAYER_NOT_PRESENT && createInf.enabledLayerCount >= 1) {
+    printf("[WARNING] Validation layers not present\n");
+    createInf.enabledLayerCount = 0;
+    goto try_again;
+  } else {
+    if (res != VK_SUCCESS) {
+      printf("Error at %s:%d\n%s\n", __FILE__, __LINE__, string_VkResult(res));
+    }
+  }
+
   return inst;
 }

@@ -1,6 +1,8 @@
 #include "window.hpp"
 #include "ioilib/utils/export.hpp"
+#include "ioilib/utils/panic.hpp"
 #include "ioilib/window.hpp"
+#include <emscripten/em_js.h>
 #include <vector>
 
 #include "../../renderer/wgpu/wgpu.hpp"
@@ -23,7 +25,15 @@ int WebWindow::width() { return mWidth; };
 int WebWindow::height() { return mHeight; };
 WindowFlags WebWindow::flags() { return WindowFlags(); };
 void WebWindow::set_flags(WindowFlags flags) {};
-bool WebWindow::should_close() { return false; };
+bool WebWindow::should_close() {
+  /*
+    better then wondering why it hangs.
+    It's honest, too. It's not like we can execute code after the tab closes.
+   */
+  panic("should_close() is purposefully not implemented! Emscripten targets "
+        "must use loop instead");
+  return false;
+};
 bool WebWindow::is_fullscreen() { return false; };
 bool WebWindow::is_hidden() { return false; };
 bool WebWindow::is_minimized() { return false; };
@@ -40,7 +50,10 @@ void WebWindow::set_window_title(std::string title) {
 void WebWindow::set_window_min_size(int width, int height) {};
 void WebWindow::set_window_max_size(int width, int height) {};
 void WebWindow::set_window_size(int width, int height) {
-  emscripten_set_canvas_size(width, height);
+  // While we could support resizing the canvas, it'd require code for
+  // recreating the wgpu canvas, too.
+  // And I'm too lazy for that right now :) so we'll just make this a no-op
+  // emscripten_set_canvas_size(width, height);
 };
 Vec2 WebWindow::position() { return Vec2(0, 0); };
 void WebWindow::set_position(Vec2 pos) {};
@@ -89,19 +102,12 @@ void WebWindow::gl_make_current() {
 Window *WindowBuilder::build(std::string title) {
   auto win = new WebWindow(title, mFlags, mWidth, mHeight);
   win->internal_gamepad_setup();
-
-  printf("win: %p\n", win);
   return win;
 }
 
 std::vector<GPUInfo> WebWindow::get_gpus() { return std::vector<GPUInfo>(); };
 Renderer *WebWindow::get_renderer(size_t idx, Renderer::Type ty) {
   return (Renderer *)new WGPURenderer(mWidth, mHeight);
-
-#if 0
-  bool avail = true;
-  return (Renderer *)new GLRenderer(this, &avail);
-#endif
 };
 
 void WebWindow::loop(void (*func)()) {

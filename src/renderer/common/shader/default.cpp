@@ -4,7 +4,7 @@
 #include <mutex>
 #include <unordered_map>
 
-#if IOILIB_WEB
+#if defined(IOILIB_WEB) || defined(IOILIB_USE_WGPU)
 static char vertShader[] = R"VOGON(#version 450
 
 layout(location = 0) in vec3 inPosition;

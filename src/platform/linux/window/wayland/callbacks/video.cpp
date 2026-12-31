@@ -6,6 +6,8 @@ void WaylandWindow::xdg_toplevel_configure(void *data,
                                            struct wl_array *states) {
   WaylandWindow *self = (WaylandWindow *)data;
 
+  printf("%d %d\n", width, height);
+
   if (width != 0 && height != 0) {
     self->mWidth = width;
     self->mHeight = height;

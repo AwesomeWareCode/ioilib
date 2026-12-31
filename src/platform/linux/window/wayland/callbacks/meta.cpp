@@ -40,9 +40,6 @@ void WaylandWindow::handle_global(void *data, struct wl_registry *registry,
     self->mIconManager =
         (struct xdg_toplevel_icon_manager_v1 *)wl_registry_bind(
             registry, name, &xdg_toplevel_icon_manager_v1_interface, 1);
-  } else if (inter == xx_zone_manager_v1_interface.name) {
-    self->mZoneManager = (struct xx_zone_manager_v1 *)wl_registry_bind(
-        registry, name, &xx_zone_manager_v1_interface, 1);
   } else {
 #ifdef IOILIB_DEBUG
     println("unhandled interface: {}\n", inter.c_str());

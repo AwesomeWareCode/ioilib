@@ -110,16 +110,6 @@ WaylandWindow::WaylandWindow(std::string title, WindowFlags flags, int width,
   while (wl_display_dispatch(mDisplay) != -1 && !configured) {
   }
 
-  // setup window movement if we can
-  if (mZoneManager) {
-    mZoneItem = xx_zone_manager_v1_get_zone_item(mZoneManager, mXDGTopLevel);
-    xx_zone_item_v1_add_listener(mZoneItem, &mZoneListener, this);
-
-    mZone =
-        xx_zone_manager_v1_get_zone(mZoneManager, this->get_current_output());
-    xx_zone_v1_add_item(mZone, mZoneItem);
-  }
-
   // setup decorations if we can
   if (mDecorationManager) {
     mToplevelDecoration = zxdg_decoration_manager_v1_get_toplevel_decoration(
@@ -230,7 +220,7 @@ void WaylandWindow::finish() {
 
 void WaylandWindow::apply_flags() {
   if (mFlags.fullscreenMode) {
-    xdg_toplevel_set_fullscreen(mXDGTopLevel, get_current_output());
+    xdg_toplevel_set_fullscreen(mXDGTopLevel, NULL);
   } else {
     xdg_toplevel_unset_fullscreen(mXDGTopLevel);
   }
@@ -253,36 +243,6 @@ void WaylandWindow::apply_flags() {
     mLastKnownHeight = mHeight;
     xdg_toplevel_set_minimized(mXDGTopLevel);
   }
-}
-
-struct wl_output *WaylandWindow::get_current_output() {
-  if (mOutputs.empty() || !mZoneManager) {
-    return nullptr;
-  } else {
-    struct xx_zone_v1 *zone = nullptr;
-
-    if (!mZoneItem) {
-      mZoneItem = xx_zone_manager_v1_get_zone_item(mZoneManager, mXDGTopLevel);
-      xx_zone_item_v1_add_listener(mZoneItem, &mZoneListener, this);
-    }
-
-    for (auto output : mOutputs) {
-      zone = xx_zone_manager_v1_get_zone(mZoneManager, output->wl_output());
-      xx_zone_v1_add_item(zone, mZoneItem);
-
-      wl_surface_commit(mSurface);
-      while (wl_display_dispatch(mDisplay) != -1 && !configured) {
-      }
-
-      if (mZonePosition.x < 0 || mZonePosition.y < 0 ||
-          mZonePosition.x > output->width || mZonePosition.y > output->height) {
-        xx_zone_v1_remove_item(zone, mZoneItem);
-      } else {
-        return output->wl_output();
-      };
-    }
-  }
-  return nullptr;
 }
 
 bool WaylandWindow::gl_setup() {
@@ -429,8 +389,8 @@ bool WaylandWindow::gl_setup() {
 }
 
 bool WaylandWindow::gl_create_surface() {
-  mEGLWindowNative = (EGLNativeWindowType)m_wl_egl_window_create(
-      mSurface, mWidth, mHeight);
+  mEGLWindowNative =
+      (EGLNativeWindowType)m_wl_egl_window_create(mSurface, mWidth, mHeight);
   if (!mEGLWindowNative) {
     printf("ERROR: wl_egl_window_create, EGL_NO_SURFACE\n");
     return false;
@@ -438,8 +398,8 @@ bool WaylandWindow::gl_create_surface() {
   mEGLWidth = mWidth;
   mEGLHeight = mHeight;
 
-  mEGLSurface = m_eglCreateWindowSurface(mEGLDisplay, mEGLConfig,
-                                         mEGLWindowNative, NULL);
+  mEGLSurface =
+      m_eglCreateWindowSurface(mEGLDisplay, mEGLConfig, mEGLWindowNative, NULL);
   if (mEGLSurface == EGL_NO_SURFACE) {
     printf("ERROR: eglCreateWindowSurface, %0X\n", m_eglGetError());
     return false;

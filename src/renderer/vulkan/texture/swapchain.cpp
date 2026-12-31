@@ -117,7 +117,8 @@ void Swapchain::setup() {
 
   // Transparent windows need a non-opaque composite alpha mode. Our blending
   // produces premultiplied output, so prefer that.
-  VkCompositeAlphaFlagBitsKHR compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
+  VkCompositeAlphaFlagBitsKHR compositeAlpha =
+      VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   if (window->flags().windowTransparent) {
     auto supported = capabilities->supportedCompositeAlpha;
     if (supported & VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR) {

@@ -1,43 +1,156 @@
 use std::{
+    cell::RefCell,
+    collections::{BTreeMap, HashMap},
     marker::{PhantomData, PhantomPinned},
-    ptr::null_mut,
-    sync::{Arc, Mutex},
+    ptr::{null, null_mut},
+    rc::Rc,
+    time::{Duration, Instant},
 };
 
-use image::EncodableLayout;
 use wgpu::{
-    ShaderModule, TextureView,
+    AddressMode, Backends, BindGroupDescriptor, BindGroupEntry, BindGroupLayout,
+    BindGroupLayoutDescriptor, BindGroupLayoutEntry, BindingResource, BindingType, BlendComponent,
+    BlendFactor, BlendOperation, BlendState, Buffer, BufferBindingType, BufferUsages, Color,
+    ColorTargetState, ColorWrites, CurrentSurfaceTexture, Device, ErrorFilter, Extent3d,
+    FilterMode, FragmentState, IndexFormat, Instance, InstanceDescriptor, Limits, LoadOp,
+    Operations, Origin3d, PipelineLayout, PipelineLayoutDescriptor, Queue,
+    RenderPassColorAttachment, RenderPassDescriptor, RenderPipeline, RenderPipelineDescriptor,
+    Sampler, SamplerBindingType, ShaderModule, ShaderModuleDescriptor, ShaderSource, ShaderStages,
+    StoreOp, Surface, SurfaceConfiguration, SurfaceTargetUnsafe, SurfaceTexture,
+    TexelCopyBufferLayout, TextureDimension, TextureUsages, TextureView, VertexBufferLayout,
+    VertexState, VertexStepMode, naga,
     rwh::{RawDisplayHandle, RawWindowHandle, WebDisplayHandle, WebWindowHandle},
+    util::{BufferInitDescriptor, DeviceExt},
+    vertex_attr_array,
 };
 
-use crate::{image::ir_image, text};
+use crate::image::{ir_image, ir_load_from_raw};
+
+type Vertex = [f32; 9]; // Position (3) + color (4) + texture coordinate (2) = 9
+
+const IDENTITY_MATRIX: [f32; 16] = [
+    1.0, 0.0, 0.0, 0.0, //
+    0.0, 1.0, 0.0, 0.0, //
+    0.0, 0.0, 1.0, 0.0, //
+    0.0, 0.0, 0.0, 1.0, //
+];
+
+const PROJ_BINDING: u32 = 2;
+
+pub struct Renderer {
+    surface: Surface<'static>,
+    device: Device,
+    queue: Queue,
+    config: SurfaceConfiguration,
+
+    frame: Option<Frame>,
+    commands: Vec<Command>,
+    targets: Vec<Target>,
+
+    default_shader: *mut Shader,
+    cur_shader: *mut Shader,
+    white: Texture,
+    proj: Buffer,
+
+    frame_start: Instant,
+    min_frame_time: Duration,
+    fps: i64,
+}
 
 struct Frame {
-    surface_texture: wgpu::SurfaceTexture,
-    encoder: wgpu::CommandEncoder,
+    surface_texture: SurfaceTexture,
     view: TextureView,
 }
 
-struct Renderer {
-    surface: wgpu::Surface<'static>,
-    device: wgpu::Device,
-    queue: wgpu::Queue,
-    config: wgpu::SurfaceConfiguration,
-    frame: Option<Frame>,
-    cur_shader: Option<Shader>,
-}
-
-struct Texture {
+#[derive(Clone)]
+struct Target {
+    view: TextureView,
     texture: wgpu::Texture,
-    view: wgpu::TextureView,
+    width: u32,
+    height: u32,
 }
 
-struct Shader {
-    vert: wgpu::ShaderModule,
-    frag: wgpu::ShaderModule,
+enum Command {
+    Clear(Target, Color),
+    Draw(Draws),
 }
 
-struct ShaderBuilder {}
+struct Draws {
+    target: Target,
+    shader: *mut Shader,
+    view: TextureView,
+    sampler: Sampler,
+    uniforms: Vec<u8>,
+    vertices: Vec<Vertex>,
+    indices: Vec<u32>,
+}
+
+pub struct Texture {
+    renderer: *mut Renderer,
+
+    device: Device,
+    queue: Queue,
+    texture: wgpu::Texture,
+    view: TextureView,
+    sampler: Sampler,
+    filter: TextureFilter,
+    wrap: TextureWrap,
+    shader: *mut Shader,
+    pixels: Vec<u8>,
+}
+
+#[derive(Clone, Copy)]
+enum Resource {
+    Texture,
+    Sampler,
+    Uniform(u64),
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+pub struct ShaderVariable {
+    data: *const u8,
+    size: usize,
+}
+
+pub struct Shader {
+    vert: ShaderModule,
+    frag: ShaderModule,
+    bindings: BTreeMap<u32, (Resource, ShaderStages)>,
+    layout: BindGroupLayout,
+    pipeline_layout: PipelineLayout,
+    pipelines: RefCell<HashMap<wgpu::TextureFormat, Rc<RenderPipeline>>>,
+    variables: Vec<ShaderVariable>,
+}
+
+fn make_sampler(device: &Device, filter: TextureFilter, wrap: TextureWrap) -> Sampler {
+    let filter = match filter {
+        TextureFilter::Point => FilterMode::Nearest,
+        TextureFilter::Linear => FilterMode::Linear,
+    };
+    let wrap = match wrap {
+        TextureWrap::Repeat => AddressMode::Repeat,
+        // webgl doesn't have a 'mirror-once' mode
+        TextureWrap::Clamp | TextureWrap::MirrorClamp => AddressMode::ClampToEdge,
+        TextureWrap::MirrorRepeat => AddressMode::MirrorRepeat,
+    };
+    device.create_sampler(&wgpu::SamplerDescriptor {
+        address_mode_u: wrap,
+        address_mode_v: wrap,
+        mag_filter: filter,
+        min_filter: filter,
+        ..Default::default()
+    })
+}
+
+fn color(r: f32, g: f32, b: f32, a: f32) -> Color {
+    Color {
+        r: r as f64 / 255.0,
+        g: g as f64 / 255.0,
+        b: b as f64 / 255.0,
+        a: a as f64 / 255.0,
+    }
+}
 
 #[repr(u8)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -84,7 +197,6 @@ pub enum TextureFormat {
 }
 
 impl TextureFormat {
-    /// Returns the equivalent wgpu format, or `None` for `Undefined`.
     pub const fn to_wgpu(self) -> Option<wgpu::TextureFormat> {
         use wgpu::TextureFormat as W;
 
@@ -157,8 +269,6 @@ unsafe extern "C" {
         index: usize,
         x: *mut f32,
         y: *mut f32,
-        u: *mut f32,
-        v: *mut f32,
         r: *mut f32,
         g: *mut f32,
         b: *mut f32,
@@ -227,255 +337,111 @@ pub struct WGPURendererPFN {
     pub draw_texture_opt:
         Option<unsafe extern "C" fn(this: *mut Renderer, options: *const TextureOptions)>,
     pub gpu_num: Option<unsafe extern "C" fn(this: *mut Renderer) -> usize>,
-    pub screenshot: Option<unsafe extern "C" fn(this: *mut Renderer, callback: fn(*mut ir_image))>,
 }
 
-impl Renderer {
-    pub unsafe extern "C" fn create(width: i32, height: i32) -> *mut Self {
-        let instance = wgpu::Instance::new(wgpu::InstanceDescriptor {
-            backends: wgpu::Backends::BROWSER_WEBGPU | wgpu::Backends::GL,
-            ..wgpu::InstanceDescriptor::new_without_display_handle()
-        });
-
-        let surface = unsafe {
-            instance.create_surface_unsafe(wgpu::SurfaceTargetUnsafe::RawHandle {
-                raw_display_handle: Some(RawDisplayHandle::Web(WebDisplayHandle::new())),
-                raw_window_handle: RawWindowHandle::Web(WebWindowHandle::new(1)),
-            })
-        }
-        .unwrap();
-
-        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
-            compatible_surface: Some(&surface),
-            ..Default::default()
-        }))
-        .unwrap();
-
-        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
-            required_limits:
-                wgpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
-            ..Default::default()
-        }))
-        .unwrap();
-
-        let config = surface
-            .get_default_config(&adapter, width as u32, height as u32)
-            .unwrap();
-        surface.configure(&device, &config);
-
-        Box::leak(Box::new(Self {
-            device,
-            surface,
-            queue,
-            config,
-            frame: None,
-
-            cur_shader: None,
-        })) as *mut _
-    }
-
-    pub unsafe extern "C" fn begin_rendering(this: *mut Self) {
-        let mut surface_texture = match (*this).surface.get_current_texture() {
-            wgpu::CurrentSurfaceTexture::Success(surface_texture)
-            | wgpu::CurrentSurfaceTexture::Suboptimal(surface_texture) => Some(surface_texture),
-            _ => None,
-        };
-
-        if let Some(surface_texture) = surface_texture.take() {
-            let view = surface_texture.texture.create_view(&Default::default());
-            let encoder = (*this).device.create_command_encoder(&Default::default());
-
-            (*this).frame = Some(Frame {
-                surface_texture: surface_texture,
-                encoder,
-                view,
-            })
-        }
-    }
-
-    pub unsafe extern "C" fn end_rendering(this: *mut Self) {
-        let this = this.as_mut().unwrap();
-        if let Some(frame) = this.frame.take() {
-            this.queue.submit([frame.encoder.finish()]);
-
-            this.queue.present(frame.surface_texture);
-        }
-    }
-
-    pub unsafe extern "C" fn begin_texture_render(this: *mut Self, target: *mut Texture) {
-        // unimplemented!("begin_texture_render")
-    }
-
-    pub unsafe extern "C" fn end_texture_render(this: *mut Self) {
-        // unimplemented!("end_texture_render")
-    }
-
-    pub unsafe extern "C" fn set_shader(this: *mut Self, shader: *mut Shader) {
-        if shader.is_null() {
-            (*this).cur_shader = None;
-        } else {
-            // (*this).cur_shader = Some(shader.as_mut().unwrap());
-        }
-    }
-
-    pub unsafe extern "C" fn reset_shader(this: *mut Self) {
-        (*this).cur_shader = None;
-    }
-
-    pub unsafe extern "C" fn clear_background(this: *mut Self, r: f32, g: f32, b: f32, a: f32) {
-        if let Some(frame) = (*this).frame.as_mut() {
-            frame
-                .encoder
-                .begin_render_pass(&wgpu::RenderPassDescriptor {
-                    color_attachments: &[Some(wgpu::RenderPassColorAttachment {
-                        view: &frame.view,
-                        depth_slice: None,
-                        resolve_target: None,
-                        ops: wgpu::Operations {
-                            load: wgpu::LoadOp::Clear(wgpu::Color {
-                                r: r as f64 / 255.0,
-                                g: g as f64 / 255.0,
-                                b: b as f64 / 255.0,
-                                a: a as f64 / 255.0,
-                            }),
-                            store: wgpu::StoreOp::Store,
-                        },
-                    })],
-                    ..Default::default()
-                });
-        }
-
-        // unimplemented!("clear_background")
-    }
-
-    pub unsafe extern "C" fn fps(this: *mut Self) -> i64 {
-        // unimplemented!("fps")
-        0
-    }
-
-    pub unsafe extern "C" fn set_target_fps(this: *mut Self, fps: i64) {
-        // unimplemented!("set_target_fps")
-    }
-
-    pub unsafe extern "C" fn load_texture_from_image(
-        this: *mut Self,
-        image: *mut ir_image,
-    ) -> *mut Texture {
-        let image = image::ImageBuffer::from_raw_bgra(
-            (*image).width,
-            (*image).height,
-            (*image).to_real_u8().samples,
-        )
-        .unwrap();
-
-        let bytes = image.as_bytes();
-
-        let tex = Renderer::load_texture_blank_ex(
-            this,
-            image.width(),
-            image.height(),
-            0,
-            TextureFormat::R8G8B8A8_SRGB,
-        );
-
-        Renderer::update_texture(this, tex, bytes.as_ptr(), bytes.len());
-
-        tex
-    }
-
-    pub unsafe extern "C" fn load_texture_blank_ex(
-        this: *mut Self,
+impl Texture {
+    fn new(
+        device: &Device,
+        queue: &Queue,
         width: u32,
         height: u32,
-        _length: u32,
-        format: TextureFormat,
-    ) -> *mut Texture {
-        let texture = (*this).device.create_texture(&wgpu::TextureDescriptor {
+        format: wgpu::TextureFormat,
+    ) -> Self {
+        let mut usage =
+            TextureUsages::TEXTURE_BINDING | TextureUsages::COPY_DST | TextureUsages::COPY_SRC;
+        if matches!(
+            format,
+            wgpu::TextureFormat::Rgba8Unorm | wgpu::TextureFormat::Rgba16Float
+        ) {
+            usage |= TextureUsages::RENDER_ATTACHMENT;
+        }
+
+        let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: None,
-            size: wgpu::Extent3d {
-                width: width,
-                height: height,
+            size: Extent3d {
+                width: width.max(1),
+                height: height.max(1),
                 depth_or_array_layers: 1,
             },
             mip_level_count: 1,
             sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: format
-                .to_wgpu()
-                .unwrap_or(wgpu::TextureFormat::Rgba8UnormSrgb),
-            usage: wgpu::TextureUsages::TEXTURE_BINDING
-                | wgpu::TextureUsages::COPY_DST
-                | wgpu::TextureUsages::RENDER_ATTACHMENT,
+            dimension: TextureDimension::D2,
+            format,
+            usage,
             view_formats: &[],
             texture_binding_view_dimension: None,
         });
         let view = texture.create_view(&Default::default());
+        let (filter, wrap) = (TextureFilter::Linear, TextureWrap::Repeat);
 
-        Box::leak(Box::new(Texture { texture, view }))
+        Self {
+            device: device.clone(),
+            queue: queue.clone(),
+            sampler: make_sampler(device, filter, wrap),
+            texture,
+            view,
+            filter,
+            wrap,
+            shader: null_mut(),
+            pixels: Vec::new(),
+            renderer: null_mut(),
+        }
     }
 
-    pub unsafe extern "C" fn update_texture(
-        this: *mut Self,
-        texture: *mut Texture,
-        data: *const u8,
-        size: usize,
-    ) {
-        let texture = texture.as_ref().unwrap();
-
-        let pixels = std::slice::from_raw_parts(data, size);
-
-        let size = texture.texture.size();
-        (*this).queue.write_texture(
-            texture.texture.as_image_copy(),
-            pixels, // length = width * height * 4
-            wgpu::TexelCopyBufferLayout {
+    fn upload(&mut self, data: &[u8]) {
+        let size = self.texture.size();
+        let Some(texel) = self.texture.format().block_copy_size(None) else {
+            return;
+        };
+        let expected = (size.width * size.height * texel) as usize;
+        if data.len() < expected {
+            println!(
+                "update_texture: got {} bytes, texture needs {expected}",
+                data.len()
+            );
+            return;
+        }
+        self.pixels = data[..expected].to_vec();
+        self.queue.write_texture(
+            self.texture.as_image_copy(),
+            &self.pixels,
+            TexelCopyBufferLayout {
                 offset: 0,
-                bytes_per_row: Some(4 * size.width),
+                bytes_per_row: Some(texel * size.width),
                 rows_per_image: Some(size.height),
             },
             size,
         );
     }
 
-    pub unsafe extern "C" fn draw_texture_opt(this: *mut Self, options: *const TextureOptions) {
-        // unimplemented!("draw_texture_opt")
+    unsafe fn flush_pending(&self) {
+        (*self.renderer).submit();
     }
 
-    pub unsafe extern "C" fn gpu_num(_this: *mut Self) -> usize {
-        /* does wgpu even let us use multiple gpus? lmao */
-        1
-    }
-
-    pub unsafe extern "C" fn screenshot(this: *mut Self, callback: fn(*mut ir_image)) {
-        // unimplemented!("screenshot")
-    }
-}
-
-impl Texture {
     pub unsafe extern "C" fn destroy(this: *mut Self) {
-        drop(Box::from_raw(this));
+        std::mem::drop(Box::from_raw(this));
     }
 
     pub unsafe extern "C" fn width(this: *mut Self) -> i32 {
-        // unimplemented!("width")
-        0
+        (*this).texture.width() as i32
     }
 
     pub unsafe extern "C" fn height(this: *mut Self) -> i32 {
-        // unimplemented!("height")
-        0
+        (*this).texture.height() as i32
     }
 
     pub unsafe extern "C" fn set_filter(this: *mut Self, filter: TextureFilter) {
-        // unimplemented!("set_filter")
+        (*this).filter = filter;
+        (*this).sampler = make_sampler(&(*this).device, (*this).filter, (*this).wrap);
     }
 
     pub unsafe extern "C" fn set_wrap(this: *mut Self, wrap: TextureWrap) {
-        // unimplemented!("set_wrap")
+        (*this).wrap = wrap;
+        (*this).sampler = make_sampler(&(*this).device, (*this).filter, (*this).wrap);
     }
 
     pub unsafe extern "C" fn set_shader(this: *mut Self, shader: *mut Shader) {
-        // unimplemented!("set_shader")
+        (*this).shader = shader;
     }
 
     pub unsafe extern "C" fn copy_texture(
@@ -486,12 +452,551 @@ impl Texture {
         dest_x: f32,
         dest_y: f32,
     ) {
-        // unimplemented!("copy_texture")
+        if dst.is_null() || dst == this {
+            return;
+        }
+        let (src, dst) = (&*this, &*dst);
+        if src.texture.format() != dst.texture.format() {
+            println!("copy_texture: formats differ");
+            return;
+        }
+        let (sx, sy) = (source_x.max(0.0) as u32, source_y.max(0.0) as u32);
+        let (dx, dy) = (dest_x.max(0.0) as u32, dest_y.max(0.0) as u32);
+        let width = src
+            .texture
+            .width()
+            .saturating_sub(sx)
+            .min(dst.texture.width().saturating_sub(dx));
+        let height = src
+            .texture
+            .height()
+            .saturating_sub(sy)
+            .min(dst.texture.height().saturating_sub(dy));
+        if width == 0 || height == 0 {
+            return;
+        }
+
+        src.flush_pending();
+
+        let mut encoder = src.device.create_command_encoder(&Default::default());
+        let mut from = src.texture.as_image_copy();
+        from.origin = Origin3d { x: sx, y: sy, z: 0 };
+        let mut to = dst.texture.as_image_copy();
+        to.origin = Origin3d { x: dx, y: dy, z: 0 };
+        encoder.copy_texture_to_texture(
+            from,
+            to,
+            Extent3d {
+                width: width as u32,
+                height: height as u32,
+                depth_or_array_layers: 1,
+            },
+        );
+        src.queue.submit([encoder.finish()]);
     }
 
     pub unsafe extern "C" fn to_image(this: *mut Self) -> *mut ir_image {
-        // unimplemented!("to_image")
-        null_mut()
+        if (*this).texture.format() != wgpu::TextureFormat::Rgba8Unorm || (*this).pixels.is_empty()
+        {
+            return null_mut();
+        }
+        ir_load_from_raw(
+            (*this).texture.width(),
+            (*this).texture.height(),
+            (*this).pixels.as_mut_ptr(),
+            (*this).pixels.len(),
+        )
+    }
+}
+
+impl Renderer {
+    pub unsafe extern "C" fn create(width: i32, height: i32) -> *mut Self {
+        let instance = Instance::new(InstanceDescriptor {
+            backends: Backends::BROWSER_WEBGPU | Backends::GL,
+            ..InstanceDescriptor::new_without_display_handle()
+        });
+
+        let surface = instance
+            .create_surface_unsafe(SurfaceTargetUnsafe::RawHandle {
+                raw_display_handle: Some(RawDisplayHandle::Web(WebDisplayHandle::new())),
+                raw_window_handle: RawWindowHandle::Web(WebWindowHandle::new(1)),
+            })
+            .expect("create surface");
+
+        let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+            compatible_surface: Some(&surface),
+            ..Default::default()
+        }))
+        .expect("no adapter");
+
+        let (device, queue) = pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor {
+            required_limits: Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits()),
+            ..Default::default()
+        }))
+        .expect("no device");
+
+        let mut config = surface
+            .get_default_config(&adapter, width as u32, height as u32)
+            .expect("surface unsupported");
+        if let Some(format) = surface
+            .get_capabilities(&adapter)
+            .formats
+            .into_iter()
+            .find(|f| f.remove_srgb_suffix() == *f)
+        {
+            config.format = format;
+        }
+        surface.configure(&device, &config);
+
+        let mut white = Texture::new(&device, &queue, 1, 1, wgpu::TextureFormat::Rgba8Unorm);
+        white.upload(&[255; 4]);
+
+        let proj = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
+            label: None,
+            contents: &IDENTITY_MATRIX
+                .iter()
+                .flat_map(|f| f.to_ne_bytes())
+                .collect::<Vec<_>>(),
+            usage: BufferUsages::UNIFORM,
+        });
+
+        Box::into_raw(Box::new(Self {
+            surface,
+            device,
+            queue,
+            config,
+            frame: None,
+            commands: Vec::new(),
+            targets: Vec::new(),
+            default_shader: null_mut(),
+            cur_shader: null_mut(),
+            white,
+            proj,
+            frame_start: Instant::now(),
+            min_frame_time: Duration::ZERO,
+            fps: 0,
+        }))
+    }
+
+    fn target_texture(&self) -> Option<Target> {
+        if let Some(target) = self.targets.last() {
+            return Some(target.clone());
+        }
+        self.frame.as_ref().map(|frame| Target {
+            view: frame.view.clone(),
+            texture: frame.surface_texture.texture.clone(),
+            width: self.config.width,
+            height: self.config.height,
+        })
+    }
+
+    unsafe fn submit(&mut self) {
+        if self.commands.is_empty() {
+            return;
+        }
+        let commands = std::mem::take(&mut self.commands);
+        let mut encoder = self.device.create_command_encoder(&Default::default());
+
+        for command in &commands {
+            let (target, load) = match command {
+                Command::Clear(target, color) => (target, LoadOp::Clear(*color)),
+                Command::Draw(batch) => (&batch.target, LoadOp::Load),
+            };
+            let mut pass = encoder.begin_render_pass(&RenderPassDescriptor {
+                color_attachments: &[Some(RenderPassColorAttachment {
+                    view: &target.view,
+                    depth_slice: None,
+                    resolve_target: None,
+                    ops: Operations {
+                        load,
+                        store: StoreOp::Store,
+                    },
+                })],
+                ..Default::default()
+            });
+
+            let Command::Draw(batch) = command else {
+                continue;
+            };
+            let shader = &*batch.shader;
+
+            let uniform = shader
+                .bindings
+                .iter()
+                .filter_map(|(binding, (res, _))| match res {
+                    Resource::Uniform(size) if *binding != PROJ_BINDING => Some(*size),
+                    _ => None,
+                })
+                .max()
+                .map(|size| {
+                    let mut data = batch.uniforms.clone();
+                    // webgl requires uniform blocks be a multiple of 16 bytes
+                    data.resize(data.len().max(size as usize).next_multiple_of(16), 0);
+                    self.device.create_buffer_init(&BufferInitDescriptor {
+                        label: None,
+                        contents: &data,
+                        usage: BufferUsages::UNIFORM,
+                    })
+                });
+
+            let entries: Vec<_> = shader
+                .bindings
+                .iter()
+                .map(|(&binding, (res, _))| BindGroupEntry {
+                    binding,
+                    resource: match res {
+                        Resource::Texture => BindingResource::TextureView(&batch.view),
+                        Resource::Sampler => BindingResource::Sampler(&batch.sampler),
+                        Resource::Uniform(_) if binding == PROJ_BINDING => {
+                            self.proj.as_entire_binding()
+                        }
+                        Resource::Uniform(_) => uniform.as_ref().unwrap().as_entire_binding(),
+                    },
+                })
+                .collect();
+            let bind_group = self.device.create_bind_group(&BindGroupDescriptor {
+                label: None,
+                layout: &shader.layout,
+                entries: &entries,
+            });
+
+            let vertex_bytes: Vec<u8> = batch
+                .vertices
+                .iter()
+                .flatten()
+                .flat_map(|f| f.to_ne_bytes())
+                .collect();
+            let index_bytes: Vec<u8> = batch.indices.iter().flat_map(|i| i.to_ne_bytes()).collect();
+            let vertices = self.device.create_buffer_init(&BufferInitDescriptor {
+                label: None,
+                contents: &vertex_bytes,
+                usage: BufferUsages::VERTEX,
+            });
+            let indices = self.device.create_buffer_init(&BufferInitDescriptor {
+                label: None,
+                contents: &index_bytes,
+                usage: BufferUsages::INDEX,
+            });
+
+            /* create or get pipeline */
+            let pipeline = {
+                let format = target.texture.format();
+
+                if let Some(pipeline) = shader.pipelines.borrow().get(&format) {
+                    pipeline.clone()
+                } else {
+                    let pipeline = self
+                        .device
+                        .create_render_pipeline(&RenderPipelineDescriptor {
+                            label: None,
+                            layout: Some(&shader.pipeline_layout),
+                            vertex: VertexState {
+                                module: &shader.vert,
+                                entry_point: Some("main"),
+                                compilation_options: Default::default(),
+                                buffers: &[Some(VertexBufferLayout {
+                                    array_stride: size_of::<Vertex>() as u64,
+                                    step_mode: VertexStepMode::Vertex,
+                                    attributes: &vertex_attr_array![
+                                        0 => Float32x3, /* position */
+                                        1 => Float32x4, /* color */
+                                        2 => Float32x2  /* tex coord */
+                                    ],
+                                })],
+                            },
+                            fragment: Some(FragmentState {
+                                module: &shader.frag,
+                                entry_point: Some("main"),
+                                compilation_options: Default::default(),
+                                targets: &[Some(ColorTargetState {
+                                    format,
+                                    blend: Some(BlendState {
+                                        color: BlendComponent {
+                                            src_factor: BlendFactor::SrcAlpha,
+                                            dst_factor: BlendFactor::OneMinusSrcAlpha,
+                                            operation: BlendOperation::Add,
+                                        },
+                                        alpha: BlendComponent::OVER,
+                                    }),
+                                    write_mask: ColorWrites::ALL,
+                                })],
+                            }),
+                            primitive: Default::default(),
+                            depth_stencil: None,
+                            multisample: Default::default(),
+                            multiview_mask: None,
+                            cache: None,
+                        });
+                    let pipeline = Rc::new(pipeline);
+                    shader
+                        .pipelines
+                        .borrow_mut()
+                        .insert(format, pipeline.clone());
+                    pipeline
+                }
+            };
+
+            pass.set_pipeline(&pipeline);
+            pass.set_bind_group(0, &bind_group, &[]);
+            pass.set_vertex_buffer(0, vertices.slice(..));
+            pass.set_index_buffer(indices.slice(..), IndexFormat::Uint32);
+            pass.draw_indexed(0..batch.indices.len() as u32, 0, 0..1);
+        }
+
+        self.queue.submit([encoder.finish()]);
+    }
+
+    pub unsafe extern "C" fn begin_rendering(this: *mut Self) {
+        (*this).frame_start = Instant::now();
+
+        (*this).frame = match (*this).surface.get_current_texture() {
+            CurrentSurfaceTexture::Success(surface_texture)
+            | CurrentSurfaceTexture::Suboptimal(surface_texture) => Some(Frame {
+                view: surface_texture.texture.create_view(&Default::default()),
+                surface_texture,
+            }),
+            CurrentSurfaceTexture::Outdated | CurrentSurfaceTexture::Lost => {
+                (*this).surface.configure(&(*this).device, &(*this).config);
+                None
+            }
+            _ => None,
+        };
+    }
+
+    pub unsafe extern "C" fn end_rendering(this: *mut Self) {
+        (*this).submit();
+        if let Some(frame) = (*this).frame.take() {
+            (*this).queue.present(frame.surface_texture);
+        }
+
+        while (*this).frame_start.elapsed() < (*this).min_frame_time {
+            std::hint::spin_loop();
+        }
+        let elapsed = (*this).frame_start.elapsed().as_secs_f64();
+        if elapsed > 0.0 {
+            (*this).fps = (1.0 / elapsed).round() as i64;
+        }
+    }
+
+    pub unsafe extern "C" fn begin_texture_render(this: *mut Self, target: *mut Texture) {
+        (*target).renderer = this;
+        (*this).targets.push(Target {
+            view: (*target).view.clone(),
+            texture: (*target).texture.clone(),
+            width: (*target).texture.width(),
+            height: (*target).texture.height(),
+        });
+    }
+
+    pub unsafe extern "C" fn end_texture_render(this: *mut Self) {
+        if (*this).targets.pop().is_some() {
+            (*this).submit();
+        }
+    }
+
+    pub unsafe extern "C" fn set_shader(this: *mut Self, shader: *mut Shader) {
+        (*this).cur_shader = shader;
+    }
+
+    pub unsafe extern "C" fn reset_shader(this: *mut Self) {
+        (*this).cur_shader = null_mut();
+    }
+
+    pub unsafe extern "C" fn clear_background(this: *mut Self, r: f32, g: f32, b: f32, a: f32) {
+        if let Some(target) = (*this).target_texture() {
+            (*this)
+                .commands
+                .push(Command::Clear(target, color(r, g, b, a)));
+        }
+    }
+
+    pub unsafe extern "C" fn fps(this: *mut Self) -> i64 {
+        (*this).fps
+    }
+
+    pub unsafe extern "C" fn set_target_fps(this: *mut Self, fps: i64) {
+        (*this).min_frame_time = Duration::from_secs_f64(1.0 / fps as f64);
+    }
+
+    pub unsafe extern "C" fn load_texture_from_image(
+        this: *mut Self,
+        image: *mut ir_image,
+    ) -> *mut Texture {
+        let (width, height) = ((*image).width, (*image).height);
+        let tex =
+            Renderer::load_texture_blank_ex(this, width, height, 0, TextureFormat::R8G8B8A8_SRGB);
+        (*tex).upload((*image).to_real_u8().samples);
+        tex
+    }
+
+    pub unsafe extern "C" fn load_texture_blank_ex(
+        this: *mut Self,
+        width: u32,
+        height: u32,
+        _length: u32,
+        format: TextureFormat,
+    ) -> *mut Texture {
+        let format = match format.to_wgpu() {
+            None | Some(wgpu::TextureFormat::Rgba8UnormSrgb) => wgpu::TextureFormat::Rgba8Unorm,
+            Some(format) => format,
+        };
+        let mut texture = Texture::new(&(*this).device, &(*this).queue, width, height, format);
+        texture.renderer = this;
+        Box::into_raw(Box::new(texture))
+    }
+
+    pub unsafe extern "C" fn update_texture(
+        this: *mut Self,
+        texture: *mut Texture,
+        data: *const u8,
+        size: usize,
+    ) {
+        if data.is_null() {
+            return;
+        }
+        (*this).submit();
+        (*texture).upload(std::slice::from_raw_parts(data, size));
+    }
+
+    pub unsafe extern "C" fn draw_texture_opt(this: *mut Self, options: *const TextureOptions) {
+        let Some(target) = (*this).target_texture() else {
+            return;
+        };
+
+        let texture_ptr = texture_options_get_texture(options);
+        let texture = texture_ptr.as_ref().unwrap_or(&(*this).white);
+
+        let shader = [texture.shader, (*this).cur_shader, (*this).default_shader]
+            .into_iter()
+            .find(|s| !s.is_null());
+        if let None = shader {
+            return;
+        };
+        let shader = shader.unwrap();
+
+        let (mut r, mut g, mut b, mut a) = (0.0, 0.0, 0.0, 0.0);
+        let (tw, th) = (
+            texture.texture.width() as f32,
+            texture.texture.height() as f32,
+        );
+        let (w, h) = (target.width as f32, target.height as f32);
+
+        let ndc = |x: f32, y: f32| [x / w * 2.0 - 1.0, 1.0 - y / h * 2.0, 0.0];
+
+        let mut vertices: Vec<Vertex> = Vec::new();
+        let mut indices: Vec<u32> = Vec::new();
+        let count = texture_options_get_vec_count(options);
+
+        if count == 0 {
+            let (mut sx, mut sy, mut sw, mut sh) = (0.0, 0.0, 0.0, 0.0);
+            let (mut dx, mut dy, mut dw, mut dh) = (0.0, 0.0, 0.0, 0.0);
+            let (mut ox, mut oy) = (0.0, 0.0);
+            let (mut flip_x, mut flip_y) = (false, false);
+            texture_options_get_source(options, &mut sx, &mut sy, &mut sw, &mut sh);
+            texture_options_get_dest(options, &mut dx, &mut dy, &mut dw, &mut dh);
+            texture_options_get_origin(options, &mut ox, &mut oy);
+            texture_options_get_flip(options, &mut flip_x, &mut flip_y);
+            texture_options_get_tint(options, &mut r, &mut g, &mut b, &mut a);
+            let (sin, cos) = (texture_options_get_rotation(options) as f32).sin_cos();
+
+            let (mut u0, mut u1) = (sx / tw, (sx + sw) / tw);
+            let (mut v0, mut v1) = (sy / th, (sy + sh) / th);
+            if flip_x {
+                std::mem::swap(&mut u0, &mut u1);
+            }
+            if flip_y {
+                std::mem::swap(&mut v0, &mut v1);
+            }
+
+            for (cx, cy, u, v) in [
+                (0.0, 0.0, u0, v0),
+                (dw, 0.0, u1, v0),
+                (dw, dh, u1, v1),
+                (0.0, dh, u0, v1),
+            ] {
+                let (lx, ly) = (cx - ox, cy - oy);
+                let p = ndc(dx + lx * cos - ly * sin, dy + lx * sin + ly * cos);
+                vertices.push([
+                    p[0],
+                    p[1],
+                    p[2],
+                    r / 255.0,
+                    g / 255.0,
+                    b / 255.0,
+                    a / 255.0,
+                    u,
+                    v,
+                ]);
+            }
+            indices.extend([0, 1, 2, 2, 3, 0]);
+        } else {
+            for i in 0..count {
+                let (mut x, mut y) = (0.0, 0.0);
+                if !texture_options_get_vec(
+                    options, i, &mut x, &mut y, &mut r, &mut g, &mut b, &mut a,
+                ) {
+                    return;
+                }
+                let p = ndc(x, y);
+                vertices.push([
+                    p[0],
+                    p[1],
+                    p[2],
+                    r / 255.0,
+                    g / 255.0,
+                    b / 255.0,
+                    a / 255.0,
+                    x / tw,
+                    y / th,
+                ]);
+            }
+            let mut len = 0;
+            let data = texture_options_get_indices(options, &mut len);
+            if data == null() || len == 0 {
+                return;
+            }
+            indices.extend(
+                std::slice::from_raw_parts(data, len)
+                    .iter()
+                    .map(|&i| i as u32),
+            );
+            if indices.iter().any(|&i| i as usize >= count) {
+                return;
+            }
+        }
+
+        let mut uniforms = Vec::new();
+        for var in &(*shader).variables {
+            uniforms.extend_from_slice(std::slice::from_raw_parts(var.data, var.size));
+        }
+
+        if let Some(Command::Draw(last)) = (*this).commands.last_mut()
+            && last.shader == shader
+            && last.target.view == target.view
+            && last.view == texture.view
+            && last.sampler == texture.sampler
+            && last.uniforms == uniforms
+        {
+            let base = last.vertices.len() as u32;
+            last.vertices.extend(vertices);
+            last.indices.extend(indices.into_iter().map(|i| i + base));
+            return;
+        }
+
+        (*this).commands.push(Command::Draw(Draws {
+            target,
+            shader,
+            view: texture.view.clone(),
+            sampler: texture.sampler.clone(),
+            uniforms,
+            vertices,
+            indices,
+        }));
+    }
+
+    pub unsafe extern "C" fn gpu_num(_this: *mut Self) -> usize {
+        /* does wgpu even let us use multiple gpus? lmao */
+        1
     }
 }
 
@@ -512,7 +1017,6 @@ unsafe extern "C" fn il_wgpu_populate(pfn: *mut WGPURendererPFN) {
     (*pfn).update_texture = Some(Renderer::update_texture);
     (*pfn).draw_texture_opt = Some(Renderer::draw_texture_opt);
     (*pfn).gpu_num = Some(Renderer::gpu_num);
-    (*pfn).screenshot = Some(Renderer::screenshot);
 }
 
 #[unsafe(no_mangle)]
@@ -528,63 +1032,141 @@ unsafe extern "C" fn il_wgpu_texture_populate(pfn: *mut WGPUTexturePFN) {
 }
 
 #[unsafe(no_mangle)]
+unsafe extern "C" fn il_wgpu_set_default_shader(this: *mut Renderer, shader: *mut Shader) {
+    (*this).default_shader = shader;
+}
+
+fn load_stage(
+    device: &Device,
+    words: &[u32],
+    stage: ShaderStages,
+    bindings: &mut BTreeMap<u32, (Resource, ShaderStages)>,
+) -> ShaderModule {
+    let bytes: Vec<u8> = words.iter().flat_map(|w| w.to_le_bytes()).collect();
+    let options = naga::front::spv::Options {
+        adjust_coordinate_space: false,
+        ..Default::default()
+    };
+    let mut module = naga::front::spv::parse_u8_slice(&bytes, &options)
+        .unwrap_or_else(|e| panic!("{stage:?} shader: {e}"));
+
+    let globals: Vec<_> = module
+        .global_variables
+        .iter()
+        .filter_map(|(_, v)| Some((v.binding?, v.space, v.ty)))
+        .collect();
+    for (binding, space, ty) in globals {
+        let resource = match module.types[ty].inner.clone() {
+            naga::TypeInner::Image { .. } => Resource::Texture,
+            naga::TypeInner::Sampler { .. } => Resource::Sampler,
+            naga::TypeInner::Struct { members, span } if space == naga::AddressSpace::Uniform => {
+                // webgl requires that uniform block sizes be multiples of 16
+                let padded = span.next_multiple_of(16);
+                if padded != span {
+                    let name = module.types[ty].name.clone();
+                    module.types.replace(
+                        ty,
+                        naga::Type {
+                            name,
+                            inner: naga::TypeInner::Struct {
+                                members,
+                                span: padded,
+                            },
+                        },
+                    );
+                }
+                Resource::Uniform(padded as u64)
+            }
+            _ => panic!("unsupported resource at binding {}", binding.binding),
+        };
+        bindings
+            .entry(binding.binding)
+            .and_modify(|(_, stages)| *stages |= stage)
+            .or_insert((resource, stage));
+    }
+
+    let scope = device.push_error_scope(ErrorFilter::Validation);
+    let module = device.create_shader_module(ShaderModuleDescriptor {
+        label: None,
+        source: ShaderSource::Naga(std::borrow::Cow::Owned(module)),
+    });
+    if let Some(err) = pollster::block_on(scope.pop()) {
+        panic!("{stage:?} shader: {err}");
+    }
+    module
+}
+
+#[unsafe(no_mangle)]
 unsafe extern "C" fn il_wgpu_new_shader(
     this: *mut Renderer,
     vert_data: *const u32,
     vert_len: usize,
     frag_data: *const u32,
     frag_len: usize,
+    variables: *const ShaderVariable,
+    variable_count: usize,
 ) -> *mut Shader {
-    let vert = std::slice::from_raw_parts(vert_data, vert_len);
-    let frag = std::slice::from_raw_parts(frag_data, frag_len);
+    let device = &(*this).device;
+    let mut bindings = BTreeMap::new();
+    let vert = load_stage(
+        device,
+        std::slice::from_raw_parts(vert_data, vert_len),
+        ShaderStages::VERTEX,
+        &mut bindings,
+    );
+    let frag = load_stage(
+        device,
+        std::slice::from_raw_parts(frag_data, frag_len),
+        ShaderStages::FRAGMENT,
+        &mut bindings,
+    );
 
-    let scope = (*this)
-        .device
-        .push_error_scope(wgpu::ErrorFilter::Validation);
-    let vert_module = (*this)
-        .device
-        .create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: None,
-            source: wgpu::ShaderSource::SpirV(std::borrow::Cow::Borrowed(vert)),
-        });
-    if let Some(err) = pollster::block_on(scope.pop()) {
-        let comp_info = pollster::block_on(vert_module.get_compilation_info());
-        panic!(
-            "{} compiling vertex shader: {}",
-            err,
-            comp_info
-                .messages
-                .iter()
-                .map(|f| f.message.clone())
-                .collect::<Vec<_>>()
-                .join("\n")
-        );
-    }
-    let scope = (*this)
-        .device
-        .push_error_scope(wgpu::ErrorFilter::Validation);
-    let frag_module = (*this)
-        .device
-        .create_shader_module(wgpu::ShaderModuleDescriptor {
-            label: None,
-            source: wgpu::ShaderSource::SpirV(std::borrow::Cow::Borrowed(frag)),
-        });
-    if let Some(err) = pollster::block_on(scope.pop()) {
-        let comp_info = pollster::block_on(frag_module.get_compilation_info());
-        panic!(
-            "{} compiling fragment shader: {}",
-            err,
-            comp_info
-                .messages
-                .iter()
-                .map(|f| f.message.clone())
-                .collect::<Vec<_>>()
-                .join("\n")
-        );
-    }
+    let entries: Vec<_> = bindings
+        .iter()
+        .map(|(&binding, &(res, visibility))| BindGroupLayoutEntry {
+            binding,
+            visibility,
+            count: None,
+            ty: {
+                match res {
+                    Resource::Texture => BindingType::Texture {
+                        sample_type: wgpu::TextureSampleType::Float { filterable: true },
+                        view_dimension: wgpu::TextureViewDimension::D2,
+                        multisampled: false,
+                    },
+                    Resource::Sampler => BindingType::Sampler(SamplerBindingType::Filtering),
+                    Resource::Uniform(_) => BindingType::Buffer {
+                        ty: BufferBindingType::Uniform,
+                        has_dynamic_offset: false,
+                        min_binding_size: None,
+                    },
+                }
+            },
+        })
+        .collect();
+    let layout = device.create_bind_group_layout(&BindGroupLayoutDescriptor {
+        label: None,
+        entries: &entries,
+    });
+    let pipeline_layout = device.create_pipeline_layout(&PipelineLayoutDescriptor {
+        label: None,
+        bind_group_layouts: &[Some(&layout)],
+        immediate_size: 0,
+    });
 
-    Box::leak(Box::new(Shader {
-        vert: vert_module,
-        frag: frag_module,
+    let variables = if variable_count == 0 {
+        Vec::new()
+    } else {
+        std::slice::from_raw_parts(variables, variable_count).to_vec()
+    };
+
+    Box::into_raw(Box::new(Shader {
+        vert,
+        frag,
+        bindings,
+        layout,
+        pipeline_layout,
+        pipelines: RefCell::new(HashMap::new()),
+        variables,
     }))
 }

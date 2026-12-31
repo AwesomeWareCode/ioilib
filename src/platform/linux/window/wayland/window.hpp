@@ -14,7 +14,6 @@
 #include "protocol/xdg-decoration-v1.hpp"
 #include "protocol/xdg-shell-client-protocol.hpp"
 #include "protocol/xdg-toplevel-v1.hpp"
-#include "protocol/xx-zones-v1.hpp"
 
 #include <EGL/egl.h>
 #ifdef IOILIB_KWINPP
@@ -90,13 +89,6 @@ class WaylandWindow : public DesktopPlatform {
   struct zxdg_decoration_manager_v1 *mDecorationManager = nullptr;
   struct zxdg_toplevel_decoration_v1 *mToplevelDecoration = nullptr;
 
-  struct xx_zone_manager_v1 *mZoneManager = nullptr;
-  struct xx_zone_v1 *mZone = nullptr;
-  struct xx_zone_item_v1 *mZoneItem = nullptr;
-  Vec2 mZonePosition = Vec2(0, 0);
-  Vec2 mZoneWidth = Vec2(0, 0);
-  bool mZoneSetup = false;
-
   bool mDRMAvaliable = false;
   struct wp_drm_lease_v1 *mDRMLease = nullptr;
   struct wp_drm_lease_device_v1 *mDRMLeaseDevice = nullptr;
@@ -127,13 +119,6 @@ class WaylandWindow : public DesktopPlatform {
 #ifdef IOILIB_KWINPP
   KWin::Window *mKWinWindow = nullptr;
 #endif
-
-  struct xx_zone_item_v1_listener mZoneListener = {
-      .frame_extents = zones_frame_extents,
-      .position = zones_position,
-      .position_failed = zones_position_failed,
-      .closed = zones_closed,
-  };
 
   struct wl_registry_listener mRegistryListener = {
       .global = handle_global, .global_remove = handle_global_remove};
@@ -290,17 +275,6 @@ class WaylandWindow : public DesktopPlatform {
 
   static void logger(const char *fmt, va_list args);
 
-  static void zones_frame_extents(void *data,
-                                  struct xx_zone_item_v1 *xx_zone_item_v1,
-                                  int32_t top, int32_t bottom, int32_t left,
-                                  int32_t right);
-  static void zones_position(void *data,
-                             struct xx_zone_item_v1 *xx_zone_item_v1, int32_t x,
-                             int32_t y);
-  static void zones_position_failed(void *data,
-                                    struct xx_zone_item_v1 *xx_zone_item_v1);
-  static void zones_closed(void *data, struct xx_zone_item_v1 *xx_zone_item_v1);
-
   bool configured = false;
   bool running = true;
   void *shm_data = nullptr;
@@ -308,10 +282,6 @@ class WaylandWindow : public DesktopPlatform {
   bool flush_display();
 
   void apply_flags();
-
-  // Use window positioning as a hack to tell which monitor the window is on.
-  // Returns null if not found or if the compositor doesn't support xx_zones.
-  struct wl_output *get_current_output();
 
   friend class Dialog;
 

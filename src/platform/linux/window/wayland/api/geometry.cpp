@@ -20,9 +20,9 @@ Vec2 WaylandWindow::position() {
   }
 #endif
 
-  /* joker's trick! this is never getting implemented by any compositor ever so
-   * it's gonna return zero. */
-  return mZonePosition;
+  /* joker's trick! nothing else is ever getting implemented by any compositor
+   * ever so it's gonna return zero. i fucking love wayland!!!!!*/
+  return Vec2(0, 0);
 }
 
 void WaylandWindow::set_position(Vec2 pos) {
@@ -34,8 +34,4 @@ void WaylandWindow::set_position(Vec2 pos) {
     mKWinWindow->setFrameGeometry(geom);
   }
 #endif
-
-  if (mZoneItem) {
-    xx_zone_item_v1_set_position(mZoneItem, pos.x, pos.y);
-  }
 }

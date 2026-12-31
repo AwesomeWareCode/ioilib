@@ -47,6 +47,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   option(IOILIB_KWINPP "Allow usage of KWin scripting to move the window" ON)
 endif()
 
+if(EMSCRIPTEN)
+  option(IOILIB_NO_WEB_WARNINGS "Mute 'deprecation' warnings noting when certain functions can't be used on web" OFF)
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_DISABLE_SOURCE_CHANGES ON)
@@ -85,6 +89,7 @@ endif()
 if(EMSCRIPTEN)
   list(FILTER _SOURCES EXCLUDE REGEX "src\/audio\/miniaudio\/(.*).(cpp|c)$")
   list(FILTER _SOURCES EXCLUDE REGEX "src\/renderer\/vulkan\/(.*).(cpp|c)$")
+  list(FILTER _SOURCES EXCLUDE REGEX "src\/renderer\/opengl\/(.*).(cpp|c)$")
   FILE(GLOB_RECURSE SOURCES ${_SOURCES}
         src/platform/shared/*.cpp   src/platform/shared/*.c
         src/platform/web/*.cpp    src/platform/web/*.c
@@ -174,6 +179,7 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   if(NOT IOILIB_NO_DRM)
     list(APPEND IOILIB_FEATURES drm)
+  else()
     target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
   endif()
 endif()
@@ -183,19 +189,16 @@ if(IOILIB_USE_WGPU OR EMSCRIPTEN)
   target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_USE_WGPU=1)
 endif()
 
+
 corrosion_import_crate(
   MANIFEST_PATH ${CMAKE_CURRENT_SOURCE_DIR}/src/Cargo.toml
   NO_DEFAULT_FEATURES
   FEATURES ${IOILIB_FEATURES}
-)
+  )
 
-if(IOILIB_NO_DRM)
-  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_DRM=1)
-else()
-  list(APPEND CORR_FEATURES "drm ")
+if(IOILIB_NO_WEB_WARNINGS)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC IOILIB_NO_WEB_WARNINGS=1)
 endif()
-
-corrosion_set_features(${PROJECT_NAME} NO_DEFAULT_FEATURES FEATURES ${CORR_FEATURES})
 
 target_link_directories(${PROJECT_NAME} PUBLIC ${CMAKE_BINARY_DIR})
 

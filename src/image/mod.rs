@@ -102,8 +102,6 @@ pub union ir_samples {
 }
 
 pub struct ir_image {
-    pub width: u32,
-    pub height: u32,
     samples: ir_samples,
     samples_len: usize,
     layout: ir_layout,

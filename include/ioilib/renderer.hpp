@@ -132,6 +132,8 @@ public:
 
   /// Take a screenshot of the renderer and execute the function with the
   /// resulting Image as an argument.
+  [[deprecated("doesn't actually work and when it does finally work it'll "
+               "probably be moved to the Window class")]]
   virtual void screenshot(void (*)(Image *)) = 0;
 
   IOILIB_EXPORT void draw_line(Vec2 from, Vec2 to, Color color);

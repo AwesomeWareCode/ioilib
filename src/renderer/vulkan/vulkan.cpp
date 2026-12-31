@@ -129,13 +129,8 @@ void VulkanRenderer::resize() {
   auto width = win->width();
   auto height = win->height();
 
-  // recreate swapchain (this waits for the device to go idle). on wayland the
-  // buffer size is the surface size, so this has to happen on every resize.
   this->mSwapchain->recreate();
 
-  // the frame textures only need to be at least as big as the swapchain;
-  // draws are mapped by the texture's own size and the blit to the swapchain
-  // only copies the swapchain's extent out of the top-left corner.
   for (int i = 0; i < mFrametextures.size(); i++) {
     auto vtex = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
     auto newWidth = frametexture_capacity(width, vtex->width());
@@ -145,10 +140,6 @@ void VulkanRenderer::resize() {
     }
   }
 
-  // the shader's pipeline doesn't need reloading: viewport/scissor are dynamic
-  // state and recreate() keeps the same format, so it doesn't depend on size.
-  // set_shader still (re)creates the framebuffers on the non-dynamic-rendering
-  // path, since the swapchain's image views changed.
   if (this->mShader != nullptr) [[likely]] {
     this->set_shader(this->mShader);
   }

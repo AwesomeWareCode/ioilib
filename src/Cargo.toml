@@ -10,7 +10,8 @@ spin = { version = "0.10.0", default-features = false, features = [
     "mutex",
     "spin_mutex",
 ] }
-wgpu = { version = "31.0.1", optional = true, features = ["spirv"] }
+wgpu = { version = "31.0.1", optional = true, features = ["spirv", "naga-ir"] }
+naga = { version = "31.0.0", optional = true, features = ["spv-in"] }
 
 # Almost all crates are compiled with different features under WASM. We want to prioritize binary size at all costs here.
 
@@ -53,5 +54,5 @@ opt-level = "z"
 [features]
 gamepad = ["dep:gilrs"]
 drm = ["dep:drm", "dep:gbm", "dep:input", "dep:libc"]
-wgpu = ["dep:wgpu", "dep:pollster"]
+wgpu = ["dep:wgpu", "dep:pollster", "dep:naga"]
 default = ["gamepad", "wgpu"]

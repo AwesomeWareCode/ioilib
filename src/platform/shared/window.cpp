@@ -157,7 +157,8 @@ Renderer *WindowWithVulkanAndGL::get_renderer(size_t idx, Renderer::Type ty) {
 #endif
   try_gl:
     print("Trying OpenGL...");
-    grenderer = (GLRenderer *)WindowWithGL::get_renderer(idx, ty);
+    grenderer =
+        reinterpret_cast<GLRenderer *>(WindowWithGL::get_renderer(idx, ty));
     if (grenderer) {
       return grenderer;
     }

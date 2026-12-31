@@ -101,11 +101,11 @@ public:
 };
 
 class GLTexture : public Texture {
-  int mID;
-  int mWidth;
-  int mHeight;
+  int mID = 0;
+  int mWidth = 0;
+  int mHeight = 0;
   unsigned char *mData = NULL;
-  size_t mLength;
+  size_t mLength = 0;
   GLShader *mShader = nullptr;
 
   GLuint mFramebuffer = -1;

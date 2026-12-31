@@ -1,3 +1,4 @@
+#ifdef IOILIB_WEB
 #include "wgpu.hpp"
 
 #include <cstdint>
@@ -6,8 +7,9 @@
 
 extern "C" {
 
-Texture *texture_options_get_texture(const Renderer::TextureOptions *o) {
-  return o->texture;
+il_wgpu_texture *
+texture_options_get_texture(const Renderer::TextureOptions *o) {
+  return WGPUTexture::unwrap(o->texture);
 }
 
 void texture_options_get_source(const Renderer::TextureOptions *o, float *x,
@@ -160,8 +162,19 @@ Shader *WGPURenderer::shader_from_builder(ShaderBuilder *builder) {
   auto frag =
       glsl_to_spirv_wgpu(GLSLANG_STAGE_FRAGMENT, builder->mFragShader.c_str());
 
-  il_wgpu_shader *shader = il_wgpu_new_shader(mHandle, vert.data(), vert.size(),
-                                              frag.data(), frag.size());
+  std::vector<il_wgpu_variable> variables;
+  for (auto var : builder->mVariables) {
+    if (var.type() == Variable::Type::Texture) {
+      printf("WARNING: texture shader variables are not supported by wgpu\n");
+      continue;
+    }
+    variables.push_back({var.value().u8, var.size()});
+  }
+
+  il_wgpu_shader *shader =
+      il_wgpu_new_shader(mHandle, vert.data(), vert.size(), frag.data(),
+                         frag.size(), variables.data(), variables.size());
 
   return new WGPUShader(shader);
 };
+#endif
