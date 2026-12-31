@@ -1,11 +1,12 @@
 use std::{
     marker::{PhantomData, PhantomPinned},
     ptr::null_mut,
+    sync::{Arc, Mutex},
 };
 
 use image::EncodableLayout;
 use wgpu::{
-    TextureView,
+    ShaderModule, TextureView,
     rwh::{RawDisplayHandle, RawWindowHandle, WebDisplayHandle, WebWindowHandle},
 };
 
@@ -32,7 +33,8 @@ struct Texture {
 }
 
 struct Shader {
-    // module: wgpu::ShaderModule,
+    vert: wgpu::ShaderModule,
+    frag: wgpu::ShaderModule,
 }
 
 struct ShaderBuilder {}
@@ -218,15 +220,12 @@ pub struct WGPURendererPFN {
         unsafe extern "C" fn(
             this: *mut Renderer,
             texture: *mut Texture,
-            data: *mut u8,
+            data: *const u8,
             size: usize,
         ),
     >,
     pub draw_texture_opt:
         Option<unsafe extern "C" fn(this: *mut Renderer, options: *const TextureOptions)>,
-    pub shader_from_builder: Option<
-        unsafe extern "C" fn(this: *mut Renderer, builder: *mut ShaderBuilder) -> *mut Shader,
-    >,
     pub gpu_num: Option<unsafe extern "C" fn(this: *mut Renderer) -> usize>,
     pub screenshot: Option<unsafe extern "C" fn(this: *mut Renderer, callback: fn(*mut ir_image))>,
 }
@@ -369,38 +368,19 @@ impl Renderer {
         )
         .unwrap();
 
-        let texture = (*this).device.create_texture(&wgpu::TextureDescriptor {
-            label: None,
-            size: wgpu::Extent3d {
-                width: image.width(),
-                height: image.height(),
-                depth_or_array_layers: 1,
-            },
-            mip_level_count: 1,
-            sample_count: 1,
-            dimension: wgpu::TextureDimension::D2,
-            format: wgpu::TextureFormat::Rgba8UnormSrgb,
-            usage: wgpu::TextureUsages::TEXTURE_BINDING
-                | wgpu::TextureUsages::COPY_DST
-                | wgpu::TextureUsages::RENDER_ATTACHMENT,
-            view_formats: &[],
-            texture_binding_view_dimension: None,
-        });
-        let view = texture.create_view(&Default::default());
+        let bytes = image.as_bytes();
 
-        let size = texture.size();
-        (*this).queue.write_texture(
-            texture.as_image_copy(),
-            image.as_bytes(),
-            wgpu::TexelCopyBufferLayout {
-                offset: 0,
-                bytes_per_row: Some(4 * size.width),
-                rows_per_image: Some(size.height),
-            },
-            size,
+        let tex = Renderer::load_texture_blank_ex(
+            this,
+            image.width(),
+            image.height(),
+            0,
+            TextureFormat::R8G8B8A8_SRGB,
         );
 
-        Box::leak(Box::new(Texture { texture, view }))
+        Renderer::update_texture(this, tex, bytes.as_ptr(), bytes.len());
+
+        tex
     }
 
     pub unsafe extern "C" fn load_texture_blank_ex(
@@ -437,7 +417,7 @@ impl Renderer {
     pub unsafe extern "C" fn update_texture(
         this: *mut Self,
         texture: *mut Texture,
-        data: *mut u8,
+        data: *const u8,
         size: usize,
     ) {
         let texture = texture.as_ref().unwrap();
@@ -459,13 +439,6 @@ impl Renderer {
 
     pub unsafe extern "C" fn draw_texture_opt(this: *mut Self, options: *const TextureOptions) {
         // unimplemented!("draw_texture_opt")
-    }
-
-    pub unsafe extern "C" fn shader_from_builder(
-        this: *mut Self,
-        builder: *mut ShaderBuilder,
-    ) -> *mut Shader {
-        Box::leak(Box::new(Shader {}))
     }
 
     pub unsafe extern "C" fn gpu_num(_this: *mut Self) -> usize {
@@ -538,7 +511,6 @@ unsafe extern "C" fn il_wgpu_populate(pfn: *mut WGPURendererPFN) {
     (*pfn).load_texture_blank_ex = Some(Renderer::load_texture_blank_ex);
     (*pfn).update_texture = Some(Renderer::update_texture);
     (*pfn).draw_texture_opt = Some(Renderer::draw_texture_opt);
-    (*pfn).shader_from_builder = Some(Renderer::shader_from_builder);
     (*pfn).gpu_num = Some(Renderer::gpu_num);
     (*pfn).screenshot = Some(Renderer::screenshot);
 }
@@ -557,10 +529,62 @@ unsafe extern "C" fn il_wgpu_texture_populate(pfn: *mut WGPUTexturePFN) {
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn il_wgpu_new_shader(
-    vert_data: *const u8,
+    this: *mut Renderer,
+    vert_data: *const u32,
     vert_len: usize,
-    frag_data: *const u8,
+    frag_data: *const u32,
     frag_len: usize,
-) {
-    //
+) -> *mut Shader {
+    let vert = std::slice::from_raw_parts(vert_data, vert_len);
+    let frag = std::slice::from_raw_parts(frag_data, frag_len);
+
+    let scope = (*this)
+        .device
+        .push_error_scope(wgpu::ErrorFilter::Validation);
+    let vert_module = (*this)
+        .device
+        .create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: None,
+            source: wgpu::ShaderSource::SpirV(std::borrow::Cow::Borrowed(vert)),
+        });
+    if let Some(err) = pollster::block_on(scope.pop()) {
+        let comp_info = pollster::block_on(vert_module.get_compilation_info());
+        panic!(
+            "{} compiling vertex shader: {}",
+            err,
+            comp_info
+                .messages
+                .iter()
+                .map(|f| f.message.clone())
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+    }
+    let scope = (*this)
+        .device
+        .push_error_scope(wgpu::ErrorFilter::Validation);
+    let frag_module = (*this)
+        .device
+        .create_shader_module(wgpu::ShaderModuleDescriptor {
+            label: None,
+            source: wgpu::ShaderSource::SpirV(std::borrow::Cow::Borrowed(frag)),
+        });
+    if let Some(err) = pollster::block_on(scope.pop()) {
+        let comp_info = pollster::block_on(frag_module.get_compilation_info());
+        panic!(
+            "{} compiling fragment shader: {}",
+            err,
+            comp_info
+                .messages
+                .iter()
+                .map(|f| f.message.clone())
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+    }
+
+    Box::leak(Box::new(Shader {
+        vert: vert_module,
+        frag: frag_module,
+    }))
 }

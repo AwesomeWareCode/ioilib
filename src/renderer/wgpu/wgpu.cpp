@@ -1,5 +1,6 @@
 #include "wgpu.hpp"
 
+#include <cstdint>
 #include <glslang_c_shader_types.h>
 #include <resource_limits_c.h>
 
@@ -76,8 +77,9 @@ const uint16_t *texture_options_get_indices(const Renderer::TextureOptions *o,
 
 } // extern "C"
 
-static std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
-                                                  const char *shader_src) {
+static std::vector<uint32_t> glsl_to_spirv_wgpu(glslang_stage_t stage,
+                                                const char *shader_src) {
+  glslang_initialize_process();
   const glslang_input_t input = {
       .language = GLSLANG_SOURCE_GLSL,
       .stage = stage,
@@ -152,4 +154,14 @@ static std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
   return vec;
 }
 
-Shader *WGPURenderer::shader_from_builder(ShaderBuilder *builder) {};
+Shader *WGPURenderer::shader_from_builder(ShaderBuilder *builder) {
+  auto vert =
+      glsl_to_spirv_wgpu(GLSLANG_STAGE_VERTEX, builder->mVertShader.c_str());
+  auto frag =
+      glsl_to_spirv_wgpu(GLSLANG_STAGE_FRAGMENT, builder->mFragShader.c_str());
+
+  il_wgpu_shader *shader = il_wgpu_new_shader(mHandle, vert.data(), vert.size(),
+                                              frag.data(), frag.size());
+
+  return new WGPUShader(shader);
+};

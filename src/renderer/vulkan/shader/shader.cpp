@@ -17,6 +17,8 @@
 // compile source to spir-v
 static std::vector<uint32_t> glsl_to_spirv_vulkan(glslang_stage_t stage,
                                                   const char *shader_src) {
+  glslang_initialize_process();
+
   const glslang_input_t input = {
       .language = GLSLANG_SOURCE_GLSL,
       .stage = stage,
