@@ -110,20 +110,6 @@ VulkanRenderer::~VulkanRenderer() {
   }
 }
 
-// frame textures are allocated in steps of this, so that a window being
-// dragged bigger doesn't reallocate them on every pixel.
-#define FRAMETEXTURE_GRANULARITY 256
-
-static int frametexture_capacity(int needed, int current) {
-  // reuse the current allocation if it fits and isn't wastefully big
-  // (hysteresis, so dragging back and forth over a boundary doesn't thrash)
-  if (needed <= current && needed * 2 > current) {
-    return current;
-  }
-  return ((needed + FRAMETEXTURE_GRANULARITY - 1) / FRAMETEXTURE_GRANULARITY) *
-         FRAMETEXTURE_GRANULARITY;
-}
-
 void VulkanRenderer::resize() {
   auto win = window();
   auto width = win->width();
@@ -133,10 +119,8 @@ void VulkanRenderer::resize() {
 
   for (int i = 0; i < mFrametextures.size(); i++) {
     auto vtex = reinterpret_cast<VulkanTexture *>(mFrametextures[i]);
-    auto newWidth = frametexture_capacity(width, vtex->width());
-    auto newHeight = frametexture_capacity(height, vtex->height());
-    if (newWidth != vtex->width() || newHeight != vtex->height()) {
-      vtex->resize(this, newWidth, newHeight);
+    if (width != vtex->width() || height != vtex->height()) {
+      vtex->resize(this, width, height);
     }
   }
 
